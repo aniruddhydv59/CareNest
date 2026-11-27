@@ -1,0 +1,514 @@
+import { Navigate, createBrowserRouter } from 'react-router';
+import { ROUTES } from '@/app/config/routes';
+import {
+  AboutPage,
+  ComparePlansPage,
+  FaqsPage,
+  HealthSchemesPage,
+  HomePage,
+  HowItWorksPage,
+  InsurancePlansPage,
+  PlanDetailsPage,
+  SchemeDetailsPage,
+} from '@/features/public';
+import {
+  AdminLayout,
+  AuthLayout,
+  CitizenLayout,
+  PublicLayout,
+  SuperAdminLayout,
+} from '@/layouts';
+import { DesignSystemShowcaseRoute } from './DesignSystemShowcaseRoute';
+import { AdminReservedPageView } from '@/features/admin/components/AdminReservedPageView';
+import {
+  AccountSettingsRoute,
+  AddFamilyMemberRoute,
+  AdminApplicationDetailsRoute,
+  AdminApplicationsRoute,
+  AdminDashboardRoute,
+  AdminLoginRoute,
+  AdminProfileRoute,
+  CitizenDashboardRoute,
+  CitizenLoginRoute,
+  CitizenRegistrationRoute,
+  ContactRoute,
+  DataProtectionRoute,
+  DevHospitalDetailsHarnessRoute,
+  DevHospitalFinderHarnessRoute,
+  DevPreferredHospitalsHarnessRoute,
+  DisclaimerRoute,
+  DocumentDetailsRoute,
+  EditDocumentRoute,
+  EditFamilyMemberRoute,
+  EditProfileRoute,
+  FamilyMemberDetailsRoute,
+  FamilyMembersRoute,
+  HospitalDetailsRoute,
+  HospitalFinderRoute,
+  MemberVerificationRoute,
+  MyDocumentsRoute,
+  MyProfileRoute,
+  OtpVerificationRoute,
+  PreferredHospitalsRoute,
+  PrivacyPolicyRoute,
+  RefundCancellationPolicyRoute,
+  RegistrationWelcomeRoute,
+  SecurityInformationRoute,
+  SessionExpiredRoute,
+  SuperAdminAdminDetailsRoute,
+  SuperAdminAssignmentsRoute,
+  SuperAdminAuditLogsRoute,
+  SuperAdminDashboardRoute,
+  SuperAdminDirectoryRoute,
+  SuperAdminLoginRoute,
+  SuperAdminProfileRoute,
+  SuperAdminSettingsRoute,
+  TermsAndConditionsRoute,
+  UploadDocumentRoute,
+  VerificationPaymentRoute,
+  VerificationReceiptRoute,
+} from './LazyRoute';
+import { RoutePlaceholderView } from './RoutePlaceholderView';
+
+/**
+ * Top-level client router registering 5 strictly isolated layout groups:
+ * Public/Legal (Phase 2), Citizen Auth (Phase 3), Citizen Portal (Phase 3–4),
+ * Admin Portal (Phase 5), and Super Admin Portal (Phase 6).
+ */
+export const appRouter = createBrowserRouter([
+  {
+    path: '/',
+    element: <PublicLayout />,
+    children: [
+      {
+        index: true,
+        element: <HomePage />,
+      },
+      {
+        path: 'about',
+        element: <AboutPage />,
+      },
+      {
+        path: 'how-it-works',
+        element: <HowItWorksPage />,
+      },
+      {
+        path: 'plans',
+        element: <InsurancePlansPage />,
+      },
+      {
+        path: 'plans/compare',
+        element: <ComparePlansPage />,
+      },
+      {
+        path: 'plans/:planId',
+        element: <PlanDetailsPage />,
+      },
+      {
+        path: 'schemes',
+        element: <HealthSchemesPage />,
+      },
+      {
+        path: 'schemes/:schemeId',
+        element: <SchemeDetailsPage />,
+      },
+      {
+        path: 'hospitals',
+        element: <HospitalFinderRoute />,
+      },
+      {
+        path: 'hospitals/preferred',
+        element: <PreferredHospitalsRoute />,
+      },
+      {
+        path: 'hospitals/:hospitalId',
+        element: <HospitalDetailsRoute />,
+      },
+      {
+        path: 'contact',
+        element: <ContactRoute />,
+      },
+      {
+        path: 'faqs',
+        element: <FaqsPage />,
+      },
+      {
+        path: 'legal',
+        element: <Navigate to={ROUTES.legal.disclaimer} replace />,
+      },
+      {
+        path: 'legal/privacy-policy',
+        element: <PrivacyPolicyRoute />,
+      },
+      {
+        path: 'legal/terms-and-conditions',
+        element: <TermsAndConditionsRoute />,
+      },
+      {
+        path: 'legal/disclaimer',
+        element: <DisclaimerRoute />,
+      },
+      {
+        path: 'legal/refund-cancellation-policy',
+        element: <RefundCancellationPolicyRoute />,
+      },
+      {
+        path: 'legal/data-protection',
+        element: <DataProtectionRoute />,
+      },
+      {
+        path: 'legal/security',
+        element: <SecurityInformationRoute />,
+      },
+      {
+        path: '__design-system',
+        element: <DesignSystemShowcaseRoute />,
+      },
+      ...(import.meta.env.DEV
+        ? [
+            {
+              path: '__test-hospitals',
+              element: <DevHospitalFinderHarnessRoute />,
+            },
+            {
+              path: '__test-hospitals/preferred',
+              element: <DevPreferredHospitalsHarnessRoute />,
+            },
+            {
+              path: '__test-hospital-details/:hospitalId',
+              element: <DevHospitalDetailsHarnessRoute />,
+            },
+          ]
+        : []),
+      {
+        path: '*',
+        element: (
+          <RoutePlaceholderView
+            portalLabel="Route Not Found"
+            layoutScope="PublicLayout"
+            plannedPhase="Phase 2+"
+            isNotFound
+          />
+        ),
+      },
+    ],
+  },
+  {
+    path: '/auth',
+    element: <AuthLayout />,
+    children: [
+      {
+        index: true,
+        element: <Navigate to={ROUTES.auth.login} replace />,
+      },
+      {
+        path: 'login',
+        element: <CitizenLoginRoute />,
+      },
+      {
+        path: 'verify-otp',
+        element: <OtpVerificationRoute />,
+      },
+      {
+        path: 'register',
+        element: <CitizenRegistrationRoute />,
+      },
+      {
+        path: 'welcome',
+        element: <RegistrationWelcomeRoute />,
+      },
+      {
+        path: 'session-expired',
+        element: <SessionExpiredRoute />,
+      },
+      {
+        path: '*',
+        element: (
+          <RoutePlaceholderView
+            portalLabel="Citizen Authentication Route"
+            layoutScope="AuthLayout"
+            plannedPhase="Phase 3 — Citizen Authentication"
+            isNotFound
+          />
+        ),
+      },
+    ],
+  },
+  {
+    path: '/dashboard',
+    element: <CitizenLayout />,
+    children: [
+      {
+        index: true,
+        element: <CitizenDashboardRoute />,
+      },
+      {
+        path: 'profile',
+        element: <MyProfileRoute />,
+      },
+      {
+        path: 'profile/edit',
+        element: <EditProfileRoute />,
+      },
+      {
+        path: 'family',
+        element: <FamilyMembersRoute />,
+      },
+      {
+        path: 'family/add',
+        element: <AddFamilyMemberRoute />,
+      },
+      {
+        path: 'family/new',
+        element: <AddFamilyMemberRoute />,
+      },
+      {
+        path: 'family/:memberId',
+        element: <FamilyMemberDetailsRoute />,
+      },
+      {
+        path: 'family/:memberId/edit',
+        element: <EditFamilyMemberRoute />,
+      },
+      {
+        path: 'documents',
+        element: <MyDocumentsRoute />,
+      },
+      {
+        path: 'documents/upload',
+        element: <UploadDocumentRoute />,
+      },
+      {
+        path: 'documents/:documentId',
+        element: <DocumentDetailsRoute />,
+      },
+      {
+        path: 'documents/:documentId/edit',
+        element: <EditDocumentRoute />,
+      },
+      {
+        path: 'verification',
+        element: <MemberVerificationRoute />,
+      },
+      {
+        path: 'verification/payment',
+        element: <VerificationPaymentRoute />,
+      },
+      {
+        path: 'verification/receipt',
+        element: <VerificationReceiptRoute />,
+      },
+      {
+        path: 'verification/payment/receipt',
+        element: <VerificationReceiptRoute />,
+      },
+      {
+        path: 'settings',
+        element: <AccountSettingsRoute />,
+      },
+      {
+        path: '*',
+        element: (
+          <RoutePlaceholderView
+            portalLabel="Citizen Portal Route"
+            layoutScope="CitizenLayout"
+            plannedPhase="Phase 3.4+ & Phase 4"
+            isNotFound
+          />
+        ),
+      },
+    ],
+  },
+  {
+    path: '/citizen',
+    element: <CitizenLayout />,
+    children: [
+      {
+        index: true,
+        element: <Navigate to={ROUTES.citizen.dashboard} replace />,
+      },
+      {
+        path: 'profile',
+        element: <MyProfileRoute />,
+      },
+      {
+        path: 'profile/edit',
+        element: <EditProfileRoute />,
+      },
+      {
+        path: 'family',
+        element: <FamilyMembersRoute />,
+      },
+      {
+        path: 'family/add',
+        element: <AddFamilyMemberRoute />,
+      },
+      {
+        path: 'family/new',
+        element: <AddFamilyMemberRoute />,
+      },
+      {
+        path: 'family/:memberId',
+        element: <FamilyMemberDetailsRoute />,
+      },
+      {
+        path: 'family/:memberId/edit',
+        element: <EditFamilyMemberRoute />,
+      },
+      {
+        path: 'documents',
+        element: <MyDocumentsRoute />,
+      },
+      {
+        path: 'documents/upload',
+        element: <UploadDocumentRoute />,
+      },
+      {
+        path: 'documents/:documentId',
+        element: <DocumentDetailsRoute />,
+      },
+      {
+        path: 'documents/:documentId/edit',
+        element: <EditDocumentRoute />,
+      },
+      {
+        path: 'verification',
+        element: <MemberVerificationRoute />,
+      },
+      {
+        path: 'verification/payment',
+        element: <VerificationPaymentRoute />,
+      },
+      {
+        path: 'verification/receipt',
+        element: <VerificationReceiptRoute />,
+      },
+      {
+        path: 'verification/payment/receipt',
+        element: <VerificationReceiptRoute />,
+      },
+      {
+        path: 'settings',
+        element: <AccountSettingsRoute />,
+      },
+      {
+        path: '*',
+        element: (
+          <RoutePlaceholderView
+            portalLabel="Citizen Dashboard & Applications Group"
+            layoutScope="CitizenLayout"
+            plannedPhase="Phase 3.4+ & Phase 4"
+          />
+        ),
+      },
+    ],
+  },
+  {
+    path: '/admin/login',
+    element: <AdminLoginRoute />,
+  },
+  {
+    path: '/admin',
+    element: <AdminLayout />,
+    children: [
+      {
+        index: true,
+        element: <Navigate to="/admin/dashboard" replace />,
+      },
+      {
+        path: 'dashboard',
+        element: <AdminDashboardRoute />,
+      },
+      {
+        path: 'applications',
+        element: <AdminApplicationsRoute />,
+      },
+      {
+        path: 'applications/:applicationId',
+        element: <AdminApplicationDetailsRoute />,
+      },
+      {
+        path: 'profile',
+        element: <AdminProfileRoute />,
+      },
+      {
+        path: '*',
+        element: (
+          <RoutePlaceholderView
+            portalLabel="Admin Portal Route Not Found"
+            layoutScope="AdminLayout"
+            plannedPhase="Phase 5.2–5.7 — Admin Portal"
+            isNotFound
+          />
+        ),
+      },
+    ],
+  },
+  {
+    path: '/super-admin/login',
+    element: <SuperAdminLoginRoute />,
+  },
+  {
+    path: '/super-admin',
+    element: <SuperAdminLayout />,
+    children: [
+      {
+        index: true,
+        element: <Navigate to="/super-admin/dashboard" replace />,
+      },
+      {
+        path: 'dashboard',
+        element: <SuperAdminDashboardRoute />,
+      },
+      {
+        path: 'admins',
+        element: <SuperAdminDirectoryRoute />,
+      },
+      {
+        path: 'admins/:adminId',
+        element: <SuperAdminAdminDetailsRoute />,
+      },
+      {
+        path: 'assignments',
+        element: <SuperAdminAssignmentsRoute />,
+      },
+      {
+        path: 'applications',
+        element: (
+          <AdminReservedPageView
+            titleEn="Platform Application Oversight"
+            titleHi="प्लेटफ़ॉर्म आवेदन निगरानी"
+            descriptionEn="Monitor platform-wide applications, processing delays, and administrative activity."
+            descriptionHi="प्लेटफ़ॉर्म-व्यापी आवेदन, प्रसंस्करण विलंब और प्रशासनिक गतिविधि की निगरानी करें।"
+            plannedPhase="Phase 5.6"
+            portalScopeEn="Super Admin Portal · Platform Governance"
+            portalScopeHi="सुपर एडमिन पोर्टल · प्लेटफ़ॉर्म गवर्नेंस"
+          />
+        ),
+      },
+      {
+        path: 'audit-logs',
+        element: <SuperAdminAuditLogsRoute />,
+      },
+      {
+        path: 'settings',
+        element: <SuperAdminSettingsRoute />,
+      },
+      {
+        path: 'profile',
+        element: <SuperAdminProfileRoute />,
+      },
+      {
+        path: '*',
+        element: (
+          <RoutePlaceholderView
+            portalLabel="Super Admin Route Not Found"
+            layoutScope="SuperAdminLayout"
+            plannedPhase="Phase 5.5–5.7 — Super Admin Portal"
+            isNotFound
+          />
+        ),
+      },
+    ],
+  },
+]);

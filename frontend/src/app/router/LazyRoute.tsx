@@ -1,0 +1,657 @@
+import { Suspense, lazy, type ReactNode } from 'react';
+import { LoadingState } from '@/components';
+
+const LazyContactPage = lazy(() =>
+  import('@/features/public/pages/ContactPage').then((module) => ({
+    default: module.ContactPage,
+  })),
+);
+
+const LazyCitizenLoginPage = lazy(() =>
+  import('@/features/authentication/pages/CitizenLoginPage').then((module) => ({
+    default: module.CitizenLoginPage,
+  })),
+);
+
+const LazyOtpVerificationPage = lazy(() =>
+  import('@/features/authentication/pages/OtpVerificationPage').then((module) => ({
+    default: module.OtpVerificationPage,
+  })),
+);
+
+const LazyCitizenRegistrationPage = lazy(() =>
+  import('@/features/authentication/pages/CitizenRegistrationPage').then((module) => ({
+    default: module.CitizenRegistrationPage,
+  })),
+);
+
+const LazyRegistrationWelcomePage = lazy(() =>
+  import('@/features/authentication/pages/RegistrationWelcomePage').then((module) => ({
+    default: module.RegistrationWelcomePage,
+  })),
+);
+
+const LazyCitizenDashboardPage = lazy(() =>
+  import('@/features/citizen/pages/CitizenDashboardPage').then((module) => ({
+    default: module.CitizenDashboardPage,
+  })),
+);
+
+const LazyMyProfilePage = lazy(() =>
+  import('@/features/citizen/pages/MyProfilePage').then((module) => ({
+    default: module.MyProfilePage,
+  })),
+);
+
+const LazyEditProfilePage = lazy(() =>
+  import('@/features/citizen/pages/EditProfilePage').then((module) => ({
+    default: module.EditProfilePage,
+  })),
+);
+
+const LazyFamilyMembersPage = lazy(() =>
+  import('@/features/citizen/pages/FamilyMembersPage').then((module) => ({
+    default: module.FamilyMembersPage,
+  })),
+);
+
+const LazyFamilyMemberFormPage = lazy(() =>
+  import('@/features/citizen/pages/FamilyMemberFormPage').then((module) => ({
+    default: module.FamilyMemberFormPage,
+  })),
+);
+
+const LazyFamilyMemberDetailsPage = lazy(() =>
+  import('@/features/citizen/pages/FamilyMemberDetailsPage').then((module) => ({
+    default: module.FamilyMemberDetailsPage,
+  })),
+);
+
+const LazyMyDocumentsPage = lazy(() =>
+  import('@/features/citizen/pages/MyDocumentsPage').then((module) => ({
+    default: module.MyDocumentsPage,
+  })),
+);
+
+const LazyDocumentFormPage = lazy(() =>
+  import('@/features/citizen/pages/DocumentFormPage').then((module) => ({
+    default: module.DocumentFormPage,
+  })),
+);
+
+const LazyDocumentDetailsPage = lazy(() =>
+  import('@/features/citizen/pages/DocumentDetailsPage').then((module) => ({
+    default: module.DocumentDetailsPage,
+  })),
+);
+
+const LazyMemberVerificationPage = lazy(() =>
+  import('@/features/citizen/pages/MemberVerificationPage').then((module) => ({
+    default: module.MemberVerificationPage,
+  })),
+);
+
+const LazyVerificationPaymentPage = lazy(() =>
+  import('@/features/citizen/pages/VerificationPaymentPage').then((module) => ({
+    default: module.VerificationPaymentPage,
+  })),
+);
+
+const LazyVerificationReceiptPage = lazy(() =>
+  import('@/features/citizen/pages/VerificationReceiptPage').then((module) => ({
+    default: module.VerificationReceiptPage,
+  })),
+);
+
+const LazyAccountSettingsPage = lazy(() =>
+  import('@/features/citizen/pages/AccountSettingsPage').then((module) => ({
+    default: module.AccountSettingsPage,
+  })),
+);
+
+const LazySessionExpiredPage = lazy(() =>
+  import('@/features/authentication/pages/SessionExpiredPage').then((module) => ({
+    default: module.SessionExpiredPage,
+  })),
+);
+
+const LazyHospitalFinderPage = lazy(() =>
+  import('@/features/hospitals/pages/HospitalFinderPage').then((module) => ({
+    default: module.HospitalFinderPage,
+  })),
+);
+
+const LazyHospitalDetailsPage = lazy(() =>
+  import('@/features/hospitals/pages/HospitalDetailsPage').then((module) => ({
+    default: module.HospitalDetailsPage,
+  })),
+);
+
+const LazyPreferredHospitalsPage = lazy(() =>
+  import('@/features/hospitals/pages/PreferredHospitalsPage').then((module) => ({
+    default: module.PreferredHospitalsPage,
+  })),
+);
+
+const LazyAdminLoginPage = lazy(() =>
+  import('@/features/admin/pages/AdminLoginPage').then((module) => ({
+    default: module.AdminLoginPage,
+  })),
+);
+
+const LazyAdminDashboardPage = lazy(() =>
+  import('@/features/admin/pages/AdminDashboardPage').then((module) => ({
+    default: module.AdminDashboardPage,
+  })),
+);
+
+const LazyAdminApplicationsPage = lazy(() =>
+  import('@/features/admin/pages/AdminApplicationsPage').then((module) => ({
+    default: module.AdminApplicationsPage,
+  })),
+);
+
+const LazyAdminApplicationDetailsPage = lazy(() =>
+  import('@/features/admin/pages/AdminApplicationDetailsPage').then((module) => ({
+    default: module.AdminApplicationDetailsPage,
+  })),
+);
+
+const LazyAdminProfilePage = lazy(() =>
+  import('@/features/admin/pages/AdminProfilePage').then((module) => ({
+    default: module.AdminProfilePage,
+  })),
+);
+
+const LazySuperAdminLoginPage = lazy(() =>
+  import('@/features/super-admin/pages/SuperAdminLoginPage').then((module) => ({
+    default: module.SuperAdminLoginPage,
+  })),
+);
+
+const LazySuperAdminDashboardPage = lazy(() =>
+  import('@/features/super-admin/pages/SuperAdminDashboardPage').then((module) => ({
+    default: module.SuperAdminDashboardPage,
+  })),
+);
+
+const LazySuperAdminDirectoryPage = lazy(() =>
+  import('@/features/super-admin/pages/SuperAdminDirectoryPage').then((module) => ({
+    default: module.SuperAdminDirectoryPage,
+  })),
+);
+
+const LazySuperAdminAdminDetailsPage = lazy(() =>
+  import('@/features/super-admin/pages/SuperAdminAdminDetailsPage').then((module) => ({
+    default: module.SuperAdminAdminDetailsPage,
+  })),
+);
+
+const LazySuperAdminAssignmentsPage = lazy(() =>
+  import('@/features/super-admin/pages/SuperAdminAssignmentsPage').then((module) => ({
+    default: module.SuperAdminAssignmentsPage,
+  })),
+);
+
+const LazySuperAdminAuditLogsPage = lazy(() =>
+  import('@/features/super-admin/pages/SuperAdminAuditLogsPage').then((module) => ({
+    default: module.SuperAdminAuditLogsPage,
+  })),
+);
+
+const LazySuperAdminSettingsPage = lazy(() =>
+  import('@/features/super-admin/pages/SuperAdminSettingsPage').then((module) => ({
+    default: module.SuperAdminSettingsPage,
+  })),
+);
+
+const LazySuperAdminProfilePage = lazy(() =>
+  import('@/features/super-admin/pages/SuperAdminProfilePage').then((module) => ({
+    default: module.SuperAdminProfilePage,
+  })),
+);
+
+const LazyPrivacyPolicyPage = lazy(() =>
+  import('@/features/legal/pages/LegalPages').then((module) => ({
+    default: module.PrivacyPolicyPage,
+  })),
+);
+
+const LazyTermsAndConditionsPage = lazy(() =>
+  import('@/features/legal/pages/LegalPages').then((module) => ({
+    default: module.TermsAndConditionsPage,
+  })),
+);
+
+const LazyDisclaimerPage = lazy(() =>
+  import('@/features/legal/pages/LegalPages').then((module) => ({
+    default: module.DisclaimerPage,
+  })),
+);
+
+const LazyRefundCancellationPolicyPage = lazy(() =>
+  import('@/features/legal/pages/LegalPages').then((module) => ({
+    default: module.RefundCancellationPolicyPage,
+  })),
+);
+
+const LazyDataProtectionPage = lazy(() =>
+  import('@/features/legal/pages/LegalPages').then((module) => ({
+    default: module.DataProtectionPage,
+  })),
+);
+
+const LazySecurityInformationPage = lazy(() =>
+  import('@/features/legal/pages/LegalPages').then((module) => ({
+    default: module.SecurityInformationPage,
+  })),
+);
+
+function RouteBoundary({ title, children }: { readonly title: string; readonly children: ReactNode }) {
+  return (
+    <Suspense fallback={<LoadingState variant="skeleton" title={title} />}>
+      {children}
+    </Suspense>
+  );
+}
+
+export function ContactRoute() {
+  return (
+    <RouteBoundary title="Loading Contact Us form…">
+      <LazyContactPage />
+    </RouteBoundary>
+  );
+}
+
+export function CitizenLoginRoute() {
+  return (
+    <RouteBoundary title="Loading Citizen Login…">
+      <LazyCitizenLoginPage />
+    </RouteBoundary>
+  );
+}
+
+export function OtpVerificationRoute() {
+  return (
+    <RouteBoundary title="Loading OTP Verification…">
+      <LazyOtpVerificationPage />
+    </RouteBoundary>
+  );
+}
+
+export function CitizenRegistrationRoute() {
+  return (
+    <RouteBoundary title="Loading Citizen Registration…">
+      <LazyCitizenRegistrationPage />
+    </RouteBoundary>
+  );
+}
+
+export function RegistrationWelcomeRoute() {
+  return (
+    <RouteBoundary title="Loading Registration Welcome…">
+      <LazyRegistrationWelcomePage />
+    </RouteBoundary>
+  );
+}
+
+export function CitizenDashboardRoute() {
+  return (
+    <RouteBoundary title="Loading Citizen Dashboard…">
+      <LazyCitizenDashboardPage />
+    </RouteBoundary>
+  );
+}
+
+export function MyProfileRoute() {
+  return (
+    <RouteBoundary title="Loading My Profile…">
+      <LazyMyProfilePage />
+    </RouteBoundary>
+  );
+}
+
+export function EditProfileRoute() {
+  return (
+    <RouteBoundary title="Loading Edit Profile…">
+      <LazyEditProfilePage />
+    </RouteBoundary>
+  );
+}
+
+export function FamilyMembersRoute() {
+  return (
+    <RouteBoundary title="Loading Family Members…">
+      <LazyFamilyMembersPage />
+    </RouteBoundary>
+  );
+}
+
+export function AddFamilyMemberRoute() {
+  return (
+    <RouteBoundary title="Loading Add Family Member…">
+      <LazyFamilyMemberFormPage mode="add" />
+    </RouteBoundary>
+  );
+}
+
+export function EditFamilyMemberRoute() {
+  return (
+    <RouteBoundary title="Loading Edit Family Member…">
+      <LazyFamilyMemberFormPage mode="edit" />
+    </RouteBoundary>
+  );
+}
+
+export function FamilyMemberDetailsRoute() {
+  return (
+    <RouteBoundary title="Loading Family Member Details…">
+      <LazyFamilyMemberDetailsPage />
+    </RouteBoundary>
+  );
+}
+
+export function MyDocumentsRoute() {
+  return (
+    <RouteBoundary title="Loading My Documents…">
+      <LazyMyDocumentsPage />
+    </RouteBoundary>
+  );
+}
+
+export function UploadDocumentRoute() {
+  return (
+    <RouteBoundary title="Loading Upload Document…">
+      <LazyDocumentFormPage mode="upload" />
+    </RouteBoundary>
+  );
+}
+
+export function EditDocumentRoute() {
+  return (
+    <RouteBoundary title="Loading Edit Document…">
+      <LazyDocumentFormPage mode="edit" />
+    </RouteBoundary>
+  );
+}
+
+export function DocumentDetailsRoute() {
+  return (
+    <RouteBoundary title="Loading Document Details…">
+      <LazyDocumentDetailsPage />
+    </RouteBoundary>
+  );
+}
+
+export function MemberVerificationRoute() {
+  return (
+    <RouteBoundary title="Loading Member Verification…">
+      <LazyMemberVerificationPage />
+    </RouteBoundary>
+  );
+}
+
+export function VerificationPaymentRoute() {
+  return (
+    <RouteBoundary title="Loading Verification Payment…">
+      <LazyVerificationPaymentPage />
+    </RouteBoundary>
+  );
+}
+
+export function VerificationReceiptRoute() {
+  return (
+    <RouteBoundary title="Loading Demo Receipt…">
+      <LazyVerificationReceiptPage />
+    </RouteBoundary>
+  );
+}
+
+export function AccountSettingsRoute() {
+  return (
+    <RouteBoundary title="Loading Account Settings…">
+      <LazyAccountSettingsPage />
+    </RouteBoundary>
+  );
+}
+
+export function SessionExpiredRoute() {
+  return (
+    <RouteBoundary title="Loading Session Notice…">
+      <LazySessionExpiredPage />
+    </RouteBoundary>
+  );
+}
+
+export function HospitalFinderRoute() {
+  return (
+    <RouteBoundary title="Loading Hospital Finder…">
+      <LazyHospitalFinderPage />
+    </RouteBoundary>
+  );
+}
+
+export function HospitalDetailsRoute() {
+  return (
+    <RouteBoundary title="Loading Hospital Details…">
+      <LazyHospitalDetailsPage />
+    </RouteBoundary>
+  );
+}
+
+export function PreferredHospitalsRoute() {
+  return (
+    <RouteBoundary title="Loading My Preferred Hospitals…">
+      <LazyPreferredHospitalsPage />
+    </RouteBoundary>
+  );
+}
+
+export function AdminLoginRoute() {
+  return (
+    <RouteBoundary title="Loading Admin Login…">
+      <LazyAdminLoginPage />
+    </RouteBoundary>
+  );
+}
+
+export function AdminDashboardRoute() {
+  return (
+    <RouteBoundary title="Loading Admin Dashboard…">
+      <LazyAdminDashboardPage />
+    </RouteBoundary>
+  );
+}
+
+export function AdminApplicationsRoute() {
+  return (
+    <RouteBoundary title="Loading Assigned Applications…">
+      <LazyAdminApplicationsPage />
+    </RouteBoundary>
+  );
+}
+
+export function AdminApplicationDetailsRoute() {
+  return (
+    <RouteBoundary title="Loading Application Details…">
+      <LazyAdminApplicationDetailsPage />
+    </RouteBoundary>
+  );
+}
+
+export function AdminProfileRoute() {
+  return (
+    <RouteBoundary title="Loading Admin Profile…">
+      <LazyAdminProfilePage />
+    </RouteBoundary>
+  );
+}
+
+export function SuperAdminLoginRoute() {
+  return (
+    <RouteBoundary title="Loading Super Admin Login…">
+      <LazySuperAdminLoginPage />
+    </RouteBoundary>
+  );
+}
+
+export function SuperAdminDashboardRoute() {
+  return (
+    <RouteBoundary title="Loading Super Admin Dashboard…">
+      <LazySuperAdminDashboardPage />
+    </RouteBoundary>
+  );
+}
+
+export function SuperAdminDirectoryRoute() {
+  return (
+    <RouteBoundary title="Loading Admin Management…">
+      <LazySuperAdminDirectoryPage />
+    </RouteBoundary>
+  );
+}
+
+export function SuperAdminAdminDetailsRoute() {
+  return (
+    <RouteBoundary title="Loading Admin Details…">
+      <LazySuperAdminAdminDetailsPage />
+    </RouteBoundary>
+  );
+}
+
+export function SuperAdminAssignmentsRoute() {
+  return (
+    <RouteBoundary title="Loading Assignment Management…">
+      <LazySuperAdminAssignmentsPage />
+    </RouteBoundary>
+  );
+}
+
+export function SuperAdminAuditLogsRoute() {
+  return (
+    <RouteBoundary title="Loading Audit Logs…">
+      <LazySuperAdminAuditLogsPage />
+    </RouteBoundary>
+  );
+}
+
+export function SuperAdminSettingsRoute() {
+  return (
+    <RouteBoundary title="Loading Platform Settings…">
+      <LazySuperAdminSettingsPage />
+    </RouteBoundary>
+  );
+}
+
+export function SuperAdminProfileRoute() {
+  return (
+    <RouteBoundary title="Loading Super Admin Profile…">
+      <LazySuperAdminProfilePage />
+    </RouteBoundary>
+  );
+}
+
+const LazyDevHospitalDetailsHarness = import.meta.env.DEV
+  ? lazy(() =>
+      import('@/features/hospitals/testing/DevHospitalDetailsHarness').then((module) => ({
+        default: module.DevHospitalDetailsHarness,
+      })),
+    )
+  : null;
+
+const LazyDevHospitalFinderHarness = import.meta.env.DEV
+  ? lazy(() =>
+      import('@/features/hospitals/testing/DevHospitalDetailsHarness').then((module) => ({
+        default: module.DevHospitalFinderHarness,
+      })),
+    )
+  : null;
+
+const LazyDevPreferredHospitalsHarness = import.meta.env.DEV
+  ? lazy(() =>
+      import('@/features/hospitals/testing/DevHospitalDetailsHarness').then((module) => ({
+        default: module.DevPreferredHospitalsHarness,
+      })),
+    )
+  : null;
+
+export function DevHospitalDetailsHarnessRoute() {
+  if (!import.meta.env.DEV || !LazyDevHospitalDetailsHarness) {
+    return null;
+  }
+  return (
+    <RouteBoundary title="Loading Hospital Details Test Harness…">
+      <LazyDevHospitalDetailsHarness />
+    </RouteBoundary>
+  );
+}
+
+export function DevHospitalFinderHarnessRoute() {
+  if (!import.meta.env.DEV || !LazyDevHospitalFinderHarness) {
+    return null;
+  }
+  return (
+    <RouteBoundary title="Loading Hospital Finder Test Harness…">
+      <LazyDevHospitalFinderHarness />
+    </RouteBoundary>
+  );
+}
+
+export function DevPreferredHospitalsHarnessRoute() {
+  if (!import.meta.env.DEV || !LazyDevPreferredHospitalsHarness) {
+    return null;
+  }
+  return (
+    <RouteBoundary title="Loading Preferred Hospitals Test Harness…">
+      <LazyDevPreferredHospitalsHarness />
+    </RouteBoundary>
+  );
+}
+
+export function PrivacyPolicyRoute() {
+  return (
+    <RouteBoundary title="Loading Privacy Policy…">
+      <LazyPrivacyPolicyPage />
+    </RouteBoundary>
+  );
+}
+
+export function TermsAndConditionsRoute() {
+  return (
+    <RouteBoundary title="Loading Terms and Conditions…">
+      <LazyTermsAndConditionsPage />
+    </RouteBoundary>
+  );
+}
+
+export function DisclaimerRoute() {
+  return (
+    <RouteBoundary title="Loading Platform Disclaimer…">
+      <LazyDisclaimerPage />
+    </RouteBoundary>
+  );
+}
+
+export function RefundCancellationPolicyRoute() {
+  return (
+    <RouteBoundary title="Loading Refund and Cancellation Policy…">
+      <LazyRefundCancellationPolicyPage />
+    </RouteBoundary>
+  );
+}
+
+export function DataProtectionRoute() {
+  return (
+    <RouteBoundary title="Loading Data Protection Information…">
+      <LazyDataProtectionPage />
+    </RouteBoundary>
+  );
+}
+
+export function SecurityInformationRoute() {
+  return (
+    <RouteBoundary title="Loading Security Information…">
+      <LazySecurityInformationPage />
+    </RouteBoundary>
+  );
+}

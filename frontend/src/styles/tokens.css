@@ -1,0 +1,143 @@
+@theme {
+  /* Typography */
+  --font-sans: 'Inter', 'Noto Sans Devanagari', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.125rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.375rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.55rem;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.65rem;
+  --text-xl: 1.25rem;
+  --text-xl--line-height: 1.75rem;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 2rem;
+  --text-3xl: 1.875rem;
+  --text-3xl--line-height: 2.375rem;
+  --text-4xl: 2.25rem;
+  --text-4xl--line-height: 2.75rem;
+
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  --tracking-tight: -0.015em;
+  --tracking-normal: 0em;
+  --tracking-wide: 0.025em;
+
+  /* Brand Primary: Traditional Portal Navy Blue */
+  --color-brand-50: #eef3fa;
+  --color-brand-100: #d9e4f4;
+  --color-brand-200: #b3c8e8;
+  --color-brand-300: #82a5d9;
+  --color-brand-400: #4f7ec5;
+  --color-brand-500: #2b5ba8;
+  --color-brand-600: #1d468a;
+  --color-brand-700: #14356b;
+  --color-brand-800: #0f2852;
+  --color-brand-900: #0a1c3b;
+  --color-brand-950: #061126;
+
+  /* Secondary Accent: Portal Steel-Blue */
+  --color-secondary-50: #f1f5fa;
+  --color-secondary-100: #dde6f2;
+  --color-secondary-200: #bccde4;
+  --color-secondary-300: #8fa9cc;
+  --color-secondary-500: #3a6091;
+  --color-secondary-600: #2a4c78;
+  --color-secondary-700: #1e3b61;
+  --color-secondary-800: #172e4d;
+  --color-secondary-900: #11223a;
+
+  /* Restrained Portal Accents (Saffron & Green — Independent CareNest Palette) */
+  --color-accent-saffron: #d97706;
+  --color-accent-saffron-dark: #9a4b04;
+  --color-accent-saffron-bg: #fff8eb;
+  --color-accent-saffron-border: #f3c78b;
+
+  --color-accent-green: #15803d;
+  --color-accent-green-dark: #14532d;
+  --color-accent-green-bg: #f0fdf4;
+  --color-accent-green-border: #a7e3b9;
+
+  /* Neutral Surfaces, Text & Borders (Structured Portal Neutral) */
+  --color-surface-canvas: #f4f6f9;
+  --color-surface-card: #ffffff;
+  --color-surface-subtle: #eaeff5;
+  --color-surface-elevated: #ffffff;
+  --color-surface-muted: #dce3ec;
+  --color-surface-overlay: rgb(10 28 59 / 0.58);
+
+  --color-ink-primary: #0f172a;
+  --color-ink-secondary: #334155;
+  --color-ink-muted: #475569;
+  --color-ink-placeholder: #64748b;
+  --color-ink-inverse: #ffffff;
+
+  --color-border-subtle: #d4dce6;
+  --color-border-strong: #b3c0d1;
+  --color-border-control: #64748b;
+
+  /* Semantic Status Colors (WCAG 2.2 AA Contrast Safe) */
+  --color-status-success-bg: #ecfdf5;
+  --color-status-success-border: #a7f3d0;
+  --color-status-success-text: #065f46;
+  --color-status-success-accent: #15803d;
+
+  --color-status-warning-bg: #fffbeb;
+  --color-status-warning-border: #fde68a;
+  --color-status-warning-text: #92400e;
+  --color-status-warning-accent: #b45309;
+
+  --color-status-danger-bg: #fef2f2;
+  --color-status-danger-border: #fecaca;
+  --color-status-danger-text: #991b1b;
+  --color-status-danger-accent: #b91c1c;
+
+  --color-status-info-bg: #eef3fa;
+  --color-status-info-border: #b3c8e8;
+  --color-status-info-text: #14356b;
+  --color-status-info-accent: #1d468a;
+
+  /* Accessibility Focus Rings */
+  --color-focus-ring: #14356b;
+  --color-focus-ring-danger: #b91c1c;
+
+  /* Spacing Scale (4px Base Grid + Section Rhythm) */
+  --spacing: 0.25rem;
+  --spacing-section-sm: 2rem;
+  --spacing-section-md: 3rem;
+  --spacing-section-lg: 4rem;
+
+  /* Border Radii (Crisp Portal Geometry) */
+  --radius-xs: 0.25rem;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.625rem;
+  --radius-full: 9999px;
+
+  /* Restrained Portal Elevation */
+  --shadow-xs: 0 1px 1px 0 rgb(10 28 59 / 0.04);
+  --shadow-card: 0 1px 2px 0 rgb(10 28 59 / 0.06), 0 1px 3px 0 rgb(10 28 59 / 0.04);
+  --shadow-dropdown: 0 4px 12px -2px rgb(10 28 59 / 0.12), 0 2px 4px -2px rgb(10 28 59 / 0.06);
+  --shadow-modal: 0 16px 32px -8px rgb(10 28 59 / 0.18), 0 4px 10px -4px rgb(10 28 59 / 0.08);
+  --shadow-toast: 0 8px 20px -4px rgb(10 28 59 / 0.14), 0 2px 6px -2px rgb(10 28 59 / 0.06);
+
+  /* Content Container Widths */
+  --container-content-narrow: 48rem;
+  --container-content-default: 72rem;
+  --container-content-wide: 80rem;
+  --container-content-max: 90rem;
+
+  /* Mobile-First Responsive Breakpoints */
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+  --breakpoint-2xl: 96rem;
+}

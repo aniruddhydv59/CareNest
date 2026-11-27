@@ -1,0 +1,354 @@
+import { useEffect, useState } from 'react';
+import { Link, NavLink, Outlet, useLocation } from 'react-router';
+import { Globe, Menu, ShieldCheck, X } from 'lucide-react';
+import { ROUTES } from '@/app/config/routes';
+import { useLanguage } from '@/context';
+import { PUBLIC_SITE_COPY } from '@/data';
+import { useEscapeKey } from '@/hooks';
+import { cn } from '@/utils';
+
+interface PublicNavItem {
+  readonly label: string;
+  readonly to: string;
+  readonly end?: boolean;
+}
+
+/**
+ * Isolated public layout shell for CareNest Public Website (Module A) and Legal pages (Module H).
+ * Provides global EN/HI language switching, responsive navigation (mobile drawer < lg, horizontal nav lg+),
+ * and compliance footer.
+ */
+export function PublicLayout() {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { pathname } = useLocation();
+  const { language, setLanguage } = useLanguage();
+  const copy = PUBLIC_SITE_COPY[language];
+  const layoutCopy = copy.layout;
+  const disclosures = copy.disclosures;
+
+  useEscapeKey(mobileMenuOpen, () => setMobileMenuOpen(false));
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [pathname]);
+
+  const primaryNavItems: readonly PublicNavItem[] = [
+    { label: layoutCopy.nav.home, to: ROUTES.public.home, end: true },
+    { label: layoutCopy.nav.plans, to: ROUTES.public.insurancePlans },
+    { label: layoutCopy.nav.schemes, to: ROUTES.public.healthSchemes },
+    { label: layoutCopy.nav.howItWorks, to: ROUTES.public.howItWorks },
+    { label: layoutCopy.nav.about, to: ROUTES.public.about },
+    { label: layoutCopy.nav.faqs, to: ROUTES.public.faqs },
+    { label: layoutCopy.nav.contact, to: ROUTES.public.contact },
+  ];
+
+  const footerPublicLinks: readonly PublicNavItem[] = [
+    { label: layoutCopy.nav.home, to: ROUTES.public.home },
+    { label: layoutCopy.footer.aboutUs, to: ROUTES.public.about },
+    { label: layoutCopy.nav.howItWorks, to: ROUTES.public.howItWorks },
+    { label: layoutCopy.footer.insurancePlans, to: ROUTES.public.insurancePlans },
+    { label: layoutCopy.comparePlansCta, to: ROUTES.public.comparePlans },
+    { label: layoutCopy.footer.healthSchemes, to: ROUTES.public.healthSchemes },
+    { label: layoutCopy.hospitalFinderLabel, to: ROUTES.public.hospitalFinder },
+    { label: layoutCopy.nav.faqs, to: ROUTES.public.faqs },
+    { label: layoutCopy.footer.contactUs, to: ROUTES.public.contact },
+  ];
+
+  const footerLegalLinks: readonly PublicNavItem[] = [
+    { label: layoutCopy.footer.privacyPolicy, to: ROUTES.legal.privacyPolicy },
+    { label: layoutCopy.footer.terms, to: ROUTES.legal.termsAndConditions },
+    { label: layoutCopy.footer.disclaimer, to: ROUTES.legal.disclaimer },
+    { label: layoutCopy.footer.refundPolicy, to: ROUTES.legal.refundCancellationPolicy },
+    { label: layoutCopy.footer.dataProtection, to: ROUTES.legal.dataProtection },
+    { label: layoutCopy.footer.securityInfo, to: ROUTES.legal.security },
+  ];
+
+  const footerPortalLinks: readonly PublicNavItem[] = [
+    { label: layoutCopy.footer.citizenLogin, to: ROUTES.auth.login },
+    { label: layoutCopy.footer.citizenRegister, to: ROUTES.auth.register },
+    { label: layoutCopy.footer.adminPortal, to: ROUTES.admin.login },
+    { label: layoutCopy.footer.superAdminPortal, to: ROUTES.superAdmin.login },
+  ];
+
+  const languageSwitcher = (
+    <div
+      role="group"
+      aria-label={layoutCopy.languageGroupLabel}
+      className="inline-flex shrink-0 items-center rounded-md border border-border-strong bg-surface-subtle p-0.5"
+    >
+      <Globe className="mx-1.5 h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
+      <button
+        type="button"
+        aria-pressed={language === 'en'}
+        onClick={() => setLanguage('en')}
+        className={cn(
+          'inline-flex min-h-10 items-center rounded-sm px-2 text-xs font-semibold transition-colors duration-150 sm:px-2.5',
+          language === 'en'
+            ? 'bg-brand-700 text-ink-inverse'
+            : 'text-ink-secondary hover:text-ink-primary',
+        )}
+      >
+        EN
+      </button>
+      <button
+        type="button"
+        aria-pressed={language === 'hi'}
+        onClick={() => setLanguage('hi')}
+        className={cn(
+          'inline-flex min-h-10 items-center rounded-sm px-2 text-xs font-semibold transition-colors duration-150 sm:px-2.5',
+          language === 'hi'
+            ? 'bg-brand-700 text-ink-inverse'
+            : 'text-ink-secondary hover:text-ink-primary',
+        )}
+      >
+        हिन्दी
+      </button>
+    </div>
+  );
+
+  return (
+    <div className="flex min-h-dvh flex-col bg-surface-canvas text-ink-primary">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-brand-700 focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-ink-inverse"
+      >
+        {layoutCopy.skipToMain}
+      </a>
+
+      <header className="sticky top-0 z-30 border-b border-border-strong bg-surface-card">
+        <div className="portal-accent-strip" aria-hidden="true" />
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
+          <Link
+            to={ROUTES.public.home}
+            onClick={() => setMobileMenuOpen(false)}
+            className="inline-flex min-h-11 items-center gap-2.5 rounded-md pr-1"
+          >
+            <span
+              aria-hidden="true"
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-brand-800 bg-brand-700 text-sm font-bold tracking-tight text-ink-inverse"
+            >
+              CN
+            </span>
+            <span className="flex flex-col leading-tight">
+              <span className="text-base font-bold tracking-tight text-brand-800 sm:text-lg">
+                CareNest
+              </span>
+              <span className="hidden text-xs font-medium text-ink-muted sm:inline">
+                {layoutCopy.brandSubtitle}
+              </span>
+            </span>
+          </Link>
+
+          <div className="hidden items-center gap-2.5 lg:flex">
+            {languageSwitcher}
+            <Link
+              to={ROUTES.public.comparePlans}
+              className="inline-flex min-h-11 items-center rounded-md border border-border-control bg-surface-card px-3.5 text-sm font-medium text-ink-primary transition-colors duration-150 hover:bg-surface-subtle whitespace-nowrap"
+            >
+              {layoutCopy.comparePlansCta}
+            </Link>
+            <Link
+              to={ROUTES.auth.login}
+              className="inline-flex min-h-11 items-center rounded-md bg-brand-700 px-4 text-sm font-semibold text-ink-inverse transition-colors duration-150 hover:bg-brand-800 whitespace-nowrap"
+            >
+              {layoutCopy.citizenPortalCta}
+            </Link>
+          </div>
+
+          <div className="flex items-center gap-2 lg:hidden">
+            {languageSwitcher}
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="public-mobile-nav"
+              aria-label={mobileMenuOpen ? layoutCopy.closeMenuAria : layoutCopy.openMenuAria}
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border border-border-control bg-surface-card text-ink-primary transition-colors duration-150 hover:bg-surface-subtle"
+            >
+              {mobileMenuOpen ? (
+                <X className="h-5 w-5" aria-hidden="true" />
+              ) : (
+                <Menu className="h-5 w-5" aria-hidden="true" />
+              )}
+            </button>
+          </div>
+        </div>
+
+        <nav
+          aria-label={layoutCopy.primaryNavAria}
+          className="hidden border-t border-brand-800 bg-brand-700 text-ink-inverse lg:block"
+        >
+          <div className="mx-auto flex max-w-7xl items-center gap-1 px-4 sm:px-6 lg:px-8">
+            {primaryNavItems.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                className={({ isActive }) =>
+                  cn(
+                    'inline-flex min-h-11 items-center border-b-2 px-3.5 text-sm font-medium transition-colors duration-150 whitespace-nowrap',
+                    isActive
+                      ? 'border-accent-saffron bg-brand-800 text-ink-inverse'
+                      : 'border-transparent text-brand-100 hover:bg-brand-600 hover:text-ink-inverse',
+                  )
+                }
+              >
+                {item.label}
+              </NavLink>
+            ))}
+          </div>
+        </nav>
+
+        {mobileMenuOpen && (
+          <nav
+            id="public-mobile-nav"
+            aria-label={layoutCopy.mobileNavAria}
+            className="border-t border-border-subtle bg-surface-card px-4 py-3 sm:px-6 lg:hidden"
+          >
+            <div className="flex flex-col gap-1">
+              {primaryNavItems.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.end}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={({ isActive }) =>
+                    cn(
+                      'inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium transition-colors duration-150',
+                      isActive
+                        ? 'bg-brand-50 text-brand-800'
+                        : 'text-ink-secondary hover:bg-surface-subtle hover:text-ink-primary',
+                    )
+                  }
+                >
+                  {item.label}
+                </NavLink>
+              ))}
+              <Link
+                to={ROUTES.public.comparePlans}
+                onClick={() => setMobileMenuOpen(false)}
+                className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-ink-secondary transition-colors duration-150 hover:bg-surface-subtle hover:text-ink-primary"
+              >
+                {layoutCopy.comparePlansCta}
+              </Link>
+              <Link
+                to={ROUTES.public.hospitalFinder}
+                onClick={() => setMobileMenuOpen(false)}
+                className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-ink-secondary transition-colors duration-150 hover:bg-surface-subtle hover:text-ink-primary"
+              >
+                {layoutCopy.hospitalFinderLabel}
+              </Link>
+            </div>
+
+            <div className="mt-3 border-t border-border-subtle pt-3">
+              <Link
+                to={ROUTES.auth.login}
+                onClick={() => setMobileMenuOpen(false)}
+                className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-brand-700 px-4 text-sm font-medium text-ink-inverse transition-colors duration-150 hover:bg-brand-800"
+              >
+                {layoutCopy.citizenPortalCta}
+              </Link>
+            </div>
+          </nav>
+        )}
+      </header>
+
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 outline-none sm:px-6 sm:py-8 lg:px-8"
+      >
+        <Outlet />
+      </main>
+
+      <footer className="border-t-4 border-brand-700 bg-brand-900 text-ink-inverse">
+        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="space-y-3">
+              <div className="flex items-center gap-2.5">
+                <span
+                  aria-hidden="true"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-brand-500 bg-brand-700 text-xs font-bold text-ink-inverse"
+                >
+                  CN
+                </span>
+                <span className="text-base font-bold tracking-tight text-ink-inverse">
+                  CareNest
+                </span>
+              </div>
+              <p className="text-xs leading-relaxed text-brand-100">
+                {disclosures.independentPlatform} {layoutCopy.footer.descriptionTail}
+              </p>
+              <div className="inline-flex items-start gap-2 rounded-md border border-brand-700 bg-brand-800 px-3 py-2 text-xs text-brand-100">
+                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-accent-saffron" aria-hidden="true" />
+                <span>{layoutCopy.footer.simulationBadge}</span>
+              </div>
+            </div>
+
+            <div>
+              <h2 className="border-b border-brand-700 pb-2 text-xs font-semibold tracking-wide text-ink-inverse uppercase">
+                {layoutCopy.footer.publicHeading}
+              </h2>
+              <ul className="mt-3 space-y-0.5">
+                {footerPublicLinks.map((item) => (
+                  <li key={item.to}>
+                    <Link
+                      to={item.to}
+                      className="inline-flex min-h-11 items-center text-sm text-brand-100 transition-colors duration-150 hover:text-ink-inverse hover:underline"
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div>
+              <h2 className="border-b border-brand-700 pb-2 text-xs font-semibold tracking-wide text-ink-inverse uppercase">
+                {layoutCopy.footer.legalHeading}
+              </h2>
+              <ul className="mt-3 space-y-0.5">
+                {footerLegalLinks.map((item) => (
+                  <li key={item.to}>
+                    <Link
+                      to={item.to}
+                      className="inline-flex min-h-11 items-center text-sm text-brand-100 transition-colors duration-150 hover:text-ink-inverse hover:underline"
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div>
+              <h2 className="border-b border-brand-700 pb-2 text-xs font-semibold tracking-wide text-ink-inverse uppercase">
+                {layoutCopy.footer.portalsHeading}
+              </h2>
+              <ul className="mt-3 space-y-0.5">
+                {footerPortalLinks.map((item) => (
+                  <li key={item.to}>
+                    <Link
+                      to={item.to}
+                      className="inline-flex min-h-11 items-center text-sm text-brand-100 transition-colors duration-150 hover:text-ink-inverse hover:underline"
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div className="border-t border-brand-800 bg-brand-950">
+          <div className="mx-auto max-w-7xl space-y-1.5 px-4 py-4 text-xs leading-relaxed text-brand-200 sm:px-6 lg:px-8">
+            <p className="font-medium text-ink-inverse">{disclosures.independentPlatform}</p>
+            <p>{disclosures.noGovernmentAffiliation}</p>
+            <p>{disclosures.noOutcomeGuarantee}</p>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}

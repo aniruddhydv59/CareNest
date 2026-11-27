@@ -1,0 +1,371 @@
+import { useMemo, useState } from 'react';
+import { Link } from 'react-router';
+import { Building2, Globe, Heart, RotateCcw, Search, ShieldAlert } from 'lucide-react';
+import { ROUTES } from '@/app/config/routes';
+import {
+  Alert,
+  Badge,
+  Button,
+  Card,
+  Container,
+  EmptyState,
+  Grid,
+  Input,
+  Section,
+  Select,
+} from '@/components';
+import { useLanguage } from '@/context';
+import { useDocumentTitle } from '@/hooks';
+import { cn } from '@/utils';
+import { HospitalCard } from '../components/HospitalCard';
+import { HOSPITAL_COPY } from '../data/hospitalCopy';
+import { PUBLIC_VERIFIED_HOSPITALS_SOURCE } from '../data/mockHospitals';
+import {
+  INITIAL_HOSPITAL_SEARCH_FILTERS,
+  applyHospitalStateFilterChange,
+  getAvailableHospitalStates,
+  getDistrictsForHospitalState,
+  resetHospitalSearchFilters,
+  searchPublicHospitals,
+  type HospitalSearchFilters,
+} from '../data/hospitalSearch';
+import { usePreferredHospitals } from '../data/usePreferredHospitals';
+
+export interface HospitalFinderPageProps {
+  readonly recordsSource?: readonly unknown[];
+  readonly preferredRoutePath?: string;
+  readonly detailsPathPrefix?: string;
+}
+
+/**
+ * Module E1/E2 — Public Hospital Finder Search & Filter Page ("/hospitals").
+ * Uses ONLY `PUBLIC_VERIFIED_HOSPITALS_SOURCE` via `searchPublicHospitals()` so fictional
+ * demonstration fixtures are never exposed as genuinely verified hospitals.
+ */
+export function HospitalFinderPage({
+  recordsSource = PUBLIC_VERIFIED_HOSPITALS_SOURCE,
+  preferredRoutePath = ROUTES.public.preferredHospitals,
+  detailsPathPrefix = '/hospitals',
+}: HospitalFinderPageProps = {}) {
+  const { language, setLanguage } = useLanguage();
+  const copy = HOSPITAL_COPY[language];
+  const sc = copy.search;
+  const pref = copy.preferred;
+
+  useDocumentTitle(sc.pageTitle);
+
+  const [filters, setFilters] = useState<HospitalSearchFilters>(INITIAL_HOSPITAL_SEARCH_FILTERS);
+  const {
+    canManagePreferred,
+    savedIds,
+    feedback: preferredFeedback,
+    isHospitalSaved,
+    togglePreferredHospital,
+  } = usePreferredHospitals(recordsSource);
+
+  const availableStates = useMemo(
+    () => getAvailableHospitalStates(recordsSource),
+    [recordsSource],
+  );
+  const availableDistricts = useMemo(
+    () => getDistrictsForHospitalState(filters.state, recordsSource),
+    [filters.state, recordsSource],
+  );
+
+  const searchResult = useMemo(
+    () => searchPublicHospitals(filters, recordsSource),
+    [filters, recordsSource],
+  );
+
+  const stateOptions = useMemo(
+    () =>
+      availableStates.map((entry) => ({
+        value: entry.value,
+        label: language === 'hi' ? entry.labelHi : entry.labelEn,
+      })),
+    [availableStates, language],
+  );
+
+  const districtOptions = useMemo(
+    () =>
+      availableDistricts.map((entry) => ({
+        value: entry.value,
+        label: language === 'hi' ? entry.labelHi : entry.labelEn,
+      })),
+    [availableDistricts, language],
+  );
+
+  const pinErrorMessage = searchResult.pinValidation.error
+    ? copy.validationMessages.invalidPinFormat
+    : undefined;
+
+  function handleStateChange(nextState: string): void {
+    setFilters((prev) => applyHospitalStateFilterChange(prev, nextState, recordsSource));
+  }
+
+  function handleClearAllFilters(): void {
+    setFilters(resetHospitalSearchFilters());
+  }
+
+  return (
+    <Container className="py-8 sm:py-10">
+      <div className="space-y-6 sm:space-y-8">
+        <Section
+          eyebrow={sc.eyebrow}
+          title={sc.heading}
+          headingLevel="h1"
+          description={sc.subtitle}
+          surface="card"
+          spacing="lg"
+          className="border-t-4 border-t-brand-700 border-border-strong"
+          actions={
+            <div
+              role="group"
+              aria-label={sc.languageGroupLabel}
+              className="inline-flex items-center rounded-lg border border-border-strong bg-surface-subtle p-0.5"
+            >
+              <Globe
+                className="mr-1 ml-2 hidden h-3.5 w-3.5 text-ink-muted sm:block"
+                aria-hidden="true"
+              />
+              <button
+                type="button"
+                aria-pressed={language === 'en'}
+                onClick={() => setLanguage('en')}
+                className={cn(
+                  'inline-flex min-h-11 items-center rounded-md px-2.5 text-xs font-semibold transition-colors duration-150',
+                  language === 'en'
+                    ? 'bg-brand-700 text-ink-inverse'
+                    : 'text-ink-secondary hover:text-ink-primary',
+                )}
+              >
+                EN
+              </button>
+              <button
+                type="button"
+                lang="hi"
+                aria-pressed={language === 'hi'}
+                onClick={() => setLanguage('hi')}
+                className={cn(
+                  'inline-flex min-h-11 items-center rounded-md px-2.5 text-xs font-semibold transition-colors duration-150',
+                  language === 'hi'
+                    ? 'bg-brand-700 text-ink-inverse'
+                    : 'text-ink-secondary hover:text-ink-primary',
+                )}
+              >
+                हिन्दी
+              </button>
+            </div>
+          }
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <Badge variant="info">{copy.demoBadge}</Badge>
+            {canManagePreferred && (
+              <Link
+                to={preferredRoutePath}
+                className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border-strong bg-surface-card px-3.5 text-sm font-medium text-ink-primary transition-colors duration-150 hover:bg-surface-subtle"
+              >
+                <Heart className="h-4 w-4 text-brand-700" aria-hidden="true" />
+                <span>{pref.viewPreferredLink(savedIds.length)}</span>
+              </Link>
+            )}
+          </div>
+        </Section>
+
+        {preferredFeedback?.kind === 'saved' && (
+          <Alert variant="success" role="status">
+            {pref.feedbackSaved}
+          </Alert>
+        )}
+        {preferredFeedback?.kind === 'removed' && (
+          <Alert variant="info" role="status">
+            {pref.feedbackRemoved}
+          </Alert>
+        )}
+        {preferredFeedback?.kind === 'ineligible' && (
+          <Alert variant="warning" role="alert">
+            {pref.feedbackIneligible}
+          </Alert>
+        )}
+        {preferredFeedback?.kind === 'storage_error' && (
+          <Alert variant="danger" role="alert">
+            {pref.storageUnavailableError}
+          </Alert>
+        )}
+
+        <Alert variant="warning" title={sc.trustNoticeTitle}>
+          <ul className="mt-1 list-disc space-y-1 pl-5 text-xs leading-relaxed sm:text-sm">
+            <li>{copy.disclosures.independentPlatform}</li>
+            <li>{copy.disclosures.noInsurerNetworkImplication}</li>
+            <li>{copy.disclosures.noCashlessImplication}</li>
+            <li>{copy.disclosures.demoDataNotice}</li>
+          </ul>
+        </Alert>
+
+        <Card padding="lg" className="space-y-5">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="text-base font-semibold text-ink-primary sm:text-lg">
+                {sc.filterCardTitle}
+              </h2>
+              <p className="mt-1 text-xs leading-relaxed text-ink-secondary sm:text-sm">
+                {sc.filterInstructions}
+              </p>
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={!searchResult.hasActiveFilters}
+              onClick={handleClearAllFilters}
+              leftIcon={<RotateCcw className="h-4 w-4" />}
+              className="shrink-0 self-start sm:self-center"
+            >
+              {sc.clearFiltersButton}
+            </Button>
+          </div>
+
+          <Grid cols={1} smCols={2} lgCols={4} gap="md">
+            <Input
+              id="hospital-search-name"
+              label={sc.nameLabel}
+              type="search"
+              value={filters.query}
+              onChange={(event) =>
+                setFilters((prev) => ({ ...prev, query: event.target.value }))
+              }
+              placeholder={sc.namePlaceholder}
+              leftIcon={<Search className="h-4 w-4" />}
+            />
+
+            <Select
+              id="hospital-search-state"
+              label={sc.stateLabel}
+              value={filters.state}
+              onChange={(event) => handleStateChange(event.target.value)}
+              disabled={stateOptions.length === 0}
+              placeholder={
+                stateOptions.length === 0 ? sc.stateDisabledPlaceholder : sc.statePlaceholder
+              }
+              options={stateOptions}
+            />
+
+            <Select
+              id="hospital-search-district"
+              label={sc.districtLabel}
+              value={filters.district}
+              onChange={(event) =>
+                setFilters((prev) => ({ ...prev, district: event.target.value }))
+              }
+              disabled={districtOptions.length === 0}
+              placeholder={
+                stateOptions.length === 0
+                  ? sc.districtUnavailablePlaceholder
+                  : !filters.state
+                    ? sc.districtDisabledPlaceholder
+                    : sc.districtPlaceholder
+              }
+              hint={sc.districtHint}
+              options={districtOptions}
+            />
+
+            <Input
+              id="hospital-search-pin"
+              label={sc.pinLabel}
+              type="text"
+              inputMode="numeric"
+              maxLength={6}
+              value={filters.pinCode}
+              onChange={(event) =>
+                setFilters((prev) => ({ ...prev, pinCode: event.target.value }))
+              }
+              placeholder={sc.pinPlaceholder}
+              hint={sc.pinHint}
+              error={pinErrorMessage}
+              className="font-mono tracking-wider tabular-nums"
+            />
+          </Grid>
+        </Card>
+
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p role="status" aria-live="polite" className="text-sm font-medium text-ink-secondary">
+            {sc.resultsCountLabel(
+              searchResult.hospitals.length,
+              searchResult.totalVerifiedAvailable,
+            )}
+          </p>
+        </div>
+
+        {searchResult.viewState === 'invalid_pin' && (
+          <EmptyState
+            icon={<ShieldAlert className="h-6 w-6" />}
+            title={sc.invalidPinTitle}
+            description={sc.invalidPinDescription}
+            action={
+              <Button
+                type="button"
+                variant="outline"
+                onClick={handleClearAllFilters}
+                leftIcon={<RotateCcw className="h-4 w-4" />}
+              >
+                {sc.clearFiltersButton}
+              </Button>
+            }
+          />
+        )}
+
+        {searchResult.viewState === 'no_verified_hospitals' && (
+          <EmptyState
+            icon={<Building2 className="h-6 w-6" />}
+            title={sc.emptyVerifiedTitle}
+            description={sc.emptyVerifiedDescription}
+            action={
+              searchResult.hasActiveFilters ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handleClearAllFilters}
+                  leftIcon={<RotateCcw className="h-4 w-4" />}
+                >
+                  {sc.clearFiltersButton}
+                </Button>
+              ) : undefined
+            }
+          />
+        )}
+
+        {searchResult.viewState === 'no_matches' && (
+          <EmptyState
+            icon={<Search className="h-6 w-6" />}
+            title={sc.noMatchesTitle}
+            description={sc.noMatchesDescription}
+            action={
+              <Button
+                type="button"
+                variant="primary"
+                onClick={handleClearAllFilters}
+                leftIcon={<RotateCcw className="h-4 w-4" />}
+              >
+                {sc.clearFiltersButton}
+              </Button>
+            }
+          />
+        )}
+
+        {searchResult.viewState === 'results' && (
+          <Grid cols={1} mdCols={2} lgCols={3} gap="md">
+            {searchResult.hospitals.map((hospital) => (
+              <HospitalCard
+                key={hospital.id}
+                hospital={hospital}
+                isSaved={isHospitalSaved(hospital.id)}
+                onTogglePreferred={canManagePreferred ? togglePreferredHospital : undefined}
+                detailsPathPrefix={detailsPathPrefix}
+              />
+            ))}
+          </Grid>
+        )}
+      </div>
+    </Container>
+  );
+}

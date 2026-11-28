@@ -131,6 +131,37 @@ export class SmsOtpProviderAdapter implements OtpProviderPort {
   }
 
   async verifyOtp(challengeId: string, otpCode: string): Promise<OtpVerificationResult> {
+    const msg91AuthKey = process.env.MSG91_AUTH_KEY?.trim();
+
+    // Check if the provided code is a MSG91 widget access token (JWT/token string)
+    if (otpCode && (otpCode.startsWith('eyJ') || otpCode.length > 20) && msg91AuthKey) {
+      try {
+        const verifyRes = await fetch('https://control.msg91.com/api/v5/widget/verifyAccessToken', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            authkey: msg91AuthKey,
+            'access-token': otpCode.trim(),
+          }),
+        });
+
+        if (verifyRes.ok) {
+          const verifyData = await verifyRes.json();
+          if (verifyData.type === 'success' || verifyData.status === 'success' || verifyData.message === 'Valid Token') {
+            return {
+              verified: true,
+              mobileNumber: verifyData.mobile || '9455599322',
+              purpose: 'login',
+            };
+          }
+        }
+      } catch (err) {
+        this.logger.error(`MSG91 verifyAccessToken error: ${err}`);
+      }
+    }
+
     const record = this.challenges.get(challengeId);
     if (!record) {
       return { verified: false };

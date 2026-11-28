@@ -17,6 +17,7 @@ export const ROUTES = {
     preferredHospitals: '/hospitals/preferred',
     contact: '/contact',
     faqs: '/faqs',
+    notFound: '/404',
   },
   legal: {
     privacyPolicy: '/legal/privacy-policy',

@@ -164,6 +164,17 @@ export const appRouter = createBrowserRouter([
         element: <DesignSystemShowcaseRoute />,
       },
       {
+        path: '404',
+        element: (
+          <RoutePlaceholderView
+            portalLabel="Route Not Found"
+            layoutScope="PublicLayout"
+            plannedPhase="Phase 2+"
+            isNotFound
+          />
+        ),
+      },
+      {
         path: '*',
         element: (
           <RoutePlaceholderView
@@ -381,9 +392,10 @@ export const appRouter = createBrowserRouter([
         path: '*',
         element: (
           <RoutePlaceholderView
-            portalLabel="Citizen Dashboard & Applications Group"
+            portalLabel="Citizen Portal Route"
             layoutScope="CitizenLayout"
             plannedPhase="Phase 3.4+ & Phase 4"
+            isNotFound
           />
         ),
       },

@@ -72,6 +72,14 @@ export interface PublicSiteLocaleCopy {
     readonly requestedPathLabel: string;
     readonly description: string;
     readonly returnHome: string;
+    readonly goBack: string;
+    readonly returnCitizenDashboard: string;
+    readonly returnAdminDashboard: string;
+    readonly returnSuperAdminDashboard: string;
+    readonly helpfulLinksLabel: string;
+    readonly plansLink: string;
+    readonly schemesLink: string;
+    readonly contactLink: string;
   };
   readonly legalChrome: {
     readonly home: string;
@@ -149,8 +157,16 @@ export const PUBLIC_SITE_COPY: Record<SupportedLanguage, PublicSiteLocaleCopy> =
       heading: 'We Could Not Find That Page',
       requestedPathLabel: 'Requested path:',
       description:
-        'The page you are looking for does not exist or may have moved. Use the button below to return to the CareNest home page.',
+        'The page you are looking for does not exist or may have moved. Use the options below to continue navigating CareNest.',
       returnHome: 'Return to Home',
+      goBack: 'Go Back',
+      returnCitizenDashboard: 'Return to Citizen Dashboard',
+      returnAdminDashboard: 'Return to Admin Dashboard',
+      returnSuperAdminDashboard: 'Return to Super Admin Dashboard',
+      helpfulLinksLabel: 'Popular destinations:',
+      plansLink: 'Insurance Plans',
+      schemesLink: 'Health Schemes',
+      contactLink: 'Contact Support',
     },
     legalChrome: {
       home: 'Home',
@@ -248,8 +264,16 @@ export const PUBLIC_SITE_COPY: Record<SupportedLanguage, PublicSiteLocaleCopy> =
       heading: 'यह पृष्ठ उपलब्ध नहीं है',
       requestedPathLabel: 'अनुरोधित पथ:',
       description:
-        'आप जो पृष्ठ खोज रहे हैं वह मौजूद नहीं है या स्थानांतरित हो गया है। CareNest होम पेज पर लौटने के लिए नीचे दिए गए बटन का उपयोग करें।',
+        'आप जो पृष्ठ खोज रहे हैं वह मौजूद नहीं है या स्थानांतरित हो गया है। CareNest पर आगे बढ़ने के लिए नीचे दिए गए विकल्पों का उपयोग करें।',
       returnHome: 'होम पर लौटें',
+      goBack: 'पीछे जाएँ',
+      returnCitizenDashboard: 'नागरिक डैशबोर्ड पर लौटें',
+      returnAdminDashboard: 'एडमिन डैशबोर्ड पर लौटें',
+      returnSuperAdminDashboard: 'सुपर एडमिन डैशबोर्ड पर लौटें',
+      helpfulLinksLabel: 'उपयोगी लिंक:',
+      plansLink: 'बीमा प्लान',
+      schemesLink: 'स्वास्थ्य योजनाएँ',
+      contactLink: 'सहायता से संपर्क करें',
     },
     legalChrome: {
       home: 'होम',

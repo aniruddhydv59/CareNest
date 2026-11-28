@@ -50,6 +50,7 @@ import {
   PrivacyPolicyRoute,
   RefundCancellationPolicyRoute,
   RegistrationWelcomeRoute,
+  RouteErrorFallback,
   SecurityInformationRoute,
   SessionExpiredRoute,
   SuperAdminAdminDetailsRoute,
@@ -76,6 +77,7 @@ export const appRouter = createBrowserRouter([
   {
     path: '/',
     element: <PublicLayout />,
+    errorElement: <RouteErrorFallback />,
     children: [
       {
         index: true,
@@ -177,6 +179,7 @@ export const appRouter = createBrowserRouter([
   {
     path: '/auth',
     element: <AuthLayout />,
+    errorElement: <RouteErrorFallback />,
     children: [
       {
         index: true,
@@ -218,6 +221,7 @@ export const appRouter = createBrowserRouter([
   {
     path: '/dashboard',
     element: <CitizenLayout />,
+    errorElement: <RouteErrorFallback />,
     children: [
       {
         index: true,
@@ -303,6 +307,7 @@ export const appRouter = createBrowserRouter([
   {
     path: '/citizen',
     element: <CitizenLayout />,
+    errorElement: <RouteErrorFallback />,
     children: [
       {
         index: true,
@@ -387,10 +392,12 @@ export const appRouter = createBrowserRouter([
   {
     path: '/admin/login',
     element: <AdminLoginRoute />,
+    errorElement: <RouteErrorFallback />,
   },
   {
     path: '/admin',
     element: <AdminLayout />,
+    errorElement: <RouteErrorFallback />,
     children: [
       {
         index: true,
@@ -428,10 +435,12 @@ export const appRouter = createBrowserRouter([
   {
     path: '/super-admin/login',
     element: <SuperAdminLoginRoute />,
+    errorElement: <RouteErrorFallback />,
   },
   {
     path: '/super-admin',
     element: <SuperAdminLayout />,
+    errorElement: <RouteErrorFallback />,
     children: [
       {
         index: true,

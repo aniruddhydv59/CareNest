@@ -1,247 +1,327 @@
-import { Suspense, lazy, type ReactNode } from 'react';
-import { LoadingState } from '@/components';
+import { Suspense, lazy, type ComponentType, type ReactNode } from 'react';
+import { Link, isRouteErrorResponse, useRouteError } from 'react-router';
+import { Button, ErrorState, LoadingState } from '@/components';
 
-const LazyContactPage = lazy(() =>
+const CHUNK_RELOAD_KEY = 'carenest_chunk_reload_ts';
+
+function isChunkLoadError(error: unknown): boolean {
+  const message =
+    error instanceof Error
+      ? `${error.name} ${error.message}`
+      : typeof error === 'string'
+        ? error
+        : '';
+  return /Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module|ChunkLoadError|Loading chunk \d+ failed/i.test(
+    message,
+  );
+}
+
+/**
+ * Wraps React.lazy with automatic one-time page reload when a new Vercel deployment
+ * invalidates hashed JS chunk URLs in an already-open tab.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function lazyWithRetry<T extends ComponentType<any>>(
+  factory: () => Promise<{ default: T }>,
+) {
+  return lazy(async () => {
+    try {
+      return await factory();
+    } catch (error) {
+      if (isChunkLoadError(error) && typeof window !== 'undefined') {
+        try {
+          const lastReload = Number(sessionStorage.getItem(CHUNK_RELOAD_KEY) || '0');
+          if (Date.now() - lastReload > 10000) {
+            sessionStorage.setItem(CHUNK_RELOAD_KEY, String(Date.now()));
+            window.location.reload();
+            return await new Promise<{ default: T }>(() => undefined);
+          }
+        } catch {
+          window.location.reload();
+          return await new Promise<{ default: T }>(() => undefined);
+        }
+      }
+      throw error;
+    }
+  });
+}
+
+export function RouteErrorFallback() {
+  const error = useRouteError();
+  const isStaleChunk = isChunkLoadError(error);
+  const title = isStaleChunk
+    ? 'New App Version Available'
+    : isRouteErrorResponse(error)
+      ? `Error ${error.status}: ${error.statusText || 'Page Unavailable'}`
+      : 'Something Went Wrong';
+  const description = isStaleChunk
+    ? 'A newer version of CareNest was just deployed. Reload the page to load the latest version.'
+    : error instanceof Error && error.message
+      ? error.message
+      : 'Unable to display this page right now. Reloading usually resolves temporary connection issues.';
+
+  return (
+    <div className="mx-auto my-10 max-w-xl px-4">
+      <div className="space-y-4">
+        <ErrorState
+          title={title}
+          description={description}
+          onRetry={() => window.location.reload()}
+          retryLabel="Reload Page"
+        />
+        <div className="flex justify-start">
+          <Link to="/">
+            <Button variant="outline" size="sm">
+              Back to Home
+            </Button>
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const LazyContactPage = lazyWithRetry(() =>
   import('@/features/public/pages/ContactPage').then((module) => ({
     default: module.ContactPage,
   })),
 );
 
-const LazyCitizenLoginPage = lazy(() =>
+const LazyCitizenLoginPage = lazyWithRetry(() =>
   import('@/features/authentication/pages/CitizenLoginPage').then((module) => ({
     default: module.CitizenLoginPage,
   })),
 );
 
-const LazyOtpVerificationPage = lazy(() =>
+const LazyOtpVerificationPage = lazyWithRetry(() =>
   import('@/features/authentication/pages/OtpVerificationPage').then((module) => ({
     default: module.OtpVerificationPage,
   })),
 );
 
-const LazyCitizenRegistrationPage = lazy(() =>
+const LazyCitizenRegistrationPage = lazyWithRetry(() =>
   import('@/features/authentication/pages/CitizenRegistrationPage').then((module) => ({
     default: module.CitizenRegistrationPage,
   })),
 );
 
-const LazyRegistrationWelcomePage = lazy(() =>
+const LazyRegistrationWelcomePage = lazyWithRetry(() =>
   import('@/features/authentication/pages/RegistrationWelcomePage').then((module) => ({
     default: module.RegistrationWelcomePage,
   })),
 );
 
-const LazyCitizenDashboardPage = lazy(() =>
+const LazyCitizenDashboardPage = lazyWithRetry(() =>
   import('@/features/citizen/pages/CitizenDashboardPage').then((module) => ({
     default: module.CitizenDashboardPage,
   })),
 );
 
-const LazyMyProfilePage = lazy(() =>
+const LazyMyProfilePage = lazyWithRetry(() =>
   import('@/features/citizen/pages/MyProfilePage').then((module) => ({
     default: module.MyProfilePage,
   })),
 );
 
-const LazyEditProfilePage = lazy(() =>
+const LazyEditProfilePage = lazyWithRetry(() =>
   import('@/features/citizen/pages/EditProfilePage').then((module) => ({
     default: module.EditProfilePage,
   })),
 );
 
-const LazyFamilyMembersPage = lazy(() =>
+const LazyFamilyMembersPage = lazyWithRetry(() =>
   import('@/features/citizen/pages/FamilyMembersPage').then((module) => ({
     default: module.FamilyMembersPage,
   })),
 );
 
-const LazyFamilyMemberFormPage = lazy(() =>
+const LazyFamilyMemberFormPage = lazyWithRetry(() =>
   import('@/features/citizen/pages/FamilyMemberFormPage').then((module) => ({
     default: module.FamilyMemberFormPage,
   })),
 );
 
-const LazyFamilyMemberDetailsPage = lazy(() =>
+const LazyFamilyMemberDetailsPage = lazyWithRetry(() =>
   import('@/features/citizen/pages/FamilyMemberDetailsPage').then((module) => ({
     default: module.FamilyMemberDetailsPage,
   })),
 );
 
-const LazyMyDocumentsPage = lazy(() =>
+const LazyMyDocumentsPage = lazyWithRetry(() =>
   import('@/features/citizen/pages/MyDocumentsPage').then((module) => ({
     default: module.MyDocumentsPage,
   })),
 );
 
-const LazyDocumentFormPage = lazy(() =>
+const LazyDocumentFormPage = lazyWithRetry(() =>
   import('@/features/citizen/pages/DocumentFormPage').then((module) => ({
     default: module.DocumentFormPage,
   })),
 );
 
-const LazyDocumentDetailsPage = lazy(() =>
+const LazyDocumentDetailsPage = lazyWithRetry(() =>
   import('@/features/citizen/pages/DocumentDetailsPage').then((module) => ({
     default: module.DocumentDetailsPage,
   })),
 );
 
-const LazyMemberVerificationPage = lazy(() =>
+const LazyMemberVerificationPage = lazyWithRetry(() =>
   import('@/features/citizen/pages/MemberVerificationPage').then((module) => ({
     default: module.MemberVerificationPage,
   })),
 );
 
-const LazyVerificationPaymentPage = lazy(() =>
+const LazyVerificationPaymentPage = lazyWithRetry(() =>
   import('@/features/citizen/pages/VerificationPaymentPage').then((module) => ({
     default: module.VerificationPaymentPage,
   })),
 );
 
-const LazyVerificationReceiptPage = lazy(() =>
+const LazyVerificationReceiptPage = lazyWithRetry(() =>
   import('@/features/citizen/pages/VerificationReceiptPage').then((module) => ({
     default: module.VerificationReceiptPage,
   })),
 );
 
-const LazyAccountSettingsPage = lazy(() =>
+const LazyAccountSettingsPage = lazyWithRetry(() =>
   import('@/features/citizen/pages/AccountSettingsPage').then((module) => ({
     default: module.AccountSettingsPage,
   })),
 );
 
-const LazySessionExpiredPage = lazy(() =>
+const LazySessionExpiredPage = lazyWithRetry(() =>
   import('@/features/authentication/pages/SessionExpiredPage').then((module) => ({
     default: module.SessionExpiredPage,
   })),
 );
 
-const LazyHospitalFinderPage = lazy(() =>
+const LazyHospitalFinderPage = lazyWithRetry(() =>
   import('@/features/hospitals/pages/HospitalFinderPage').then((module) => ({
     default: module.HospitalFinderPage,
   })),
 );
 
-const LazyHospitalDetailsPage = lazy(() =>
+const LazyHospitalDetailsPage = lazyWithRetry(() =>
   import('@/features/hospitals/pages/HospitalDetailsPage').then((module) => ({
     default: module.HospitalDetailsPage,
   })),
 );
 
-const LazyPreferredHospitalsPage = lazy(() =>
+const LazyPreferredHospitalsPage = lazyWithRetry(() =>
   import('@/features/hospitals/pages/PreferredHospitalsPage').then((module) => ({
     default: module.PreferredHospitalsPage,
   })),
 );
 
-const LazyAdminLoginPage = lazy(() =>
+const LazyAdminLoginPage = lazyWithRetry(() =>
   import('@/features/admin/pages/AdminLoginPage').then((module) => ({
     default: module.AdminLoginPage,
   })),
 );
 
-const LazyAdminDashboardPage = lazy(() =>
+const LazyAdminDashboardPage = lazyWithRetry(() =>
   import('@/features/admin/pages/AdminDashboardPage').then((module) => ({
     default: module.AdminDashboardPage,
   })),
 );
 
-const LazyAdminApplicationsPage = lazy(() =>
+const LazyAdminApplicationsPage = lazyWithRetry(() =>
   import('@/features/admin/pages/AdminApplicationsPage').then((module) => ({
     default: module.AdminApplicationsPage,
   })),
 );
 
-const LazyAdminApplicationDetailsPage = lazy(() =>
+const LazyAdminApplicationDetailsPage = lazyWithRetry(() =>
   import('@/features/admin/pages/AdminApplicationDetailsPage').then((module) => ({
     default: module.AdminApplicationDetailsPage,
   })),
 );
 
-const LazyAdminProfilePage = lazy(() =>
+const LazyAdminProfilePage = lazyWithRetry(() =>
   import('@/features/admin/pages/AdminProfilePage').then((module) => ({
     default: module.AdminProfilePage,
   })),
 );
 
-const LazySuperAdminLoginPage = lazy(() =>
+const LazySuperAdminLoginPage = lazyWithRetry(() =>
   import('@/features/super-admin/pages/SuperAdminLoginPage').then((module) => ({
     default: module.SuperAdminLoginPage,
   })),
 );
 
-const LazySuperAdminDashboardPage = lazy(() =>
+const LazySuperAdminDashboardPage = lazyWithRetry(() =>
   import('@/features/super-admin/pages/SuperAdminDashboardPage').then((module) => ({
     default: module.SuperAdminDashboardPage,
   })),
 );
 
-const LazySuperAdminDirectoryPage = lazy(() =>
+const LazySuperAdminDirectoryPage = lazyWithRetry(() =>
   import('@/features/super-admin/pages/SuperAdminDirectoryPage').then((module) => ({
     default: module.SuperAdminDirectoryPage,
   })),
 );
 
-const LazySuperAdminAdminDetailsPage = lazy(() =>
+const LazySuperAdminAdminDetailsPage = lazyWithRetry(() =>
   import('@/features/super-admin/pages/SuperAdminAdminDetailsPage').then((module) => ({
     default: module.SuperAdminAdminDetailsPage,
   })),
 );
 
-const LazySuperAdminAssignmentsPage = lazy(() =>
+const LazySuperAdminAssignmentsPage = lazyWithRetry(() =>
   import('@/features/super-admin/pages/SuperAdminAssignmentsPage').then((module) => ({
     default: module.SuperAdminAssignmentsPage,
   })),
 );
 
-const LazySuperAdminAuditLogsPage = lazy(() =>
+const LazySuperAdminAuditLogsPage = lazyWithRetry(() =>
   import('@/features/super-admin/pages/SuperAdminAuditLogsPage').then((module) => ({
     default: module.SuperAdminAuditLogsPage,
   })),
 );
 
-const LazySuperAdminSettingsPage = lazy(() =>
+const LazySuperAdminSettingsPage = lazyWithRetry(() =>
   import('@/features/super-admin/pages/SuperAdminSettingsPage').then((module) => ({
     default: module.SuperAdminSettingsPage,
   })),
 );
 
-const LazySuperAdminProfilePage = lazy(() =>
+const LazySuperAdminProfilePage = lazyWithRetry(() =>
   import('@/features/super-admin/pages/SuperAdminProfilePage').then((module) => ({
     default: module.SuperAdminProfilePage,
   })),
 );
 
-const LazyPrivacyPolicyPage = lazy(() =>
+const LazyPrivacyPolicyPage = lazyWithRetry(() =>
   import('@/features/legal/pages/LegalPages').then((module) => ({
     default: module.PrivacyPolicyPage,
   })),
 );
 
-const LazyTermsAndConditionsPage = lazy(() =>
+const LazyTermsAndConditionsPage = lazyWithRetry(() =>
   import('@/features/legal/pages/LegalPages').then((module) => ({
     default: module.TermsAndConditionsPage,
   })),
 );
 
-const LazyDisclaimerPage = lazy(() =>
+const LazyDisclaimerPage = lazyWithRetry(() =>
   import('@/features/legal/pages/LegalPages').then((module) => ({
     default: module.DisclaimerPage,
   })),
 );
 
-const LazyRefundCancellationPolicyPage = lazy(() =>
+const LazyRefundCancellationPolicyPage = lazyWithRetry(() =>
   import('@/features/legal/pages/LegalPages').then((module) => ({
     default: module.RefundCancellationPolicyPage,
   })),
 );
 
-const LazyDataProtectionPage = lazy(() =>
+const LazyDataProtectionPage = lazyWithRetry(() =>
   import('@/features/legal/pages/LegalPages').then((module) => ({
     default: module.DataProtectionPage,
   })),
 );
 
-const LazySecurityInformationPage = lazy(() =>
+const LazySecurityInformationPage = lazyWithRetry(() =>
   import('@/features/legal/pages/LegalPages').then((module) => ({
     default: module.SecurityInformationPage,
   })),

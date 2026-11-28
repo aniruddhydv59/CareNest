@@ -245,9 +245,10 @@ export function CitizenLayout() {
           email: input.email,
         })
         .then((res) => {
-          if (res.success && res.data?._id) {
+          const persistedId = res.data?.id || res.data?._id;
+          if (res.success && persistedId) {
             setFamilyMembers((prev) =>
-              prev.map((m) => (m.id === tempId ? { ...m, id: res.data!._id! } : m)),
+              prev.map((m) => (m.id === tempId ? { ...m, id: persistedId } : m)),
             );
           }
         });

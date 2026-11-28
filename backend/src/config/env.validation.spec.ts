@@ -12,9 +12,9 @@ describe('Environment Validation', () => {
     THROTTLE_TTL: '60',
     THROTTLE_LIMIT: '100',
     JWT_ACCESS_SECRET: 'this_is_a_very_secure_secret_with_at_least_32_characters_1',
-    JWT_ACCESS_TTL: '15m',
+    JWT_ACCESS_TTL: '365d',
     JWT_REFRESH_SECRET: 'this_is_a_very_secure_refresh_secret_with_32_characters_2',
-    JWT_REFRESH_TTL: '7d',
+    JWT_REFRESH_TTL: '365d',
     STORAGE_PROVIDER: 'local',
   };
 

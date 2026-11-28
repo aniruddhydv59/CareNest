@@ -10,7 +10,7 @@ import type {
   PaymentOutcomeMode,
 } from './citizenVerification';
 
-export type FamilyMemberRelationship = 'spouse' | 'child' | 'parent';
+export type FamilyMemberRelationship = 'spouse' | 'child' | 'parent' | 'sibling';
 export type CitizenGender = 'female' | 'male' | 'other' | 'prefer_not_to_say' | '';
 
 export interface CitizenDemoProfile {

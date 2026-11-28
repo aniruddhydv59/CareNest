@@ -59,7 +59,7 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
         ],
         bullets: [
           'Identity and contact information (name, mobile number, email, residential district, and 6-digit PIN code).',
-          'Household roster details restricted to four supported relationships: self, spouse, child, and parent.',
+          'Household roster details restricted to five supported relationships: self, spouse, child, parent, and sibling.',
           'Verification documents uploaded by citizens for profile or scheme eligibility review.',
           'Essential workflow records tied to OTP verification, ₹50 profile verification fee receipts, and security logs.',
         ],
@@ -251,7 +251,7 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
         id: 'data-minimization',
         heading: '1. Purpose Limitation & Data Minimization',
         paragraphs: [
-          'CareNest’s architecture collects only structured fields required for profile verification, household organization (self, spouse, child, parent), and owner-approved scheme documentation readiness.',
+          'CareNest’s architecture collects only structured fields required for profile verification, household organization (self, spouse, child, parent, sibling), and owner-approved scheme documentation readiness.',
         ],
       },
       {

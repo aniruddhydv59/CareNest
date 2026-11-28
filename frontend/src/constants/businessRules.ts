@@ -20,6 +20,7 @@ export const FAMILY_RELATIONSHIPS: readonly FamilyRelationship[] = [
   'spouse',
   'child',
   'parent',
+  'sibling',
 ] as const;
 
 export const HOSPITAL_SEARCH_MODES: readonly HospitalSearchMode[] = [

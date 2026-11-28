@@ -42,7 +42,7 @@ function isBeforeMinYear(dateString: string): boolean {
   return Number.isNaN(year) || year < 1900;
 }
 
-const VALID_RELATIONSHIPS: readonly string[] = ['spouse', 'child', 'parent'];
+const VALID_RELATIONSHIPS: readonly string[] = ['spouse', 'child', 'parent', 'sibling'];
 const VALID_GENDERS: readonly string[] = ['female', 'male', 'other', 'prefer_not_to_say'];
 
 const familyMemberSchema = z.object({
@@ -98,7 +98,7 @@ export interface FamilyMemberFormPageProps {
 
 /**
  * Shared Add/Edit Family Member Form ("/dashboard/family/add" and "/dashboard/family/:memberId/edit").
- * Strictly permits Spouse, Child, or Parent (never duplicate Self) and allows multiple children/parents.
+ * Strictly permits Spouse, Child, Parent, or Sibling (never duplicate Self) and allows multiple members.
  */
 export function FamilyMemberFormPage({ mode }: FamilyMemberFormPageProps) {
   const { memberId = '' } = useParams();
@@ -139,6 +139,7 @@ export function FamilyMemberFormPage({ mode }: FamilyMemberFormPageProps) {
       { value: 'spouse', label: copy.common.relationshipLabels.spouse },
       { value: 'child', label: copy.common.relationshipLabels.child },
       { value: 'parent', label: copy.common.relationshipLabels.parent },
+      { value: 'sibling', label: copy.common.relationshipLabels.sibling },
     ],
     [copy.common.relationshipLabels],
   );

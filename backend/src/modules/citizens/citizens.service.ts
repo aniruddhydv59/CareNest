@@ -222,7 +222,7 @@ export class CitizensService {
   }
 
   /**
-   * Adds a new family member (strictly spouse, child, parent)
+   * Adds a new family member (strictly spouse, child, parent, sibling)
    */
   async addFamilyMember(userId: string, dto: CreateFamilyMemberDto) {
     const created = await this.familyModel.create({

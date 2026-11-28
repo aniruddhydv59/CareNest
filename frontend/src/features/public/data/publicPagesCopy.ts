@@ -337,7 +337,7 @@ export const PUBLIC_PAGES_COPY: Record<SupportedLanguage, PublicPagesLocaleCopy>
         {
           step: '02',
           title: `Complete ${formatInrCurrency(MEMBER_VERIFICATION_FEE_INR)} Profile Verification`,
-          description: `Organize household details (self, spouse, child, parent) and finish profile verification within ${VERIFICATION_DEADLINE_DAYS} days of registration payment.`,
+          description: `Organize household details (self, spouse, child, parent, sibling) and finish profile verification within ${VERIFICATION_DEADLINE_DAYS} days of registration payment.`,
         },
         {
           step: '03',
@@ -413,7 +413,7 @@ export const PUBLIC_PAGES_COPY: Record<SupportedLanguage, PublicPagesLocaleCopy>
       providesItems: [
         'Provides clear, side-by-side informational comparison of illustrative health coverage options.',
         'Presents only verified and owner-approved health schemes with plain-language document checklists.',
-        'Guides families through structured Member Profile Verification (self, spouse, child, parent).',
+        'Guides families through structured Member Profile Verification (self, spouse, child, parent, sibling).',
         'Enforces strict portal separation across Public, Citizen, Admin, and Super Admin workflows.',
       ],
       notTitle: 'Explicit Boundaries (What CareNest Is Not)',
@@ -481,7 +481,7 @@ export const PUBLIC_PAGES_COPY: Record<SupportedLanguage, PublicPagesLocaleCopy>
           number: '2',
           title: 'Create Citizen Profile & Family Roster',
           description:
-            'Register with a 10-digit mobile number (OTP in frontend mode) and add household members strictly under Self, Spouse, Child, or Parent.',
+            'Register with a 10-digit mobile number (OTP in frontend mode) and add household members strictly under Self, Spouse, Child, Parent, or Sibling.',
         },
         {
           number: '3',
@@ -773,7 +773,7 @@ export const PUBLIC_PAGES_COPY: Record<SupportedLanguage, PublicPagesLocaleCopy>
         {
           step: '02',
           title: `${formatInrCurrency(MEMBER_VERIFICATION_FEE_INR)} प्रोफ़ाइल सत्यापन पूरा करें`,
-          description: `परिवार का विवरण (स्वयं, जीवनसाथी, बच्चा, माता-पिता) व्यवस्थित करें और भुगतान के ${VERIFICATION_DEADLINE_DAYS} दिनों के भीतर सत्यापन पूरा करें।`,
+          description: `परिवार का विवरण (स्वयं, जीवनसाथी, बच्चा, माता-पिता, भाई-बहन) व्यवस्थित करें और भुगतान के ${VERIFICATION_DEADLINE_DAYS} दिनों के भीतर सत्यापन पूरा करें।`,
         },
         {
           step: '03',
@@ -848,7 +848,7 @@ export const PUBLIC_PAGES_COPY: Record<SupportedLanguage, PublicPagesLocaleCopy>
       providesItems: [
         'उदाहरणात्मक स्वास्थ्य कवरेज विकल्पों की स्पष्ट, आमने-सामने सूचनात्मक तुलना।',
         'सरल दस्तावेज़ चेकलिस्ट के साथ केवल सत्यापित और स्वामी-अनुमोदित स्वास्थ्य योजनाएँ।',
-        'परिवारों के लिए व्यवस्थित सदस्य प्रोफ़ाइल सत्यापन मार्गदर्शन (स्वयं, जीवनसाथी, बच्चा, माता-पिता)।',
+        'परिवारों के लिए व्यवस्थित सदस्य प्रोफ़ाइल सत्यापन मार्गदर्शन (स्वयं, जीवनसाथी, बच्चा, माता-पिता, भाई-बहन)।',
         'सार्वजनिक, नागरिक, एडमिन और सुपर एडमिन पोर्टल के बीच सख्त पृथक्करण।',
       ],
       notTitle: 'स्पष्ट सीमाएँ (CareNest क्या नहीं है)',
@@ -911,7 +911,7 @@ export const PUBLIC_PAGES_COPY: Record<SupportedLanguage, PublicPagesLocaleCopy>
           number: '2',
           title: 'नागरिक प्रोफ़ाइल और परिवार सूची बनाएँ',
           description:
-            '10-अंकीय मोबाइल नंबर (फ्रंटएंड मोड में नकली OTP) से पंजीकरण करें और केवल स्वयं, जीवनसाथी, बच्चा या माता-पिता के अंतर्गत सदस्य जोड़ें।',
+            '10-अंकीय मोबाइल नंबर (फ्रंटएंड मोड में नकली OTP) से पंजीकरण करें और केवल स्वयं, जीवनसाथी, बच्चा, माता-पिता या भाई-बहन के अंतर्गत सदस्य जोड़ें।',
         },
         {
           number: '3',

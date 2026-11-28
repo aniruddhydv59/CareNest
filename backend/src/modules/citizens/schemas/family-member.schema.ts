@@ -3,7 +3,7 @@ import { Document, Types } from 'mongoose';
 
 export type FamilyMemberDocument = FamilyMember & Document;
 
-export type FamilyRelationship = 'spouse' | 'child' | 'parent';
+export type FamilyRelationship = 'spouse' | 'child' | 'parent' | 'sibling';
 
 @Schema({ collection: 'family_members', timestamps: true })
 export class FamilyMember {
@@ -15,7 +15,7 @@ export class FamilyMember {
 
   @Prop({
     required: true,
-    enum: ['spouse', 'child', 'parent'],
+    enum: ['spouse', 'child', 'parent', 'sibling'],
   })
   relationship: FamilyRelationship;
 

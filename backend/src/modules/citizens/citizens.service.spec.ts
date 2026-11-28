@@ -159,6 +159,34 @@ describe('CitizensService', () => {
       );
     });
 
+    it('should allow citizen to add sibling family member', async () => {
+      const siblingRecord = {
+        _id: '507f1f77bcf86cd799439044',
+        citizenUserId: { toString: () => userAId },
+        fullName: 'Arjun Sharma',
+        relationship: 'sibling',
+        dateOfBirth: '1994-08-18',
+        gender: 'male',
+      };
+      mockFamilyModel.create.mockResolvedValueOnce(siblingRecord);
+
+      const result = await service.addFamilyMember(userAId, {
+        fullName: 'Arjun Sharma',
+        relationship: 'sibling',
+        dateOfBirth: '1994-08-18',
+        gender: 'male',
+      });
+
+      expect(result.fullName).toBe('Arjun Sharma');
+      expect(result.relationship).toBe('sibling');
+      expect(mockFamilyModel.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          relationship: 'sibling',
+          citizenUserId: new Types.ObjectId(userAId),
+        }),
+      );
+    });
+
     it('should enforce owner isolation: User B cannot access User A family member', async () => {
       mockFamilyModel.findById.mockResolvedValueOnce(mockFamilyMemberUserA);
 

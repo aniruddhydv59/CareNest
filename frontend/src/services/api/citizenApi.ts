@@ -24,7 +24,7 @@ export interface FamilyMemberItem {
   id?: string;
   _id?: string;
   fullName: string;
-  relationship: 'spouse' | 'child' | 'parent';
+  relationship: 'spouse' | 'child' | 'parent' | 'sibling';
   dateOfBirth: string;
   gender: string;
   mobileNumber?: string;

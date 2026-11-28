@@ -73,7 +73,7 @@ const formPreviewSchema = z.object({
     .refine((value) => isValidIndianPinCode(value), {
       message: 'Enter a valid 6-digit Indian PIN code (first digit 1–9).',
     }),
-  relationship: z.enum(['self', 'spouse', 'child', 'parent'], {
+  relationship: z.enum(['self', 'spouse', 'child', 'parent', 'sibling'], {
     message: 'Select a valid household relationship.',
   }),
   notes: z
@@ -454,7 +454,7 @@ export function DesignSystemShowcaseView() {
                 placeholder="Select relationship"
                 required
                 options={RELATIONSHIP_OPTIONS}
-                hint="Strictly limited to self, spouse, child, and parent."
+                hint="Strictly limited to self, spouse, child, parent, and sibling."
                 error={errors.relationship?.message}
                 {...register('relationship')}
               />

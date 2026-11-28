@@ -76,7 +76,7 @@ export class CitizensController {
   @Get('family')
   @ApiOperation({
     summary: 'List household family members',
-    description: 'Returns active family members (strictly spouse, child, parent).',
+    description: 'Returns active family members (strictly spouse, child, parent, sibling).',
   })
   @ApiResponse({ status: HttpStatus.OK, description: 'Family members list retrieved' })
   async getFamily(@CurrentUser() user: AuthenticatedUser) {
@@ -87,7 +87,7 @@ export class CitizensController {
   @Post('family')
   @ApiOperation({
     summary: 'Add family member to household roster',
-    description: 'Enforces strict relationship constraint: spouse, child, or parent.',
+    description: 'Enforces strict relationship constraint: spouse, child, parent, or sibling.',
   })
   @ApiResponse({ status: HttpStatus.CREATED, description: 'Family member added' })
   async addFamilyMember(

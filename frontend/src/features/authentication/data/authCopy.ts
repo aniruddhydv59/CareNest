@@ -379,7 +379,7 @@ export const AUTH_COPY: Record<SupportedLanguage, AuthLocaleCopy> = {
       nextStepsHeading: 'What Comes Next in Upcoming Phases',
       nextSteps: [
         'Continue to the Citizen Dashboard to explore your workspace layout and verification workflow overview.',
-        'Upcoming Phase 3 sub-phases will enable Profile, Family Members (self, spouse, child, parent), Documents, and the ₹50 Member Profile Verification workflow (30-day window).',
+        'Upcoming Phase 3 sub-phases will enable Profile, Family Members (self, spouse, child, parent, sibling), Documents, and the ₹50 Member Profile Verification workflow (30-day window).',
       ],
       continueToDashboardButton: 'Continue to Dashboard',
       previewOtpButton: 'Preview OTP UI',
@@ -595,7 +595,7 @@ export const AUTH_COPY: Record<SupportedLanguage, AuthLocaleCopy> = {
       nextStepsHeading: 'आगामी चरणों में क्या शामिल होगा',
       nextSteps: [
         'नागरिक डैशबोर्ड पर आगे बढ़ें और अपना कार्यक्षेत्र लेआउट तथा सत्यापन प्रक्रिया सारांश देखें।',
-        'आगामी फेज़ 3 उप-चरणों में प्रोफ़ाइल, परिवार के सदस्य (स्वयं, जीवनसाथी, बच्चा, माता-पिता), दस्तावेज़ और ₹50 सदस्य प्रोफ़ाइल सत्यापन (30-दिन की समय-सीमा) उपलब्ध होंगे।',
+        'आगामी फेज़ 3 उप-चरणों में प्रोफ़ाइल, परिवार के सदस्य (स्वयं, जीवनसाथी, बच्चा, माता-पिता, भाई-बहन), दस्तावेज़ और ₹50 सदस्य प्रोफ़ाइल सत्यापन (30-दिन की समय-सीमा) उपलब्ध होंगे।',
       ],
       continueToDashboardButton: 'डैशबोर्ड पर आगे बढ़ें',
       previewOtpButton: 'OTP UI देखें',

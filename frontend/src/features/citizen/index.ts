@@ -34,7 +34,7 @@ export const citizenFeatureManifest: FeatureModuleManifest = {
     PLATFORM_DISCLOSURES.separateVerificationFee,
     PLATFORM_DISCLOSURES.verificationDeadline,
     PLATFORM_DISCLOSURES.conditionalCardIssuance,
-    'Family management strictly supports self, spouse, child, and parent relationships.',
+    'Family management strictly supports self, spouse, child, parent, and sibling relationships.',
     PLATFORM_DISCLOSURES.noStandaloneNotifications,
   ],
   plannedPhase:

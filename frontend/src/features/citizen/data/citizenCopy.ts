@@ -165,7 +165,7 @@ export const CITIZEN_COPY: Record<SupportedLanguage, CitizenLocaleCopy> = {
         {
           title: 'Profile & Family Roster (Phase 3.4)',
           detail:
-            'Manage citizen profile details and household members strictly under Self, Spouse, Child, and Parent relationships.',
+            'Manage citizen profile details and household members strictly under Self, Spouse, Child, Parent, and Sibling relationships.',
         },
         {
           title: 'Documents & ₹50 Verification UI (Phase 3.5)',
@@ -210,10 +210,10 @@ export const CITIZEN_COPY: Record<SupportedLanguage, CitizenLocaleCopy> = {
         routePath: '/dashboard/family',
         phaseTag: 'Phase 3.4',
         title: 'Family Members',
-        shortDescription: 'Organize household members strictly under Self, Spouse, Child, and Parent.',
+        shortDescription: 'Organize household members strictly under Self, Spouse, Child, Parent, and Sibling.',
         plannedScope: [
           'Household member directory and individual member detail views.',
-          'Add Family Member form enforcing Self, Spouse, Child, or Parent relationship.',
+          'Add Family Member form enforcing Self, Spouse, Child, Parent, or Sibling relationship.',
           'Verification readiness indicators per family member.',
         ],
       },
@@ -328,7 +328,7 @@ export const CITIZEN_COPY: Record<SupportedLanguage, CitizenLocaleCopy> = {
         {
           title: 'प्रोफ़ाइल और परिवार सूची (फेज़ 3.4)',
           detail:
-            'नागरिक प्रोफ़ाइल विवरण और परिवार के सदस्यों (स्वयं, जीवनसाथी, बच्चा, माता-पिता) का प्रबंधन।',
+            'नागरिक प्रोफ़ाइल विवरण और परिवार के सदस्यों (स्वयं, जीवनसाथी, बच्चा, माता-पिता, भाई-बहन) का प्रबंधन।',
         },
         {
           title: 'दस्तावेज़ और ₹50 सत्यापन UI (फेज़ 3.5)',
@@ -373,10 +373,10 @@ export const CITIZEN_COPY: Record<SupportedLanguage, CitizenLocaleCopy> = {
         routePath: '/dashboard/family',
         phaseTag: 'Phase 3.4',
         title: 'परिवार के सदस्य',
-        shortDescription: 'स्वयं, जीवनसाथी, बच्चा और माता-पिता संबंधों के अंतर्गत परिवार प्रबंधित करें।',
+        shortDescription: 'स्वयं, जीवनसाथी, बच्चा, माता-पिता और भाई-बहन संबंधों के अंतर्गत परिवार प्रबंधित करें।',
         plannedScope: [
           'परिवार के सदस्यों की सूची और व्यक्तिगत विवरण दृश्य।',
-          'स्वयं, जीवनसाथी, बच्चा या माता-पिता संबंध के साथ सदस्य जोड़ने का फ़ॉर्म।',
+          'स्वयं, जीवनसाथी, बच्चा, माता-पिता या भाई-बहन संबंध के साथ सदस्य जोड़ने का फ़ॉर्म।',
           'प्रत्येक सदस्य के लिए सत्यापन तत्परता संकेतक।',
         ],
       },

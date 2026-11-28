@@ -305,7 +305,7 @@ const FAQS_HI: Record<string, Partial<FaqItem>> = {
   'faq-family-relationships': {
     categoryLabel: '₹50 सत्यापन और 30-दिन सीमा',
     question: 'CareNest परिवार प्रोफ़ाइल में कौन-से पारिवारिक संबंध समर्थित हैं?',
-    answer: 'CareNest पारिवारिक प्रोफ़ाइल चार स्पष्ट संबंधों का समर्थन करती है: स्वयं (Self), जीवनसाथी (Spouse), बच्चा (Child), और माता-पिता (Parent)।',
+    answer: 'CareNest पारिवारिक प्रोफ़ाइल पाँच स्पष्ट संबंधों का समर्थन करती है: स्वयं (Self), जीवनसाथी (Spouse), बच्चा (Child), माता-पिता (Parent), और भाई-बहन (Sibling)।',
   },
   'faq-owner-approved-schemes': {
     categoryLabel: 'स्वास्थ्य योजनाएँ और प्लान',
@@ -455,7 +455,7 @@ function localizeLegalSections(doc: LegalDocument, language: SupportedLanguage):
     },
     'information-categories': {
       heading: '2. प्रदर्शन हेतु उपयोग किए जाने वाले सूचना वर्ग',
-      summaryNote: 'पंजीकरण, परिवार सदस्य (स्वयं, जीवनसाथी, बच्चा, माता-पिता) और दस्तावेज़ मेटाडेटा केवल स्थानीय मेमोरी में रहते हैं।',
+      summaryNote: 'पंजीकरण, परिवार सदस्य (स्वयं, जीवनसाथी, बच्चा, माता-पिता, भाई-बहन) और दस्तावेज़ मेटाडेटा केवल स्थानीय मेमोरी में रहते हैं।',
     },
     'essential-communications': {
       heading: '3. केवल आवश्यक संचार (OTP · भुगतान · सुरक्षा)',

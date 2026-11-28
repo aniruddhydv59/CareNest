@@ -165,6 +165,7 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
         spouse: 'Spouse',
         child: 'Child',
         parent: 'Parent',
+        sibling: 'Sibling',
       },
     },
     profile: {
@@ -197,7 +198,7 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
       },
       familyCtaHeading: 'Manage Household Family Members',
       familyCtaBody:
-        'Add Spouse, Children, or Parents to your household list. Self is already represented by this primary profile.',
+        'Add Spouse, Children, Parents, or Siblings to your household list. Self is already represented by this primary profile.',
       familyCtaLink: 'Go to Family Members',
     },
     editProfile: {
@@ -222,7 +223,7 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
       eyebrow: 'Citizen Portal · Household Roster',
       heading: 'Family Members',
       subtitle:
-        'Manage household members under Spouse, Child, and Parent relationships. Self is represented by your primary citizen profile.',
+        'Manage household members under Spouse, Child, Parent, and Sibling relationships. Self is represented by your primary citizen profile.',
       addButton: 'Add Family Member',
       noticeTitle: 'Frontend Household Roster',
       noticeBody:
@@ -236,7 +237,7 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
         count === 1 ? '1 family member in session' : `${count} family members in session`,
       emptyTitle: 'No family members added yet',
       emptyDescription:
-        'Add your Spouse, Children, or Parents to build your household roster. Multiple children and multiple parents are supported.',
+        'Add your Spouse, Children, Parents, or Siblings to build your household roster. Multiple children, parents, and siblings are supported.',
       emptyAction: 'Add First Family Member',
       viewDetailsButton: 'View Details',
       editButton: 'Edit',
@@ -256,7 +257,7 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
       addHeading: 'Add Family Member',
       editHeading: 'Edit Family Member',
       addSubtitle:
-        'Add a Spouse, Child, or Parent to your household roster. Multiple children and multiple parents are supported.',
+        'Add a Spouse, Child, Parent, or Sibling to your household roster. Multiple children, parents, and siblings are supported.',
       editSubtitle:
         'Update this family member’s details for the current browser session.',
       selfRuleNotice:
@@ -280,7 +281,7 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
       validationErrors: {
         fullNameRequired: 'Please enter the family member’s full name.',
         fullNameMin: 'Full name must be at least 2 characters.',
-        relationshipRequired: 'Please select Spouse, Child, or Parent.',
+        relationshipRequired: 'Please select Spouse, Child, Parent, or Sibling.',
         dobRequired: 'Please select a date of birth.',
         dobFuture: 'Date of birth cannot be in the future.',
         dobTooOld: 'Please enter a valid date of birth (1900 or later).',
@@ -341,6 +342,7 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
         spouse: 'जीवनसाथी',
         child: 'बच्चा',
         parent: 'माता-पिता',
+        sibling: 'भाई-बहन',
       },
     },
     profile: {
@@ -373,7 +375,7 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
       },
       familyCtaHeading: 'परिवार के सदस्य प्रबंधित करें',
       familyCtaBody:
-        'अपनी परिवार सूची में जीवनसाथी, बच्चे या माता-पिता जोड़ें। स्वयं इस प्राथमिक प्रोफ़ाइल में पहले से शामिल है।',
+        'अपनी परिवार सूची में जीवनसाथी, बच्चे, माता-पिता या भाई-बहन जोड़ें। स्वयं इस प्राथमिक प्रोफ़ाइल में पहले से शामिल है।',
       familyCtaLink: 'परिवार के सदस्यों पर जाएँ',
     },
     editProfile: {
@@ -398,7 +400,7 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
       eyebrow: 'नागरिक पोर्टल · परिवार सूची',
       heading: 'परिवार के सदस्य',
       subtitle:
-        'जीवनसाथी, बच्चा और माता-पिता संबंधों के अंतर्गत परिवार के सदस्य प्रबंधित करें। स्वयं आपकी प्राथमिक प्रोफ़ाइल है।',
+        'जीवनसाथी, बच्चा, माता-पिता और भाई-बहन संबंधों के अंतर्गत परिवार के सदस्य प्रबंधित करें। स्वयं आपकी प्राथमिक प्रोफ़ाइल है।',
       addButton: 'परिवार का सदस्य जोड़ें',
       noticeTitle: 'फ्रंटएंड परिवार सूची',
       noticeBody:
@@ -411,7 +413,7 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
       memberCountLabel: (count) => `सत्र में ${count} परिवार के सदस्य`,
       emptyTitle: 'अभी कोई परिवार का सदस्य नहीं जोड़ा गया है',
       emptyDescription:
-        'अपनी परिवार सूची बनाने के लिए जीवनसाथी, बच्चे या माता-पिता जोड़ें। एक से अधिक बच्चे और माता-पिता जोड़े जा सकते हैं।',
+        'अपनी परिवार सूची बनाने के लिए जीवनसाथी, बच्चे, माता-पिता या भाई-बहन जोड़ें। एक से अधिक बच्चे, माता-पिता और भाई-बहन जोड़े जा सकते हैं।',
       emptyAction: 'पहला परिवार सदस्य जोड़ें',
       viewDetailsButton: 'विवरण देखें',
       editButton: 'संपादित करें',
@@ -431,7 +433,7 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
       addHeading: 'परिवार का सदस्य जोड़ें',
       editHeading: 'परिवार सदस्य संपादित करें',
       addSubtitle:
-        'अपनी परिवार सूची में जीवनसाथी, बच्चा या माता-पिता जोड़ें। एक से अधिक बच्चे और माता-पिता समर्थित हैं।',
+        'अपनी परिवार सूची में जीवनसाथी, बच्चा, माता-पिता या भाई-बहन जोड़ें। एक से अधिक बच्चे, माता-पिता और भाई-बहन समर्थित हैं।',
       editSubtitle:
         'वर्तमान ब्राउज़र सत्र के लिए इस परिवार सदस्य का विवरण अपडेट करें।',
       selfRuleNotice:
@@ -455,7 +457,7 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
       validationErrors: {
         fullNameRequired: 'कृपया परिवार के सदस्य का पूरा नाम दर्ज करें।',
         fullNameMin: 'पूरा नाम कम से कम 2 अक्षरों का होना चाहिए।',
-        relationshipRequired: 'कृपया जीवनसाथी, बच्चा या माता-पिता चुनें।',
+        relationshipRequired: 'कृपया जीवनसाथी, बच्चा, माता-पिता या भाई-बहन चुनें।',
         dobRequired: 'कृपया जन्म तिथि चुनें।',
         dobFuture: 'जन्म तिथि भविष्य की नहीं हो सकती।',
         dobTooOld: 'कृपया मान्य जन्म तिथि (1900 या उसके बाद) दर्ज करें।',

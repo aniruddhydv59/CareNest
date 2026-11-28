@@ -2,7 +2,7 @@ export type PortalRole = 'public' | 'citizen' | 'admin' | 'super_admin';
 
 export type LayoutScope = 'public' | 'auth' | 'citizen' | 'admin' | 'super_admin';
 
-export type FamilyRelationship = 'self' | 'spouse' | 'child' | 'parent';
+export type FamilyRelationship = 'self' | 'spouse' | 'child' | 'parent' | 'sibling';
 
 export type HospitalSearchMode = 'location_hierarchy' | 'pin_code' | 'hospital_name';
 

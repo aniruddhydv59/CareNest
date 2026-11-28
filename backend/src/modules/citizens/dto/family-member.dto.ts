@@ -20,12 +20,12 @@ export class CreateFamilyMemberDto {
 
   @ApiProperty({
     example: 'spouse',
-    enum: ['spouse', 'child', 'parent'],
+    enum: ['spouse', 'child', 'parent', 'sibling'],
     description: 'Strict relationship (self is primary citizen profile)',
   })
   @IsString()
-  @IsIn(['spouse', 'child', 'parent'], {
-    message: 'relationship must be strictly one of: spouse, child, parent',
+  @IsIn(['spouse', 'child', 'parent', 'sibling'], {
+    message: 'relationship must be strictly one of: spouse, child, parent, sibling',
   })
   relationship: FamilyRelationship;
 

@@ -64,7 +64,7 @@ export const MOCK_FAQS: readonly FaqItem[] = [
     categoryLabel: '₹50 Verification & 30-Day Window',
     question: 'Which household relationships are supported in CareNest family profiles?',
     answer:
-      'CareNest household profiles support four clearly defined family relationships: Self, Spouse, Child, and Parent. Each member can be linked to profile verification and eligible assistance workflows.',
+      'CareNest household profiles support five clearly defined family relationships: Self, Spouse, Child, Parent, and Sibling. Each member can be linked to profile verification and eligible assistance workflows.',
   },
   {
     id: 'faq-owner-approved-schemes',

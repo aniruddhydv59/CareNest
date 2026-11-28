@@ -10,8 +10,8 @@ export interface SuperAdminLocaleCopy {
   readonly dashboardEyebrow: string;
   readonly dashboardHeading: string;
   readonly dashboardSubtitle: string;
-  readonly demoDisclosureTitle: string;
-  readonly demoDisclosureBody: string;
+  readonly disclosureTitle: string;
+  readonly disclosureBody: string;
   readonly adminOverviewHeading: string;
   readonly adminOverviewDescription: string;
   readonly appOverviewHeading: string;
@@ -65,7 +65,7 @@ export interface SuperAdminLocaleCopy {
   readonly columns: {
     readonly adminCode: string;
     readonly displayName: string;
-    readonly demoEmail: string;
+    readonly email: string;
     readonly status: string;
     readonly assignmentSummary: string;
     readonly createdAt: string;
@@ -97,8 +97,8 @@ export interface SuperAdminLocaleCopy {
   readonly fields: {
     readonly adminCode: string;
     readonly displayName: string;
-    readonly demoEmail: string;
-    readonly demoContact: string;
+    readonly email: string;
+    readonly contact: string;
     readonly status: string;
     readonly createdAt: string;
     readonly lastActivityAt: string;
@@ -115,8 +115,8 @@ export const SUPER_ADMIN_COPY: Record<SupportedLanguage, SuperAdminLocaleCopy> =
     dashboardHeading: 'Super Admin Dashboard',
     dashboardSubtitle:
       'Platform-wide operational summary derived strictly from CareNest frontend datasets.',
-    demoDisclosureTitle: 'Frontend Metrics Only Not Real Platform Statistics',
-    demoDisclosureBody:
+    disclosureTitle: 'Frontend Metrics Only Not Real Platform Statistics',
+    disclosureBody:
       'All Admin counts, application metrics, charts, and activity items below are derived from fictional frontend records. approvals do NOT represent official scheme approval or insurance coverage.',
     adminOverviewHeading: 'Admin Directory Summary',
     adminOverviewDescription:
@@ -192,7 +192,7 @@ export const SUPER_ADMIN_COPY: Record<SupportedLanguage, SuperAdminLocaleCopy> =
     columns: {
       adminCode: 'Admin ID',
       displayName: 'Display Name',
-      demoEmail: 'Email',
+      email: 'Email',
       status: 'Status',
       assignmentSummary: 'District & Schemes',
       createdAt: 'Created',
@@ -232,8 +232,8 @@ export const SUPER_ADMIN_COPY: Record<SupportedLanguage, SuperAdminLocaleCopy> =
     fields: {
       adminCode: 'Admin ID',
       displayName: 'Display Name',
-      demoEmail: 'Email',
-      demoContact: 'Contact Number',
+      email: 'Email',
+      contact: 'Contact Number',
       status: 'Current Status',
       createdAt: 'Created Date',
       lastActivityAt: 'Last Recorded Activity',
@@ -248,8 +248,8 @@ export const SUPER_ADMIN_COPY: Record<SupportedLanguage, SuperAdminLocaleCopy> =
     dashboardHeading: 'सुपर एडमिन डैशबोर्ड',
     dashboardSubtitle:
       'CareNest फ्रंटएंड प्रदर्शन डेटासेट से सीधे गणना किया गया प्लेटफ़ॉर्म-व्यापी संचालन सारांश।',
-    demoDisclosureTitle: 'केवल फ्रंटएंड प्रदर्शन आँकड़े — वास्तविक प्लेटफ़ॉर्म आँकड़े नहीं',
-    demoDisclosureBody:
+    disclosureTitle: 'केवल फ्रंटएंड प्रदर्शन आँकड़े — वास्तविक प्लेटफ़ॉर्म आँकड़े नहीं',
+    disclosureBody:
       'नीचे दी गई सभी एडमिन संख्याएँ, आवेदन मेट्रिक्स, चार्ट और गतिविधियाँ काल्पनिक फ्रंटएंड प्रदर्शन रिकॉर्ड से ली गई हैं। स्वीकृति आधिकारिक योजना स्वीकृति या बीमा कवरेज नहीं दर्शाती।',
     adminOverviewHeading: 'एडमिन निर्देशिका सारांश',
     adminOverviewDescription:
@@ -325,7 +325,7 @@ export const SUPER_ADMIN_COPY: Record<SupportedLanguage, SuperAdminLocaleCopy> =
     columns: {
       adminCode: 'एडमिन आईडी',
       displayName: 'प्रदर्शन नाम',
-      demoEmail: 'ईमेल',
+      email: 'ईमेल',
       status: 'स्थिति',
       assignmentSummary: 'जिला और योजनाएँ',
       createdAt: 'निर्माण तिथि',
@@ -363,8 +363,8 @@ export const SUPER_ADMIN_COPY: Record<SupportedLanguage, SuperAdminLocaleCopy> =
     fields: {
       adminCode: 'एडमिन आईडी',
       displayName: 'प्रदर्शन नाम',
-      demoEmail: 'ईमेल',
-      demoContact: 'संपर्क नंबर',
+      email: 'ईमेल',
+      contact: 'संपर्क नंबर',
       status: 'वर्तमान स्थिति',
       createdAt: 'निर्माण तिथि',
       lastActivityAt: 'अंतिम दर्ज गतिविधि',

@@ -6,8 +6,8 @@ export interface DemoAdminDirectoryRecord {
   readonly id: string;
   readonly adminCode: string;
   readonly displayName: string;
-  readonly demoEmail: string;
-  readonly demoContactNumber?: string;
+  readonly email: string;
+  readonly contactNumber?: string;
   readonly status: DemoAdminAccountStatus;
   readonly assignedState: string;
   readonly assignedDistrict: string;

@@ -9,7 +9,7 @@ import type {
  * Read-only demonstration assignment scope for the logged-in Phase 5.2 demo Admin.
  * Non-sensitive configuration kept strictly in code (never persisted to browser storage).
  */
-export const DEMO_ADMIN_ASSIGNMENT_SCOPE: AdminAssignmentScope = {
+export const ADMIN_ASSIGNMENT_SCOPE: AdminAssignmentScope = {
   adminId: 'ADM-DL-01',
   assignedState: 'Delhi',
   assignedDistrict: 'New Delhi',
@@ -28,7 +28,7 @@ export const DEMO_ADMIN_ASSIGNMENT_SCOPE: AdminAssignmentScope = {
 
 /**
  * Fictional demonstration applications dataset.
- * Includes 7 records inside `DEMO_ADMIN_ASSIGNMENT_SCOPE` (New Delhi + CN-DEMO-SCH-01/02)
+ * Includes 7 records inside `ADMIN_ASSIGNMENT_SCOPE` (New Delhi + CN-DEMO-SCH-01/02)
  * and 3 out-of-scope records (other districts or unassigned schemes) to verify strict scope filtering.
  * Zero real citizen PII; never implies official government or insurer approval.
  */
@@ -60,8 +60,8 @@ export const MOCK_ADMIN_APPLICATIONS: readonly AdminDemoApplication[] = [
         fileName: 'demo-identity-1001.pdf',
         mimeType: 'application/pdf',
         uploadedAt: '2026-03-18T09:25:00.000Z',
-        demoStatusLabelEn: 'Uploaded',
-        demoStatusLabelHi: 'अपलोड किया गया',
+        statusLabelEn: 'Uploaded',
+        statusLabelHi: 'अपलोड किया गया',
         isDemoRecord: true,
       },
       {
@@ -71,8 +71,8 @@ export const MOCK_ADMIN_APPLICATIONS: readonly AdminDemoApplication[] = [
         fileName: 'demo-address-1001.pdf',
         mimeType: 'application/pdf',
         uploadedAt: '2026-03-18T09:27:00.000Z',
-        demoStatusLabelEn: 'Uploaded',
-        demoStatusLabelHi: 'अपलोड किया गया',
+        statusLabelEn: 'Uploaded',
+        statusLabelHi: 'अपलोड किया गया',
         isDemoRecord: true,
       },
     ],
@@ -104,8 +104,8 @@ export const MOCK_ADMIN_APPLICATIONS: readonly AdminDemoApplication[] = [
         fileName: 'demo-maternal-1002-v2.pdf',
         mimeType: 'application/pdf',
         uploadedAt: '2026-03-21T14:10:00.000Z',
-        demoStatusLabelEn: 'Resubmitted',
-        demoStatusLabelHi: 'पुनः जमा',
+        statusLabelEn: 'Resubmitted',
+        statusLabelHi: 'पुनः जमा',
         isDemoRecord: true,
       },
     ],
@@ -137,8 +137,8 @@ export const MOCK_ADMIN_APPLICATIONS: readonly AdminDemoApplication[] = [
         fileName: 'demo-family-1003.jpg',
         mimeType: 'image/jpeg',
         uploadedAt: '2026-03-14T10:15:00.000Z',
-        demoStatusLabelEn: 'Queued for Review',
-        demoStatusLabelHi: 'समीक्षा के लिए कतारबद्ध',
+        statusLabelEn: 'Queued for Review',
+        statusLabelHi: 'समीक्षा के लिए कतारबद्ध',
         isDemoRecord: true,
       },
     ],
@@ -170,8 +170,8 @@ export const MOCK_ADMIN_APPLICATIONS: readonly AdminDemoApplication[] = [
         fileName: 'demo-id-1004.png',
         mimeType: 'image/png',
         uploadedAt: '2026-03-12T08:40:00.000Z',
-        demoStatusLabelEn: 'Additional Clarification Needed',
-        demoStatusLabelHi: 'अतिरिक्त स्पष्टीकरण आवश्यक',
+        statusLabelEn: 'Additional Clarification Needed',
+        statusLabelHi: 'अतिरिक्त स्पष्टीकरण आवश्यक',
         isDemoRecord: true,
       },
     ],
@@ -203,8 +203,8 @@ export const MOCK_ADMIN_APPLICATIONS: readonly AdminDemoApplication[] = [
         fileName: 'demo-clinic-1005.pdf',
         mimeType: 'application/pdf',
         uploadedAt: '2026-03-11T13:05:00.000Z',
-        demoStatusLabelEn: 'Additional Clarification Needed',
-        demoStatusLabelHi: 'अतिरिक्त स्पष्टीकरण आवश्यक',
+        statusLabelEn: 'Additional Clarification Needed',
+        statusLabelHi: 'अतिरिक्त स्पष्टीकरण आवश्यक',
         isDemoRecord: true,
       },
     ],
@@ -236,8 +236,8 @@ export const MOCK_ADMIN_APPLICATIONS: readonly AdminDemoApplication[] = [
         fileName: 'demo-id-1006.pdf',
         mimeType: 'application/pdf',
         uploadedAt: '2026-03-08T08:55:00.000Z',
-        demoStatusLabelEn: 'Reviewed',
-        demoStatusLabelHi: 'समीक्षित',
+        statusLabelEn: 'Reviewed',
+        statusLabelHi: 'समीक्षित',
         isDemoRecord: true,
       },
     ],

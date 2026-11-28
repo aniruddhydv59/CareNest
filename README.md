@@ -52,7 +52,7 @@ Frontend dev proxies `/api` → `http://localhost:4000`. In production the SPA c
 - `JWT_ACCESS_SECRET` **(required, ≥32 chars)**, `JWT_ACCESS_TTL=15m`, `JWT_REFRESH_SECRET` **(required, ≥32 chars)**, `JWT_REFRESH_TTL=7d`
 - `THROTTLE_TTL`, `THROTTLE_LIMIT`
 - `STORAGE_PROVIDER=local|s3|gridfs`, `STORAGE_LOCAL_DIR` (local FS is not durable on Render; prefer `gridfs` or `s3`)
-- `MSG91_AUTH_KEY`, `MSG91_TEMPLATE_ID` (citizen SMS OTP; otherwise dev OTP provider)
+- `MSG91_AUTH_KEY`, `MSG91_OTP_TEMPLATE_ID` (citizen SMS OTP; otherwise dev OTP provider)
 - `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` (verification payment + signed webhook)
 - Env is validated at boot; invalid config exits.
 

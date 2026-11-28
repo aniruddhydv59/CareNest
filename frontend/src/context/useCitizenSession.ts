@@ -5,7 +5,6 @@ export type CitizenSessionStatus = 'active' | 'logged_out' | 'expired';
 export interface CitizenSessionContextValue {
   readonly sessionStatus: CitizenSessionStatus;
   readonly activateSession: () => void;
-  readonly activateDemoSession: () => void;
   readonly markSessionLoggedOut: () => void;
   readonly markSessionExpired: () => void;
 }

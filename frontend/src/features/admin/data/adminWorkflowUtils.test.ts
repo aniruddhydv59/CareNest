@@ -10,11 +10,11 @@ import {
   MAX_WORKFLOW_REASON_LENGTH,
 } from './adminWorkflowUtils';
 import {
-  DEMO_ADMIN_ASSIGNMENT_SCOPE,
+  ADMIN_ASSIGNMENT_SCOPE,
   MOCK_ADMIN_APPLICATIONS,
 } from './mockAdminApplications';
 
-const DEMO_ACTOR = 'Admin (ADM-DL-01)';
+const ACTOR = 'Admin (ADM-DL-01)';
 
 describe('Phase 5.4 — Document Review & Application Workflow Utilities', () => {
   describe('Document Review Actions', () => {
@@ -22,12 +22,12 @@ describe('Phase 5.4 — Document Review & Application Workflow Utilities', () =>
       const res1 = applyDocumentReviewAction(
         EMPTY_WORKFLOW_OVERLAY,
         MOCK_ADMIN_APPLICATIONS,
-        DEMO_ADMIN_ASSIGNMENT_SCOPE,
+        ADMIN_ASSIGNMENT_SCOPE,
         'app-demo-001',
         'doc-demo-101',
         'accepted_demo',
         '',
-        DEMO_ACTOR,
+        ACTOR,
         '2026-03-24T10:00:00.000Z',
       );
       assert.equal(res1.ok, true);
@@ -35,7 +35,7 @@ describe('Phase 5.4 — Document Review & Application Workflow Utilities', () =>
 
       assert.equal(res1.nextOverlay.documentStatusByDocId['doc-demo-101'], 'accepted_demo');
       assert.equal(res1.nextOverlay.documentHistory.length, 1);
-      assert.equal(res1.entry.actorLabel, DEMO_ACTOR);
+      assert.equal(res1.entry.actorLabel, ACTOR);
       assert.equal(res1.entry.timestamp, '2026-03-24T10:00:00.000Z');
       // Verify doc-demo-102 remains unaffected (document isolation)
       assert.equal(res1.nextOverlay.documentStatusByDocId['doc-demo-102'], undefined);
@@ -44,12 +44,12 @@ describe('Phase 5.4 — Document Review & Application Workflow Utilities', () =>
       const dup = applyDocumentReviewAction(
         res1.nextOverlay,
         MOCK_ADMIN_APPLICATIONS,
-        DEMO_ADMIN_ASSIGNMENT_SCOPE,
+        ADMIN_ASSIGNMENT_SCOPE,
         'app-demo-001',
         'doc-demo-101',
         'accepted_demo',
         '',
-        DEMO_ACTOR,
+        ACTOR,
         '2026-03-24T10:05:00.000Z',
       );
       assert.deepEqual(dup, { ok: false, error: 'duplicate_action' });
@@ -59,48 +59,48 @@ describe('Phase 5.4 — Document Review & Application Workflow Utilities', () =>
       const emptyReason = applyDocumentReviewAction(
         EMPTY_WORKFLOW_OVERLAY,
         MOCK_ADMIN_APPLICATIONS,
-        DEMO_ADMIN_ASSIGNMENT_SCOPE,
+        ADMIN_ASSIGNMENT_SCOPE,
         'app-demo-001',
         'doc-demo-101',
         'correction_required_demo',
         '   ',
-        DEMO_ACTOR,
+        ACTOR,
       );
       assert.deepEqual(emptyReason, { ok: false, error: 'reason_empty' });
 
       const shortReason = applyDocumentReviewAction(
         EMPTY_WORKFLOW_OVERLAY,
         MOCK_ADMIN_APPLICATIONS,
-        DEMO_ADMIN_ASSIGNMENT_SCOPE,
+        ADMIN_ASSIGNMENT_SCOPE,
         'app-demo-001',
         'doc-demo-101',
         'correction_required_demo',
         'abc',
-        DEMO_ACTOR,
+        ACTOR,
       );
       assert.deepEqual(shortReason, { ok: false, error: 'reason_too_short' });
 
       const longReason = applyDocumentReviewAction(
         EMPTY_WORKFLOW_OVERLAY,
         MOCK_ADMIN_APPLICATIONS,
-        DEMO_ADMIN_ASSIGNMENT_SCOPE,
+        ADMIN_ASSIGNMENT_SCOPE,
         'app-demo-001',
         'doc-demo-101',
         'correction_required_demo',
         'x'.repeat(MAX_WORKFLOW_REASON_LENGTH + 1),
-        DEMO_ACTOR,
+        ACTOR,
       );
       assert.deepEqual(longReason, { ok: false, error: 'reason_too_long' });
 
       const first = applyDocumentReviewAction(
         EMPTY_WORKFLOW_OVERLAY,
         MOCK_ADMIN_APPLICATIONS,
-        DEMO_ADMIN_ASSIGNMENT_SCOPE,
+        ADMIN_ASSIGNMENT_SCOPE,
         'app-demo-001',
         'doc-demo-101',
         'correction_required_demo',
         '  Document scan is cropped at bottom corner.  ',
-        DEMO_ACTOR,
+        ACTOR,
         '2026-03-24T09:00:00.000Z',
       );
       assert.equal(first.ok, true);
@@ -111,12 +111,12 @@ describe('Phase 5.4 — Document Review & Application Workflow Utilities', () =>
       const second = applyDocumentReviewAction(
         first.nextOverlay,
         MOCK_ADMIN_APPLICATIONS,
-        DEMO_ADMIN_ASSIGNMENT_SCOPE,
+        ADMIN_ASSIGNMENT_SCOPE,
         'app-demo-001',
         'doc-demo-101',
         'accepted_demo',
         '',
-        DEMO_ACTOR,
+        ACTOR,
         '2026-03-24T11:00:00.000Z',
       );
       assert.equal(second.ok, true);
@@ -130,36 +130,36 @@ describe('Phase 5.4 — Document Review & Application Workflow Utilities', () =>
       const wrongDoc = applyDocumentReviewAction(
         EMPTY_WORKFLOW_OVERLAY,
         MOCK_ADMIN_APPLICATIONS,
-        DEMO_ADMIN_ASSIGNMENT_SCOPE,
+        ADMIN_ASSIGNMENT_SCOPE,
         'app-demo-001',
         'doc-demo-201', // belongs to app-demo-002, not app-demo-001
         'accepted_demo',
         '',
-        DEMO_ACTOR,
+        ACTOR,
       );
       assert.deepEqual(wrongDoc, { ok: false, error: 'document_not_found' });
 
       const outOfScope = applyDocumentReviewAction(
         EMPTY_WORKFLOW_OVERLAY,
         MOCK_ADMIN_APPLICATIONS,
-        DEMO_ADMIN_ASSIGNMENT_SCOPE,
+        ADMIN_ASSIGNMENT_SCOPE,
         'app-demo-out-001',
         'doc-demo-101',
         'accepted_demo',
         '',
-        DEMO_ACTOR,
+        ACTOR,
       );
       assert.deepEqual(outOfScope, { ok: false, error: 'unauthorized_application' });
 
       const unknownApp = applyDocumentReviewAction(
         EMPTY_WORKFLOW_OVERLAY,
         MOCK_ADMIN_APPLICATIONS,
-        DEMO_ADMIN_ASSIGNMENT_SCOPE,
+        ADMIN_ASSIGNMENT_SCOPE,
         'does-not-exist',
         'doc-demo-101',
         'accepted_demo',
         '',
-        DEMO_ACTOR,
+        ACTOR,
       );
       assert.deepEqual(unknownApp, { ok: false, error: 'unauthorized_application' });
     });
@@ -170,33 +170,33 @@ describe('Phase 5.4 — Document Review & Application Workflow Utilities', () =>
       const missingName = createAdditionalDocumentRequest(
         EMPTY_WORKFLOW_OVERLAY,
         MOCK_ADMIN_APPLICATIONS,
-        DEMO_ADMIN_ASSIGNMENT_SCOPE,
+        ADMIN_ASSIGNMENT_SCOPE,
         'app-demo-003',
         '   ',
         'Please provide updated utility bill.',
-        DEMO_ACTOR,
+        ACTOR,
       );
       assert.deepEqual(missingName, { ok: false, error: 'doc_name_empty' });
 
       const missingInstruction = createAdditionalDocumentRequest(
         EMPTY_WORKFLOW_OVERLAY,
         MOCK_ADMIN_APPLICATIONS,
-        DEMO_ADMIN_ASSIGNMENT_SCOPE,
+        ADMIN_ASSIGNMENT_SCOPE,
         'app-demo-003',
         'Residence Proof',
         '   ',
-        DEMO_ACTOR,
+        ACTOR,
       );
       assert.deepEqual(missingInstruction, { ok: false, error: 'instruction_empty' });
 
       const valid = createAdditionalDocumentRequest(
         EMPTY_WORKFLOW_OVERLAY,
         MOCK_ADMIN_APPLICATIONS,
-        DEMO_ADMIN_ASSIGNMENT_SCOPE,
+        ADMIN_ASSIGNMENT_SCOPE,
         'app-demo-003',
         '  Updated Residence Certificate  ',
         '  Please upload a clear scan showing current New Delhi address.  ',
-        DEMO_ACTOR,
+        ACTOR,
         '2026-03-24T12:00:00.000Z',
       );
       assert.equal(valid.ok, true);
@@ -211,11 +211,11 @@ describe('Phase 5.4 — Document Review & Application Workflow Utilities', () =>
       const outScope = createAdditionalDocumentRequest(
         EMPTY_WORKFLOW_OVERLAY,
         MOCK_ADMIN_APPLICATIONS,
-        DEMO_ADMIN_ASSIGNMENT_SCOPE,
+        ADMIN_ASSIGNMENT_SCOPE,
         'app-demo-out-002',
         'ID Proof',
         'Please upload clear scan.',
-        DEMO_ACTOR,
+        ACTOR,
       );
       assert.deepEqual(outScope, { ok: false, error: 'unauthorized_application' });
     });
@@ -233,11 +233,11 @@ describe('Phase 5.4 — Document Review & Application Workflow Utilities', () =>
       const invalidJump = applyApplicationStatusTransition(
         EMPTY_WORKFLOW_OVERLAY,
         MOCK_ADMIN_APPLICATIONS,
-        DEMO_ADMIN_ASSIGNMENT_SCOPE,
+        ADMIN_ASSIGNMENT_SCOPE,
         'app-demo-001', // status: submitted
         'approved',
         '',
-        DEMO_ACTOR,
+        ACTOR,
       );
       assert.deepEqual(invalidJump, { ok: false, error: 'invalid_transition' });
 
@@ -245,11 +245,11 @@ describe('Phase 5.4 — Document Review & Application Workflow Utilities', () =>
       const fromTerminal = applyApplicationStatusTransition(
         EMPTY_WORKFLOW_OVERLAY,
         MOCK_ADMIN_APPLICATIONS,
-        DEMO_ADMIN_ASSIGNMENT_SCOPE,
+        ADMIN_ASSIGNMENT_SCOPE,
         'app-demo-006',
         'under_review',
         '',
-        DEMO_ACTOR,
+        ACTOR,
       );
       assert.deepEqual(fromTerminal, { ok: false, error: 'invalid_transition' });
     });
@@ -258,22 +258,22 @@ describe('Phase 5.4 — Document Review & Application Workflow Utilities', () =>
       const noReason = applyApplicationStatusTransition(
         EMPTY_WORKFLOW_OVERLAY,
         MOCK_ADMIN_APPLICATIONS,
-        DEMO_ADMIN_ASSIGNMENT_SCOPE,
+        ADMIN_ASSIGNMENT_SCOPE,
         'app-demo-003', // under_review
         'rejected',
         '   ',
-        DEMO_ACTOR,
+        ACTOR,
       );
       assert.deepEqual(noReason, { ok: false, error: 'reason_empty' });
 
       const validReject = applyApplicationStatusTransition(
         EMPTY_WORKFLOW_OVERLAY,
         MOCK_ADMIN_APPLICATIONS,
-        DEMO_ADMIN_ASSIGNMENT_SCOPE,
+        ADMIN_ASSIGNMENT_SCOPE,
         'app-demo-003',
         'rejected',
         'rejection: supporting record incomplete after review.',
-        DEMO_ACTOR,
+        ACTOR,
         '2026-03-24T13:30:00.000Z',
       );
       assert.equal(validReject.ok, true);
@@ -282,7 +282,7 @@ describe('Phase 5.4 — Document Review & Application Workflow Utilities', () =>
       assert.equal(validReject.nextOverlay.currentStatus, 'rejected');
       assert.equal(validReject.entry.fromStatus, 'under_review');
       assert.equal(validReject.entry.toStatus, 'rejected');
-      assert.equal(validReject.entry.actorLabel, DEMO_ACTOR);
+      assert.equal(validReject.entry.actorLabel, ACTOR);
       assert.equal(validReject.entry.timestamp, '2026-03-24T13:30:00.000Z');
       assert.equal(validReject.nextOverlay.statusHistory.length, 1);
       assert.equal(validReject.nextOverlay.addedTimelineEvents.length, 1);
@@ -295,11 +295,11 @@ describe('Phase 5.4 — Document Review & Application Workflow Utilities', () =>
       const unauthorized = applyApplicationStatusTransition(
         EMPTY_WORKFLOW_OVERLAY,
         MOCK_ADMIN_APPLICATIONS,
-        DEMO_ADMIN_ASSIGNMENT_SCOPE,
+        ADMIN_ASSIGNMENT_SCOPE,
         'app-demo-out-001',
         'under_review',
         '',
-        DEMO_ACTOR,
+        ACTOR,
       );
       assert.deepEqual(unauthorized, { ok: false, error: 'unauthorized_application' });
     });

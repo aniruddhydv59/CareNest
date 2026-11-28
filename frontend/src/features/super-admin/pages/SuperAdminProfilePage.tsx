@@ -90,8 +90,8 @@ export function SuperAdminProfilePage() {
         </div>
       </Section>
 
-      <Alert variant="warning" title={copy.demoNoticeTitle}>
-        {copy.demoNoticeBody}
+      <Alert variant="warning" title={copy.noticeTitle}>
+        {copy.noticeBody}
       </Alert>
 
       {/* Read-Only Governance Account Summary */}
@@ -122,9 +122,9 @@ export function SuperAdminProfilePage() {
             </dd>
           </div>
           <div className="rounded-lg border border-border-strong bg-surface-subtle p-3.5">
-            <dt className="text-xs font-medium text-ink-muted">{copy.fields.demoEmail}</dt>
+            <dt className="text-xs font-medium text-ink-muted">{copy.fields.email}</dt>
             <dd className="mt-1 font-mono text-xs text-ink-primary break-all">
-              {superAdminProfile.demoEmail}
+              {superAdminProfile.email}
             </dd>
           </div>
           <div className="rounded-lg border border-border-strong bg-surface-subtle p-3.5">

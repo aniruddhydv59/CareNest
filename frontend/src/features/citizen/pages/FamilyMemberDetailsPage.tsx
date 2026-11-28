@@ -121,7 +121,7 @@ export function FamilyMemberDetailsPage() {
             <Badge variant="secondary">
               {copy.common.relationshipLabels[member.relationship]}
             </Badge>
-            <Badge variant="info">{copy.common.demoBadge}</Badge>
+            <Badge variant="info">{copy.common.badge}</Badge>
             <Badge variant="neutral">{copy.common.unverifiedBadge}</Badge>
           </div>
         </div>
@@ -133,8 +133,8 @@ export function FamilyMemberDetailsPage() {
         </Alert>
       )}
 
-      <Alert variant="info" title={detailsCopy.demoNoticeTitle}>
-        {detailsCopy.demoNoticeBody}
+      <Alert variant="info" title={detailsCopy.noticeTitle}>
+        {detailsCopy.noticeBody}
       </Alert>
 
       <Card padding="md" className="space-y-4 border-border-strong border-t-4 border-t-brand-700">

@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { Hospital } from './hospitalModel';
 import {
-  DEMO_HOSPITAL_FIXTURES,
-  DEMO_HOSPITAL_LOCATIONS,
+  HOSPITAL_FIXTURES,
+  HOSPITAL_LOCATIONS,
   PUBLIC_VERIFIED_HOSPITALS_SOURCE,
 } from './mockHospitals';
 import {
@@ -73,13 +73,13 @@ describe('Phase 4.1 — Hospital Finder Foundation Utilities (Data Integrity)', 
     it('default public verified dataset is empty and never exposes fictional fixtures', () => {
       assert.equal(PUBLIC_VERIFIED_HOSPITALS_SOURCE.length, 0);
       assert.equal(filterPublicVerifiedHospitals().length, 0);
-      assert.equal(filterPublicVerifiedHospitals(DEMO_HOSPITAL_FIXTURES).length, 0);
-      assert.equal(getPublicHospitalById('hosp-demo-dl-001', DEMO_HOSPITAL_FIXTURES), null);
+      assert.equal(filterPublicVerifiedHospitals(HOSPITAL_FIXTURES).length, 0);
+      assert.equal(getPublicHospitalById('hosp-demo-dl-001', HOSPITAL_FIXTURES), null);
     });
 
     it('rejects a fixture from public verified results even if verificationStatus is forced to verified', () => {
       const spoofedDemoHospital: Hospital = {
-        ...DEMO_HOSPITAL_FIXTURES[0]!,
+        ...HOSPITAL_FIXTURES[0]!,
         verificationStatus: 'verified',
         lastVerifiedAt: '2026-03-20T00:00:00.000Z',
       };
@@ -90,13 +90,13 @@ describe('Phase 4.1 — Hospital Finder Foundation Utilities (Data Integrity)', 
     });
 
     it('exposes fixtures only through the opt-in helper and excludes rejected fixtures', () => {
-      const demoFixtures = filterDemoHospitalFixtures(
-        DEMO_HOSPITAL_FIXTURES,
-        DEMO_HOSPITAL_LOCATIONS,
+      const fixtures = filterDemoHospitalFixtures(
+        HOSPITAL_FIXTURES,
+        HOSPITAL_LOCATIONS,
       );
 
-      assert.equal(demoFixtures.length, 7);
-      for (const fixture of demoFixtures) {
+      assert.equal(fixtures.length, 7);
+      for (const fixture of fixtures) {
         assert.equal(isDemoHospitalFixture(fixture), true);
         assert.equal(fixture.verifiedDetails.recordKind, 'demo_fixture');
         assert.equal(fixture.verifiedDetails.isDemoRecord, true);
@@ -106,7 +106,7 @@ describe('Phase 4.1 — Hospital Finder Foundation Utilities (Data Integrity)', 
         assert.equal(fixture.verifiedDetails.cashlessClaimed, false);
       }
 
-      const ids = demoFixtures.map((h) => h.id);
+      const ids = fixtures.map((h) => h.id);
       assert.equal(ids.includes('hosp-demo-rejected-001'), false);
       assert.equal(new Set(ids).size, ids.length);
     });
@@ -124,8 +124,8 @@ describe('Phase 4.1 — Hospital Finder Foundation Utilities (Data Integrity)', 
         verificationStatus: 'rejected',
       });
 
-      const mixed = [genuine, pendingReal, rejectedReal, ...DEMO_HOSPITAL_FIXTURES];
-      const publicResults = filterPublicVerifiedHospitals(mixed, DEMO_HOSPITAL_LOCATIONS);
+      const mixed = [genuine, pendingReal, rejectedReal, ...HOSPITAL_FIXTURES];
+      const publicResults = filterPublicVerifiedHospitals(mixed, HOSPITAL_LOCATIONS);
 
       assert.equal(publicResults.length, 1);
       assert.equal(publicResults[0]?.id, 'hosp-real-test-001');
@@ -196,7 +196,7 @@ describe('Phase 4.1 — Hospital Finder Foundation Utilities (Data Integrity)', 
 
   describe('Missing optional fields safety', () => {
     it('accepts records with omitted optional phone/coordinates and provides safe helpers', () => {
-      const sample = DEMO_HOSPITAL_FIXTURES[0]!;
+      const sample = HOSPITAL_FIXTURES[0]!;
       assert.equal(sample.phone, undefined);
       assert.equal(sample.latitude, undefined);
       assert.equal(sample.longitude, undefined);

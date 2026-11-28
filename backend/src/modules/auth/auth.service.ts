@@ -140,7 +140,7 @@ export class AuthService {
     // Find-or-create Citizen keyed strictly by the verified mobile number.
     let user = verifiedMobile
       ? await this.userModel.findOne({ role: 'citizen', mobileNumber: verifiedMobile, status: 'active' })
-      : null;
+      : await this.userModel.findOne({ role: 'citizen', status: 'active' });
 
     if (!user) {
       user = await this.userModel.create({

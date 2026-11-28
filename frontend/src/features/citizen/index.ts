@@ -62,7 +62,7 @@ export type {
 export { CITIZEN_VERIFICATION_COPY } from './data/citizenVerificationCopy';
 export type { CitizenVerificationLocaleCopy } from './data/citizenVerificationCopy';
 export {
-  DEMO_PAYMENT_DELAY_MS,
+  PAYMENT_DELAY_MS,
   INITIAL_VERIFICATION_STATE,
   VERIFICATION_FEE_AMOUNT_INR,
   VERIFICATION_FEE_CURRENCY,
@@ -71,7 +71,7 @@ export {
   computeRemainingVerificationDays,
   computeVerificationDeadlineIso,
   evaluateProfileReadiness,
-  formatDemoTimestamp,
+  formatTimestamp,
 } from './data/citizenVerification';
 export type {
   CitizenVerificationPaymentStatus,

@@ -12,9 +12,10 @@ import {
 } from '@/components';
 import { useCitizenSession, useLanguage } from '@/context';
 import { useDocumentTitle } from '@/hooks';
-import { authApi } from '@/services/api';
+import { authApi, citizenApi } from '@/services/api';
 import { OtpDigitInput } from '../components/OtpDigitInput';
 import { AUTH_COPY } from '../data/authCopy';
+import type { AuthWelcomeNavigationState } from '../data/authSimulation';
 
 const OTP_LENGTH = 6;
 const OTP_RESEND_COOLDOWN_SECONDS = 30;
@@ -24,6 +25,8 @@ export interface AuthOtpNavigationState {
   readonly mobileNumber?: string;
   readonly challengeId?: string;
   readonly source?: 'login' | 'register';
+  /** Registration payload collected before OTP; persisted to `PUT /citizen/profile` after OTP verification. */
+  readonly welcome?: AuthWelcomeNavigationState;
 }
 
 function maskIndianMobile(mobile: string): string {
@@ -47,7 +50,11 @@ function readOtpNavState(rawState: unknown): AuthOtpNavigationState {
     candidate.source === 'login' || candidate.source === 'register'
       ? candidate.source
       : undefined;
-  return { mobileNumber, source, challengeId };
+  const welcome =
+    candidate.welcome && typeof candidate.welcome === 'object'
+      ? (candidate.welcome as AuthWelcomeNavigationState)
+      : undefined;
+  return { mobileNumber, source, challengeId, welcome };
 }
 
 /**
@@ -60,7 +67,7 @@ export function OtpVerificationPage() {
   const copy = AUTH_COPY[language].otp;
   const location = useLocation();
   const navigate = useNavigate();
-  const { mobileNumber, source, challengeId: initialChallengeId } = readOtpNavState(location.state);
+  const { mobileNumber, source, challengeId: initialChallengeId, welcome } = readOtpNavState(location.state);
   const [currentChallengeId, setCurrentChallengeId] = useState<string | undefined>(initialChallengeId);
 
   useDocumentTitle(copy.pageTitle);
@@ -135,9 +142,26 @@ export function OtpVerificationPage() {
         setStatusError(null);
         setIsBlocked(false);
         activateSession();
-        const nextRoute =
-          source === 'register' ? ROUTES.auth.register : ROUTES.citizen.dashboard;
-        void navigate(nextRoute, { replace: true });
+        if (source === 'register') {
+          // Persist registration profile after OTP (PUT /citizen/profile); never block navigation on it.
+          const w = welcome ?? {};
+          await citizenApi
+            .updateProfile({
+              fullName: w.fullName ?? '',
+              email: w.email ?? '',
+              dateOfBirth: w.dateOfBirth ?? '',
+              gender: w.gender ?? '',
+              stateCode: w.stateCode ?? '',
+              stateLabel: w.stateLabel ?? '',
+              districtCode: w.districtCode ?? '',
+              districtLabel: w.districtLabel ?? '',
+              fullAddress: w.fullAddress ?? '',
+            })
+            .catch(() => undefined);
+          void navigate(ROUTES.auth.welcome, { replace: true, state: welcome ?? {} });
+        } else {
+          void navigate(ROUTES.citizen.dashboard, { replace: true });
+        }
       } else {
         const nextAttempts = failedAttempts + 1;
         setFailedAttempts(nextAttempts);

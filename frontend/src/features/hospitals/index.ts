@@ -81,8 +81,8 @@ export type {
   HospitalVerifiedDetails,
 } from './data/hospitalModel';
 export {
-  DEMO_HOSPITAL_FIXTURES,
-  DEMO_HOSPITAL_LOCATIONS,
+  HOSPITAL_FIXTURES,
+  HOSPITAL_LOCATIONS,
   PUBLIC_VERIFIED_HOSPITALS_SOURCE,
 } from './data/mockHospitals';
 export {

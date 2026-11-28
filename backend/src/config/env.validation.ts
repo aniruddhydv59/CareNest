@@ -17,7 +17,7 @@ export const envSchema = z.object({
   STORAGE_PROVIDER: z.enum(['local', 's3', 'gridfs']).default('local'),
   STORAGE_LOCAL_DIR: z.string().default('./uploads'),
   MSG91_AUTH_KEY: z.string().optional(),
-  MSG91_TEMPLATE_ID: z.string().optional(),
+  MSG91_OTP_TEMPLATE_ID: z.string().optional(),
   RAZORPAY_KEY_ID: z.string().optional(),
   RAZORPAY_KEY_SECRET: z.string().optional(),
   RAZORPAY_WEBHOOK_SECRET: z.string().optional(),

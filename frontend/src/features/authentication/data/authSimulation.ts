@@ -1,20 +1,20 @@
 export const OTP_LENGTH = 6 as const;
 export const OTP_RESEND_COOLDOWN_SECONDS = 30 as const;
 export const MAX_OTP_ATTEMPTS = 3 as const;
-export const DEMO_AUTH_DELAY_MS = 450 as const;
+export const AUTH_DELAY_MS = 450 as const;
 
 /**
  * Documented frontend-only simulation codes.
  * Strictly isolated here — never connected to any SMS gateway or real authentication backend.
  */
-export const DEMO_OTP_CODES = {
+export const OTP_CODES = {
   valid: '123456',
   expired: '000000',
 } as const;
 
-export const DEMO_ERROR_TRIGGER_MOBILE = '9000000000' as const;
+export const ERROR_TRIGGER_MOBILE = '9000000000' as const;
 
-export type SimulatedOtpOutcome =
+export type OtpOutcome =
   | { readonly status: 'valid' }
   | { readonly status: 'expired' }
   | { readonly status: 'invalid'; readonly attemptsRemaining: number }
@@ -23,17 +23,17 @@ export type SimulatedOtpOutcome =
 /**
  * Evaluates a 6-digit OTP purely in browser memory for frontend UX demonstration.
  */
-export function evaluateSimulatedOtp(
+export function evaluateOtp(
   otpCode: string,
   failedAttemptsSoFar: number,
-): SimulatedOtpOutcome {
+): OtpOutcome {
   if (failedAttemptsSoFar >= MAX_OTP_ATTEMPTS) {
     return { status: 'blocked' };
   }
-  if (otpCode === DEMO_OTP_CODES.valid) {
+  if (otpCode === OTP_CODES.valid) {
     return { status: 'valid' };
   }
-  if (otpCode === DEMO_OTP_CODES.expired) {
+  if (otpCode === OTP_CODES.expired) {
     return { status: 'expired' };
   }
 
@@ -72,7 +72,7 @@ export interface StateDistrictEntry {
 /**
  * Illustrative Indian State -> District reference dataset for Citizen Registration demo validation.
  */
-export const DEMO_INDIAN_STATES: readonly StateDistrictEntry[] = [
+export const INDIAN_STATES: readonly StateDistrictEntry[] = [
   {
     code: 'DL',
     labelEn: 'Delhi',

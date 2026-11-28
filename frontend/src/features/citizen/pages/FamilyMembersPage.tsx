@@ -71,7 +71,7 @@ export function FamilyMembersPage() {
         spacing="lg"
       >
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="info">{copy.common.demoBadge}</Badge>
+          <Badge variant="info">{copy.common.badge}</Badge>
           <Badge variant="neutral">{famCopy.memberCountLabel(familyMembers.length)}</Badge>
         </div>
       </Section>
@@ -88,8 +88,8 @@ export function FamilyMembersPage() {
         </Alert>
       )}
 
-      <Alert variant="info" title={famCopy.demoNoticeTitle}>
-        {famCopy.demoNoticeBody}
+      <Alert variant="info" title={famCopy.noticeTitle}>
+        {famCopy.noticeBody}
       </Alert>
 
       {/* Primary Citizen (Self) card — prevents duplicate Self additions */}

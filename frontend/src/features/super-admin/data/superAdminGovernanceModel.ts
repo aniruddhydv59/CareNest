@@ -73,7 +73,7 @@ export interface DemoPlatformSettings {
   readonly sessionTimeoutMinutesInfo: number;
   readonly supportContactEmail: string;
   readonly supportContactPhone: string;
-  readonly demoEnvironmentLabel: string;
+  readonly environmentLabel: string;
 }
 
 export interface DemoPlatformSettingsInput {
@@ -103,7 +103,7 @@ export interface DemoSuperAdminProfile {
   readonly superAdminCode: string;
   readonly role: 'super_admin';
   readonly displayName: string;
-  readonly demoEmail: string;
+  readonly email: string;
   readonly contactDisplay: string;
   readonly governanceScopeEn: string;
   readonly governanceScopeHi: string;

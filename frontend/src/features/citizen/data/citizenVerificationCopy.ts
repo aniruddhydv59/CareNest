@@ -9,7 +9,7 @@ export interface CitizenVerificationLocaleCopy {
   readonly common: {
     readonly dashboard: string;
     readonly verification: string;
-    readonly demoBadge: string;
+    readonly badge: string;
     readonly feeName: string;
     readonly feeAmount: string;
     readonly feeCurrency: string;
@@ -25,8 +25,8 @@ export interface CitizenVerificationLocaleCopy {
     readonly eyebrow: string;
     readonly heading: string;
     readonly subtitle: string;
-    readonly demoAlertTitle: string;
-    readonly demoAlertBody: string;
+    readonly alertTitle: string;
+    readonly alertBody: string;
     readonly statusCardTitle: string;
     readonly profileSummaryTitle: string;
     readonly completionLabel: (filled: number, total: number, pct: number) => string;
@@ -68,8 +68,8 @@ export interface CitizenVerificationLocaleCopy {
     readonly eyebrow: string;
     readonly heading: string;
     readonly subtitle: string;
-    readonly demoAlertTitle: string;
-    readonly demoAlertBody: string;
+    readonly alertTitle: string;
+    readonly alertBody: string;
     readonly incompleteRedirectTitle: string;
     readonly incompleteRedirectBody: string;
     readonly summaryHeading: string;
@@ -133,7 +133,7 @@ export const CITIZEN_VERIFICATION_COPY: Record<SupportedLanguage, CitizenVerific
     common: {
       dashboard: 'Dashboard',
       verification: 'Member Verification',
-      demoBadge: 'Frontend',
+      badge: 'Frontend',
       feeName: 'Member Profile Verification Fee',
       feeAmount: '₹50.00',
       feeCurrency: 'INR',
@@ -165,8 +165,8 @@ export const CITIZEN_VERIFICATION_COPY: Record<SupportedLanguage, CitizenVerific
       heading: 'Member Profile Verification',
       subtitle:
         'Review profile readiness, the one-time ₹50.00 Member Profile Verification fee, and the 30-day verification window.',
-      demoAlertTitle: 'Verification & Payment',
-      demoAlertBody:
+      alertTitle: 'Verification & Payment',
+      alertBody:
         'No live payment gateway, Razorpay transaction, or official authority verification occurs here. All payment and timeline states are local browser .',
       statusCardTitle: 'Current Verification Status',
       profileSummaryTitle: 'Citizen Profile Summary',
@@ -228,8 +228,8 @@ export const CITIZEN_VERIFICATION_COPY: Record<SupportedLanguage, CitizenVerific
       heading: '₹50.00 Member Profile Verification Payment',
       subtitle:
         'Review the one-time ₹50.00 platform verification fee and test payment outcomes.',
-      demoAlertTitle: 'Payment Only No Real Gateway or Charge',
-      demoAlertBody:
+      alertTitle: 'Payment Only No Real Gateway or Charge',
+      alertBody:
         'No Razorpay, UPI, card, or bank transaction is executed. Do not enter financial details. Fee withdrawal or cancellation is not supported.',
       incompleteRedirectTitle: 'Complete Required Profile Fields First',
       incompleteRedirectBody:
@@ -313,7 +313,7 @@ export const CITIZEN_VERIFICATION_COPY: Record<SupportedLanguage, CitizenVerific
     common: {
       dashboard: 'डैशबोर्ड',
       verification: 'सदस्य सत्यापन',
-      demoBadge: 'फ्रंटएंड',
+      badge: 'फ्रंटएंड',
       feeName: 'सदस्य प्रोफ़ाइल सत्यापन शुल्क',
       feeAmount: '₹50.00',
       feeCurrency: 'INR',
@@ -345,8 +345,8 @@ export const CITIZEN_VERIFICATION_COPY: Record<SupportedLanguage, CitizenVerific
       heading: 'सदस्य प्रोफ़ाइल सत्यापन',
       subtitle:
         'प्रोफ़ाइल तत्परता, एकमुश्त ₹50.00 सदस्य प्रोफ़ाइल सत्यापन शुल्क और 30-दिन की सत्यापन समय-सीमा की समीक्षा करें।',
-      demoAlertTitle: 'केवल फ्रंटएंड सत्यापन और भुगतान',
-      demoAlertBody:
+      alertTitle: 'केवल फ्रंटएंड सत्यापन और भुगतान',
+      alertBody:
         'यहाँ कोई वास्तविक भुगतान गेटवे, Razorpay लेनदेन या आधिकारिक सत्यापन नहीं होता। सभी भुगतान और समय-सीमा स्थितियाँ स्थानीय ब्राउज़र हैं।',
       statusCardTitle: 'वर्तमान सत्यापन स्थिति',
       profileSummaryTitle: 'नागरिक प्रोफ़ाइल सारांश',
@@ -408,8 +408,8 @@ export const CITIZEN_VERIFICATION_COPY: Record<SupportedLanguage, CitizenVerific
       heading: '₹50.00 सदस्य प्रोफ़ाइल सत्यापन भुगतान',
       subtitle:
         'एकमुश्त ₹50.00 प्लेटफ़ॉर्म सत्यापन शुल्क की समीक्षा करें और भुगतान स्थितियों का परीक्षण करें।',
-      demoAlertTitle: 'केवल भुगतान कोई वास्तविक गेटवे या शुल्क नहीं',
-      demoAlertBody:
+      alertTitle: 'केवल भुगतान कोई वास्तविक गेटवे या शुल्क नहीं',
+      alertBody:
         'कोई Razorpay, UPI, कार्ड या बैंक लेनदेन नहीं होता। वित्तीय विवरण दर्ज न करें। शुल्क वापसी या रद्दीकरण उपलब्ध नहीं है।',
       incompleteRedirectTitle: 'पहले आवश्यक प्रोफ़ाइल फ़ील्ड भरें',
       incompleteRedirectBody:

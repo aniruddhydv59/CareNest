@@ -210,8 +210,8 @@ export function MyDocumentsPage() {
         </Alert>
       )}
 
-      <Alert variant="info" title={ov.demoNoticeTitle}>
-        {ov.demoNoticeBody}
+      <Alert variant="info" title={ov.noticeTitle}>
+        {ov.noticeBody}
       </Alert>
 
       {/* Search & Filters */}

@@ -4,7 +4,7 @@ export interface CitizenSettingsLocaleCopy {
   readonly common: {
     readonly dashboard: string;
     readonly settings: string;
-    readonly demoBadge: string;
+    readonly badge: string;
     readonly notProvided: string;
   };
   readonly settings: {
@@ -12,8 +12,8 @@ export interface CitizenSettingsLocaleCopy {
     readonly eyebrow: string;
     readonly heading: string;
     readonly subtitle: string;
-    readonly demoAlertTitle: string;
-    readonly demoAlertBody: string;
+    readonly alertTitle: string;
+    readonly alertBody: string;
     readonly accountHeading: string;
     readonly fullNameLabel: string;
     readonly mobileLabel: string;
@@ -66,7 +66,7 @@ export const CITIZEN_SETTINGS_COPY: Record<SupportedLanguage, CitizenSettingsLoc
     common: {
       dashboard: 'Dashboard',
       settings: 'Account Settings',
-      demoBadge: 'Frontend',
+      badge: 'Frontend',
       notProvided: 'Not provided',
     },
     settings: {
@@ -75,8 +75,8 @@ export const CITIZEN_SETTINGS_COPY: Record<SupportedLanguage, CitizenSettingsLoc
       heading: 'Account Settings',
       subtitle:
         'Review your account details, switch interface language, and test frontend logout or session expiry.',
-      demoAlertTitle: 'Settings',
-      demoAlertBody:
+      alertTitle: 'Settings',
+      alertBody:
         'CareNest has no live backend authentication, server session tokens, or password storage in this release. Session actions below operate strictly on local browser memory.',
       accountHeading: 'Account Information',
       fullNameLabel: 'Full Name',
@@ -135,7 +135,7 @@ export const CITIZEN_SETTINGS_COPY: Record<SupportedLanguage, CitizenSettingsLoc
     common: {
       dashboard: 'डैशबोर्ड',
       settings: 'खाता सेटिंग्स',
-      demoBadge: 'फ्रंटएंड',
+      badge: 'फ्रंटएंड',
       notProvided: 'प्रदान नहीं किया गया',
     },
     settings: {
@@ -144,8 +144,8 @@ export const CITIZEN_SETTINGS_COPY: Record<SupportedLanguage, CitizenSettingsLoc
       heading: 'खाता सेटिंग्स',
       subtitle:
         'अपने खाते का विवरण देखें, इंटरफ़ेस भाषा बदलें, और फ्रंटएंड लॉगआउट या सत्र समाप्ति का परीक्षण करें।',
-      demoAlertTitle: 'केवल फ्रंटएंड प्रदर्शन सेटिंग्स',
-      demoAlertBody:
+      alertTitle: 'केवल फ्रंटएंड प्रदर्शन सेटिंग्स',
+      alertBody:
         'इस संस्करण में कोई लाइव बैकएंड प्रमाणीकरण, सर्वर सत्र टोकन या पासवर्ड स्टोरेज नहीं है। नीचे दी गई सत्र क्रियाएँ केवल स्थानीय ब्राउज़र मेमोरी पर काम करती हैं।',
       accountHeading: 'खाता जानकारी',
       fullNameLabel: 'पूरा नाम',

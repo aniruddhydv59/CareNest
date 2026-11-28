@@ -1,12 +1,12 @@
 import type { BilingualLabel } from './adminDashboardModel';
-import { DEMO_ADMIN_ASSIGNMENT_SCOPE } from './mockAdminApplications';
+import { ADMIN_ASSIGNMENT_SCOPE } from './mockAdminApplications';
 
 export interface DemoAdminOwnProfile {
   readonly id: string;
   readonly adminCode: string;
   readonly role: 'admin';
   readonly displayName: string;
-  readonly demoEmail: string;
+  readonly email: string;
   readonly contactDisplay: string;
   readonly accountStatus: 'active';
   readonly assignedState: string;
@@ -33,20 +33,20 @@ export type AdminProfileValidationResult =
 
 /**
  * Immutable baseline profile for the authenticated demo Admin (`ADM-DL-01`).
- * Scoped strictly to `DEMO_ADMIN_ASSIGNMENT_SCOPE` — never exposes other Admins' data.
+ * Scoped strictly to `ADMIN_ASSIGNMENT_SCOPE` — never exposes other Admins' data.
  */
 export const DEFAULT_DEMO_ADMIN_PROFILE: DemoAdminOwnProfile = {
   id: 'adm-demo-dl-01',
-  adminCode: DEMO_ADMIN_ASSIGNMENT_SCOPE.adminId,
+  adminCode: ADMIN_ASSIGNMENT_SCOPE.adminId,
   role: 'admin',
   displayName: 'Admin New Delhi Desk',
-  demoEmail: 'adm-dl-01@demo.carenest.invalid',
+  email: 'adm-dl-01@demo.carenest.invalid',
   contactDisplay: '+91 90000 00001 (Desk)',
   accountStatus: 'active',
-  assignedState: DEMO_ADMIN_ASSIGNMENT_SCOPE.assignedState,
-  assignedDistrict: DEMO_ADMIN_ASSIGNMENT_SCOPE.assignedDistrict,
-  assignedSchemeIds: DEMO_ADMIN_ASSIGNMENT_SCOPE.assignedSchemeIds,
-  assignedSchemeLabels: DEMO_ADMIN_ASSIGNMENT_SCOPE.assignedSchemeLabels,
+  assignedState: ADMIN_ASSIGNMENT_SCOPE.assignedState,
+  assignedDistrict: ADMIN_ASSIGNMENT_SCOPE.assignedDistrict,
+  assignedSchemeIds: ADMIN_ASSIGNMENT_SCOPE.assignedSchemeIds,
+  assignedSchemeLabels: ADMIN_ASSIGNMENT_SCOPE.assignedSchemeLabels,
   lastDemoLoginAt: '2026-03-22T10:15:00.000Z',
   isDemoRecord: true,
 } as const;

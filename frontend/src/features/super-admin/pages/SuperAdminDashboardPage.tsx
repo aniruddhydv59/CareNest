@@ -199,8 +199,8 @@ export function SuperAdminDashboardPage({
         </div>
       </Section>
 
-      <Alert variant="warning" title={copy.demoDisclosureTitle}>
-        {copy.demoDisclosureBody}
+      <Alert variant="warning" title={copy.disclosureTitle}>
+        {copy.disclosureBody}
       </Alert>
 
       {isCompletelyEmpty ? (

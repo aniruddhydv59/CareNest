@@ -130,7 +130,7 @@ export function DocumentDetailsPage() {
           <Badge variant={doc.status === 'added_demo' ? 'info' : 'neutral'}>
             {copy.common.statuses[doc.status]}
           </Badge>
-          <Badge variant="neutral">{copy.common.demoBadge}</Badge>
+          <Badge variant="neutral">{copy.common.badge}</Badge>
         </div>
       </Section>
 
@@ -140,8 +140,8 @@ export function DocumentDetailsPage() {
         </Alert>
       )}
 
-      <Alert variant="info" title={det.demoNoticeTitle}>
-        {det.demoNoticeBody}
+      <Alert variant="info" title={det.noticeTitle}>
+        {det.noticeBody}
       </Alert>
 
       {/* Metadata Card */}

@@ -19,9 +19,9 @@ import {
 import { useLanguage } from '@/context';
 import {
   AUTH_COPY,
-  DEMO_AUTH_DELAY_MS,
-  DEMO_ERROR_TRIGGER_MOBILE,
-  DEMO_INDIAN_STATES,
+  AUTH_DELAY_MS,
+  ERROR_TRIGGER_MOBILE,
+  INDIAN_STATES,
   maskIndianMobile,
   type RegistrationValidationErrorKey,
 } from '@/features/authentication';
@@ -106,7 +106,7 @@ export function EditProfilePage() {
 
   const [selectedStateCode, setSelectedStateCode] = useState(profile.stateCode);
   const [pendingValues, setPendingValues] = useState<EditProfileFormValues | null>(null);
-  const [demoErrorActive, setDemoErrorActive] = useState(false);
+  const [errorActive, setDemoErrorActive] = useState(false);
   const isSaving = pendingValues !== null;
 
   const {
@@ -132,7 +132,7 @@ export function EditProfilePage() {
 
   const stateOptions = useMemo(
     () =>
-      DEMO_INDIAN_STATES.map((item) => ({
+      INDIAN_STATES.map((item) => ({
         value: item.code,
         label: language === 'hi' ? item.labelHi : item.labelEn,
       })),
@@ -140,7 +140,7 @@ export function EditProfilePage() {
   );
 
   const districtOptions = useMemo(() => {
-    const matchedState = DEMO_INDIAN_STATES.find((item) => item.code === selectedStateCode);
+    const matchedState = INDIAN_STATES.find((item) => item.code === selectedStateCode);
     if (!matchedState) {
       return [];
     }
@@ -158,12 +158,12 @@ export function EditProfilePage() {
       const submitted = pendingValues;
       setPendingValues(null);
 
-      if (submitted.mobileNumber === DEMO_ERROR_TRIGGER_MOBILE) {
+      if (submitted.mobileNumber === ERROR_TRIGGER_MOBILE) {
         setDemoErrorActive(true);
         return;
       }
 
-      const matchedState = DEMO_INDIAN_STATES.find((item) => item.code === submitted.state);
+      const matchedState = INDIAN_STATES.find((item) => item.code === submitted.state);
       const matchedDistrict = matchedState?.districts.find(
         (item) => item.code === submitted.district,
       );
@@ -192,7 +192,7 @@ export function EditProfilePage() {
       });
 
       void navigate('/dashboard/profile', { state: { profileUpdated: true } });
-    }, DEMO_AUTH_DELAY_MS);
+    }, AUTH_DELAY_MS);
 
     return () => {
       window.clearTimeout(timerId);
@@ -230,17 +230,17 @@ export function EditProfilePage() {
         surface="card"
         spacing="md"
       >
-        <Alert variant="info" title={editCopy.demoNoticeTitle}>
-          {editCopy.demoNoticeBody}
+        <Alert variant="info" title={editCopy.noticeTitle}>
+          {editCopy.noticeBody}
         </Alert>
       </Section>
 
-      {demoErrorActive && (
+      {errorActive && (
         <ErrorState
-          title={editCopy.demoErrorTitle}
-          description={editCopy.demoErrorDescription}
+          title={editCopy.errorTitle}
+          description={editCopy.errorDescription}
           onRetry={() => setDemoErrorActive(false)}
-          retryLabel={editCopy.demoErrorRetry}
+          retryLabel={editCopy.errorRetry}
         />
       )}
 

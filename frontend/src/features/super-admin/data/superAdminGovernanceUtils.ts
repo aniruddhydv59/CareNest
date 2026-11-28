@@ -42,7 +42,7 @@ export const DEFAULT_DEMO_PLATFORM_SETTINGS: DemoPlatformSettings = {
   sessionTimeoutMinutesInfo: 30,
   supportContactEmail: 'support@demo.carenest.invalid',
   supportContactPhone: '+91 1800-000-0000',
-  demoEnvironmentLabel: 'Mode (No Live Backend)',
+  environmentLabel: 'Mode (No Live Backend)',
 } as const;
 
 /**
@@ -54,7 +54,7 @@ export const DEFAULT_DEMO_SUPER_ADMIN_PROFILE: DemoSuperAdminProfile = {
   superAdminCode: 'SUP-GOV-01',
   role: 'super_admin',
   displayName: 'Platform Governance Lead',
-  demoEmail: 'superadmin@demo.carenest.invalid',
+  email: 'superadmin@demo.carenest.invalid',
   contactDisplay: '+91 90000 00099 (Desk)',
   governanceScopeEn: 'Platform-Wide Oversight',
   governanceScopeHi: 'प्लेटफ़ॉर्म-व्यापी निगरानी',

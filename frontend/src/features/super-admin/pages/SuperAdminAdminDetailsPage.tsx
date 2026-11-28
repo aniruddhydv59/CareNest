@@ -62,8 +62,8 @@ export function SuperAdminAdminDetailsPage({
             id: item._id || item.adminCode || 'ADM-01',
             adminCode: item.adminCode || 'ADM-01',
             displayName: item.displayName || 'Administrator',
-            demoEmail: item.email || `${item.adminCode}@carenest.invalid`,
-            demoContactNumber: '+91 90000 00000',
+            email: item.email || `${item.adminCode}@carenest.invalid`,
+            contactNumber: '+91 90000 00000',
             status: item.status === 'active' ? 'active' : 'inactive',
             createdAt: item.createdAt || new Date().toISOString(),
             assignedState: 'Delhi',
@@ -202,13 +202,13 @@ export function SuperAdminAdminDetailsPage({
             <dd className="mt-1 text-sm font-semibold text-ink-primary">{admin.displayName}</dd>
           </div>
           <div className="rounded-lg border border-border-strong bg-surface-subtle p-3.5">
-            <dt className="text-xs font-medium text-ink-muted">{copy.fields.demoEmail}</dt>
-            <dd className="mt-1 font-mono text-xs text-ink-primary break-all">{admin.demoEmail}</dd>
+            <dt className="text-xs font-medium text-ink-muted">{copy.fields.email}</dt>
+            <dd className="mt-1 font-mono text-xs text-ink-primary break-all">{admin.email}</dd>
           </div>
           <div className="rounded-lg border border-border-strong bg-surface-subtle p-3.5">
-            <dt className="text-xs font-medium text-ink-muted">{copy.fields.demoContact}</dt>
+            <dt className="text-xs font-medium text-ink-muted">{copy.fields.contact}</dt>
             <dd className="mt-1 text-sm text-ink-secondary">
-              {admin.demoContactNumber ?? copy.unavailableValue}
+              {admin.contactNumber ?? copy.unavailableValue}
             </dd>
           </div>
           <div className="rounded-lg border border-border-strong bg-surface-subtle p-3.5">

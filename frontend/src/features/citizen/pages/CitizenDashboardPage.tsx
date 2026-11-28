@@ -32,7 +32,7 @@ import {
 } from '../data/citizenDemoState';
 import {
   computeRemainingVerificationDays,
-  formatDemoTimestamp,
+  formatTimestamp,
 } from '../data/citizenVerification';
 import { CITIZEN_VERIFICATION_COPY } from '../data/citizenVerificationCopy';
 
@@ -99,7 +99,7 @@ export function CitizenDashboardPage() {
         ? `${documents.length} फ़ाइलें`
         : `${documents.length} File${documents.length === 1 ? '' : 's'}`,
     verification: verificationStatusLabel,
-    settings: copy.demoModeBadge,
+    settings: copy.modeBadge,
   };
 
   return (
@@ -114,7 +114,7 @@ export function CitizenDashboardPage() {
       >
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="info" icon={<Info className="h-3.5 w-3.5" />}>
-            {copy.demoModeBadge}
+            {copy.modeBadge}
           </Badge>
           <Badge variant="neutral">
             <span className="font-mono tabular-nums">{profile.maskedMobile}</span>
@@ -127,8 +127,8 @@ export function CitizenDashboardPage() {
         </div>
       </Section>
 
-      <Alert variant="info" title={overview.demoNoticeTitle}>
-        {overview.demoNoticeBody}
+      <Alert variant="info" title={overview.noticeTitle}>
+        {overview.noticeBody}
       </Alert>
 
       {profile.isFallbackSession && (
@@ -238,7 +238,7 @@ export function CitizenDashboardPage() {
               <CardTitle as="h2">{overview.cards.windowTitle}</CardTitle>
               <CardDescription>
                 {isPaymentSuccessful && verification.deadlineIso
-                  ? `${verificationCopy.overview.deadlineLabel}: ${formatDemoTimestamp(verification.deadlineIso, language)}`
+                  ? `${verificationCopy.overview.deadlineLabel}: ${formatTimestamp(verification.deadlineIso, language)}`
                   : overview.cards.windowSummary}
               </CardDescription>
             </CardHeader>

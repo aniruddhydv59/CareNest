@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { DEMO_ADMIN_ASSIGNMENT_SCOPE } from '../../admin/data/mockAdminApplications';
+import { ADMIN_ASSIGNMENT_SCOPE } from '../../admin/data/mockAdminApplications';
 import { MOCK_SUPER_ADMIN_DIRECTORY } from './mockSuperAdminDirectory';
 import {
   addDistrictToAdmin,
@@ -18,7 +18,7 @@ describe('Phase 5.6 — Assignment & Platform Oversight Utilities', () => {
   describe('Assignment Management & Validation', () => {
     it('adds a valid District and a valid owner-approved Scheme to an Active Admin immutably', () => {
       const originalSnapshot = JSON.stringify(MOCK_SUPER_ADMIN_DIRECTORY);
-      const originalScopeSnapshot = JSON.stringify(DEMO_ADMIN_ASSIGNMENT_SCOPE);
+      const originalScopeSnapshot = JSON.stringify(ADMIN_ASSIGNMENT_SCOPE);
 
       const addDist = addDistrictToAdmin(MOCK_SUPER_ADMIN_DIRECTORY, {}, {}, {
         adminId: 'adm-demo-dl-01',
@@ -56,7 +56,7 @@ describe('Phase 5.6 — Assignment & Platform Oversight Utilities', () => {
 
       // Source datasets remain strictly immutable
       assert.equal(JSON.stringify(MOCK_SUPER_ADMIN_DIRECTORY), originalSnapshot);
-      assert.equal(JSON.stringify(DEMO_ADMIN_ASSIGNMENT_SCOPE), originalScopeSnapshot);
+      assert.equal(JSON.stringify(ADMIN_ASSIGNMENT_SCOPE), originalScopeSnapshot);
 
       // Other Admin assignments remain completely isolated
       const puneAdmin = resolveSingleAdminAssignment(

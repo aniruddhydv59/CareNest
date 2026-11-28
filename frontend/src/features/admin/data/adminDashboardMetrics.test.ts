@@ -6,7 +6,7 @@ import {
   isValidAdminScope,
 } from './adminDashboardMetrics';
 import {
-  DEMO_ADMIN_ASSIGNMENT_SCOPE,
+  ADMIN_ASSIGNMENT_SCOPE,
   MOCK_ADMIN_ACTIVITY_EVENTS,
   MOCK_ADMIN_APPLICATIONS,
 } from './mockAdminApplications';
@@ -16,13 +16,13 @@ describe('Phase 5.2 — Admin Dashboard Scoping & Metrics Reconciliation', () =>
     it('selects ONLY records matching both assigned District and assigned Schemes', () => {
       const scoped = filterScopedAdminApplications(
         MOCK_ADMIN_APPLICATIONS,
-        DEMO_ADMIN_ASSIGNMENT_SCOPE,
+        ADMIN_ASSIGNMENT_SCOPE,
       );
 
       assert.equal(scoped.length, 7);
       for (const app of scoped) {
         assert.equal(app.district, 'New Delhi');
-        assert.equal(DEMO_ADMIN_ASSIGNMENT_SCOPE.assignedSchemeIds.includes(app.schemeId), true);
+        assert.equal(ADMIN_ASSIGNMENT_SCOPE.assignedSchemeIds.includes(app.schemeId), true);
       }
 
       const ids = scoped.map((a) => a.id);
@@ -36,14 +36,14 @@ describe('Phase 5.2 — Admin Dashboard Scoping & Metrics Reconciliation', () =>
       assert.equal(isValidAdminScope(undefined), false);
       assert.equal(
         isValidAdminScope({
-          ...DEMO_ADMIN_ASSIGNMENT_SCOPE,
+          ...ADMIN_ASSIGNMENT_SCOPE,
           assignedDistrict: '',
         }),
         false,
       );
       assert.equal(
         isValidAdminScope({
-          ...DEMO_ADMIN_ASSIGNMENT_SCOPE,
+          ...ADMIN_ASSIGNMENT_SCOPE,
           assignedSchemeIds: [],
         }),
         false,
@@ -66,7 +66,7 @@ describe('Phase 5.2 — Admin Dashboard Scoping & Metrics Reconciliation', () =>
       const data = computeAdminDashboardData(
         MOCK_ADMIN_APPLICATIONS,
         MOCK_ADMIN_ACTIVITY_EVENTS,
-        DEMO_ADMIN_ASSIGNMENT_SCOPE,
+        ADMIN_ASSIGNMENT_SCOPE,
       );
 
       assert.equal(data.isScopeValid, true);
@@ -109,7 +109,7 @@ describe('Phase 5.2 — Admin Dashboard Scoping & Metrics Reconciliation', () =>
       const data = computeAdminDashboardData(
         MOCK_ADMIN_APPLICATIONS,
         MOCK_ADMIN_ACTIVITY_EVENTS,
-        DEMO_ADMIN_ASSIGNMENT_SCOPE,
+        ADMIN_ASSIGNMENT_SCOPE,
       );
 
       assert.equal(data.additionalDocumentsList.length, 2);
@@ -128,7 +128,7 @@ describe('Phase 5.2 — Admin Dashboard Scoping & Metrics Reconciliation', () =>
       const data = computeAdminDashboardData(
         MOCK_ADMIN_APPLICATIONS,
         MOCK_ADMIN_ACTIVITY_EVENTS,
-        DEMO_ADMIN_ASSIGNMENT_SCOPE,
+        ADMIN_ASSIGNMENT_SCOPE,
       );
 
       assert.equal(data.recentActivity.length, 6);
@@ -147,7 +147,7 @@ describe('Phase 5.2 — Admin Dashboard Scoping & Metrics Reconciliation', () =>
 
   describe('Empty dataset handling', () => {
     it('handles an empty application dataset gracefully with zeroed metrics and empty lists', () => {
-      const data = computeAdminDashboardData([], [], DEMO_ADMIN_ASSIGNMENT_SCOPE);
+      const data = computeAdminDashboardData([], [], ADMIN_ASSIGNMENT_SCOPE);
       assert.equal(data.isScopeValid, true);
       assert.equal(data.overview.totalAssigned, 0);
       assert.equal(data.workload.assigned, 0);

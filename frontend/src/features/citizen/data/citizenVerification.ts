@@ -5,7 +5,7 @@ export const VERIFICATION_FEE_AMOUNT_INR = MEMBER_VERIFICATION_FEE_INR;
 export const VERIFICATION_FEE_DISPLAY = '₹50.00' as const;
 export const VERIFICATION_FEE_CURRENCY = 'INR' as const;
 export const VERIFICATION_WINDOW_DAYS = VERIFICATION_DEADLINE_DAYS;
-export const DEMO_PAYMENT_DELAY_MS = 450 as const;
+export const PAYMENT_DELAY_MS = 450 as const;
 
 export type CitizenVerificationPaymentStatus =
   | 'not_started'
@@ -113,7 +113,7 @@ export function computeRemainingVerificationDays(
 /**
  * Formats an ISO timestamp for user-facing EN/HI display.
  */
-export function formatDemoTimestamp(iso: string, language: 'en' | 'hi'): string {
+export function formatTimestamp(iso: string, language: 'en' | 'hi'): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) {
     return iso;

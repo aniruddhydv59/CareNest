@@ -52,7 +52,7 @@ export function AdminReservedPageView({
           <Badge variant="brand" icon={<Layers className="h-3.5 w-3.5" />}>
             {copy.reserved.badgePrefix} {plannedPhase}
           </Badge>
-          <Badge variant="info">{copy.common.demoBadge}</Badge>
+          <Badge variant="info">{copy.common.badge}</Badge>
         </div>
       </Section>
 

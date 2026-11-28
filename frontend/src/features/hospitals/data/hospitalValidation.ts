@@ -5,8 +5,8 @@ import type {
   HospitalVerificationStatus,
 } from './hospitalModel';
 import {
-  DEMO_HOSPITAL_FIXTURES,
-  DEMO_HOSPITAL_LOCATIONS,
+  HOSPITAL_FIXTURES,
+  HOSPITAL_LOCATIONS,
   PUBLIC_VERIFIED_HOSPITALS_SOURCE,
 } from './mockHospitals';
 
@@ -76,7 +76,7 @@ export function validateHospitalLocationConsistency(
   state: string,
   district: string,
   pinCode: string,
-  reference: readonly HospitalLocationReference[] = DEMO_HOSPITAL_LOCATIONS,
+  reference: readonly HospitalLocationReference[] = HOSPITAL_LOCATIONS,
 ): HospitalLocationValidationResult {
   if (!isValidPinCode(pinCode)) {
     return { isValid: false, error: 'invalid_pin_format' };
@@ -112,7 +112,7 @@ export function validateHospitalLocationConsistency(
  */
 export function validateHospitalRecord(
   record: unknown,
-  reference: readonly HospitalLocationReference[] = DEMO_HOSPITAL_LOCATIONS,
+  reference: readonly HospitalLocationReference[] = HOSPITAL_LOCATIONS,
 ): HospitalRecordValidationResult {
   if (!record || typeof record !== 'object') {
     return { isValid: false, errors: ['malformed_record'] };
@@ -225,7 +225,7 @@ export function validateHospitalRecord(
  */
 export function isVerifiedHospital(
   record: unknown,
-  reference: readonly HospitalLocationReference[] = DEMO_HOSPITAL_LOCATIONS,
+  reference: readonly HospitalLocationReference[] = HOSPITAL_LOCATIONS,
 ): record is Hospital {
   const validation = validateHospitalRecord(record, reference);
   if (!validation.isValid) {
@@ -248,7 +248,7 @@ export function isVerifiedHospital(
  */
 export function isDemoHospitalFixture(
   record: unknown,
-  reference: readonly HospitalLocationReference[] = DEMO_HOSPITAL_LOCATIONS,
+  reference: readonly HospitalLocationReference[] = HOSPITAL_LOCATIONS,
 ): record is Hospital {
   const validation = validateHospitalRecord(record, reference);
   if (!validation.isValid) {
@@ -270,7 +270,7 @@ export function isDemoHospitalFixture(
  */
 export function filterPublicVerifiedHospitals(
   records: readonly unknown[] = PUBLIC_VERIFIED_HOSPITALS_SOURCE,
-  reference: readonly HospitalLocationReference[] = DEMO_HOSPITAL_LOCATIONS,
+  reference: readonly HospitalLocationReference[] = HOSPITAL_LOCATIONS,
 ): readonly Hospital[] {
   return records.filter((record): record is Hospital => isVerifiedHospital(record, reference));
 }
@@ -283,7 +283,7 @@ export function filterPublicVerifiedHospitals(
 export function getPublicHospitalById(
   hospitalId: unknown,
   records: readonly unknown[] = PUBLIC_VERIFIED_HOSPITALS_SOURCE,
-  reference: readonly HospitalLocationReference[] = DEMO_HOSPITAL_LOCATIONS,
+  reference: readonly HospitalLocationReference[] = HOSPITAL_LOCATIONS,
 ): Hospital | null {
   if (!isNonEmptyString(hospitalId)) {
     return null;
@@ -299,8 +299,8 @@ export function getPublicHospitalById(
  * confers verified status.
  */
 export function filterDemoHospitalFixtures(
-  records: readonly unknown[] = DEMO_HOSPITAL_FIXTURES,
-  reference: readonly HospitalLocationReference[] = DEMO_HOSPITAL_LOCATIONS,
+  records: readonly unknown[] = HOSPITAL_FIXTURES,
+  reference: readonly HospitalLocationReference[] = HOSPITAL_LOCATIONS,
 ): readonly Hospital[] {
   return records.filter(
     (record): record is Hospital =>

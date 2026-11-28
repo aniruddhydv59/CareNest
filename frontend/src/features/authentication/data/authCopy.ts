@@ -49,25 +49,25 @@ export interface AuthLocaleCopy {
     readonly eyebrow: string;
     readonly heading: string;
     readonly subtitle: string;
-    readonly demoAlertTitle: string;
-    readonly demoAlertBody: string;
+    readonly alertTitle: string;
+    readonly alertBody: string;
     readonly stepsHeading: string;
     readonly steps: readonly string[];
     readonly mobileLabel: string;
     readonly mobilePlaceholder: string;
     readonly mobileHint: string;
-    readonly demoTestHint: string;
+    readonly testHint: string;
     readonly continueButton: string;
     readonly submittingLabel: string;
     readonly clearButton: string;
     readonly validationErrors: Record<MobileValidationErrorKey, string>;
-    readonly demoErrorTitle: string;
-    readonly demoErrorDescription: string;
-    readonly demoErrorDetails: string;
-    readonly demoErrorRetry: string;
-    readonly demoSuccessTitle: string;
-    readonly demoSuccessDescriptionPrefix: string;
-    readonly demoSuccessNotice: string;
+    readonly errorTitle: string;
+    readonly errorDescription: string;
+    readonly errorDetails: string;
+    readonly errorRetry: string;
+    readonly successTitle: string;
+    readonly successDescriptionPrefix: string;
+    readonly successNotice: string;
     readonly proceedToOtpButton: string;
     readonly editNumberButton: string;
     readonly howItWorksLink: string;
@@ -82,15 +82,15 @@ export interface AuthLocaleCopy {
     readonly eyebrow: string;
     readonly heading: string;
     readonly subtitlePrefix: string;
-    readonly demoAlertTitle: string;
-    readonly demoAlertBody: string;
+    readonly alertTitle: string;
+    readonly alertBody: string;
     readonly missingMobileNotice: string;
     readonly enterMobileButton: string;
     readonly changeMobileLink: string;
     readonly otpLabel: string;
     readonly otpHint: string;
-    readonly demoScenariosTitle: string;
-    readonly demoScenariosBody: string;
+    readonly scenariosTitle: string;
+    readonly scenariosBody: string;
     readonly digitAriaLabel: (index: number, total: number) => string;
     readonly verifyButton: string;
     readonly verifyingLabel: string;
@@ -117,8 +117,8 @@ export interface AuthLocaleCopy {
     readonly eyebrow: string;
     readonly heading: string;
     readonly subtitle: string;
-    readonly demoAlertTitle: string;
-    readonly demoAlertBody: string;
+    readonly alertTitle: string;
+    readonly alertBody: string;
     readonly fields: {
       readonly fullNameLabel: string;
       readonly fullNamePlaceholder: string;
@@ -142,9 +142,9 @@ export interface AuthLocaleCopy {
     };
     readonly genderOptions: readonly { readonly value: string; readonly label: string }[];
     readonly validationErrors: Record<RegistrationValidationErrorKey, string>;
-    readonly demoErrorTitle: string;
-    readonly demoErrorDescription: string;
-    readonly demoErrorRetry: string;
+    readonly errorTitle: string;
+    readonly errorDescription: string;
+    readonly errorRetry: string;
     readonly submitButton: string;
     readonly submittingLabel: string;
     readonly clearButton: string;
@@ -157,7 +157,7 @@ export interface AuthLocaleCopy {
     readonly headingWithName: (name: string) => string;
     readonly headingFallback: string;
     readonly subtitle: string;
-    readonly demoNotice: string;
+    readonly notice: string;
     readonly summaryHeading: string;
     readonly nameLabel: string;
     readonly mobileLabel: string;
@@ -216,9 +216,9 @@ export const AUTH_COPY: Record<SupportedLanguage, AuthLocaleCopy> = {
       eyebrow: 'Citizen Portal Frontend',
       heading: 'Citizen Login',
       subtitle:
-        'Enter your 10-digit Indian mobile number to continue. This preview demonstrates client-side validation and login behavior only.',
-      demoAlertTitle: 'Mode',
-      demoAlertBody:
+        'Enter your 10-digit Indian mobile number to continue. This preview shows client-side validation and login behavior only.',
+      alertTitle: 'Mode',
+      alertBody:
         'No real authentication, SMS, or OTP delivery occurs on this page. After validating your mobile number, you can preview the OTP verification UI.',
       stepsHeading: 'How citizen sign-in works',
       steps: [
@@ -228,7 +228,7 @@ export const AUTH_COPY: Record<SupportedLanguage, AuthLocaleCopy> = {
       mobileLabel: 'Mobile Number',
       mobilePlaceholder: '9876543210',
       mobileHint: 'Enter 10 digits without spaces or country code (+91 is applied automatically).',
-      demoTestHint:
+      testHint:
         'tip: Enter any valid 10-digit number (e.g., 9876543210) to preview confirmation, or 9000000000 to preview the retryable error state.',
       continueButton: 'Continue',
       submittingLabel: 'Validating input…',
@@ -239,14 +239,14 @@ export const AUTH_COPY: Record<SupportedLanguage, AuthLocaleCopy> = {
         exactLength: 'Mobile number must be exactly 10 digits.',
         invalidPrefix: 'Enter a valid Indian mobile number starting with 6, 7, 8, or 9.',
       },
-      demoErrorTitle: 'Service Interruption',
-      demoErrorDescription:
+      errorTitle: 'Service Interruption',
+      errorDescription:
         'This preview error state was triggered using number 9000000000 so you can verify accessible error messaging and recovery.',
-      demoErrorDetails: 'Code: DEMO_SIMULATED_NETWORK_ERROR · No external request was sent.',
-      demoErrorRetry: 'Try Again',
-      demoSuccessTitle: 'Login Step Validated (No Real Login)',
-      demoSuccessDescriptionPrefix: 'Validated mobile number for frontend preview:',
-      demoSuccessNotice:
+      errorDetails: 'Code: NETWORK_ERROR · No external request was sent.',
+      errorRetry: 'Try Again',
+      successTitle: 'Login Step Validated (No Real Login)',
+      successDescriptionPrefix: 'Validated mobile number for frontend preview:',
+      successNotice:
         'Behavior: No real account session was created and no real OTP was dispatched. You may now preview the OTP verification UI.',
       proceedToOtpButton: 'Continue to OTP UI',
       editNumberButton: 'Use Another Mobile Number',
@@ -262,17 +262,17 @@ export const AUTH_COPY: Record<SupportedLanguage, AuthLocaleCopy> = {
       eyebrow: 'Citizen Portal OTP',
       heading: 'Verify OTP',
       subtitlePrefix: 'Enter the 6-digit code for mobile number',
-      demoAlertTitle: 'OTP Verification No Real SMS Sent',
-      demoAlertBody:
-        'This screen demonstrates accessible 6-digit OTP entry, countdown resend, and error handling purely in your browser. It does not perform real mobile or identity verification.',
+      alertTitle: 'OTP Verification No Real SMS Sent',
+      alertBody:
+        'This screen shows accessible 6-digit OTP entry, countdown resend, and error handling purely in your browser. It does not perform real mobile or identity verification.',
       missingMobileNotice:
         'No mobile number was passed from Login. You can enter a mobile number first or continue previewing with a masked placeholder.',
       enterMobileButton: 'Enter Mobile Number',
       changeMobileLink: 'Change mobile number',
       otpLabel: '6-Digit Code',
       otpHint: 'Type or paste 6 digits. Use Arrow keys or Backspace to move between boxes.',
-      demoScenariosTitle: 'Frontend Test Scenarios',
-      demoScenariosBody:
+      scenariosTitle: 'Frontend Test Scenarios',
+      scenariosBody:
         'Test inputs : 123456 = valid 000000 = expired any other 6 digits = invalid (3 failed attempts triggers temporary block) .',
       digitAriaLabel: (index, total) => `OTP digit ${index} of ${total}`,
       verifyButton: 'Verify OTP',
@@ -287,11 +287,11 @@ export const AUTH_COPY: Record<SupportedLanguage, AuthLocaleCopy> = {
         `Invalid OTP code. ${remaining} ${remaining === 1 ? 'attempt' : 'attempts'} remaining before temporary block.`,
       expiredTitle: 'OTP Expired',
       expiredBody:
-        'This test code (000000) demonstrates an expired OTP state. Select "Resend OTP" once the countdown finishes to restart.',
+        'This test code (000000) shows an expired OTP state. Select "Resend OTP" once the countdown finishes to restart.',
       blockedTitle: 'Temporarily Blocked (Max Attempts Reached)',
       blockedDescription:
         'You reached 3 invalid attempts. In production, repeated failed OTP attempts temporarily pause verification to protect citizen accounts.',
-      blockedDetails: 'Code: DEMO_OTP_MAX_ATTEMPTS Reset state or change mobile number.',
+      blockedDetails: 'Code: OTP_MAX_ATTEMPTS Reset state or change mobile number.',
       blockedResetButton: 'Reset OTP Session',
       successTitle: 'OTP Verified (Not Real Verification)',
       successDescriptionPrefix: 'Completed frontend OTP for:',
@@ -306,8 +306,8 @@ export const AUTH_COPY: Record<SupportedLanguage, AuthLocaleCopy> = {
       heading: 'Citizen Registration',
       subtitle:
         'Complete the approved citizen registration fields below. All validation runs client-side with zero backend storage.',
-      demoAlertTitle: 'Registration',
-      demoAlertBody:
+      alertTitle: 'Registration',
+      alertBody:
         'Submitting this form validates your inputs locally and displays a welcome screen. No real account is created and no personal data is transmitted or stored on a server.',
       fields: {
         fullNameLabel: 'Full Name',
@@ -353,10 +353,10 @@ export const AUTH_COPY: Record<SupportedLanguage, AuthLocaleCopy> = {
         addressRequired: 'Please enter your full address.',
         addressMin: 'Please enter at least 10 characters for your address.',
       },
-      demoErrorTitle: 'Registration Error',
-      demoErrorDescription:
+      errorTitle: 'Registration Error',
+      errorDescription:
         'mobile number 9000000000 triggered a submission error so you can verify error recovery.',
-      demoErrorRetry: 'Dismiss & Edit Form',
+      errorRetry: 'Dismiss & Edit Form',
       submitButton: 'Complete Registration',
       submittingLabel: 'Validating registration…',
       clearButton: 'Clear Form',
@@ -370,7 +370,7 @@ export const AUTH_COPY: Record<SupportedLanguage, AuthLocaleCopy> = {
       headingFallback: 'Welcome to CareNest (Frontend)',
       subtitle:
         'Your registration form inputs passed client-side validation in Mode.',
-      demoNotice:
+      notice:
         ': No real citizen account was created, verified, or saved to any database. Citizen Dashboard, Profile, Family Members, and ₹50 Verification UI are scheduled for upcoming phases.',
       summaryHeading: 'Submitted Summary (In-Memory Only)',
       nameLabel: 'Registered Name',
@@ -433,8 +433,8 @@ export const AUTH_COPY: Record<SupportedLanguage, AuthLocaleCopy> = {
       heading: 'नागरिक लॉगिन',
       subtitle:
         'आगे बढ़ने के लिए अपना 10-अंकीय भारतीय मोबाइल नंबर दर्ज करें। यह पृष्ठ केवल क्लाइंट-साइड सत्यापन और व्यवहार दिखाता है।',
-      demoAlertTitle: 'केवल फ्रंटएंड मोड',
-      demoAlertBody:
+      alertTitle: 'केवल फ्रंटएंड मोड',
+      alertBody:
         'इस पृष्ठ पर कोई वास्तविक लॉगिन, SMS या OTP नहीं भेजा जाता है। मोबाइल नंबर जाँचने के बाद आप OTP सत्यापन UI देख सकते हैं।',
       stepsHeading: 'नागरिक लॉगिन कैसे काम करता है',
       steps: [
@@ -444,7 +444,7 @@ export const AUTH_COPY: Record<SupportedLanguage, AuthLocaleCopy> = {
       mobileLabel: 'मोबाइल नंबर',
       mobilePlaceholder: '9876543210',
       mobileHint: 'बिना स्पेस या कंट्री कोड के 10 अंक दर्ज करें (+91 स्वतः जुड़ा है)।',
-      demoTestHint:
+      testHint:
         'टिप: पुष्टि देखने के लिए कोई भी मान्य 10-अंकीय नंबर (जैसे 9876543210) दर्ज करें, या त्रुटि स्थिति देखने के लिए 9000000000 दर्ज करें।',
       continueButton: 'आगे बढ़ें',
       submittingLabel: 'इनपुट जाँचा जा रहा है…',
@@ -455,14 +455,14 @@ export const AUTH_COPY: Record<SupportedLanguage, AuthLocaleCopy> = {
         exactLength: 'मोबाइल नंबर ठीक 10 अंकों का होना चाहिए।',
         invalidPrefix: 'कृपया 6, 7, 8 या 9 से शुरू होने वाला मान्य भारतीय मोबाइल नंबर दर्ज करें।',
       },
-      demoErrorTitle: 'सेवा त्रुटि',
-      demoErrorDescription:
+      errorTitle: 'सेवा त्रुटि',
+      errorDescription:
         'यह त्रुटि स्थिति परीक्षण नंबर 9000000000 से दिखाई गई है ताकि आप पुनः प्रयास व्यवहार की जाँच कर सकें।',
-      demoErrorDetails: 'कोड: DEMO_SIMULATED_NETWORK_ERROR · कोई बाहरी अनुरोध नहीं भेजा गया।',
-      demoErrorRetry: 'पुनः प्रयास करें',
-      demoSuccessTitle: 'लॉगिन चरण सत्यापित (वास्तविक लॉगिन नहीं)',
-      demoSuccessDescriptionPrefix: 'फ्रंटएंड प्रीव्यू के लिए सत्यापित मोबाइल नंबर:',
-      demoSuccessNotice:
+      errorDetails: 'कोड: NETWORK_ERROR · कोई बाहरी अनुरोध नहीं भेजा गया।',
+      errorRetry: 'पुनः प्रयास करें',
+      successTitle: 'लॉगिन चरण सत्यापित (वास्तविक लॉगिन नहीं)',
+      successDescriptionPrefix: 'फ्रंटएंड प्रीव्यू के लिए सत्यापित मोबाइल नंबर:',
+      successNotice:
         'केवल फ्रंटएंड व्यवहार: कोई वास्तविक खाता सत्र नहीं बनाया गया और कोई वास्तविक OTP नहीं भेजा गया। अब आप OTP सत्यापन स्क्रीन देख सकते हैं।',
       proceedToOtpButton: 'OTP स्क्रीन पर जाएँ',
       editNumberButton: 'दूसरा मोबाइल नंबर दर्ज करें',
@@ -478,8 +478,8 @@ export const AUTH_COPY: Record<SupportedLanguage, AuthLocaleCopy> = {
       eyebrow: 'नागरिक पोर्टल OTP',
       heading: 'OTP सत्यापित करें',
       subtitlePrefix: 'इस मोबाइल नंबर के लिए 6-अंकीय कोड दर्ज करें:',
-      demoAlertTitle: 'OTP सत्यापन कोई वास्तविक SMS नहीं भेजा गया',
-      demoAlertBody:
+      alertTitle: 'OTP सत्यापन कोई वास्तविक SMS नहीं भेजा गया',
+      alertBody:
         'यह स्क्रीन केवल ब्राउज़र में 6-अंकीय OTP इनपुट, काउंटडाउन और त्रुटि स्थितियों को दर्शाती है। यह वास्तविक मोबाइल या पहचान सत्यापन नहीं करती।',
       missingMobileNotice:
         'लॉगिन से कोई मोबाइल नंबर प्राप्त नहीं हुआ। आप पहले मोबाइल नंबर दर्ज कर सकते हैं या प्लेसहोल्डर के साथ परीक्षण जारी रख सकते हैं।',
@@ -487,8 +487,8 @@ export const AUTH_COPY: Record<SupportedLanguage, AuthLocaleCopy> = {
       changeMobileLink: 'मोबाइल नंबर बदलें',
       otpLabel: '6-अंकीय कोड',
       otpHint: '6 अंक टाइप या पेस्ट करें। बॉक्स बदलने के लिए Arrow कुंजियाँ या Backspace उपयोग करें।',
-      demoScenariosTitle: 'फ्रंटएंड परीक्षण स्थितियाँ',
-      demoScenariosBody:
+      scenariosTitle: 'फ्रंटएंड परीक्षण स्थितियाँ',
+      scenariosBody:
         'परीक्षण इनपुट (केवल फ्रंटएंड) : 123456 = मान्य 000000 = समय-समाप्त कोई अन्य 6 अंक = अमान्य (3 गलत प्रयासों पर अस्थायी लॉक) ।',
       digitAriaLabel: (index, total) => `OTP अंक ${index} / ${total}`,
       verifyButton: 'OTP सत्यापित करें',
@@ -507,7 +507,7 @@ export const AUTH_COPY: Record<SupportedLanguage, AuthLocaleCopy> = {
       blockedTitle: 'अस्थायी रूप से अवरुद्ध (अधिकतम प्रयास पूर्ण)',
       blockedDescription:
         'आपने 3 अमान्य प्रयास किए हैं। वास्तविक प्रणाली में खाते की सुरक्षा के लिए सत्यापन अस्थायी रूप से रोका जाता है।',
-      blockedDetails: 'कोड: DEMO_OTP_MAX_ATTEMPTS सत्र रीसेट करें या मोबाइल नंबर बदलें।',
+      blockedDetails: 'कोड: OTP_MAX_ATTEMPTS सत्र रीसेट करें या मोबाइल नंबर बदलें।',
       blockedResetButton: 'OTP सत्र रीसेट करें',
       successTitle: 'OTP सत्यापित (वास्तविक सत्यापन नहीं)',
       successDescriptionPrefix: 'फ्रंटएंड OTP पूर्ण हुआ:',
@@ -522,8 +522,8 @@ export const AUTH_COPY: Record<SupportedLanguage, AuthLocaleCopy> = {
       heading: 'नागरिक पंजीकरण',
       subtitle:
         'नीचे दिए गए अनुमोदित नागरिक पंजीकरण विवरण भरें। सभी जाँच केवल ब्राउज़र में होती है और कोई सर्वर स्टोरेज नहीं है।',
-      demoAlertTitle: 'केवल फ्रंटएंड पंजीकरण प्रदर्शन',
-      demoAlertBody:
+      alertTitle: 'केवल फ्रंटएंड पंजीकरण प्रदर्शन',
+      alertBody:
         'यह फ़ॉर्म जमा करने पर आपके इनपुट स्थानीय रूप से जाँचे जाते हैं और स्वागत पृष्ठ दिखता है। कोई वास्तविक खाता नहीं बनता और न ही डेटा सर्वर पर भेजा जाता है।',
       fields: {
         fullNameLabel: 'पूरा नाम',
@@ -569,10 +569,10 @@ export const AUTH_COPY: Record<SupportedLanguage, AuthLocaleCopy> = {
         addressRequired: 'कृपया अपना पूरा पता दर्ज करें।',
         addressMin: 'कृपया पते के लिए कम से कम 10 अक्षर दर्ज करें।',
       },
-      demoErrorTitle: 'पंजीकरण त्रुटि',
-      demoErrorDescription:
+      errorTitle: 'पंजीकरण त्रुटि',
+      errorDescription:
         'परीक्षण नंबर 9000000000 से सबमिशन त्रुटि दिखाई गई है ताकि आप त्रुटि सुधार की जाँच कर सकें।',
-      demoErrorRetry: 'बंद करें और फ़ॉर्म संपादित करें',
+      errorRetry: 'बंद करें और फ़ॉर्म संपादित करें',
       submitButton: 'पंजीकरण पूरा करें',
       submittingLabel: 'पंजीकरण जाँचा जा रहा है…',
       clearButton: 'फ़ॉर्म साफ़ करें',
@@ -586,7 +586,7 @@ export const AUTH_COPY: Record<SupportedLanguage, AuthLocaleCopy> = {
       headingFallback: 'CareNest में स्वागत है (फ्रंटएंड)',
       subtitle:
         'आपके पंजीकरण फ़ॉर्म विवरण ने केवल-फ्रंटएंड मोड में क्लाइंट-साइड सत्यापन पास कर लिया है।',
-      demoNotice:
+      notice:
         'केवल फ्रंटएंड प्रदर्शन: कोई वास्तविक नागरिक खाता नहीं बनाया गया, सत्यापित नहीं हुआ और किसी डेटाबेस में सहेजा नहीं गया। नागरिक डैशबोर्ड, प्रोफ़ाइल, परिवार के सदस्य और ₹50 सत्यापन आगामी चरणों में जोड़े जाएँगे।',
       summaryHeading: 'प्रस्तुत सारांश (केवल मेमोरी में)',
       nameLabel: 'पंजीकृत नाम',

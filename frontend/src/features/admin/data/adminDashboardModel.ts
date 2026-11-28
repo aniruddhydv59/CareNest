@@ -37,8 +37,8 @@ export interface AdminDemoDocumentMetadata {
   readonly fileName: string;
   readonly mimeType: string;
   readonly uploadedAt: string;
-  readonly demoStatusLabelEn: string;
-  readonly demoStatusLabelHi: string;
+  readonly statusLabelEn: string;
+  readonly statusLabelHi: string;
   readonly isDemoRecord: true;
 }
 

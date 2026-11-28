@@ -16,7 +16,7 @@ export interface ProfileFamilyLocaleCopy {
   readonly common: {
     readonly dashboard: string;
     readonly notProvided: string;
-    readonly demoBadge: string;
+    readonly badge: string;
     readonly unverifiedBadge: string;
     readonly genderLabels: Record<'female' | 'male' | 'other' | 'prefer_not_to_say', string>;
     readonly relationshipLabels: Record<'self' | FamilyMemberRelationship, string>;
@@ -27,8 +27,8 @@ export interface ProfileFamilyLocaleCopy {
     readonly heading: string;
     readonly subtitle: string;
     readonly editButton: string;
-    readonly demoNoticeTitle: string;
-    readonly demoNoticeBody: string;
+    readonly noticeTitle: string;
+    readonly noticeBody: string;
     readonly updatedBannerTitle: string;
     readonly updatedBannerBody: string;
     readonly completionHeading: string;
@@ -54,14 +54,14 @@ export interface ProfileFamilyLocaleCopy {
     readonly eyebrow: string;
     readonly heading: string;
     readonly subtitle: string;
-    readonly demoNoticeTitle: string;
-    readonly demoNoticeBody: string;
+    readonly noticeTitle: string;
+    readonly noticeBody: string;
     readonly saveButton: string;
     readonly savingLabel: string;
     readonly cancelButton: string;
-    readonly demoErrorTitle: string;
-    readonly demoErrorDescription: string;
-    readonly demoErrorRetry: string;
+    readonly errorTitle: string;
+    readonly errorDescription: string;
+    readonly errorRetry: string;
   };
   readonly family: {
     readonly pageTitle: string;
@@ -69,8 +69,8 @@ export interface ProfileFamilyLocaleCopy {
     readonly heading: string;
     readonly subtitle: string;
     readonly addButton: string;
-    readonly demoNoticeTitle: string;
-    readonly demoNoticeBody: string;
+    readonly noticeTitle: string;
+    readonly noticeBody: string;
     readonly primarySelfHeading: string;
     readonly primarySelfNote: string;
     readonly manageSelfLink: string;
@@ -129,8 +129,8 @@ export interface ProfileFamilyLocaleCopy {
     readonly editButton: string;
     readonly removeButton: string;
     readonly backToFamily: string;
-    readonly demoNoticeTitle: string;
-    readonly demoNoticeBody: string;
+    readonly noticeTitle: string;
+    readonly noticeBody: string;
     readonly infoHeading: string;
     readonly dobLabel: string;
     readonly genderLabel: string;
@@ -152,7 +152,7 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
     common: {
       dashboard: 'Dashboard',
       notProvided: 'Not provided',
-      demoBadge: 'Data Only',
+      badge: 'Data Only',
       unverifiedBadge: 'Not Officially Verified',
       genderLabels: {
         female: 'Female',
@@ -174,8 +174,8 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
       subtitle:
         'Review your current in-memory citizen profile details and completion summary.',
       editButton: 'Edit Profile',
-      demoNoticeTitle: 'Frontend Profile Only',
-      demoNoticeBody:
+      noticeTitle: 'Frontend Profile Only',
+      noticeBody:
         'Profile information shown here lives strictly in current browser session memory. It is not officially verified, not stored on a server, and does not activate insurance coverage.',
       updatedBannerTitle: 'Profile Updated',
       updatedBannerBody:
@@ -206,16 +206,16 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
       heading: 'Edit Profile',
       subtitle:
         'Update your citizen profile fields. Changes apply only to the current browser session.',
-      demoNoticeTitle: '-Only Update No Server Persistence',
-      demoNoticeBody:
+      noticeTitle: '-Only Update No Server Persistence',
+      noticeBody:
         'Saving changes updates in-memory state for this browser session only. No server API or real identity update occurs.',
       saveButton: 'Save Changes',
       savingLabel: 'Saving changes…',
       cancelButton: 'Cancel',
-      demoErrorTitle: 'Save Error',
-      demoErrorDescription:
+      errorTitle: 'Save Error',
+      errorDescription:
         'Mobile number 9000000000 triggered a save error so you can verify error recovery.',
-      demoErrorRetry: 'Dismiss & Continue Editing',
+      errorRetry: 'Dismiss & Continue Editing',
     },
     family: {
       pageTitle: 'Family Members',
@@ -224,8 +224,8 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
       subtitle:
         'Manage household members under Spouse, Child, and Parent relationships. Self is represented by your primary citizen profile.',
       addButton: 'Add Family Member',
-      demoNoticeTitle: 'Frontend Household Roster',
-      demoNoticeBody:
+      noticeTitle: 'Frontend Household Roster',
+      noticeBody:
         'Family members added here exist only in current browser session memory. Listing a family member does not grant insurance coverage, underwriting approval, or policy activation.',
       primarySelfHeading: 'Primary Member (Self)',
       primarySelfNote:
@@ -303,8 +303,8 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
       editButton: 'Edit Member',
       removeButton: 'Remove Member',
       backToFamily: 'Back to Family Members',
-      demoNoticeTitle: 'Household Record (Unverified)',
-      demoNoticeBody:
+      noticeTitle: 'Household Record (Unverified)',
+      noticeBody:
         'This record exists only in current browser memory. It is not officially verified and does not imply active insurance coverage.',
       infoHeading: 'Member Information',
       dobLabel: 'Date of Birth',
@@ -328,7 +328,7 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
     common: {
       dashboard: 'डैशबोर्ड',
       notProvided: 'प्रदान नहीं किया गया',
-      demoBadge: 'केवल डेटा',
+      badge: 'केवल डेटा',
       unverifiedBadge: 'आधिकारिक रूप से सत्यापित नहीं',
       genderLabels: {
         female: 'महिला',
@@ -350,8 +350,8 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
       subtitle:
         'अपने वर्तमान इन-मेमोरी नागरिक प्रोफ़ाइल विवरण और पूर्णता सारांश की समीक्षा करें।',
       editButton: 'प्रोफ़ाइल संपादित करें',
-      demoNoticeTitle: 'केवल फ्रंटएंड प्रोफ़ाइल',
-      demoNoticeBody:
+      noticeTitle: 'केवल फ्रंटएंड प्रोफ़ाइल',
+      noticeBody:
         'यहाँ दिखाया गया प्रोफ़ाइल विवरण केवल वर्तमान ब्राउज़र सत्र की मेमोरी में है। यह आधिकारिक रूप से सत्यापित नहीं है और न ही किसी सर्वर पर सहेजा गया है।',
       updatedBannerTitle: 'प्रोफ़ाइल अपडेट हो गई',
       updatedBannerBody:
@@ -382,16 +382,16 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
       heading: 'प्रोफ़ाइल संपादित करें',
       subtitle:
         'अपने नागरिक प्रोफ़ाइल विवरण अपडेट करें। परिवर्तन केवल वर्तमान ब्राउज़र सत्र पर लागू होते हैं।',
-      demoNoticeTitle: 'केवल अपडेट कोई सर्वर स्टोरेज नहीं',
-      demoNoticeBody:
+      noticeTitle: 'केवल अपडेट कोई सर्वर स्टोरेज नहीं',
+      noticeBody:
         'परिवर्तन सहेजने पर केवल वर्तमान ब्राउज़र सत्र का इन-मेमोरी डेटा अपडेट होता है। कोई सर्वर API या वास्तविक पहचान अपडेट नहीं होता।',
       saveButton: 'परिवर्तन सहेजें',
       savingLabel: 'परिवर्तन सहेजे जा रहे हैं…',
       cancelButton: 'रद्द करें',
-      demoErrorTitle: 'सहेजने की त्रुटि',
-      demoErrorDescription:
+      errorTitle: 'सहेजने की त्रुटि',
+      errorDescription:
         'मोबाइल नंबर 9000000000 से त्रुटि दिखाई गई है ताकि आप सुधार प्रक्रिया की जाँच कर सकें।',
-      demoErrorRetry: 'बंद करें और संपादन जारी रखें',
+      errorRetry: 'बंद करें और संपादन जारी रखें',
     },
     family: {
       pageTitle: 'परिवार के सदस्य',
@@ -400,8 +400,8 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
       subtitle:
         'जीवनसाथी, बच्चा और माता-पिता संबंधों के अंतर्गत परिवार के सदस्य प्रबंधित करें। स्वयं आपकी प्राथमिक प्रोफ़ाइल है।',
       addButton: 'परिवार का सदस्य जोड़ें',
-      demoNoticeTitle: 'फ्रंटएंड परिवार सूची',
-      demoNoticeBody:
+      noticeTitle: 'फ्रंटएंड परिवार सूची',
+      noticeBody:
         'यहाँ जोड़े गए सदस्य केवल वर्तमान ब्राउज़र सत्र में रहते हैं। किसी सदस्य को सूचीबद्ध करने से बीमा कवरेज या पॉलिसी सक्रिय नहीं होती।',
       primarySelfHeading: 'प्राथमिक सदस्य (स्वयं)',
       primarySelfNote:
@@ -478,8 +478,8 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
       editButton: 'सदस्य संपादित करें',
       removeButton: 'सदस्य हटाएँ',
       backToFamily: 'परिवार के सदस्यों पर लौटें',
-      demoNoticeTitle: 'परिवार रिकॉर्ड (असत्यापित)',
-      demoNoticeBody:
+      noticeTitle: 'परिवार रिकॉर्ड (असत्यापित)',
+      noticeBody:
         'यह रिकॉर्ड केवल वर्तमान ब्राउज़र मेमोरी में है। यह आधिकारिक रूप से सत्यापित नहीं है और न ही सक्रिय बीमा कवरेज दर्शाता है।',
       infoHeading: 'सदस्य जानकारी',
       dobLabel: 'जन्म तिथि',

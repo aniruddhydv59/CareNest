@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { Hospital } from './hospitalModel';
 import {
-  DEMO_HOSPITAL_FIXTURES,
-  DEMO_HOSPITAL_LOCATIONS,
+  HOSPITAL_FIXTURES,
+  HOSPITAL_LOCATIONS,
   PUBLIC_VERIFIED_HOSPITALS_SOURCE,
 } from './mockHospitals';
 import {
@@ -45,7 +45,7 @@ describe('Phase 4.3 — Hospital Details Utilities', () => {
         longitude: 77.209,
       });
 
-      const res = resolvePublicHospitalDetails(genuine.id, [genuine], DEMO_HOSPITAL_LOCATIONS);
+      const res = resolvePublicHospitalDetails(genuine.id, [genuine], HOSPITAL_LOCATIONS);
       assert.equal(res.status, 'found');
       if (res.status === 'found') {
         assert.equal(res.hospital.id, genuine.id);
@@ -72,7 +72,7 @@ describe('Phase 4.3 — Hospital Details Utilities', () => {
         id: 'hosp-rejected-43',
         verificationStatus: 'rejected',
       });
-      const pool = [...DEMO_HOSPITAL_FIXTURES, pendingReal, rejectedReal];
+      const pool = [...HOSPITAL_FIXTURES, pendingReal, rejectedReal];
 
       assert.deepEqual(resolvePublicHospitalDetails('hosp-demo-dl-001', pool), {
         status: 'unavailable',

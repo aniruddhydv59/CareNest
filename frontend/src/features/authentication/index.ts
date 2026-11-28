@@ -29,19 +29,19 @@ export type {
   RegistrationValidationErrorKey,
 } from './data/authCopy';
 export {
-  DEMO_AUTH_DELAY_MS,
-  DEMO_ERROR_TRIGGER_MOBILE,
-  DEMO_INDIAN_STATES,
-  DEMO_OTP_CODES,
+  AUTH_DELAY_MS,
+  ERROR_TRIGGER_MOBILE,
+  INDIAN_STATES,
+  OTP_CODES,
   MAX_OTP_ATTEMPTS,
   OTP_LENGTH,
   OTP_RESEND_COOLDOWN_SECONDS,
-  evaluateSimulatedOtp,
+  evaluateOtp,
   maskIndianMobile,
 } from './data/authSimulation';
 export type {
   AuthOtpNavigationState,
   AuthWelcomeNavigationState,
-  SimulatedOtpOutcome,
+  OtpOutcome,
   StateDistrictEntry,
 } from './data/authSimulation';

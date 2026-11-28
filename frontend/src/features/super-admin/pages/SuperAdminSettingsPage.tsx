@@ -97,13 +97,13 @@ export function SuperAdminSettingsPage() {
       >
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="warning" size="sm" icon={<Settings className="h-3 w-3" />}>
-            {platformSettings.demoEnvironmentLabel}
+            {platformSettings.environmentLabel}
           </Badge>
         </div>
       </Section>
 
-      <Alert variant="warning" title={copy.demoNoticeTitle}>
-        {copy.demoNoticeBody}
+      <Alert variant="warning" title={copy.noticeTitle}>
+        {copy.noticeBody}
       </Alert>
 
       {errors.length > 0 && (
@@ -256,7 +256,7 @@ export function SuperAdminSettingsPage() {
           <div className="rounded-lg border border-border-default bg-surface-subtle p-3.5">
             <p className="text-xs font-medium text-ink-muted">{copy.environmentLabel}</p>
             <p className="mt-1 text-sm font-semibold text-ink-primary">
-              {platformSettings.demoEnvironmentLabel}
+              {platformSettings.environmentLabel}
             </p>
             <p className="mt-1 text-xs text-ink-secondary">{copy.environmentDisclosure}</p>
           </div>

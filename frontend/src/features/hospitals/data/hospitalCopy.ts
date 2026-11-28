@@ -3,14 +3,14 @@ import type { HospitalVerificationStatus } from './hospitalModel';
 
 export interface HospitalLocaleCopy {
   readonly moduleTitle: string;
-  readonly demoBadge: string;
-  readonly demoFixtureNotVerifiedLabel: string;
+  readonly badge: string;
+  readonly fixtureNotVerifiedLabel: string;
   readonly disclosures: {
     readonly independentPlatform: string;
     readonly noInsurerNetworkImplication: string;
     readonly noCashlessImplication: string;
     readonly preferredNoCoverageImplication: string;
-    readonly demoDataNotice: string;
+    readonly dataNotice: string;
   };
   readonly verificationStatuses: Record<HospitalVerificationStatus, string>;
   readonly optionalFallbacks: {
@@ -109,8 +109,8 @@ export interface HospitalLocaleCopy {
     readonly removeButton: string;
     readonly saveAriaLabel: (name: string) => string;
     readonly removeAriaLabel: (name: string) => string;
-    readonly demoDisclosureTitle: string;
-    readonly demoDisclosureBody: string;
+    readonly disclosureTitle: string;
+    readonly disclosureBody: string;
     readonly emptyTitle: string;
     readonly emptyDescription: string;
     readonly browseHospitalsButton: string;
@@ -129,8 +129,8 @@ export interface HospitalLocaleCopy {
 export const HOSPITAL_COPY: Record<SupportedLanguage, HospitalLocaleCopy> = {
   en: {
     moduleTitle: 'Hospital Finder',
-    demoBadge: 'Frontend Data',
-    demoFixtureNotVerifiedLabel: 'Fixture Not a Verified Hospital',
+    badge: 'Frontend Data',
+    fixtureNotVerifiedLabel: 'Fixture Not a Verified Hospital',
     disclosures: {
       independentPlatform:
         'CareNest is an independent healthcare and insurance assistance platform.',
@@ -140,7 +140,7 @@ export const HOSPITAL_COPY: Record<SupportedLanguage, HospitalLocaleCopy> = {
         'Hospital listing does not mean cashless treatment availability.',
       preferredNoCoverageImplication:
         'Marking a hospital as preferred does not imply insurance coverage or claim approval.',
-      demoDataNotice:
+      dataNotice:
         'fixtures are strictly non-verified frontend placeholders and are never exposed as genuinely verified real-world hospitals.',
     },
     verificationStatuses: {
@@ -256,8 +256,8 @@ export const HOSPITAL_COPY: Record<SupportedLanguage, HospitalLocaleCopy> = {
       removeButton: 'Remove',
       saveAriaLabel: (name) => `Save ${name} to My Preferred Hospitals`,
       removeAriaLabel: (name) => `Remove ${name} from My Preferred Hospitals`,
-      demoDisclosureTitle: 'Local Frontend Preference Only',
-      demoDisclosureBody:
+      disclosureTitle: 'Local Frontend Preference Only',
+      disclosureBody:
         'Preferred hospitals are stored only as hospital IDs in this browser tab’s session (cleared on logout or session expiry) and do not sync across devices. Saving a preferred hospital does NOT imply insurer-network approval, cashless treatment availability, or insurance coverage.',
       emptyTitle: 'No Preferred Hospitals Saved Yet',
       emptyDescription:
@@ -274,8 +274,8 @@ export const HOSPITAL_COPY: Record<SupportedLanguage, HospitalLocaleCopy> = {
   },
   hi: {
     moduleTitle: 'अस्पताल खोजक',
-    demoBadge: 'फ्रंटएंड प्रदर्शन डेटा',
-    demoFixtureNotVerifiedLabel: 'फ़िक्स्चर सत्यापित अस्पताल नहीं',
+    badge: 'फ्रंटएंड प्रदर्शन डेटा',
+    fixtureNotVerifiedLabel: 'फ़िक्स्चर सत्यापित अस्पताल नहीं',
     disclosures: {
       independentPlatform:
         'CareNest एक स्वतंत्र स्वास्थ्य और बीमा सहायता प्लेटफ़ॉर्म है।',
@@ -285,7 +285,7 @@ export const HOSPITAL_COPY: Record<SupportedLanguage, HospitalLocaleCopy> = {
         'अस्पताल सूचीबद्ध होने का अर्थ कैशलेस उपचार की उपलब्धता नहीं है।',
       preferredNoCoverageImplication:
         'किसी अस्पताल को पसंदीदा चुनने का अर्थ बीमा कवरेज या दावा स्वीकृति नहीं है।',
-      demoDataNotice:
+      dataNotice:
         'प्रदर्शन फ़िक्स्चर केवल गैर-सत्यापित फ्रंटएंड प्लेसहोल्डर हैं और इन्हें कभी भी वास्तविक सत्यापित अस्पताल के रूप में नहीं दिखाया जाता।',
     },
     verificationStatuses: {
@@ -401,8 +401,8 @@ export const HOSPITAL_COPY: Record<SupportedLanguage, HospitalLocaleCopy> = {
       removeButton: 'हटाएँ',
       saveAriaLabel: (name) => `${name} को मेरे पसंदीदा अस्पतालों में सहेजें`,
       removeAriaLabel: (name) => `${name} को मेरे पसंदीदा अस्पतालों से हटाएँ`,
-      demoDisclosureTitle: 'केवल स्थानीय फ्रंटएंड प्राथमिकता',
-      demoDisclosureBody:
+      disclosureTitle: 'केवल स्थानीय फ्रंटएंड प्राथमिकता',
+      disclosureBody:
         'पसंदीदा अस्पताल केवल इस ब्राउज़र टैब के सत्र में अस्पताल आईडी के रूप में रखे जाते हैं (लॉगआउट या सत्र समाप्ति पर साफ़ हो जाते हैं) और उपकरणों के बीच सिंक नहीं होते। किसी अस्पताल को पसंदीदा चुनने का अर्थ बीमाकर्ता-नेटवर्क स्वीकृति, कैशलेस उपचार या बीमा कवरेज नहीं है।',
       emptyTitle: 'अभी कोई पसंदीदा अस्पताल सहेजा नहीं गया',
       emptyDescription:

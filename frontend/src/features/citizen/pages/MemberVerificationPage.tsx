@@ -29,7 +29,7 @@ import {
 import {
   computeRemainingVerificationDays,
   evaluateProfileReadiness,
-  formatDemoTimestamp,
+  formatTimestamp,
 } from '../data/citizenVerification';
 import { CITIZEN_VERIFICATION_COPY } from '../data/citizenVerificationCopy';
 
@@ -87,15 +87,15 @@ export function MemberVerificationPage() {
           <Badge variant={statusBadgeVariant} icon={<ShieldCheck className="h-3.5 w-3.5" />}>
             {copy.common.statuses[verification.paymentStatus]}
           </Badge>
-          <Badge variant="info">{copy.common.demoBadge}</Badge>
+          <Badge variant="info">{copy.common.badge}</Badge>
           <Badge variant="brand">
             {copy.common.feeAmount} {copy.common.feeCurrency} · {copy.common.feeFrequency}
           </Badge>
         </div>
       </Section>
 
-      <Alert variant="info" title={ov.demoAlertTitle}>
-        {ov.demoAlertBody}
+      <Alert variant="info" title={ov.alertTitle}>
+        {ov.alertBody}
       </Alert>
 
       {/* 30-Day Verification Timeline — shown ONLY after successful simulated payment with paidAt */}
@@ -119,13 +119,13 @@ export function MemberVerificationPage() {
               <div className="rounded-lg border border-border-subtle bg-surface-subtle p-3.5">
                 <dt className="text-xs text-ink-muted">{ov.paymentDateLabel}</dt>
                 <dd className="mt-1 font-mono text-sm font-semibold text-ink-primary tabular-nums">
-                  {formatDemoTimestamp(verification.paidAtIso, language)}
+                  {formatTimestamp(verification.paidAtIso, language)}
                 </dd>
               </div>
               <div className="rounded-lg border border-border-subtle bg-surface-subtle p-3.5">
                 <dt className="text-xs text-ink-muted">{ov.deadlineLabel}</dt>
                 <dd className="mt-1 font-mono text-sm font-semibold text-ink-primary tabular-nums">
-                  {formatDemoTimestamp(verification.deadlineIso, language)}
+                  {formatTimestamp(verification.deadlineIso, language)}
                 </dd>
               </div>
               <div className="rounded-lg border border-brand-200 bg-brand-50 p-3.5">

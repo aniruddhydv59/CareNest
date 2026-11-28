@@ -60,13 +60,13 @@ export function AccountSettingsPage() {
         spacing="lg"
       >
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="info">{copy.common.demoBadge}</Badge>
+          <Badge variant="info">{copy.common.badge}</Badge>
           <Badge variant="brand">{st.accountTypeValue}</Badge>
         </div>
       </Section>
 
-      <Alert variant="info" title={st.demoAlertTitle}>
-        {st.demoAlertBody}
+      <Alert variant="info" title={st.alertTitle}>
+        {st.alertBody}
       </Alert>
 
       {/* A. Account Information */}

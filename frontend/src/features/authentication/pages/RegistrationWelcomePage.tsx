@@ -64,7 +64,7 @@ export function RegistrationWelcomePage() {
       <SuccessState
         title={heading}
         description={copy.subtitle}
-        notice={copy.demoNotice}
+        notice={copy.notice}
       />
 
       <div className="rounded-xl border border-border-subtle bg-surface-subtle p-4 sm:p-5">

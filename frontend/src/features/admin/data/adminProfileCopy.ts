@@ -6,8 +6,8 @@ export interface AdminProfileLocaleCopy {
   readonly eyebrow: string;
   readonly heading: string;
   readonly subtitle: string;
-  readonly demoNoticeTitle: string;
-  readonly demoNoticeBody: string;
+  readonly noticeTitle: string;
+  readonly noticeBody: string;
   readonly identityHeading: string;
   readonly identityDescription: string;
   readonly scopeHeading: string;
@@ -19,7 +19,7 @@ export interface AdminProfileLocaleCopy {
     readonly adminCode: string;
     readonly role: string;
     readonly status: string;
-    readonly demoEmail: string;
+    readonly email: string;
     readonly lastLogin: string;
     readonly assignedLocation: string;
     readonly assignedSchemes: string;
@@ -44,8 +44,8 @@ export const ADMIN_PROFILE_COPY: Record<SupportedLanguage, AdminProfileLocaleCop
     heading: 'Admin Profile',
     subtitle:
       'Review your read-only District + Scheme assignment scope and manage safe in-memory display fields.',
-    demoNoticeTitle: 'Scoped Fictional Admin Profile — In-Memory Edits Only',
-    demoNoticeBody:
+    noticeTitle: 'Scoped Fictional Admin Profile — In-Memory Edits Only',
+    noticeBody:
       'This page shows only your own fictional Admin identity and assigned District + Scheme scope. Other Admins cannot be viewed here, and safe display edits reset automatically on logout or session expiry.',
     identityHeading: 'Admin Account Summary (Read-Only)',
     identityDescription: 'Non-sensitive operational staff identity metadata.',
@@ -61,7 +61,7 @@ export const ADMIN_PROFILE_COPY: Record<SupportedLanguage, AdminProfileLocaleCop
       adminCode: 'Admin ID',
       role: 'Portal Role',
       status: 'Account Status',
-      demoEmail: 'Staff Email',
+      email: 'Staff Email',
       lastLogin: 'Last Login (IST)',
       assignedLocation: 'Assigned District & State',
       assignedSchemes: 'Assigned Approved Schemes',
@@ -90,8 +90,8 @@ export const ADMIN_PROFILE_COPY: Record<SupportedLanguage, AdminProfileLocaleCop
     heading: 'एडमिन प्रोफ़ाइल',
     subtitle:
       'अपना केवल-पढ़ने योग्य जिला + योजना असाइनमेंट दायरा देखें और सुरक्षित इन-मेमोरी प्रदर्शन फ़ील्ड प्रबंधित करें।',
-    demoNoticeTitle: 'सीमित काल्पनिक एडमिन प्रोफ़ाइल — केवल इन-मेमोरी संपादन',
-    demoNoticeBody:
+    noticeTitle: 'सीमित काल्पनिक एडमिन प्रोफ़ाइल — केवल इन-मेमोरी संपादन',
+    noticeBody:
       'यह पृष्ठ केवल आपकी अपनी काल्पनिक एडमिन पहचान और नियुक्त जिला + योजना दायरा दिखाता है। अन्य एडमिन का डेटा यहाँ नहीं दिखाया जाता और सभी संपादन लॉग आउट या सत्र समाप्ति पर रीसेट हो जाते हैं।',
     identityHeading: 'एडमिन खाता सारांश (केवल-पढ़ने योग्य)',
     identityDescription: 'गैर-संवेदनशील स्टाफ़ पहचान मेटाडेटा।',
@@ -105,7 +105,7 @@ export const ADMIN_PROFILE_COPY: Record<SupportedLanguage, AdminProfileLocaleCop
       adminCode: 'एडमिन आईडी',
       role: 'पोर्टल भूमिका',
       status: 'खाता स्थिति',
-      demoEmail: 'स्टाफ़ ईमेल',
+      email: 'स्टाफ़ ईमेल',
       lastLogin: 'अंतिम लॉगिन (IST)',
       assignedLocation: 'नियुक्त जिला और राज्य',
       assignedSchemes: 'नियुक्त स्वीकृत योजनाएँ',

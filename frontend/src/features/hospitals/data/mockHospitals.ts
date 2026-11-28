@@ -5,7 +5,7 @@ import type { Hospital, HospitalLocationReference } from './hospitalModel';
  * Internally consistent geographic relationships aligned with existing CareNest demo states.
  * Not an exhaustive national postal directory.
  */
-export const DEMO_HOSPITAL_LOCATIONS: readonly HospitalLocationReference[] = [
+export const HOSPITAL_LOCATIONS: readonly HospitalLocationReference[] = [
   {
     state: 'Delhi',
     stateHi: 'दिल्ली',
@@ -94,7 +94,7 @@ export const DEMO_HOSPITAL_LOCATIONS: readonly HospitalLocationReference[] = [
   },
 ] as const;
 
-const DEMO_FIXTURE_PENDING_DETAILS = {
+const FIXTURE_PENDING_DETAILS = {
   recordKind: 'demo_fixture',
   isDemoRecord: true,
   verificationSummary:
@@ -105,7 +105,7 @@ const DEMO_FIXTURE_PENDING_DETAILS = {
   cashlessClaimed: false,
 } as const;
 
-const DEMO_FIXTURE_REJECTED_DETAILS = {
+const FIXTURE_REJECTED_DETAILS = {
   recordKind: 'demo_fixture',
   isDemoRecord: true,
   verificationSummary:
@@ -135,7 +135,7 @@ export const PUBLIC_VERIFIED_HOSPITALS_SOURCE: readonly Hospital[] = [] as const
  *   strictly exclude all `demo_fixture` records so fictional hospitals can NEVER appear as genuinely verified.
  * - Phone numbers, coordinates, ratings, and reviews are intentionally omitted.
  */
-export const DEMO_HOSPITAL_FIXTURES: readonly Hospital[] = [
+export const HOSPITAL_FIXTURES: readonly Hospital[] = [
   {
     id: 'hosp-demo-dl-001',
     name: 'CareNest General Hospital Central Delhi',
@@ -144,7 +144,7 @@ export const DEMO_HOSPITAL_FIXTURES: readonly Hospital[] = [
     district: 'Central Delhi',
     pinCode: '110002',
     verificationStatus: 'pending',
-    verifiedDetails: DEMO_FIXTURE_PENDING_DETAILS,
+    verifiedDetails: FIXTURE_PENDING_DETAILS,
   },
   {
     id: 'hosp-demo-dl-002',
@@ -154,7 +154,7 @@ export const DEMO_HOSPITAL_FIXTURES: readonly Hospital[] = [
     district: 'New Delhi',
     pinCode: '110001',
     verificationStatus: 'pending',
-    verifiedDetails: DEMO_FIXTURE_PENDING_DETAILS,
+    verifiedDetails: FIXTURE_PENDING_DETAILS,
   },
   {
     id: 'hosp-demo-ka-001',
@@ -164,7 +164,7 @@ export const DEMO_HOSPITAL_FIXTURES: readonly Hospital[] = [
     district: 'Bengaluru Urban',
     pinCode: '560001',
     verificationStatus: 'pending',
-    verifiedDetails: DEMO_FIXTURE_PENDING_DETAILS,
+    verifiedDetails: FIXTURE_PENDING_DETAILS,
   },
   {
     id: 'hosp-demo-mh-001',
@@ -174,7 +174,7 @@ export const DEMO_HOSPITAL_FIXTURES: readonly Hospital[] = [
     district: 'Pune',
     pinCode: '411001',
     verificationStatus: 'pending',
-    verifiedDetails: DEMO_FIXTURE_PENDING_DETAILS,
+    verifiedDetails: FIXTURE_PENDING_DETAILS,
   },
   {
     id: 'hosp-demo-rj-001',
@@ -184,7 +184,7 @@ export const DEMO_HOSPITAL_FIXTURES: readonly Hospital[] = [
     district: 'Jaipur',
     pinCode: '302001',
     verificationStatus: 'pending',
-    verifiedDetails: DEMO_FIXTURE_PENDING_DETAILS,
+    verifiedDetails: FIXTURE_PENDING_DETAILS,
   },
   {
     id: 'hosp-demo-tn-001',
@@ -194,7 +194,7 @@ export const DEMO_HOSPITAL_FIXTURES: readonly Hospital[] = [
     district: 'Chennai',
     pinCode: '600001',
     verificationStatus: 'pending',
-    verifiedDetails: DEMO_FIXTURE_PENDING_DETAILS,
+    verifiedDetails: FIXTURE_PENDING_DETAILS,
   },
   {
     id: 'hosp-demo-up-001',
@@ -204,7 +204,7 @@ export const DEMO_HOSPITAL_FIXTURES: readonly Hospital[] = [
     district: 'Lucknow',
     pinCode: '226001',
     verificationStatus: 'pending',
-    verifiedDetails: DEMO_FIXTURE_PENDING_DETAILS,
+    verifiedDetails: FIXTURE_PENDING_DETAILS,
   },
   {
     id: 'hosp-demo-rejected-001',
@@ -214,6 +214,6 @@ export const DEMO_HOSPITAL_FIXTURES: readonly Hospital[] = [
     district: 'Mumbai Suburban',
     pinCode: '400050',
     verificationStatus: 'rejected',
-    verifiedDetails: DEMO_FIXTURE_REJECTED_DETAILS,
+    verifiedDetails: FIXTURE_REJECTED_DETAILS,
   },
 ] as const;

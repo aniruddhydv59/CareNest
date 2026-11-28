@@ -1,6 +1,6 @@
 import { getOwnerApprovedSchemes } from '../../../data/mockSchemes';
 import {
-  DEMO_INDIAN_STATES,
+  INDIAN_STATES,
   type StateDistrictEntry,
 } from '../../authentication/data/authSimulation';
 import type {
@@ -33,15 +33,15 @@ export const DEFAULT_ASSIGNMENT_OVERVIEW_FILTER: AssignmentOverviewFilterQuery =
  * Returns the approved State -> District hierarchy directly from CareNest's shared reference dataset.
  */
 export function getApprovedStatesAndDistricts(): readonly StateDistrictEntry[] {
-  return DEMO_INDIAN_STATES;
+  return INDIAN_STATES;
 }
 
 /**
- * Flattens all approved districts from `DEMO_INDIAN_STATES`.
+ * Flattens all approved districts from `INDIAN_STATES`.
  */
 export function getAllApprovedDistricts(): readonly ApprovedDistrictEntry[] {
   const result: ApprovedDistrictEntry[] = [];
-  for (const state of DEMO_INDIAN_STATES) {
+  for (const state of INDIAN_STATES) {
     for (const district of state.districts) {
       result.push({
         stateCode: state.code,
@@ -319,7 +319,7 @@ export function addDistrictToAdmin(
   }
 
   const normalizedState = params.stateCode.trim().toUpperCase();
-  const stateEntry = DEMO_INDIAN_STATES.find((s) => s.code.toUpperCase() === normalizedState);
+  const stateEntry = INDIAN_STATES.find((s) => s.code.toUpperCase() === normalizedState);
   if (!stateEntry) {
     return { ok: false, error: 'invalid_state' };
   }

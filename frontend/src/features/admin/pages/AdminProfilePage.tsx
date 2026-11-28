@@ -92,8 +92,8 @@ export function AdminProfilePage() {
         </div>
       </Section>
 
-      <Alert variant="warning" title={copy.demoNoticeTitle}>
-        {copy.demoNoticeBody}
+      <Alert variant="warning" title={copy.noticeTitle}>
+        {copy.noticeBody}
       </Alert>
 
       {/* Read-Only Account Identity */}
@@ -122,9 +122,9 @@ export function AdminProfilePage() {
             </dd>
           </div>
           <div className="rounded-lg border border-border-strong bg-surface-subtle p-3.5">
-            <dt className="text-xs font-medium text-ink-muted">{copy.fields.demoEmail}</dt>
+            <dt className="text-xs font-medium text-ink-muted">{copy.fields.email}</dt>
             <dd className="mt-1 font-mono text-xs text-ink-primary break-all">
-              {profile.demoEmail}
+              {profile.email}
             </dd>
           </div>
           <div className="rounded-lg border border-border-strong bg-surface-subtle p-3.5">

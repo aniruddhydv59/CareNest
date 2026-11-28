@@ -82,7 +82,6 @@ export function CitizenSessionProvider({ children }: CitizenSessionProviderProps
     () => ({
       sessionStatus,
       activateSession,
-      activateDemoSession: activateSession, // Backward-compatibility alias
       markSessionLoggedOut,
       markSessionExpired,
     }),

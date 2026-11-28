@@ -59,7 +59,7 @@ services:
       # --- optional integrations: set in dashboard when going live ---
       - key: MSG91_AUTH_KEY
         sync: false
-      - key: MSG91_TEMPLATE_ID
+      - key: MSG91_OTP_TEMPLATE_ID
         sync: false
       - key: RAZORPAY_KEY_ID
         sync: false

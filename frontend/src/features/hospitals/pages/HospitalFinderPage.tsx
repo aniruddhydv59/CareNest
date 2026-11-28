@@ -176,7 +176,7 @@ export function HospitalFinderPage({
           }
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <Badge variant="info">{copy.demoBadge}</Badge>
+            <Badge variant="info">{copy.badge}</Badge>
             {canManagePreferred && (
               <Link
                 to={preferredRoutePath}
@@ -215,7 +215,7 @@ export function HospitalFinderPage({
             <li>{copy.disclosures.independentPlatform}</li>
             <li>{copy.disclosures.noInsurerNetworkImplication}</li>
             <li>{copy.disclosures.noCashlessImplication}</li>
-            <li>{copy.disclosures.demoDataNotice}</li>
+            <li>{copy.disclosures.dataNotice}</li>
           </ul>
         </Alert>
 

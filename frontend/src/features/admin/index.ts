@@ -125,7 +125,7 @@ export type {
   AdminDemoApplication,
 } from './data/adminDashboardModel';
 export {
-  DEMO_ADMIN_ASSIGNMENT_SCOPE,
+  ADMIN_ASSIGNMENT_SCOPE,
   MOCK_ADMIN_ACTIVITY_EVENTS,
   MOCK_ADMIN_APPLICATIONS,
 } from './data/mockAdminApplications';

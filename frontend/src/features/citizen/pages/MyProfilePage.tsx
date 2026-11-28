@@ -104,7 +104,7 @@ export function MyProfilePage() {
         spacing="lg"
       >
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="info">{copy.common.demoBadge}</Badge>
+          <Badge variant="info">{copy.common.badge}</Badge>
           <Badge variant="neutral">{copy.common.unverifiedBadge}</Badge>
         </div>
       </Section>
@@ -115,8 +115,8 @@ export function MyProfilePage() {
         </Alert>
       )}
 
-      <Alert variant="info" title={profileCopy.demoNoticeTitle}>
-        {profileCopy.demoNoticeBody}
+      <Alert variant="info" title={profileCopy.noticeTitle}>
+        {profileCopy.noticeBody}
       </Alert>
 
       {/* Honest dynamic profile completion calculated from actual populated fields */}

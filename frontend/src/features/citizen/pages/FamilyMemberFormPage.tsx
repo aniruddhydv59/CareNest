@@ -16,7 +16,7 @@ import {
   Select,
 } from '@/components';
 import { useLanguage } from '@/context';
-import { DEMO_AUTH_DELAY_MS } from '@/features/authentication';
+import { AUTH_DELAY_MS } from '@/features/authentication';
 import { useDocumentTitle } from '@/hooks';
 import {
   useCitizenDemoStore,
@@ -181,7 +181,7 @@ export function FamilyMemberFormPage({ mode }: FamilyMemberFormPageProps) {
 
       addFamilyMember(payload);
       void navigate('/dashboard/family', { state: { memberSaved: true } });
-    }, DEMO_AUTH_DELAY_MS);
+    }, AUTH_DELAY_MS);
 
     return () => {
       window.clearTimeout(timerId);

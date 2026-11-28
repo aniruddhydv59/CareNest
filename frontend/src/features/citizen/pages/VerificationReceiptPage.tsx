@@ -13,7 +13,7 @@ import {
 import { useLanguage } from '@/context';
 import { useDocumentTitle } from '@/hooks';
 import { useCitizenDemoStore } from '../data/citizenDemoState';
-import { formatDemoTimestamp } from '../data/citizenVerification';
+import { formatTimestamp } from '../data/citizenVerification';
 import { CITIZEN_VERIFICATION_COPY } from '../data/citizenVerificationCopy';
 
 /**
@@ -105,7 +105,7 @@ export function VerificationReceiptPage() {
               </span>
               <div>
                 <p className="text-base font-bold text-ink-primary">CareNest</p>
-                <p className="text-xs text-ink-muted">{copy.common.demoBadge}</p>
+                <p className="text-xs text-ink-muted">{copy.common.badge}</p>
               </div>
             </div>
             <Badge variant="warning" icon={<ShieldCheck className="h-3.5 w-3.5" />}>
@@ -152,13 +152,13 @@ export function VerificationReceiptPage() {
               <div>
                 <dt className="text-xs text-ink-muted">{rec.paymentDateLabel}</dt>
                 <dd className="mt-0.5 font-mono font-medium text-ink-primary tabular-nums">
-                  {formatDemoTimestamp(verification.paidAtIso, language)}
+                  {formatTimestamp(verification.paidAtIso, language)}
                 </dd>
               </div>
               <div>
                 <dt className="text-xs text-ink-muted">{rec.deadlineLabel}</dt>
                 <dd className="mt-0.5 font-mono font-medium text-ink-primary tabular-nums">
-                  {formatDemoTimestamp(verification.deadlineIso, language)}
+                  {formatTimestamp(verification.deadlineIso, language)}
                 </dd>
               </div>
             </dl>

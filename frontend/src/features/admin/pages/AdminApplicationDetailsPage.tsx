@@ -43,7 +43,7 @@ import type {
   AdminInternalDemoNote,
 } from '../data/adminDashboardModel';
 import {
-  DEMO_ADMIN_ASSIGNMENT_SCOPE,
+  ADMIN_ASSIGNMENT_SCOPE,
   MOCK_ADMIN_ACTIVITY_EVENTS,
   MOCK_ADMIN_APPLICATIONS,
   MOCK_ADMIN_INTERNAL_NOTES,
@@ -94,7 +94,7 @@ function formatDateTime(isoTimestamp: string, language: SupportedLanguage): stri
  * and local in-memory internal administrative demo notes (never citizen-visible or persisted).
  */
 export function AdminApplicationDetailsPage({
-  scope = DEMO_ADMIN_ASSIGNMENT_SCOPE,
+  scope = ADMIN_ASSIGNMENT_SCOPE,
   applications = MOCK_ADMIN_APPLICATIONS,
   activityEvents = MOCK_ADMIN_ACTIVITY_EVENTS,
   initialNotes = MOCK_ADMIN_INTERNAL_NOTES,
@@ -140,8 +140,8 @@ export function AdminApplicationDetailsPage({
               fileName: doc.documentName || 'document.pdf',
               mimeType: 'application/pdf',
               uploadedAt: item.submittedAt || new Date().toISOString(),
-              demoStatusLabelEn: doc.status,
-              demoStatusLabelHi: doc.status,
+              statusLabelEn: doc.status,
+              statusLabelHi: doc.status,
               isDemoRecord: true as const,
             })),
           });
@@ -304,7 +304,7 @@ export function AdminApplicationDetailsPage({
       </Section>
 
       {/* Read-Only Workflow Disclosure */}
-      <Alert variant="warning" title={copy.demoDisclosureTitle}>
+      <Alert variant="warning" title={copy.disclosureTitle}>
         {copy.detailReadOnlyWorkflowNotice}
       </Alert>
 

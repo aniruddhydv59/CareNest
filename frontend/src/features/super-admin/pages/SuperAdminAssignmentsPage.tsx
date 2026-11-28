@@ -71,8 +71,8 @@ export function SuperAdminAssignmentsPage({
             id: item._id || item.adminCode || 'ADM-01',
             adminCode: item.adminCode || 'ADM-01',
             displayName: item.displayName || 'Administrator',
-            demoEmail: item.email || `${item.adminCode}@carenest.invalid`,
-            demoContactNumber: '+91 90000 00000',
+            email: item.email || `${item.adminCode}@carenest.invalid`,
+            contactNumber: '+91 90000 00000',
             status: item.status === 'active' ? 'active' : 'inactive',
             createdAt: item.createdAt || new Date().toISOString(),
             assignedState: 'Delhi',
@@ -184,8 +184,8 @@ export function SuperAdminAssignmentsPage({
         </div>
       </Section>
 
-      <Alert variant="warning" title={copy.demoNoticeTitle}>
-        {copy.demoNoticeBody}
+      <Alert variant="warning" title={copy.noticeTitle}>
+        {copy.noticeBody}
       </Alert>
 
       {overview.totalAdmins === 0 ? (

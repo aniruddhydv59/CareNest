@@ -13,8 +13,8 @@ export interface SuperAdminGovernanceLocaleCopy {
     readonly eyebrow: string;
     readonly heading: string;
     readonly subtitle: string;
-    readonly demoNoticeTitle: string;
-    readonly demoNoticeBody: string;
+    readonly noticeTitle: string;
+    readonly noticeBody: string;
     readonly searchLabel: string;
     readonly searchPlaceholder: string;
     readonly clearSearchLabel: string;
@@ -71,8 +71,8 @@ export interface SuperAdminGovernanceLocaleCopy {
     readonly eyebrow: string;
     readonly heading: string;
     readonly subtitle: string;
-    readonly demoNoticeTitle: string;
-    readonly demoNoticeBody: string;
+    readonly noticeTitle: string;
+    readonly noticeBody: string;
     readonly brandingSectionTitle: string;
     readonly brandingSectionDescription: string;
     readonly displayNameLabel: string;
@@ -111,8 +111,8 @@ export interface SuperAdminGovernanceLocaleCopy {
     readonly eyebrow: string;
     readonly heading: string;
     readonly subtitle: string;
-    readonly demoNoticeTitle: string;
-    readonly demoNoticeBody: string;
+    readonly noticeTitle: string;
+    readonly noticeBody: string;
     readonly identityHeading: string;
     readonly identityDescription: string;
     readonly editHeading: string;
@@ -122,7 +122,7 @@ export interface SuperAdminGovernanceLocaleCopy {
       readonly role: string;
       readonly status: string;
       readonly governanceScope: string;
-      readonly demoEmail: string;
+      readonly email: string;
       readonly lastLogin: string;
       readonly displayName: string;
       readonly contactDisplay: string;
@@ -150,8 +150,8 @@ export const SUPER_ADMIN_GOVERNANCE_COPY: Record<
       heading: 'Audit Logs (Frontend)',
       subtitle:
         'Searchable and filterable audit trail combining seeded history with in-memory actions performed during this Super Admin session.',
-      demoNoticeTitle: 'Frontend Audit Data Only Not Production Compliance Logs',
-      demoNoticeBody:
+      noticeTitle: 'Frontend Audit Data Only Not Production Compliance Logs',
+      noticeBody:
         'Events listed below are fictional frontend records. They are NOT legally compliant, tamper-proof, immutable, or real backend audit logs. Session events reset automatically on logout or session expiry, and no passwords, OTPs, or tokens are ever logged.',
       searchLabel: 'Search Event ID, Actor, Entity, or Description',
       searchPlaceholder: 'e.g. AUD-, ADM-DL-01, CN-APP-2026',
@@ -227,8 +227,8 @@ export const SUPER_ADMIN_GOVERNANCE_COPY: Record<
       heading: 'Platform Settings (Frontend)',
       subtitle:
         'Manage safe, non-sensitive frontend branding, language defaults, and support display metadata.',
-      demoNoticeTitle: 'Settings No Production Infrastructure Effect',
-      demoNoticeBody:
+      noticeTitle: 'Settings No Production Infrastructure Effect',
+      noticeBody:
         'Changes saved here are held strictly in React memory for this Super Admin session and reset automatically on logout or session expiry. Nothing is written to localStorage/sessionStorage, and no real security policies, API keys, email/SMS gateways, or payment settings are modified.',
       brandingSectionTitle: 'Platform Branding & Display',
       brandingSectionDescription: 'Safe display labels used across frontend headers.',
@@ -285,8 +285,8 @@ export const SUPER_ADMIN_GOVERNANCE_COPY: Record<
       heading: 'Super Admin Profile',
       subtitle:
         'Inspect your fictional Super Admin identity metadata and update safe in-memory display fields.',
-      demoNoticeTitle: 'Fictional Governance Profile — In-Memory Session Edits Only',
-      demoNoticeBody:
+      noticeTitle: 'Fictional Governance Profile — In-Memory Session Edits Only',
+      noticeBody:
         'Only safe display fields (Display Name and Contact Display) can be edited temporarily in React memory. Role permissions, passwords, OTPs, and real accounts cannot be modified here, and all edits reset on logout or session expiry.',
       identityHeading: 'Governance Account Summary (Read-Only)',
       identityDescription: 'Non-sensitive role and session identity metadata.',
@@ -297,7 +297,7 @@ export const SUPER_ADMIN_GOVERNANCE_COPY: Record<
         role: 'Portal Role',
         status: 'Account Status',
         governanceScope: 'Governance Scope',
-        demoEmail: 'Governance Email',
+        email: 'Governance Email',
         lastLogin: 'Last Login (IST)',
         displayName: 'Display Name',
         contactDisplay: 'Contact Display',
@@ -326,8 +326,8 @@ export const SUPER_ADMIN_GOVERNANCE_COPY: Record<
       heading: 'ऑडिट लॉग्स (फ्रंटएंड)',
       subtitle:
         'सीडेड इतिहास और वर्तमान सुपर एडमिन सत्र की इन-मेमोरी कार्रवाइयों को दर्शाने वाला खोजने योग्य ऑडिट लॉग।',
-      demoNoticeTitle: 'केवल फ्रंटएंड ऑडिट डेटा वास्तविक प्रोडक्शन ऑडिट लॉग नहीं',
-      demoNoticeBody:
+      noticeTitle: 'केवल फ्रंटएंड ऑडिट डेटा वास्तविक प्रोडक्शन ऑडिट लॉग नहीं',
+      noticeBody:
         'नीचे सूचीबद्ध घटनाएँ काल्पनिक फ्रंटएंड रिकॉर्ड हैं। ये कानूनी रूप से बाध्यकारी या स्थायी बैकएंड लॉग नहीं हैं। लॉग आउट या सत्र समाप्ति पर सत्र घटनाएँ स्वतः रीसेट हो जाती हैं।',
       searchLabel: 'इवेंट आईडी, अभिनेता, इकाई या विवरण खोजें',
       searchPlaceholder: 'जैसे AUD-, ADM-DL-01, CN-APP-2026',
@@ -403,8 +403,8 @@ export const SUPER_ADMIN_GOVERNANCE_COPY: Record<
       heading: 'प्लेटफ़ॉर्म सेटिंग्स (फ्रंटएंड)',
       subtitle:
         'सुरक्षित, गैर-संवेदनशील फ्रंटएंड ब्रांडिंग, भाषा प्राथमिकता और सहायता संपर्क विवरण प्रबंधित करें।',
-      demoNoticeTitle: 'नकली फ्रंटएंड-केवल सेटिंग्स — वास्तविक बुनियादी ढाँचे पर कोई प्रभाव नहीं',
-      demoNoticeBody:
+      noticeTitle: 'नकली फ्रंटएंड-केवल सेटिंग्स — वास्तविक बुनियादी ढाँचे पर कोई प्रभाव नहीं',
+      noticeBody:
         'यहाँ सहेजे गए परिवर्तन केवल इस सुपर एडमिन सत्र के लिए React मेमोरी में रहते हैं और लॉग आउट या सत्र समाप्ति पर स्वतः रीसेट हो जाते हैं। ब्राउज़र स्टोरेज में कुछ भी नहीं लिखा जाता।',
       brandingSectionTitle: 'प्लेटफ़ॉर्म ब्रांडिंग और प्रदर्शन',
       brandingSectionDescription: 'फ्रंटएंड शीर्षकों में प्रयुक्त सुरक्षित प्रदर्शन लेबल।',
@@ -458,8 +458,8 @@ export const SUPER_ADMIN_GOVERNANCE_COPY: Record<
       heading: 'सुपर एडमिन प्रोफ़ाइल',
       subtitle:
         'अपनी काल्पनिक सुपर एडमिन पहचान देखें और सुरक्षित इन-मेमोरी प्रदर्शन फ़ील्ड अपडेट करें।',
-      demoNoticeTitle: 'काल्पनिक गवर्नेंस प्रोफ़ाइल — केवल इन-मेमोरी सत्र संपादन',
-      demoNoticeBody:
+      noticeTitle: 'काल्पनिक गवर्नेंस प्रोफ़ाइल — केवल इन-मेमोरी सत्र संपादन',
+      noticeBody:
         'केवल सुरक्षित प्रदर्शन फ़ील्ड (प्रदर्शन नाम और संपर्क प्रदर्शन) अस्थायी रूप से React मेमोरी में संपादित किए जा सकते हैं। लॉग आउट या सत्र समाप्ति पर सभी संपादन स्वतः रीसेट हो जाते हैं।',
       identityHeading: 'गवर्नेंस खाता सारांश (केवल-पढ़ने योग्य)',
       identityDescription: 'गैर-संवेदनशील भूमिका और सत्र पहचान मेटाडेटा।',
@@ -470,7 +470,7 @@ export const SUPER_ADMIN_GOVERNANCE_COPY: Record<
         role: 'पोर्टल भूमिका',
         status: 'खाता स्थिति',
         governanceScope: 'गवर्नेंस दायरा',
-        demoEmail: 'गवर्नेंस ईमेल',
+        email: 'गवर्नेंस ईमेल',
         lastLogin: 'अंतिम लॉगिन (IST)',
         displayName: 'प्रदर्शन नाम',
         contactDisplay: 'संपर्क प्रदर्शन',

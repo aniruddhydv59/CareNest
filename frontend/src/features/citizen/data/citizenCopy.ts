@@ -19,7 +19,7 @@ export interface CitizenModuleMeta {
 export interface CitizenLocaleCopy {
   readonly skipToWorkspace: string;
   readonly portalSubtitle: string;
-  readonly demoModeBadge: string;
+  readonly modeBadge: string;
   readonly languageGroupLabel: string;
   readonly openNavLabel: string;
   readonly closeNavLabel: string;
@@ -27,7 +27,7 @@ export interface CitizenLocaleCopy {
   readonly mobileNavLabel: string;
   readonly greetingPrefix: string;
   readonly fallbackName: string;
-  readonly demoProfileBadge: string;
+  readonly profileBadge: string;
   readonly navItems: {
     readonly dashboard: string;
     readonly profile: string;
@@ -48,8 +48,8 @@ export interface CitizenLocaleCopy {
     readonly eyebrow: string;
     readonly welcomeHeading: (name: string) => string;
     readonly welcomeSubtitle: string;
-    readonly demoNoticeTitle: string;
-    readonly demoNoticeBody: string;
+    readonly noticeTitle: string;
+    readonly noticeBody: string;
     readonly fallbackBannerTitle: string;
     readonly fallbackBannerBody: string;
     readonly fallbackRegisterLink: string;
@@ -82,8 +82,8 @@ export interface CitizenLocaleCopy {
   readonly placeholder: {
     readonly eyebrow: string;
     readonly statusBadgePrefix: string;
-    readonly demoBoundaryTitle: string;
-    readonly demoBoundaryBody: string;
+    readonly boundaryTitle: string;
+    readonly boundaryBody: string;
     readonly plannedCapabilitiesHeading: string;
     readonly backToDashboard: string;
     readonly breadcrumbDashboard: string;
@@ -95,7 +95,7 @@ export const CITIZEN_COPY: Record<SupportedLanguage, CitizenLocaleCopy> = {
   en: {
     skipToWorkspace: 'Skip to citizen workspace',
     portalSubtitle: 'Citizen Portal',
-    demoModeBadge: 'Frontend',
+    modeBadge: 'Frontend',
     languageGroupLabel: 'Select language',
     openNavLabel: 'Open citizen navigation menu',
     closeNavLabel: 'Close citizen navigation menu',
@@ -103,7 +103,7 @@ export const CITIZEN_COPY: Record<SupportedLanguage, CitizenLocaleCopy> = {
     mobileNavLabel: 'Mobile citizen navigation',
     greetingPrefix: 'Welcome,',
     fallbackName: 'Citizen',
-    demoProfileBadge: 'Session (In-Memory)',
+    profileBadge: 'Session (In-Memory)',
     navItems: {
       dashboard: 'Dashboard',
       profile: 'My Profile',
@@ -127,8 +127,8 @@ export const CITIZEN_COPY: Record<SupportedLanguage, CitizenLocaleCopy> = {
       welcomeHeading: (name) => `Hello, ${name}`,
       welcomeSubtitle:
         'Review your citizen workspace layout, verification workflow overview, and upcoming CareNest citizen modules.',
-      demoNoticeTitle: 'Access',
-      demoNoticeBody:
+      noticeTitle: 'Access',
+      noticeBody:
         'This dashboard is a UI preview with no live backend, authentication session, or stored personal records. No verification, payment, or insurance coverage has been activated.',
       fallbackBannerTitle: 'Viewing Safe Fallback Profile',
       fallbackBannerBody:
@@ -185,8 +185,8 @@ export const CITIZEN_COPY: Record<SupportedLanguage, CitizenLocaleCopy> = {
     placeholder: {
       eyebrow: 'Citizen Portal · Scheduled Module',
       statusBadgePrefix: 'Scheduled for',
-      demoBoundaryTitle: 'Module Not Implemented Yet (Phase 3.3 Boundary)',
-      demoBoundaryBody:
+      boundaryTitle: 'Module Not Implemented Yet (Phase 3.3 Boundary)',
+      boundaryBody:
         'This navigation route is reserved for an upcoming Phase 3 sub-phase. No live actions, uploads, payments, or misleading success states are active here.',
       plannedCapabilitiesHeading: 'Planned Capabilities in Approved Inventory',
       backToDashboard: 'Back to Dashboard Overview',
@@ -258,7 +258,7 @@ export const CITIZEN_COPY: Record<SupportedLanguage, CitizenLocaleCopy> = {
   hi: {
     skipToWorkspace: 'नागरिक कार्यक्षेत्र पर जाएँ',
     portalSubtitle: 'नागरिक पोर्टल',
-    demoModeBadge: 'फ्रंटएंड',
+    modeBadge: 'फ्रंटएंड',
     languageGroupLabel: 'भाषा चुनें',
     openNavLabel: 'नागरिक नेविगेशन मेनू खोलें',
     closeNavLabel: 'नागरिक नेविगेशन मेनू बंद करें',
@@ -266,7 +266,7 @@ export const CITIZEN_COPY: Record<SupportedLanguage, CitizenLocaleCopy> = {
     mobileNavLabel: 'मोबाइल नागरिक नेविगेशन',
     greetingPrefix: 'स्वागत है,',
     fallbackName: 'नागरिक',
-    demoProfileBadge: 'सत्र (केवल मेमोरी)',
+    profileBadge: 'सत्र (केवल मेमोरी)',
     navItems: {
       dashboard: 'डैशबोर्ड',
       profile: 'मेरी प्रोफ़ाइल',
@@ -290,8 +290,8 @@ export const CITIZEN_COPY: Record<SupportedLanguage, CitizenLocaleCopy> = {
       welcomeHeading: (name) => `नमस्ते, ${name}`,
       welcomeSubtitle:
         'अपने नागरिक कार्यक्षेत्र लेआउट, सत्यापन प्रक्रिया सारांश और आगामी CareNest मॉड्यूल की समीक्षा करें।',
-      demoNoticeTitle: 'केवल फ्रंटएंड प्रवेश',
-      demoNoticeBody:
+      noticeTitle: 'केवल फ्रंटएंड प्रवेश',
+      noticeBody:
         'यह डैशबोर्ड केवल फ्रंटएंड UI प्रीव्यू है जिसमें कोई लाइव बैकएंड, वास्तविक सत्र या सर्वर डेटाबेस नहीं है। कोई सत्यापन, भुगतान या बीमा कवरेज सक्रिय नहीं हुआ है।',
       fallbackBannerTitle: 'सुरक्षित फ़ॉलबैक प्रोफ़ाइल दिखाई जा रही है',
       fallbackBannerBody:
@@ -348,8 +348,8 @@ export const CITIZEN_COPY: Record<SupportedLanguage, CitizenLocaleCopy> = {
     placeholder: {
       eyebrow: 'नागरिक पोर्टल · निर्धारित मॉड्यूल',
       statusBadgePrefix: 'निर्धारित चरण:',
-      demoBoundaryTitle: 'यह मॉड्यूल अभी लागू नहीं है (फेज़ 3.3 सीमा)',
-      demoBoundaryBody:
+      boundaryTitle: 'यह मॉड्यूल अभी लागू नहीं है (फेज़ 3.3 सीमा)',
+      boundaryBody:
         'यह नेविगेशन मार्ग आगामी फेज़ 3 उप-चरण के लिए आरक्षित है। यहाँ कोई लाइव कार्य, अपलोड, भुगतान या भ्रामक सफलता स्थिति सक्रिय नहीं है।',
       plannedCapabilitiesHeading: 'अनुमोदित सूची में नियोजित क्षमताएँ',
       backToDashboard: 'डैशबोर्ड अवलोकन पर लौटें',

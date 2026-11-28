@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { Hospital } from './hospitalModel';
 import {
-  DEMO_HOSPITAL_FIXTURES,
-  DEMO_HOSPITAL_LOCATIONS,
+  HOSPITAL_FIXTURES,
+  HOSPITAL_LOCATIONS,
   PUBLIC_VERIFIED_HOSPITALS_SOURCE,
 } from './mockHospitals';
 import {
@@ -149,7 +149,7 @@ describe('Phase 4.4 — My Preferred Hospitals Utilities', () => {
         district: 'New Delhi',
         pinCode: '560001',
       });
-      const pool = [GENUINE_A, pending, rejected, inconsistent, ...DEMO_HOSPITAL_FIXTURES];
+      const pool = [GENUINE_A, pending, rejected, inconsistent, ...HOSPITAL_FIXTURES];
 
       for (const badId of [
         'hosp-demo-dl-001',
@@ -177,9 +177,9 @@ describe('Phase 4.4 — My Preferred Hospitals Utilities', () => {
       );
 
       const loaded = loadVerifiedPreferredHospitals(
-        [GENUINE_A, ...DEMO_HOSPITAL_FIXTURES],
+        [GENUINE_A, ...HOSPITAL_FIXTURES],
         storage,
-        DEMO_HOSPITAL_LOCATIONS,
+        HOSPITAL_LOCATIONS,
       );
 
       assert.equal(loaded.storageError, null);

@@ -81,8 +81,8 @@ export function SuperAdminDirectoryPage({
             id: item._id || item.adminCode || 'ADM-01',
             adminCode: item.adminCode || 'ADM-01',
             displayName: item.displayName || 'Administrator',
-            demoEmail: item.email || `${item.adminCode}@carenest.invalid`,
-            demoContactNumber: '+91 90000 00000',
+            email: item.email || `${item.adminCode}@carenest.invalid`,
+            contactNumber: '+91 90000 00000',
             status: item.status === 'active' ? 'active' : 'inactive',
             createdAt: item.createdAt || new Date().toISOString(),
             assignedState: 'Delhi',
@@ -319,8 +319,8 @@ export function SuperAdminDirectoryPage({
 
                       <dl className="space-y-1 text-xs text-ink-secondary">
                         <div className="flex justify-between gap-2">
-                          <dt className="text-ink-muted">{copy.columns.demoEmail}:</dt>
-                          <dd className="truncate font-mono text-ink-primary">{admin.demoEmail}</dd>
+                          <dt className="text-ink-muted">{copy.columns.email}:</dt>
+                          <dd className="truncate font-mono text-ink-primary">{admin.email}</dd>
                         </div>
                         <div className="flex justify-between gap-2">
                           <dt className="text-ink-muted">{copy.columns.assignmentSummary}:</dt>
@@ -370,7 +370,7 @@ export function SuperAdminDirectoryPage({
                           {copy.columns.displayName}
                         </th>
                         <th scope="col" className="px-4 py-3">
-                          {copy.columns.demoEmail}
+                          {copy.columns.email}
                         </th>
                         <th scope="col" className="px-4 py-3">
                           {copy.columns.status}
@@ -396,7 +396,7 @@ export function SuperAdminDirectoryPage({
                             {admin.displayName}
                           </td>
                           <td className="px-4 py-3 font-mono text-xs text-ink-secondary whitespace-nowrap">
-                            {admin.demoEmail}
+                            {admin.email}
                           </td>
                           <td className="px-4 py-3 whitespace-nowrap">
                             <Badge

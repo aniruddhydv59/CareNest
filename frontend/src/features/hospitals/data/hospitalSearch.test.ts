@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { Hospital } from './hospitalModel';
 import {
-  DEMO_HOSPITAL_FIXTURES,
-  DEMO_HOSPITAL_LOCATIONS,
+  HOSPITAL_FIXTURES,
+  HOSPITAL_LOCATIONS,
   PUBLIC_VERIFIED_HOSPITALS_SOURCE,
 } from './mockHospitals';
 import {
@@ -92,14 +92,14 @@ describe('Phase 4.2 — Hospital Search & Filter Utilities', () => {
       });
       const malformed = { id: 'bad', state: 'Tamil Nadu', district: 'Chennai' };
 
-      const ineligible = [...DEMO_HOSPITAL_FIXTURES, pendingReal, rejectedReal, malformed];
+      const ineligible = [...HOSPITAL_FIXTURES, pendingReal, rejectedReal, malformed];
       assert.deepEqual(getAvailableHospitalStates(ineligible), []);
       assert.deepEqual(getDistrictsForHospitalState('Delhi', ineligible), []);
       assert.deepEqual(getDistrictsForHospitalState('Karnataka', ineligible), []);
     });
 
     it('derives ONLY the actual States and Districts present in eligible genuine verified records', () => {
-      const states = getAvailableHospitalStates(TEST_GENUINE_POOL, DEMO_HOSPITAL_LOCATIONS);
+      const states = getAvailableHospitalStates(TEST_GENUINE_POOL, HOSPITAL_LOCATIONS);
       assert.deepEqual(
         states.map((s) => s.value),
         ['Delhi', 'Maharashtra'],
@@ -112,13 +112,13 @@ describe('Phase 4.2 — Hospital Search & Filter Utilities', () => {
       const delhiDistricts = getDistrictsForHospitalState(
         'Delhi',
         TEST_GENUINE_POOL,
-        DEMO_HOSPITAL_LOCATIONS,
+        HOSPITAL_LOCATIONS,
       );
       assert.deepEqual(
         delhiDistricts.map((d) => d.value),
         ['Central Delhi', 'New Delhi'],
       );
-      // South Delhi exists in DEMO_HOSPITAL_LOCATIONS but NOT in TEST_GENUINE_POOL
+      // South Delhi exists in HOSPITAL_LOCATIONS but NOT in TEST_GENUINE_POOL
       assert.equal(
         delhiDistricts.some((d) => d.value === 'South Delhi'),
         false,
@@ -127,7 +127,7 @@ describe('Phase 4.2 — Hospital Search & Filter Utilities', () => {
       const mhDistricts = getDistrictsForHospitalState(
         'Maharashtra',
         TEST_GENUINE_POOL,
-        DEMO_HOSPITAL_LOCATIONS,
+        HOSPITAL_LOCATIONS,
       );
       assert.deepEqual(
         mhDistricts.map((d) => d.value),
@@ -190,7 +190,7 @@ describe('Phase 4.2 — Hospital Search & Filter Utilities', () => {
         initial,
         'Maharashtra',
         TEST_GENUINE_POOL,
-        DEMO_HOSPITAL_LOCATIONS,
+        HOSPITAL_LOCATIONS,
       );
       assert.equal(changedToMh.state, 'Maharashtra');
       assert.equal(changedToMh.district, '');
@@ -199,7 +199,7 @@ describe('Phase 4.2 — Hospital Search & Filter Utilities', () => {
         initial,
         '',
         TEST_GENUINE_POOL,
-        DEMO_HOSPITAL_LOCATIONS,
+        HOSPITAL_LOCATIONS,
       );
       assert.equal(clearedState.state, '');
       assert.equal(clearedState.district, '');
@@ -304,7 +304,7 @@ describe('Phase 4.2 — Hospital Search & Filter Utilities', () => {
         verificationStatus: 'rejected',
       });
 
-      const mixed = [...DEMO_HOSPITAL_FIXTURES, pendingReal, rejectedReal];
+      const mixed = [...HOSPITAL_FIXTURES, pendingReal, rejectedReal];
       const result = searchPublicHospitals(INITIAL_HOSPITAL_SEARCH_FILTERS, mixed);
 
       assert.equal(result.viewState, 'no_verified_hospitals');

@@ -6,8 +6,8 @@ export interface SuperAdminAssignmentLocaleCopy {
   readonly eyebrow: string;
   readonly heading: string;
   readonly subtitle: string;
-  readonly demoNoticeTitle: string;
-  readonly demoNoticeBody: string;
+  readonly noticeTitle: string;
+  readonly noticeBody: string;
   readonly metricsHeading: string;
   readonly metricsDescription: string;
   readonly metrics: {
@@ -116,8 +116,8 @@ export const SUPER_ADMIN_ASSIGNMENT_COPY: Record<
     heading: 'Assignment Management & Platform Oversight',
     subtitle:
       'Review and manage temporary District + Scheme responsibilities across fictional CareNest Admins.',
-    demoNoticeTitle: 'Assignments Zero Persistent Storage',
-    demoNoticeBody:
+    noticeTitle: 'Assignments Zero Persistent Storage',
+    noticeBody:
       'All District and Scheme assignments below are stored strictly in in-memory React state for this Super Admin session. Changes are never written to localStorage or sessionStorage, do not modify real permissions, and reset automatically on logout or session expiry.',
     metricsHeading: 'Platform Assignment Summary',
     metricsDescription:
@@ -254,8 +254,8 @@ export const SUPER_ADMIN_ASSIGNMENT_COPY: Record<
     heading: 'असाइनमेंट प्रबंधन और प्लेटफ़ॉर्म निगरानी',
     subtitle:
       'काल्पनिक CareNest एडमिन के लिए अस्थायी फ्रंटएंड-केवल जिला + योजना जिम्मेदारियों की समीक्षा और प्रबंधन करें।',
-    demoNoticeTitle: 'केवल फ्रंटएंड असाइनमेंट कोई स्थायी स्टोरेज नहीं',
-    demoNoticeBody:
+    noticeTitle: 'केवल फ्रंटएंड असाइनमेंट कोई स्थायी स्टोरेज नहीं',
+    noticeBody:
       'नीचे दिए गए सभी जिला और योजना असाइनमेंट केवल इस सुपर एडमिन सत्र के लिए इन-मेमोरी React स्टेट में संग्रहीत हैं। परिवर्तन कभी भी localStorage या sessionStorage में नहीं लिखे जाते और लॉग आउट या सत्र समाप्ति पर स्वतः रीसेट हो जाते हैं।',
     metricsHeading: 'प्लेटफ़ॉर्म असाइनमेंट सारांश',
     metricsDescription:

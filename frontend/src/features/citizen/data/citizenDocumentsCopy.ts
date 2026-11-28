@@ -15,7 +15,7 @@ export interface CitizenDocumentsLocaleCopy {
   readonly common: {
     readonly dashboard: string;
     readonly documents: string;
-    readonly demoBadge: string;
+    readonly badge: string;
     readonly categories: Record<DocumentCategory, string>;
     readonly statuses: Record<CitizenDocumentStatus, string>;
   };
@@ -25,8 +25,8 @@ export interface CitizenDocumentsLocaleCopy {
     readonly heading: string;
     readonly subtitle: string;
     readonly uploadButton: string;
-    readonly demoNoticeTitle: string;
-    readonly demoNoticeBody: string;
+    readonly noticeTitle: string;
+    readonly noticeBody: string;
     readonly summaryTotalLabel: string;
     readonly summaryCategoriesLabel: string;
     readonly summaryLocalFilesLabel: string;
@@ -100,8 +100,8 @@ export interface CitizenDocumentsLocaleCopy {
     readonly deleteButton: string;
     readonly downloadButton: string;
     readonly backToDocuments: string;
-    readonly demoNoticeTitle: string;
-    readonly demoNoticeBody: string;
+    readonly noticeTitle: string;
+    readonly noticeBody: string;
     readonly updatedBannerTitle: string;
     readonly updatedBannerBody: string;
     readonly metadataHeading: string;
@@ -135,7 +135,7 @@ export const CITIZEN_DOCUMENTS_COPY: Record<SupportedLanguage, CitizenDocumentsL
     common: {
       dashboard: 'Dashboard',
       documents: 'My Documents',
-      demoBadge: 'Local File',
+      badge: 'Local File',
       categories: {
         identity_proof: 'Identity Proof',
         address_proof: 'Address Proof',
@@ -158,8 +158,8 @@ export const CITIZEN_DOCUMENTS_COPY: Record<SupportedLanguage, CitizenDocumentsL
       subtitle:
         'Organize local documents for yourself and family members. Files remain strictly in your browser session.',
       uploadButton: 'Upload Document',
-      demoNoticeTitle: 'Document (No Server Upload)',
-      demoNoticeBody:
+      noticeTitle: 'Document (No Server Upload)',
+      noticeBody:
         'Documents added here are handled purely in local browser memory using temporary object URLs. No files are transmitted to CareNest servers, officially verified, or persisted across full page refreshes.',
       summaryTotalLabel: 'Documents',
       summaryCategoriesLabel: 'Categories Used',
@@ -252,8 +252,8 @@ export const CITIZEN_DOCUMENTS_COPY: Record<SupportedLanguage, CitizenDocumentsL
       deleteButton: 'Delete',
       downloadButton: 'Download Local File',
       backToDocuments: 'Back to My Documents',
-      demoNoticeTitle: 'Temporary Local Session File (Not Verified)',
-      demoNoticeBody:
+      noticeTitle: 'Temporary Local Session File (Not Verified)',
+      noticeBody:
         'This document is stored only in browser memory and may disappear after a full page reload. It is not officially verified, approved, or stored on CareNest servers.',
       updatedBannerTitle: 'Document Updated',
       updatedBannerBody: 'Document details were updated locally for this browser session.',
@@ -288,7 +288,7 @@ export const CITIZEN_DOCUMENTS_COPY: Record<SupportedLanguage, CitizenDocumentsL
     common: {
       dashboard: 'डैशबोर्ड',
       documents: 'मेरे दस्तावेज़',
-      demoBadge: 'स्थानीय फ़ाइल',
+      badge: 'स्थानीय फ़ाइल',
       categories: {
         identity_proof: 'पहचान प्रमाण',
         address_proof: 'पता प्रमाण',
@@ -311,8 +311,8 @@ export const CITIZEN_DOCUMENTS_COPY: Record<SupportedLanguage, CitizenDocumentsL
       subtitle:
         'अपने और परिवार के सदस्यों के लिए स्थानीय दस्तावेज़ व्यवस्थित करें। फ़ाइलें केवल आपके ब्राउज़र सत्र में रहती हैं।',
       uploadButton: 'दस्तावेज़ अपलोड करें',
-      demoNoticeTitle: 'केवल फ्रंटएंड दस्तावेज़ (कोई सर्वर अपलोड नहीं)',
-      demoNoticeBody:
+      noticeTitle: 'केवल फ्रंटएंड दस्तावेज़ (कोई सर्वर अपलोड नहीं)',
+      noticeBody:
         'यहाँ जोड़े गए दस्तावेज़ केवल स्थानीय ब्राउज़र मेमोरी और अस्थायी ऑब्जेक्ट URL में रहते हैं। कोई भी फ़ाइल सर्वर पर नहीं भेजी जाती और पेज रिफ्रेश करने पर हट सकती है।',
       summaryTotalLabel: 'दस्तावेज़',
       summaryCategoriesLabel: 'उपयोग की गई श्रेणियाँ',
@@ -405,8 +405,8 @@ export const CITIZEN_DOCUMENTS_COPY: Record<SupportedLanguage, CitizenDocumentsL
       deleteButton: 'हटाएँ',
       downloadButton: 'स्थानीय फ़ाइल डाउनलोड करें',
       backToDocuments: 'मेरे दस्तावेज़ों पर लौटें',
-      demoNoticeTitle: 'अस्थायी स्थानीय सत्र फ़ाइल (असत्यापित)',
-      demoNoticeBody:
+      noticeTitle: 'अस्थायी स्थानीय सत्र फ़ाइल (असत्यापित)',
+      noticeBody:
         'यह दस्तावेज़ केवल ब्राउज़र मेमोरी में है और पेज रीलोड करने पर हट सकता है। यह आधिकारिक रूप से सत्यापित या सर्वर पर सहेजा नहीं गया है।',
       updatedBannerTitle: 'दस्तावेज़ अपडेट हुआ',
       updatedBannerBody: 'दस्तावेज़ विवरण इस ब्राउज़र सत्र के लिए स्थानीय रूप से अपडेट हो गया।',

@@ -12,7 +12,7 @@ import {
 } from './adminApplicationsUtils';
 import type { AdminDemoApplication } from './adminDashboardModel';
 import {
-  DEMO_ADMIN_ASSIGNMENT_SCOPE,
+  ADMIN_ASSIGNMENT_SCOPE,
   MOCK_ADMIN_ACTIVITY_EVENTS,
   MOCK_ADMIN_APPLICATIONS,
   MOCK_ADMIN_INTERNAL_NOTES,
@@ -21,7 +21,7 @@ import {
 describe('Phase 5.3 — Admin Application Management Utilities', () => {
   describe('District + Scheme scope enforcement', () => {
     it('returns only assigned schemes for filter options and never unassigned schemes', () => {
-      const options = getAssignedSchemeOptions(DEMO_ADMIN_ASSIGNMENT_SCOPE);
+      const options = getAssignedSchemeOptions(ADMIN_ASSIGNMENT_SCOPE);
       assert.deepEqual(
         options.map((opt) => opt.id),
         ['CN-DEMO-SCH-01', 'CN-DEMO-SCH-02'],
@@ -32,7 +32,7 @@ describe('Phase 5.3 — Admin Application Management Utilities', () => {
     it('never exposes out-of-scope records even when searched directly by reference ID or name', () => {
       const byRef = queryScopedAdminApplications(
         MOCK_ADMIN_APPLICATIONS,
-        DEMO_ADMIN_ASSIGNMENT_SCOPE,
+        ADMIN_ASSIGNMENT_SCOPE,
         {
           ...DEFAULT_ADMIN_APPLICATIONS_QUERY,
           search: 'CN-APP-2026-9001',
@@ -43,7 +43,7 @@ describe('Phase 5.3 — Admin Application Management Utilities', () => {
 
       const byUnassignedScheme = queryScopedAdminApplications(
         MOCK_ADMIN_APPLICATIONS,
-        DEMO_ADMIN_ASSIGNMENT_SCOPE,
+        ADMIN_ASSIGNMENT_SCOPE,
         {
           ...DEFAULT_ADMIN_APPLICATIONS_QUERY,
           schemeId: 'CN-DEMO-SCH-99',
@@ -58,7 +58,7 @@ describe('Phase 5.3 — Admin Application Management Utilities', () => {
     it('matches by application Reference ID with case-insensitive trimmed input', () => {
       const res = queryScopedAdminApplications(
         MOCK_ADMIN_APPLICATIONS,
-        DEMO_ADMIN_ASSIGNMENT_SCOPE,
+        ADMIN_ASSIGNMENT_SCOPE,
         {
           ...DEFAULT_ADMIN_APPLICATIONS_QUERY,
           search: '  cn-app-2026-1004  ',
@@ -71,7 +71,7 @@ describe('Phase 5.3 — Admin Application Management Utilities', () => {
     it('matches by fictional citizen name with case-insensitive trimmed input', () => {
       const res = queryScopedAdminApplications(
         MOCK_ADMIN_APPLICATIONS,
-        DEMO_ADMIN_ASSIGNMENT_SCOPE,
+        ADMIN_ASSIGNMENT_SCOPE,
         {
           ...DEFAULT_ADMIN_APPLICATIONS_QUERY,
           search: 'applicant e',
@@ -86,7 +86,7 @@ describe('Phase 5.3 — Admin Application Management Utilities', () => {
     it('filters by status and assigned scheme individually and combined with search', () => {
       const byStatus = queryScopedAdminApplications(
         MOCK_ADMIN_APPLICATIONS,
-        DEMO_ADMIN_ASSIGNMENT_SCOPE,
+        ADMIN_ASSIGNMENT_SCOPE,
         {
           ...DEFAULT_ADMIN_APPLICATIONS_QUERY,
           status: 'additional_documents_required',
@@ -96,7 +96,7 @@ describe('Phase 5.3 — Admin Application Management Utilities', () => {
 
       const combined = queryScopedAdminApplications(
         MOCK_ADMIN_APPLICATIONS,
-        DEMO_ADMIN_ASSIGNMENT_SCOPE,
+        ADMIN_ASSIGNMENT_SCOPE,
         {
           ...DEFAULT_ADMIN_APPLICATIONS_QUERY,
           status: 'additional_documents_required',
@@ -116,7 +116,7 @@ describe('Phase 5.3 — Admin Application Management Utilities', () => {
 
       const validRange = queryScopedAdminApplications(
         MOCK_ADMIN_APPLICATIONS,
-        DEMO_ADMIN_ASSIGNMENT_SCOPE,
+        ADMIN_ASSIGNMENT_SCOPE,
         {
           ...DEFAULT_ADMIN_APPLICATIONS_QUERY,
           submittedFrom: '2026-03-12',
@@ -129,7 +129,7 @@ describe('Phase 5.3 — Admin Application Management Utilities', () => {
 
       const invalidRangeRes = queryScopedAdminApplications(
         MOCK_ADMIN_APPLICATIONS,
-        DEMO_ADMIN_ASSIGNMENT_SCOPE,
+        ADMIN_ASSIGNMENT_SCOPE,
         {
           ...DEFAULT_ADMIN_APPLICATIONS_QUERY,
           submittedFrom: '2026-03-20',
@@ -146,7 +146,7 @@ describe('Phase 5.3 — Admin Application Management Utilities', () => {
     it('sorts ascending and descending by referenceId, applicantAlias, submittedAt, and preserves tie order', () => {
       const ascRef = queryScopedAdminApplications(
         MOCK_ADMIN_APPLICATIONS,
-        DEMO_ADMIN_ASSIGNMENT_SCOPE,
+        ADMIN_ASSIGNMENT_SCOPE,
         {
           ...DEFAULT_ADMIN_APPLICATIONS_QUERY,
           sortBy: 'referenceId',
@@ -159,7 +159,7 @@ describe('Phase 5.3 — Admin Application Management Utilities', () => {
 
       const descName = queryScopedAdminApplications(
         MOCK_ADMIN_APPLICATIONS,
-        DEMO_ADMIN_ASSIGNMENT_SCOPE,
+        ADMIN_ASSIGNMENT_SCOPE,
         {
           ...DEFAULT_ADMIN_APPLICATIONS_QUERY,
           sortBy: 'applicantAlias',
@@ -175,7 +175,7 @@ describe('Phase 5.3 — Admin Application Management Utilities', () => {
         { ...MOCK_ADMIN_APPLICATIONS[0]!, id: 'tie-1', referenceId: 'CN-TIE-1', submittedAt: '2026-03-10T10:00:00.000Z' },
         { ...MOCK_ADMIN_APPLICATIONS[1]!, id: 'tie-2', referenceId: 'CN-TIE-2', submittedAt: '2026-03-10T10:00:00.000Z' },
       ];
-      const tieRes = queryScopedAdminApplications(tiedApps, DEMO_ADMIN_ASSIGNMENT_SCOPE, {
+      const tieRes = queryScopedAdminApplications(tiedApps, ADMIN_ASSIGNMENT_SCOPE, {
         ...DEFAULT_ADMIN_APPLICATIONS_QUERY,
         sortBy: 'submittedAt',
         sortDir: 'asc',
@@ -190,7 +190,7 @@ describe('Phase 5.3 — Admin Application Management Utilities', () => {
     it('paginates scoped records and clamps out-of-bounds pages safely', () => {
       const page1 = queryScopedAdminApplications(
         MOCK_ADMIN_APPLICATIONS,
-        DEMO_ADMIN_ASSIGNMENT_SCOPE,
+        ADMIN_ASSIGNMENT_SCOPE,
         { ...DEFAULT_ADMIN_APPLICATIONS_QUERY, page: 1, pageSize: 5 },
       );
       assert.equal(page1.totalFilteredCount, 7);
@@ -202,7 +202,7 @@ describe('Phase 5.3 — Admin Application Management Utilities', () => {
 
       const page2 = queryScopedAdminApplications(
         MOCK_ADMIN_APPLICATIONS,
-        DEMO_ADMIN_ASSIGNMENT_SCOPE,
+        ADMIN_ASSIGNMENT_SCOPE,
         { ...DEFAULT_ADMIN_APPLICATIONS_QUERY, page: 2, pageSize: 5 },
       );
       assert.equal(page2.currentPage, 2);
@@ -212,7 +212,7 @@ describe('Phase 5.3 — Admin Application Management Utilities', () => {
 
       const clampedHigh = queryScopedAdminApplications(
         MOCK_ADMIN_APPLICATIONS,
-        DEMO_ADMIN_ASSIGNMENT_SCOPE,
+        ADMIN_ASSIGNMENT_SCOPE,
         { ...DEFAULT_ADMIN_APPLICATIONS_QUERY, page: 99, pageSize: 5 },
       );
       assert.equal(clampedHigh.currentPage, 2);
@@ -226,7 +226,7 @@ describe('Phase 5.3 — Admin Application Management Utilities', () => {
         MOCK_ADMIN_APPLICATIONS,
         MOCK_ADMIN_ACTIVITY_EVENTS,
         MOCK_ADMIN_INTERNAL_NOTES,
-        DEMO_ADMIN_ASSIGNMENT_SCOPE,
+        ADMIN_ASSIGNMENT_SCOPE,
         'app-demo-out-001',
       );
       assert.equal(outDistrict.found, false);
@@ -235,7 +235,7 @@ describe('Phase 5.3 — Admin Application Management Utilities', () => {
         MOCK_ADMIN_APPLICATIONS,
         MOCK_ADMIN_ACTIVITY_EVENTS,
         MOCK_ADMIN_INTERNAL_NOTES,
-        DEMO_ADMIN_ASSIGNMENT_SCOPE,
+        ADMIN_ASSIGNMENT_SCOPE,
         'CN-APP-2026-9002',
       );
       assert.equal(outScheme.found, false);
@@ -244,7 +244,7 @@ describe('Phase 5.3 — Admin Application Management Utilities', () => {
         MOCK_ADMIN_APPLICATIONS,
         MOCK_ADMIN_ACTIVITY_EVENTS,
         MOCK_ADMIN_INTERNAL_NOTES,
-        DEMO_ADMIN_ASSIGNMENT_SCOPE,
+        ADMIN_ASSIGNMENT_SCOPE,
         'non-existent-id',
       );
       assert.equal(unknown.found, false);
@@ -255,7 +255,7 @@ describe('Phase 5.3 — Admin Application Management Utilities', () => {
         MOCK_ADMIN_APPLICATIONS,
         MOCK_ADMIN_ACTIVITY_EVENTS,
         MOCK_ADMIN_INTERNAL_NOTES,
-        DEMO_ADMIN_ASSIGNMENT_SCOPE,
+        ADMIN_ASSIGNMENT_SCOPE,
         'app-demo-004',
       );
       assert.equal(detail.found, true);
@@ -271,7 +271,7 @@ describe('Phase 5.3 — Admin Application Management Utilities', () => {
         MOCK_ADMIN_APPLICATIONS,
         MOCK_ADMIN_ACTIVITY_EVENTS,
         MOCK_ADMIN_INTERNAL_NOTES,
-        DEMO_ADMIN_ASSIGNMENT_SCOPE,
+        ADMIN_ASSIGNMENT_SCOPE,
         'app-demo-007',
       );
       assert.equal(emptyTimeline.found, true);

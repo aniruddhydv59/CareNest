@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -11,21 +11,20 @@ import {
   Button,
   Card,
   Divider,
-  ErrorState,
   Input,
   Select,
   Textarea,
 } from '@/components';
-import { useCitizenSession, useLanguage } from '@/context';
+import { useLanguage } from '@/context';
 import { useDocumentTitle } from '@/hooks';
+import { authApi } from '@/services/api';
 import { AUTH_COPY, type RegistrationValidationErrorKey } from '../data/authCopy';
 import {
-  DEMO_AUTH_DELAY_MS,
-  DEMO_ERROR_TRIGGER_MOBILE,
-  DEMO_INDIAN_STATES,
+  INDIAN_STATES,
   maskIndianMobile,
   type AuthWelcomeNavigationState,
 } from '../data/authSimulation';
+import type { AuthOtpNavigationState } from './OtpVerificationPage';
 
 function isFutureDate(dateString: string): boolean {
   const parsed = new Date(`${dateString}T00:00:00`);
@@ -95,23 +94,19 @@ function resolveRegistrationError(
 
 /**
  * Module B4 — Citizen Registration Page ("/auth/register").
- * Implements the 8 approved registration fields with client-side Zod validation and EN/HI support.
+ * Collects the 8 approved fields with Zod validation + EN/HI, then sends a 6-digit OTP to the
+ * mobile number (MSG91) via `authApi.requestCitizenOtp` purpose=register and routes to OTP verification.
  */
 export function CitizenRegistrationPage() {
   const { language } = useLanguage();
-  const { activateDemoSession } = useCitizenSession();
   const copy = AUTH_COPY[language].register;
   const navigate = useNavigate();
 
   useDocumentTitle(copy.pageTitle);
 
   const [selectedStateCode, setSelectedStateCode] = useState('');
-  const [pendingSubmission, setPendingSubmission] = useState<CitizenRegistrationFormValues | null>(
-    null,
-  );
-  const [demoErrorActive, setDemoErrorActive] = useState(false);
-
-  const isSubmittingDemo = pendingSubmission !== null;
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [serverErrorMessage, setServerErrorMessage] = useState<string | null>(null);
 
   const {
     register,
@@ -137,7 +132,7 @@ export function CitizenRegistrationPage() {
 
   const stateOptions = useMemo(
     () =>
-      DEMO_INDIAN_STATES.map((item) => ({
+      INDIAN_STATES.map((item) => ({
         value: item.code,
         label: language === 'hi' ? item.labelHi : item.labelEn,
       })),
@@ -145,7 +140,7 @@ export function CitizenRegistrationPage() {
   );
 
   const districtOptions = useMemo(() => {
-    const matchedState = DEMO_INDIAN_STATES.find((item) => item.code === selectedStateCode);
+    const matchedState = INDIAN_STATES.find((item) => item.code === selectedStateCode);
     if (!matchedState) {
       return [];
     }
@@ -155,62 +150,61 @@ export function CitizenRegistrationPage() {
     }));
   }, [selectedStateCode, language]);
 
-  useEffect(() => {
-    if (pendingSubmission === null) {
-      return;
-    }
-    const timerId = window.setTimeout(() => {
-      const submitted = pendingSubmission;
-      setPendingSubmission(null);
-
-      if (submitted.mobileNumber === DEMO_ERROR_TRIGGER_MOBILE) {
-        setDemoErrorActive(true);
-        return;
-      }
-
-      const matchedState = DEMO_INDIAN_STATES.find((item) => item.code === submitted.state);
-      const matchedDistrict = matchedState?.districts.find(
-        (item) => item.code === submitted.district,
-      );
-
-      const welcomeState: AuthWelcomeNavigationState = {
-        fullName: submitted.fullName,
-        mobileNumber: submitted.mobileNumber,
-        maskedMobile: maskIndianMobile(submitted.mobileNumber),
-        email: submitted.email,
-        dateOfBirth: submitted.dateOfBirth,
-        gender: submitted.gender,
-        stateCode: submitted.state,
-        stateLabel: matchedState
-          ? language === 'hi'
-            ? matchedState.labelHi
-            : matchedState.labelEn
-          : submitted.state,
-        districtCode: submitted.district,
-        districtLabel: matchedDistrict
-          ? language === 'hi'
-            ? matchedDistrict.labelHi
-            : matchedDistrict.labelEn
-          : submitted.district,
-        fullAddress: submitted.fullAddress,
-      };
-
-      activateDemoSession();
-      void navigate(ROUTES.auth.welcome, { state: welcomeState });
-    }, DEMO_AUTH_DELAY_MS);
-
-    return () => {
-      window.clearTimeout(timerId);
+  function buildWelcomeState(values: CitizenRegistrationFormValues): AuthWelcomeNavigationState {
+    const matchedState = INDIAN_STATES.find((item) => item.code === values.state);
+    const matchedDistrict = matchedState?.districts.find((item) => item.code === values.district);
+    return {
+      fullName: values.fullName,
+      mobileNumber: values.mobileNumber,
+      maskedMobile: maskIndianMobile(values.mobileNumber),
+      email: values.email,
+      dateOfBirth: values.dateOfBirth,
+      gender: values.gender,
+      stateCode: values.state,
+      stateLabel: matchedState
+        ? language === 'hi'
+          ? matchedState.labelHi
+          : matchedState.labelEn
+        : values.state,
+      districtCode: values.district,
+      districtLabel: matchedDistrict
+        ? language === 'hi'
+          ? matchedDistrict.labelHi
+          : matchedDistrict.labelEn
+        : values.district,
+      fullAddress: values.fullAddress,
     };
-  }, [pendingSubmission, language, navigate, activateDemoSession]);
+  }
 
-  function onSubmit(values: CitizenRegistrationFormValues): void {
-    setDemoErrorActive(false);
-    setPendingSubmission(values);
+  async function onSubmit(values: CitizenRegistrationFormValues): Promise<void> {
+    setServerErrorMessage(null);
+    setIsSubmitting(true);
+    try {
+      const res = await authApi.requestCitizenOtp({
+        mobileNumber: values.mobileNumber,
+        purpose: 'register',
+      });
+
+      if (res.success && res.data?.challengeId) {
+        const navState: AuthOtpNavigationState = {
+          mobileNumber: values.mobileNumber,
+          challengeId: res.data.challengeId,
+          source: 'register',
+          welcome: buildWelcomeState(values),
+        };
+        void navigate(ROUTES.auth.otpVerification, { state: navState });
+      } else {
+        setServerErrorMessage(res.error || 'Failed to dispatch verification code');
+      }
+    } catch (e) {
+      setServerErrorMessage(e instanceof Error ? e.message : 'Network error');
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   function handleClearForm(): void {
-    setDemoErrorActive(false);
+    setServerErrorMessage(null);
     setSelectedStateCode('');
     reset();
   }
@@ -235,17 +229,12 @@ export function CitizenRegistrationPage() {
         <p className="text-sm leading-relaxed text-ink-secondary">{copy.subtitle}</p>
       </div>
 
-      <Alert variant="info" title={copy.demoAlertTitle}>
-        {copy.demoAlertBody}
-      </Alert>
+      <Alert variant="info" title={copy.alertTitle}>{copy.alertBody}</Alert>
 
-      {demoErrorActive && (
-        <ErrorState
-          title={copy.demoErrorTitle}
-          description={copy.demoErrorDescription}
-          onRetry={() => setDemoErrorActive(false)}
-          retryLabel={copy.demoErrorRetry}
-        />
+      {serverErrorMessage && (
+        <Alert variant="danger" role="alert" title={copy.errorTitle}>
+          {serverErrorMessage || copy.errorDescription}
+        </Alert>
       )}
 
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
@@ -255,7 +244,7 @@ export function CitizenRegistrationPage() {
             placeholder={copy.fields.fullNamePlaceholder}
             autoComplete="name"
             required
-            disabled={isSubmittingDemo}
+            disabled={isSubmitting}
             error={resolveRegistrationError(errors.fullName?.message, copy.validationErrors)}
             {...register('fullName')}
           />
@@ -267,7 +256,7 @@ export function CitizenRegistrationPage() {
             autoComplete="tel-national"
             maxLength={10}
             required
-            disabled={isSubmittingDemo}
+            disabled={isSubmitting}
             placeholder={copy.fields.mobilePlaceholder}
             hint={copy.fields.mobileHint}
             error={resolveRegistrationError(errors.mobileNumber?.message, copy.validationErrors)}
@@ -285,7 +274,7 @@ export function CitizenRegistrationPage() {
             optionalText={copy.fields.emailOptional}
             type="email"
             autoComplete="email"
-            disabled={isSubmittingDemo}
+            disabled={isSubmitting}
             placeholder={copy.fields.emailPlaceholder}
             error={resolveRegistrationError(errors.email?.message, copy.validationErrors)}
             {...register('email')}
@@ -296,7 +285,7 @@ export function CitizenRegistrationPage() {
             type="date"
             autoComplete="bday"
             required
-            disabled={isSubmittingDemo}
+            disabled={isSubmitting}
             error={resolveRegistrationError(errors.dateOfBirth?.message, copy.validationErrors)}
             {...register('dateOfBirth')}
           />
@@ -307,7 +296,7 @@ export function CitizenRegistrationPage() {
             label={copy.fields.genderLabel}
             placeholder={copy.fields.genderPlaceholder}
             required
-            disabled={isSubmittingDemo}
+            disabled={isSubmitting}
             options={copy.genderOptions}
             error={resolveRegistrationError(errors.gender?.message, copy.validationErrors)}
             {...register('gender')}
@@ -317,7 +306,7 @@ export function CitizenRegistrationPage() {
             label={copy.fields.stateLabel}
             placeholder={copy.fields.statePlaceholder}
             required
-            disabled={isSubmittingDemo}
+            disabled={isSubmitting}
             autoComplete="address-level1"
             options={stateOptions}
             error={resolveRegistrationError(errors.state?.message, copy.validationErrors)}
@@ -332,7 +321,7 @@ export function CitizenRegistrationPage() {
                 : copy.fields.districtSelectStateFirst
             }
             required
-            disabled={isSubmittingDemo || !selectedStateCode}
+            disabled={isSubmitting || !selectedStateCode}
             autoComplete="address-level2"
             options={districtOptions}
             error={resolveRegistrationError(errors.district?.message, copy.validationErrors)}
@@ -347,7 +336,7 @@ export function CitizenRegistrationPage() {
           autoComplete="street-address"
           rows={3}
           required
-          disabled={isSubmittingDemo}
+          disabled={isSubmitting}
           error={resolveRegistrationError(errors.fullAddress?.message, copy.validationErrors)}
           {...register('fullAddress')}
         />
@@ -358,7 +347,7 @@ export function CitizenRegistrationPage() {
             variant="primary"
             size="lg"
             fullWidth
-            isLoading={isSubmittingDemo}
+            isLoading={isSubmitting}
             loadingText={copy.submittingLabel}
             rightIcon={<ArrowRight className="h-4 w-4" />}
           >
@@ -368,7 +357,7 @@ export function CitizenRegistrationPage() {
             type="button"
             variant="outline"
             size="lg"
-            disabled={isSubmittingDemo || !isDirty}
+            disabled={isSubmitting || !isDirty}
             onClick={handleClearForm}
             className="sm:w-auto sm:shrink-0"
           >

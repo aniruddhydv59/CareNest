@@ -41,7 +41,7 @@ import type {
   AdminDemoApplication,
 } from '../data/adminDashboardModel';
 import {
-  DEMO_ADMIN_ASSIGNMENT_SCOPE,
+  ADMIN_ASSIGNMENT_SCOPE,
   MOCK_ADMIN_APPLICATIONS,
 } from '../data/mockAdminApplications';
 import { adminApi } from '@/services/api';
@@ -79,7 +79,7 @@ function formatDate(isoTimestamp: string, language: SupportedLanguage): string {
  * search, status/scheme/date-range filters, stable sorting, and pagination.
  */
 export function AdminApplicationsPage({
-  scope = DEMO_ADMIN_ASSIGNMENT_SCOPE,
+  scope = ADMIN_ASSIGNMENT_SCOPE,
   applications = MOCK_ADMIN_APPLICATIONS,
 }: AdminApplicationsPageProps) {
   const { language } = useLanguage();
@@ -122,8 +122,8 @@ export function AdminApplicationsPage({
               fileName: doc.documentName || 'document.pdf',
               mimeType: 'application/pdf',
               uploadedAt: item.submittedAt || new Date().toISOString(),
-              demoStatusLabelEn: doc.status,
-              demoStatusLabelHi: doc.status,
+              statusLabelEn: doc.status,
+              statusLabelHi: doc.status,
               isDemoRecord: true as const,
             })),
           }));
@@ -238,8 +238,8 @@ export function AdminApplicationsPage({
       </Section>
 
       {/* Demo & Read-Only Workflow Disclosure */}
-      <Alert variant="warning" title={copy.demoDisclosureTitle}>
-        {copy.demoDisclosureBody}
+      <Alert variant="warning" title={copy.disclosureTitle}>
+        {copy.disclosureBody}
       </Alert>
 
       {!result.isScopeValid ? (

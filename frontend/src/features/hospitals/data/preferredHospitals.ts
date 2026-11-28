@@ -1,6 +1,6 @@
 import type { Hospital, HospitalLocationReference } from './hospitalModel';
 import {
-  DEMO_HOSPITAL_LOCATIONS,
+  HOSPITAL_LOCATIONS,
   PUBLIC_VERIFIED_HOSPITALS_SOURCE,
 } from './mockHospitals';
 import { getPublicHospitalById } from './hospitalValidation';
@@ -148,7 +148,7 @@ export function clearPreferredHospitalIds(
 export function loadVerifiedPreferredHospitals(
   rawRecords: readonly unknown[] = PUBLIC_VERIFIED_HOSPITALS_SOURCE,
   storage: PreferredHospitalsStorageLike | null = resolveDefaultStorage(),
-  reference: readonly HospitalLocationReference[] = DEMO_HOSPITAL_LOCATIONS,
+  reference: readonly HospitalLocationReference[] = HOSPITAL_LOCATIONS,
 ): PreferredHospitalsLoadResult {
   const { ids: rawIds, storageError } = readRawIds(storage);
 
@@ -185,7 +185,7 @@ export function savePreferredHospital(
   hospitalId: unknown,
   rawRecords: readonly unknown[] = PUBLIC_VERIFIED_HOSPITALS_SOURCE,
   storage: PreferredHospitalsStorageLike | null = resolveDefaultStorage(),
-  reference: readonly HospitalLocationReference[] = DEMO_HOSPITAL_LOCATIONS,
+  reference: readonly HospitalLocationReference[] = HOSPITAL_LOCATIONS,
 ): PreferredHospitalsMutationResult {
   const current = loadVerifiedPreferredHospitals(rawRecords, storage, reference);
   const verified = getPublicHospitalById(hospitalId, rawRecords, reference);
@@ -234,7 +234,7 @@ export function removePreferredHospital(
   hospitalId: string,
   rawRecords: readonly unknown[] = PUBLIC_VERIFIED_HOSPITALS_SOURCE,
   storage: PreferredHospitalsStorageLike | null = resolveDefaultStorage(),
-  reference: readonly HospitalLocationReference[] = DEMO_HOSPITAL_LOCATIONS,
+  reference: readonly HospitalLocationReference[] = HOSPITAL_LOCATIONS,
 ): PreferredHospitalsMutationResult {
   const current = loadVerifiedPreferredHospitals(rawRecords, storage, reference);
   const trimmed = hospitalId.trim();

@@ -207,8 +207,8 @@ export function AdminLoginPage() {
               </Alert>
             )}
 
-            <Alert variant="info" title={l.demoAlertTitle}>
-              {l.demoAlertBody}
+            <Alert variant="info" title={l.alertTitle}>
+              {l.alertBody}
             </Alert>
 
             <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">

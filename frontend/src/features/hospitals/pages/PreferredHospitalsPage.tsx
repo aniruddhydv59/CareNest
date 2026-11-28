@@ -134,12 +134,12 @@ export function PreferredHospitalsPage({
             <Badge variant="brand" icon={<Heart className="h-3.5 w-3.5" />}>
               {pref.savedCountLabel(hospitals.length)}
             </Badge>
-            <Badge variant="info">{copy.demoBadge}</Badge>
+            <Badge variant="info">{copy.badge}</Badge>
           </div>
         </Section>
 
-        <Alert variant="warning" title={pref.demoDisclosureTitle}>
-          {pref.demoDisclosureBody}
+        <Alert variant="warning" title={pref.disclosureTitle}>
+          {pref.disclosureBody}
         </Alert>
 
         {storageError === 'storage_unavailable' && (

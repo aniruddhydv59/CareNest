@@ -9,7 +9,7 @@ export type AdminLoginErrorKey =
 export interface AdminPortalLocaleCopy {
   readonly common: {
     readonly languageGroupLabel: string;
-    readonly demoBadge: string;
+    readonly badge: string;
     readonly notProductionSecurityNote: string;
     readonly backToPublicSite: string;
     readonly simulateExpiryButton: string;
@@ -70,8 +70,8 @@ export interface AdminPortalLocaleCopy {
     readonly passcodeLabel: string;
     readonly passcodePlaceholder: string;
     readonly passcodeHint: string;
-    readonly demoAlertTitle: string;
-    readonly demoAlertBody: string;
+    readonly alertTitle: string;
+    readonly alertBody: string;
     readonly loggedOutBannerTitle: string;
     readonly loggedOutBannerBody: string;
     readonly expiredBannerTitle: string;
@@ -112,7 +112,7 @@ export const ADMIN_PORTAL_COPY: Record<SupportedLanguage, AdminPortalLocaleCopy>
   en: {
     common: {
       languageGroupLabel: 'Select display language',
-      demoBadge: '',
+      badge: '',
       notProductionSecurityNote:
         'role : route guards illustrate portal boundaries and are not production security enforcement.',
       backToPublicSite: 'Public Website',
@@ -180,8 +180,8 @@ export const ADMIN_PORTAL_COPY: Record<SupportedLanguage, AdminPortalLocaleCopy>
       passcodeLabel: 'Access Passcode',
       passcodePlaceholder: 'Enter any 6+ character passcode',
       passcodeHint: 'entered values are never sent to a server or saved in storage.',
-      demoAlertTitle: 'Administrative Authentication',
-      demoAlertBody:
+      alertTitle: 'Administrative Authentication',
+      alertBody:
         'This login screen simulates role-based portal entry locally in your browser. No real credentials, identity verification, or backend authentication is performed.',
       loggedOutBannerTitle: 'Administrative Session Signed Out',
       loggedOutBannerBody:
@@ -228,7 +228,7 @@ export const ADMIN_PORTAL_COPY: Record<SupportedLanguage, AdminPortalLocaleCopy>
   hi: {
     common: {
       languageGroupLabel: 'प्रदर्शन भाषा चुनें',
-      demoBadge: 'केवल फ्रंटएंड',
+      badge: 'केवल फ्रंटएंड',
       notProductionSecurityNote:
         'केवल फ्रंटएंड भूमिका प्रदर्शन: रूट गार्ड पोर्टल सीमाएँ दर्शाते हैं और वास्तविक उत्पादन सुरक्षा नहीं हैं।',
       backToPublicSite: 'पब्लिक वेबसाइट',
@@ -296,8 +296,8 @@ export const ADMIN_PORTAL_COPY: Record<SupportedLanguage, AdminPortalLocaleCopy>
       passcodeLabel: 'एक्सेस पासकोड',
       passcodePlaceholder: 'कोई भी 6+ अक्षरों का पासकोड दर्ज करें',
       passcodeHint: 'केवल फ्रंटएंड प्रदर्शन — दर्ज किए गए मान सर्वर पर नहीं भेजे जाते और स्टोरेज में नहीं सहेजे जाते।',
-      demoAlertTitle: 'केवल फ्रंटएंड प्रशासनिक प्रमाणीकरण',
-      demoAlertBody:
+      alertTitle: 'केवल फ्रंटएंड प्रशासनिक प्रमाणीकरण',
+      alertBody:
         'यह लॉगिन पृष्ठ आपके ब्राउज़र में स्थानीय रूप से भूमिका-आधारित प्रवेश का प्रदर्शन करता है। कोई वास्तविक क्रेडेंशियल या बैकएंड प्रमाणीकरण नहीं होता।',
       loggedOutBannerTitle: 'प्रशासनिक सत्र लॉग आउट किया गया',
       loggedOutBannerBody:

@@ -7,8 +7,8 @@ export interface AdminApplicationsLocaleCopy {
   readonly listEyebrow: string;
   readonly listHeading: string;
   readonly listSubtitle: string;
-  readonly demoDisclosureTitle: string;
-  readonly demoDisclosureBody: string;
+  readonly disclosureTitle: string;
+  readonly disclosureBody: string;
   readonly scopeSummaryPrefix: string;
   readonly readOnlyScopeBadge: string;
   readonly searchLabel: string;
@@ -80,7 +80,7 @@ export interface AdminApplicationsLocaleCopy {
     readonly fileName: string;
     readonly fileType: string;
     readonly uploadedAt: string;
-    readonly demoStatus: string;
+    readonly status: string;
   };
   readonly timelineSectionTitle: string;
   readonly timelineSectionDescription: string;
@@ -107,8 +107,8 @@ export const ADMIN_APPLICATIONS_COPY: Record<SupportedLanguage, AdminApplication
     listHeading: 'Assigned Applications',
     listSubtitle:
       'Inspect fictional applications strictly within your assigned District and Scheme scope.',
-    demoDisclosureTitle: 'Frontend Queue Read-Only Application Management',
-    demoDisclosureBody:
+    disclosureTitle: 'Frontend Queue Read-Only Application Management',
+    disclosureBody:
       'All records below are fictional frontend entries. Phase 5.3 supports read-only inspection and local internal notes only document review actions and status transitions belong to Phase 5.4.',
     scopeSummaryPrefix: 'Read-Only Assignment Scope',
     readOnlyScopeBadge: 'Read-Only Scope',
@@ -204,7 +204,7 @@ export const ADMIN_APPLICATIONS_COPY: Record<SupportedLanguage, AdminApplication
       fileName: 'File Name',
       fileType: 'Format',
       uploadedAt: 'Uploaded',
-      demoStatus: 'Status',
+      status: 'Status',
     },
     timelineSectionTitle: 'Application Timeline',
     timelineSectionDescription:
@@ -233,8 +233,8 @@ export const ADMIN_APPLICATIONS_COPY: Record<SupportedLanguage, AdminApplication
     listHeading: 'सौंपे गए आवेदन',
     listSubtitle:
       'अपने निर्धारित जिला और योजना दायरे के भीतर काल्पनिक प्रदर्शन आवेदनों का निरीक्षण करें।',
-    demoDisclosureTitle: 'फ्रंटएंड प्रदर्शन कतार — केवल-पढ़ने योग्य आवेदन प्रबंधन',
-    demoDisclosureBody:
+    disclosureTitle: 'फ्रंटएंड प्रदर्शन कतार — केवल-पढ़ने योग्य आवेदन प्रबंधन',
+    disclosureBody:
       'नीचे दिए गए सभी रिकॉर्ड काल्पनिक फ्रंटएंड प्रविष्टियाँ हैं। फेज़ 5.3 केवल-पढ़ने योग्य निरीक्षण और स्थानीय आंतरिक नोट्स का समर्थन करता है दस्तावेज़ समीक्षा और स्थिति परिवर्तन फेज़ 5.4 में हैं।',
     scopeSummaryPrefix: 'केवल-पढ़ने योग्य असाइनमेंट दायरा',
     readOnlyScopeBadge: 'केवल-पढ़ने योग्य दायरा',
@@ -330,7 +330,7 @@ export const ADMIN_APPLICATIONS_COPY: Record<SupportedLanguage, AdminApplication
       fileName: 'फ़ाइल नाम',
       fileType: 'प्रारूप',
       uploadedAt: 'अपलोड तिथि',
-      demoStatus: 'स्थिति',
+      status: 'स्थिति',
     },
     timelineSectionTitle: 'आवेदन समयरेखा',
     timelineSectionDescription:

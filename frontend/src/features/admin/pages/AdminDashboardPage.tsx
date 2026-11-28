@@ -39,7 +39,7 @@ import type {
   AdminDemoApplication,
 } from '../data/adminDashboardModel';
 import {
-  DEMO_ADMIN_ASSIGNMENT_SCOPE,
+  ADMIN_ASSIGNMENT_SCOPE,
   MOCK_ADMIN_ACTIVITY_EVENTS,
   MOCK_ADMIN_APPLICATIONS,
 } from '../data/mockAdminApplications';
@@ -110,7 +110,7 @@ function formatLocalizedDate(isoTimestamp: string, language: SupportedLanguage):
  * workload indicators, and recent demo activity strictly scoped to the Admin's District + Scheme.
  */
 export function AdminDashboardPage({
-  scope = DEMO_ADMIN_ASSIGNMENT_SCOPE,
+  scope = ADMIN_ASSIGNMENT_SCOPE,
   applications = MOCK_ADMIN_APPLICATIONS,
   activityEvents = MOCK_ADMIN_ACTIVITY_EVENTS,
 }: AdminDashboardPageProps) {
@@ -227,8 +227,8 @@ export function AdminDashboardPage({
       </Section>
 
       {/* Clear Demo Data & Non-Official Disclosure */}
-      <Alert variant="warning" title={copy.demoDisclosureTitle}>
-        {copy.demoDisclosureBody}
+      <Alert variant="warning" title={copy.disclosureTitle}>
+        {copy.disclosureBody}
       </Alert>
 
       {/* Invalid Scope or Empty Scoped Dataset States */}

@@ -1,6 +1,6 @@
 import type { Hospital, HospitalLocationReference } from './hospitalModel';
 import {
-  DEMO_HOSPITAL_LOCATIONS,
+  HOSPITAL_LOCATIONS,
   PUBLIC_VERIFIED_HOSPITALS_SOURCE,
 } from './mockHospitals';
 import {
@@ -91,7 +91,7 @@ export function buildOpenStreetMapEmbedUrl(
 export function resolvePublicHospitalDetails(
   hospitalId: unknown,
   rawRecords: readonly unknown[] = PUBLIC_VERIFIED_HOSPITALS_SOURCE,
-  reference: readonly HospitalLocationReference[] = DEMO_HOSPITAL_LOCATIONS,
+  reference: readonly HospitalLocationReference[] = HOSPITAL_LOCATIONS,
 ): HospitalDetailsResolution {
   const hospital = getPublicHospitalById(hospitalId, rawRecords, reference);
   if (!hospital) {

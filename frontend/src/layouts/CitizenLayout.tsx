@@ -763,11 +763,11 @@ export function CitizenLayout() {
                     {displayName}
                   </p>
                   <Badge variant="info" size="sm" className="hidden sm:inline-flex">
-                    {copy.demoModeBadge}
+                    {copy.modeBadge}
                   </Badge>
                 </div>
                 <p className="hidden text-xs text-ink-muted md:block">
-                  {copy.demoProfileBadge} ·{' '}
+                  {copy.profileBadge} ·{' '}
                   <span className="font-mono tabular-nums">{activeProfile.maskedMobile}</span>
                 </p>
               </div>

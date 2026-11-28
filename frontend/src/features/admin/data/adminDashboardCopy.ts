@@ -7,8 +7,8 @@ export interface AdminDashboardLocaleCopy {
   readonly eyebrow: string;
   readonly heading: string;
   readonly subtitle: string;
-  readonly demoDisclosureTitle: string;
-  readonly demoDisclosureBody: string;
+  readonly disclosureTitle: string;
+  readonly disclosureBody: string;
   readonly scopeLabel: string;
   readonly readOnlyScopeBadge: string;
   readonly assignedDistrictLabel: string;
@@ -65,8 +65,8 @@ export const ADMIN_DASHBOARD_COPY: Record<SupportedLanguage, AdminDashboardLocal
     heading: 'Admin Dashboard',
     subtitle:
       'Summary of fictional applications scoped strictly to your read-only District and Scheme assignment.',
-    demoDisclosureTitle: 'Frontend Data Only No Official Approvals',
-    demoDisclosureBody:
+    disclosureTitle: 'Frontend Data Only No Official Approvals',
+    disclosureBody:
       'All counts, charts, and activity items below are derived from fictional frontend records. approvals do NOT represent official scheme approval, insurance coverage, policy issuance, or cashless eligibility.',
     scopeLabel: 'Read-Only Assignment Scope',
     readOnlyScopeBadge: 'Read-Only Scope',
@@ -141,8 +141,8 @@ export const ADMIN_DASHBOARD_COPY: Record<SupportedLanguage, AdminDashboardLocal
     heading: 'एडमिन डैशबोर्ड',
     subtitle:
       'आपके केवल-पढ़ने योग्य जिला और योजना असाइनमेंट दायरे के भीतर काल्पनिक प्रदर्शन आवेदनों का सारांश।',
-    demoDisclosureTitle: 'केवल फ्रंटएंड प्रदर्शन डेटा — कोई आधिकारिक स्वीकृति नहीं',
-    demoDisclosureBody:
+    disclosureTitle: 'केवल फ्रंटएंड प्रदर्शन डेटा — कोई आधिकारिक स्वीकृति नहीं',
+    disclosureBody:
       'नीचे दी गई सभी संख्याएँ, चार्ट और गतिविधियाँ काल्पनिक फ्रंटएंड प्रदर्शन रिकॉर्ड से ली गई हैं। स्वीकृति का अर्थ आधिकारिक योजना स्वीकृति, बीमा कवरेज, पॉलिसी जारी होना या कैशलेस पात्रता नहीं है।',
     scopeLabel: 'केवल-पढ़ने योग्य असाइनमेंट दायरा',
     readOnlyScopeBadge: 'केवल-पढ़ने योग्य दायरा',

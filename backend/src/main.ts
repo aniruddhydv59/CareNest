@@ -4,6 +4,7 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import helmet from 'helmet';
 import { AppModule } from './app.module';
 import { StructuredLoggerService } from './infrastructure/logger/logger.service';
+import { AUTH_COOKIE_NAMES, cookieParserMiddleware } from './modules/auth/auth-cookies.util';
 
 async function bootstrap() {
   const logger = new StructuredLoggerService();
@@ -23,6 +24,7 @@ async function bootstrap() {
   // Security Headers via Helmet
   // Trust the platform proxy (Render/Vercel) so req.ip + protocol are correct.
   app.getHttpAdapter().getInstance().set('trust proxy', 1);
+  app.use(cookieParserMiddleware);
 
   app.use(
     helmet({
@@ -92,6 +94,7 @@ async function bootstrap() {
       },
       'JWT-auth',
     )
+    .addCookieAuth(AUTH_COOKIE_NAMES.ACCESS_TOKEN)
     .build();
 
   const document = SwaggerModule.createDocument(app, swaggerConfig);

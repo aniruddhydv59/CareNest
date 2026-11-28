@@ -135,6 +135,7 @@ export async function apiFetch<T = unknown>(
 
   try {
     let response = await fetch(url, {
+      credentials: "include",
       ...options,
       headers,
     });
@@ -142,9 +143,10 @@ export async function apiFetch<T = unknown>(
     // Handle token expiration & automatic refresh
     if (
       response.status === 401 &&
-      getStoredRefreshToken() &&
       !endpoint.includes("/auth/refresh") &&
-      !endpoint.includes("/auth/citizen/otp/verify")
+      !endpoint.includes("/auth/citizen/otp/verify") &&
+      !endpoint.includes("/auth/admin/login") &&
+      !endpoint.includes("/auth/super-admin/login")
     ) {
       const refreshed = await attemptTokenRefresh();
       if (refreshed) {
@@ -155,8 +157,15 @@ export async function apiFetch<T = unknown>(
         ) {
           retryHeaders.set("Content-Type", "application/json");
         }
-        retryHeaders.set("Authorization", `Bearer ${getStoredAccessToken()}`);
-        response = await fetch(url, { ...options, headers: retryHeaders });
+        const nextToken = getStoredAccessToken();
+        if (nextToken) {
+          retryHeaders.set("Authorization", `Bearer ${nextToken}`);
+        }
+        response = await fetch(url, {
+          credentials: "include",
+          ...options,
+          headers: retryHeaders,
+        });
       }
     }
 
@@ -225,13 +234,13 @@ function attemptTokenRefresh(): Promise<boolean> {
 
 async function performTokenRefresh(): Promise<boolean> {
   const refreshToken = getStoredRefreshToken();
-  if (!refreshToken) return false;
 
   try {
     const res = await fetch(`${API_BASE_URL}/auth/refresh`, {
       method: "POST",
+      credentials: "include",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ refreshToken }),
+      body: JSON.stringify(refreshToken ? { refreshToken } : {}),
     });
 
     if (res.ok) {
@@ -241,7 +250,7 @@ async function performTokenRefresh(): Promise<boolean> {
       if (accessToken) {
         // Keep the rotated refresh token; fall back to the current one if the
         // server did not issue a replacement.
-        setStoredTokens(accessToken, newRefreshToken ?? refreshToken);
+        setStoredTokens(accessToken, newRefreshToken ?? refreshToken ?? undefined);
         return true;
       }
       // Unexpected success payload: don't destroy an otherwise valid session.
@@ -253,7 +262,7 @@ async function performTokenRefresh(): Promise<boolean> {
     // network failures must NOT log the user out.
     if (res.status === 401 || res.status === 403) {
       // Don't clear credentials if a concurrent refresh already stored a newer token.
-      if (getStoredRefreshToken() === refreshToken) {
+      if (!refreshToken || getStoredRefreshToken() === refreshToken) {
         clearStoredTokens();
       }
       return false;

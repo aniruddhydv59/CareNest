@@ -33,8 +33,11 @@ export class SuperAdminLoginDto {
 }
 
 export class RefreshTokenDto {
-  @ApiProperty({ example: 'ref_tok_...', description: 'Opaque refresh token string' })
+  @ApiPropertyOptional({
+    example: 'ref_tok_...',
+    description: 'Opaque refresh token string (optional when sent via HttpOnly refresh cookie)',
+  })
+  @IsOptional()
   @IsString()
-  @IsNotEmpty()
-  refreshToken: string;
+  refreshToken?: string;
 }

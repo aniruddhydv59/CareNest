@@ -26,9 +26,12 @@ function readStoredExpiryMarker(): CitizenSessionStatus | null {
 
 function readInitialSessionStatus(): CitizenSessionStatus {
   const token = getStoredAccessToken();
-  const user = getStoredUser<{ role?: string }>();
+  const user = getStoredUser<{ role?: string; mobileNumber?: string }>();
 
-  if (token && user?.role === 'citizen') {
+  // Only a real citizen session bound to an OTP-verified mobile number counts as logged in.
+  // Never treat a leftover/random token or a numberless citizen record as an active session.
+  const hasVerifiedMobile = typeof user?.mobileNumber === 'string' && user.mobileNumber.trim().length > 0;
+  if (token && user?.role === 'citizen' && hasVerifiedMobile) {
     return 'active';
   }
 

@@ -24,6 +24,20 @@ import {
   RefreshTokenDto,
 } from './dto/admin-auth.dto';
 
+/**
+ * Normalizes a raw mobile value into a bare 10-digit Indian mobile number (6-9 prefix).
+ * Accepts an optional leading `91` country code; returns null when no valid Indian
+ * mobile can be extracted. Used to bind citizen accounts strictly to OTP-verified numbers.
+ */
+function normalizeIndianMobile(raw: unknown): string | null {
+  if (typeof raw !== 'string' && typeof raw !== 'number') {
+    return null;
+  }
+  const digits = String(raw).replace(/\D/g, '');
+  const match = digits.match(/^(?:91)?([6-9]\d{9})$/);
+  return match ? match[1] : null;
+}
+
 @Injectable()
 export class AuthService {
   constructor(
@@ -138,24 +152,36 @@ export class AuthService {
     meta?: { userAgent?: string; ipAddress?: string },
   ) {
     const verification = await this.otpProvider.verifyOtp(dto.challengeId, dto.otpCode);
-    const isValid = verification === true || (typeof verification === 'object' && verification.verified === true);
+    const isValid =
+      verification === true ||
+      (typeof verification === 'object' && verification !== null && verification.verified === true);
     if (!isValid) {
       throw new UnauthorizedException('Invalid, expired, or already used OTP verification code');
     }
 
     // Mobile number proven by the verified OTP challenge; registration ('register') and login ('login') share it.
-    const verifiedMobile = verification === true ? undefined : verification.mobileNumber;
+    // A bare `true` result proves a code matched but carries NO proof of WHICH mobile number was verified.
+    // We must never fall back to an arbitrary/random existing citizen or create an account without a
+    // verified mobile number — login requires a real OTP-verified number.
+    const verifiedMobile = verification === true ? null : normalizeIndianMobile(verification.mobileNumber);
+    if (!verifiedMobile) {
+      throw new UnauthorizedException(
+        'OTP verification did not confirm a verified mobile number. Please request a new OTP and try again.',
+      );
+    }
 
     // Find-or-create Citizen keyed strictly by the verified mobile number.
-    let user = verifiedMobile
-      ? await this.userModel.findOne({ role: 'citizen', mobileNumber: verifiedMobile, status: 'active' })
-      : await this.userModel.findOne({ role: 'citizen', status: 'active' });
+    let user = await this.userModel.findOne({
+      role: 'citizen',
+      mobileNumber: verifiedMobile,
+      status: 'active',
+    });
 
     if (!user) {
       user = await this.userModel.create({
         role: 'citizen',
         status: 'active',
-        mobileNumber: verifiedMobile ?? null,
+        mobileNumber: verifiedMobile,
         displayName: 'Citizen',
       });
     }
@@ -237,6 +263,9 @@ export class AuthService {
     dto: RefreshTokenDto,
     meta?: { userAgent?: string; ipAddress?: string },
   ) {
+    if (!dto.refreshToken || !dto.refreshToken.trim()) {
+      throw new UnauthorizedException('Refresh token is required');
+    }
     const tokenHash = this.hashToken(dto.refreshToken);
 
     const session = await this.sessionModel.findOne({ refreshTokenHash: tokenHash });
@@ -268,6 +297,12 @@ export class AuthService {
     const user = await this.userModel.findById(session.userId);
     if (!user || user.status !== 'active') {
       throw new UnauthorizedException('User account no longer active');
+    }
+
+    // Citizens may only refresh when bound to an OTP-verified mobile number;
+    // reject any random/unverified citizen record so it cannot stay logged in.
+    if (user.role === 'citizen' && !user.mobileNumber?.trim()) {
+      throw new UnauthorizedException('Citizen account has no OTP-verified mobile number');
     }
 
     // Issue new pair

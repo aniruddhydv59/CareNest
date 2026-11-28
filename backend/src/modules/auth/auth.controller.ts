@@ -4,12 +4,15 @@ import {
   Get,
   Body,
   Req,
+  Res,
   UseGuards,
   HttpStatus,
   HttpCode,
+  Optional,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
-import { Request } from 'express';
+import { Request, Response } from 'express';
 import { AuthService } from './auth.service';
 import { RequestOtpDto, VerifyOtpDto } from './dto/citizen-auth.dto';
 import {
@@ -19,11 +22,19 @@ import {
 } from './dto/admin-auth.dto';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 import { CurrentUser, AuthenticatedUser } from '@/common/decorators/current-user.decorator';
+import {
+  clearAuthCookies,
+  extractRefreshTokenFromCookie,
+  setAuthCookies,
+} from './auth-cookies.util';
 
 @ApiTags('Citizen Auth')
 @Controller('auth/citizen')
 export class CitizenAuthController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(
+    private readonly authService: AuthService,
+    @Optional() private readonly configService?: ConfigService,
+  ) {}
 
   @Post('otp/request')
   @HttpCode(HttpStatus.OK)
@@ -45,11 +56,16 @@ export class CitizenAuthController {
   })
   @ApiResponse({ status: HttpStatus.OK, description: 'Authentication successful' })
   @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Invalid or expired OTP' })
-  async verifyOtp(@Body() dto: VerifyOtpDto, @Req() req: Request) {
+  async verifyOtp(
+    @Body() dto: VerifyOtpDto,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
     const result = await this.authService.verifyCitizenOtp(dto, {
       userAgent: req.headers['user-agent'],
       ipAddress: req.ip,
     });
+    setAuthCookies(req, res, result, this.configService);
     return { success: true, data: result };
   }
 }
@@ -57,7 +73,10 @@ export class CitizenAuthController {
 @ApiTags('Admin Portal')
 @Controller('auth/admin')
 export class AdminAuthController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(
+    private readonly authService: AuthService,
+    @Optional() private readonly configService?: ConfigService,
+  ) {}
 
   @Post('login')
   @HttpCode(HttpStatus.OK)
@@ -68,11 +87,16 @@ export class AdminAuthController {
   @ApiResponse({ status: HttpStatus.OK, description: 'Admin authentication successful' })
   @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Invalid credentials' })
   @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Admin account is inactive' })
-  async login(@Body() dto: AdminLoginDto, @Req() req: Request) {
+  async login(
+    @Body() dto: AdminLoginDto,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
     const result = await this.authService.loginAdmin(dto, {
       userAgent: req.headers['user-agent'],
       ipAddress: req.ip,
     });
+    setAuthCookies(req, res, result, this.configService);
     return { success: true, data: result };
   }
 }
@@ -80,7 +104,10 @@ export class AdminAuthController {
 @ApiTags('Super Admin')
 @Controller('auth/super-admin')
 export class SuperAdminAuthController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(
+    private readonly authService: AuthService,
+    @Optional() private readonly configService?: ConfigService,
+  ) {}
 
   @Post('login')
   @HttpCode(HttpStatus.OK)
@@ -90,11 +117,16 @@ export class SuperAdminAuthController {
   })
   @ApiResponse({ status: HttpStatus.OK, description: 'Super Admin authentication successful' })
   @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Invalid credentials' })
-  async login(@Body() dto: SuperAdminLoginDto, @Req() req: Request) {
+  async login(
+    @Body() dto: SuperAdminLoginDto,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
     const result = await this.authService.loginSuperAdmin(dto, {
       userAgent: req.headers['user-agent'],
       ipAddress: req.ip,
     });
+    setAuthCookies(req, res, result, this.configService);
     return { success: true, data: result };
   }
 }
@@ -102,7 +134,10 @@ export class SuperAdminAuthController {
 @ApiTags('Citizen Auth')
 @Controller('auth')
 export class SessionAuthController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(
+    private readonly authService: AuthService,
+    @Optional() private readonly configService?: ConfigService,
+  ) {}
 
   @Post('refresh')
   @HttpCode(HttpStatus.OK)
@@ -112,11 +147,20 @@ export class SessionAuthController {
   })
   @ApiResponse({ status: HttpStatus.OK, description: 'Tokens successfully refreshed' })
   @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Compromised or expired token' })
-  async refresh(@Body() dto: RefreshTokenDto, @Req() req: Request) {
-    const result = await this.authService.refreshSession(dto, {
-      userAgent: req.headers['user-agent'],
-      ipAddress: req.ip,
-    });
+  async refresh(
+    @Body() dto: RefreshTokenDto,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const refreshToken = dto?.refreshToken || extractRefreshTokenFromCookie(req) || '';
+    const result = await this.authService.refreshSession(
+      { refreshToken },
+      {
+        userAgent: req.headers['user-agent'],
+        ipAddress: req.ip,
+      },
+    );
+    setAuthCookies(req, res, result, this.configService);
     return { success: true, data: result };
   }
 
@@ -126,11 +170,16 @@ export class SessionAuthController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Logout current session',
-    description: 'Revokes the current session and refresh token in the database.',
+    description: 'Revokes the current session and clears HttpOnly auth cookies.',
   })
   @ApiResponse({ status: HttpStatus.OK, description: 'Logged out successfully' })
-  async logout(@CurrentUser() user: AuthenticatedUser) {
+  async logout(
+    @CurrentUser() user: AuthenticatedUser,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
     const result = await this.authService.logout(user.sessionId);
+    clearAuthCookies(req, res, this.configService);
     return result;
   }
 

@@ -69,8 +69,10 @@ export interface CitizenDemoStoreContext {
 
 export const FALLBACK_CITIZEN_PROFILE: CitizenDemoProfile = {
   fullName: 'Citizen',
-  mobileNumber: '9876543210',
-  maskedMobile: '+91 ••••••3210',
+  // No placeholder/random mobile number: a real number only appears once an
+  // OTP-verified profile has been loaded from the server for a logged-in citizen.
+  mobileNumber: '',
+  maskedMobile: '',
   email: '',
   dateOfBirth: '',
   gender: '',
@@ -115,7 +117,7 @@ export function readCitizenProfileFromState(rawState: unknown): CitizenDemoProfi
 
   return {
     fullName,
-    mobileNumber: rawMobile || FALLBACK_CITIZEN_PROFILE.mobileNumber,
+    mobileNumber: rawMobile || FALLBACK_CITIZEN_PROFILE.mobileNumber, // '' when no real number; never a random placeholder
     maskedMobile,
     email: readString(candidate, 'email'),
     dateOfBirth: readString(candidate, 'dateOfBirth'),

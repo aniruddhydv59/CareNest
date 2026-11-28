@@ -186,3 +186,16 @@ test('TOKEN_KEYS are unchanged', () => {
   assert.equal(TOKEN_KEYS.REFRESH, REFRESH);
   assert.equal(TOKEN_KEYS.USER, USER);
 });
+
+test('apiFetch sends credentials: include for HttpOnly cookies', async () => {
+  let seenCredentials: RequestCredentials | undefined;
+  (globalThis as { fetch: typeof fetch }).fetch = (async (_url: string | URL, options: RequestInit = {}) => {
+    seenCredentials = options.credentials;
+    return jsonResponse(200, { success: true, data: { ok: true } });
+  }) as unknown as typeof fetch;
+
+  localStorageShim.setItem(ACCESS, 'fresh-access');
+  const res = await apiFetch('/citizen/profile');
+  assert.equal(res.success, true);
+  assert.equal(seenCredentials, 'include');
+});

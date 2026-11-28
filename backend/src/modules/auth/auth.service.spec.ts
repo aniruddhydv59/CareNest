@@ -62,7 +62,13 @@ describe('AuthService', () => {
 
   const mockOtpProvider = {
     requestOtp: jest.fn().mockResolvedValue({ challengeId: 'ch_test_123' }),
-    verifyOtp: jest.fn().mockImplementation((chId, code) => Promise.resolve(code === '123456')),
+    verifyOtp: jest.fn().mockImplementation((chId, code) =>
+      Promise.resolve(
+        code === '123456'
+          ? { verified: true, mobileNumber: '9876543210', purpose: 'login' }
+          : { verified: false },
+      ),
+    ),
   };
 
   beforeAll(async () => {
@@ -119,7 +125,14 @@ describe('AuthService', () => {
     });
 
     it('should verify valid OTP and issue tokens', async () => {
-      mockUserModel.findOne.mockResolvedValueOnce(mockAdminUser);
+      const mockCitizen = {
+        _id: '507f1f77bcf86cd799439013',
+        role: 'citizen',
+        status: 'active',
+        mobileNumber: '9876543210',
+        displayName: 'Citizen',
+      };
+      mockUserModel.findOne.mockResolvedValueOnce(mockCitizen);
 
       const result = await service.verifyCitizenOtp({
         challengeId: 'ch_test_123',
@@ -129,6 +142,13 @@ describe('AuthService', () => {
       expect(result.accessToken).toBe('mock_jwt_access_token');
       expect(result.refreshToken).toBeDefined();
       expect(result.tokenType).toBe('Bearer');
+      // Lookup is keyed strictly by the OTP-verified mobile number, never "any citizen".
+      expect(mockUserModel.findOne).toHaveBeenCalledWith({
+        role: 'citizen',
+        mobileNumber: '9876543210',
+        status: 'active',
+      });
+      expect(mockUserModel.findOne).not.toHaveBeenCalledWith({ role: 'citizen', status: 'active' });
     });
 
     it('should reject invalid OTP code with UnauthorizedException', async () => {
@@ -138,6 +158,71 @@ describe('AuthService', () => {
           otpCode: '000000',
         }),
       ).rejects.toThrow(UnauthorizedException);
+    });
+
+    it('should reject a bare boolean OTP verification (no verified mobile number)', async () => {
+      // A provider returning `true` proves a code matched but NOT which number was verified;
+      // we must never fall back to a random existing citizen or create a numberless account.
+      mockOtpProvider.verifyOtp.mockResolvedValueOnce(true);
+
+      await expect(
+        service.verifyCitizenOtp({
+          challengeId: 'ch_test_123',
+          otpCode: '123456',
+        }),
+      ).rejects.toThrow(UnauthorizedException);
+
+      expect(mockUserModel.findOne).not.toHaveBeenCalled();
+      expect(mockUserModel.create).not.toHaveBeenCalled();
+    });
+
+    it('should reject OTP verification without a verified mobile number', async () => {
+      mockOtpProvider.verifyOtp.mockResolvedValueOnce({ verified: true });
+
+      await expect(
+        service.verifyCitizenOtp({
+          challengeId: 'ch_test_123',
+          otpCode: '123456',
+        }),
+      ).rejects.toThrow(UnauthorizedException);
+
+      expect(mockUserModel.findOne).not.toHaveBeenCalled();
+      expect(mockUserModel.create).not.toHaveBeenCalled();
+    });
+
+    it('should reject OTP verification with a non-Indian/random mobile number', async () => {
+      mockOtpProvider.verifyOtp.mockResolvedValueOnce({ verified: true, mobileNumber: '12345' });
+
+      await expect(
+        service.verifyCitizenOtp({
+          challengeId: 'ch_test_123',
+          otpCode: '123456',
+        }),
+      ).rejects.toThrow(UnauthorizedException);
+
+      expect(mockUserModel.findOne).not.toHaveBeenCalled();
+      expect(mockUserModel.create).not.toHaveBeenCalled();
+    });
+
+    it('should create the citizen keyed strictly by the verified mobile number', async () => {
+      mockOtpProvider.verifyOtp.mockResolvedValueOnce({
+        verified: true,
+        mobileNumber: '9876543210',
+        purpose: 'register',
+      });
+      mockUserModel.findOne.mockResolvedValueOnce(null);
+      mockUserModel.create.mockImplementationOnce((data) =>
+        Promise.resolve({ _id: '507f1f77bcf86cd799439014', ...data }),
+      );
+
+      await service.verifyCitizenOtp({ challengeId: 'ch_test_123', otpCode: '123456' });
+
+      expect(mockUserModel.create).toHaveBeenCalledWith({
+        role: 'citizen',
+        status: 'active',
+        mobileNumber: '9876543210',
+        displayName: 'Citizen',
+      });
     });
   });
 

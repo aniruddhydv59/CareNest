@@ -6,6 +6,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { User, UserDocument } from '@/modules/auth/schemas/user.schema';
 import { AuthenticatedUser } from '@/common/decorators/current-user.decorator';
+import { extractAccessTokenFromCookie } from '@/modules/auth/auth-cookies.util';
 
 export interface JwtPayload {
   sub: string;
@@ -21,7 +22,10 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     private readonly userModel: Model<UserDocument>,
   ) {
     super({
-      jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
+      jwtFromRequest: ExtractJwt.fromExtractors([
+        ExtractJwt.fromAuthHeaderAsBearerToken(),
+        extractAccessTokenFromCookie,
+      ]),
       ignoreExpiration: false,
       secretOrKey: configService.get<string>('JWT_ACCESS_SECRET')!,
     });
@@ -36,6 +40,12 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
 
     if (user.status !== 'active') {
       throw new UnauthorizedException('User account is inactive or locked');
+    }
+
+    // Citizens may only hold a session when bound to an OTP-verified mobile number;
+    // reject any random/unverified citizen record so it cannot stay logged in.
+    if (user.role === 'citizen' && !user.mobileNumber?.trim()) {
+      throw new UnauthorizedException('Citizen account has no OTP-verified mobile number');
     }
 
     return {

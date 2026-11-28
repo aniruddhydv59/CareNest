@@ -630,7 +630,7 @@ export function CitizenLayout() {
       {/* Desktop persistent sidebar (lg+) */}
       <aside
         aria-label={copy.sidebarNavLabel}
-        className="hidden w-64 shrink-0 flex-col border-r border-brand-800 bg-brand-900 text-ink-inverse lg:flex"
+        className="hidden w-64 shrink-0 flex-col border-r border-brand-800 bg-brand-900 text-ink-inverse lg:sticky lg:top-0 lg:flex lg:h-dvh"
       >
         <div className="border-b border-brand-800 px-4 py-3.5">
           <Link

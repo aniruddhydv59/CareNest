@@ -7,6 +7,7 @@ import {
   Matches,
   IsOptional,
   IsEmail,
+  ValidateIf,
 } from 'class-validator';
 import { FamilyRelationship } from '../schemas/family-member.schema';
 
@@ -44,12 +45,15 @@ export class CreateFamilyMemberDto {
   @ApiPropertyOptional({ example: '9876543211', description: 'Optional 10-digit mobile number' })
   @IsOptional()
   @IsString()
+  @ValidateIf((_, value) => typeof value === 'string' && value.trim().length > 0)
   @Matches(/^[6-9]\d{9}$/, { message: 'mobileNumber must be a valid 10-digit Indian mobile number' })
   mobileNumber?: string;
 
   @ApiPropertyOptional({ example: 'sunita@example.com', description: 'Optional email' })
   @IsOptional()
-  @IsEmail()
+  @IsString()
+  @ValidateIf((_, value) => typeof value === 'string' && value.trim().length > 0)
+  @IsEmail({}, { message: 'email must be a valid email address' })
   email?: string;
 }
 

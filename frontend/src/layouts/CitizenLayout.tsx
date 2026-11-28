@@ -72,7 +72,6 @@ export function CitizenLayout() {
     return readCitizenProfileFromState(location.state) ?? FALLBACK_CITIZEN_PROFILE;
   });
   const [familyMembers, setFamilyMembers] = useState<readonly CitizenFamilyMember[]>([]);
-  const [nextMemberSeq, setNextMemberSeq] = useState(1);
   const [documents, setDocuments] = useState<readonly CitizenDocument[]>([]);
   const [nextDocSeq, setNextDocSeq] = useState(1);
   const [verification, setVerification] = useState<CitizenVerificationState>(
@@ -226,53 +225,66 @@ export function CitizenLayout() {
   }, []);
 
   const addFamilyMember = useCallback(
-    (input: CitizenFamilyMemberInput): CitizenFamilyMember => {
-      const tempId = `fam-${nextMemberSeq}`;
-      const created: CitizenFamilyMember = {
-        id: tempId,
-        ...input,
+    async (
+      input: CitizenFamilyMemberInput,
+    ): Promise<{ success: boolean; member?: CitizenFamilyMember; error?: string }> => {
+      const res = await citizenApi.addFamilyMember({
+        fullName: input.fullName,
+        relationship: input.relationship,
+        dateOfBirth: input.dateOfBirth,
+        gender: input.gender,
+        mobileNumber: input.mobileNumber?.trim() || undefined,
+        email: input.email?.trim() || undefined,
+      });
+
+      const persistedId = res.data?.id || res.data?._id;
+      if (res.success && persistedId) {
+        const created: CitizenFamilyMember = {
+          id: persistedId,
+          fullName: res.data?.fullName ?? input.fullName,
+          relationship: res.data?.relationship ?? input.relationship,
+          dateOfBirth: res.data?.dateOfBirth ?? input.dateOfBirth,
+          gender: (res.data?.gender as Exclude<CitizenGender, ''>) ?? input.gender,
+          mobileNumber: res.data?.mobileNumber ?? '',
+          email: res.data?.email ?? '',
+        };
+        setFamilyMembers((prev) => [...prev, created]);
+        return { success: true, member: created };
+      }
+
+      return {
+        success: false,
+        error: res.error || 'Failed to save family member to server.',
       };
-      setNextMemberSeq((prev) => prev + 1);
-      setFamilyMembers((prev) => [...prev, created]);
-
-      void citizenApi
-        .addFamilyMember({
-          fullName: input.fullName,
-          relationship: input.relationship,
-          dateOfBirth: input.dateOfBirth,
-          gender: input.gender,
-          mobileNumber: input.mobileNumber,
-          email: input.email,
-        })
-        .then((res) => {
-          const persistedId = res.data?.id || res.data?._id;
-          if (res.success && persistedId) {
-            setFamilyMembers((prev) =>
-              prev.map((m) => (m.id === tempId ? { ...m, id: persistedId } : m)),
-            );
-          }
-        });
-
-      return created;
     },
-    [nextMemberSeq],
+    [],
   );
 
   const updateFamilyMember = useCallback(
-    (id: string, input: CitizenFamilyMemberInput): boolean => {
-      let found = false;
-      setFamilyMembers((prev) =>
-        prev.map((member) => {
-          if (member.id !== id) {
-            return member;
-          }
-          found = true;
-          return { id, ...input };
-        }),
-      );
+    async (
+      id: string,
+      input: CitizenFamilyMemberInput,
+    ): Promise<{ success: boolean; error?: string }> => {
+      const res = await citizenApi.updateFamilyMember(id, {
+        fullName: input.fullName,
+        relationship: input.relationship,
+        dateOfBirth: input.dateOfBirth,
+        gender: input.gender,
+        mobileNumber: input.mobileNumber?.trim() || undefined,
+        email: input.email?.trim() || undefined,
+      });
 
-      void citizenApi.updateFamilyMember(id, input);
-      return found;
+      if (res.success) {
+        setFamilyMembers((prev) =>
+          prev.map((member) => (member.id === id ? { id, ...input } : member)),
+        );
+        return { success: true };
+      }
+
+      return {
+        success: false,
+        error: res.error || 'Failed to update family member on server.',
+      };
     },
     [],
   );
@@ -442,7 +454,6 @@ export function CitizenLayout() {
     trackedObjectUrlsRef.current.clear();
     setSessionProfile(FALLBACK_CITIZEN_PROFILE);
     setFamilyMembers([]);
-    setNextMemberSeq(1);
     setDocuments([]);
     setNextDocSeq(1);
     setVerification(INITIAL_VERIFICATION_STATE);

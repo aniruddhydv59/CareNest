@@ -46,8 +46,13 @@ export interface CitizenDemoStoreContext {
     nextProfile: CitizenDemoProfile,
   ) => Promise<{ success: boolean; error?: string }>;
   readonly familyMembers: readonly CitizenFamilyMember[];
-  readonly addFamilyMember: (input: CitizenFamilyMemberInput) => CitizenFamilyMember;
-  readonly updateFamilyMember: (id: string, input: CitizenFamilyMemberInput) => boolean;
+  readonly addFamilyMember: (
+    input: CitizenFamilyMemberInput,
+  ) => Promise<{ success: boolean; member?: CitizenFamilyMember; error?: string }>;
+  readonly updateFamilyMember: (
+    id: string,
+    input: CitizenFamilyMemberInput,
+  ) => Promise<{ success: boolean; error?: string }>;
   readonly removeFamilyMember: (id: string) => void;
   readonly getFamilyMemberById: (id: string) => CitizenFamilyMember | undefined;
   readonly documents: readonly CitizenDocument[];

@@ -226,7 +226,12 @@ export class CitizensService {
    */
   async addFamilyMember(userId: string, dto: CreateFamilyMemberDto) {
     const created = await this.familyModel.create({
-      ...dto,
+      fullName: dto.fullName.trim(),
+      relationship: dto.relationship,
+      dateOfBirth: dto.dateOfBirth,
+      gender: dto.gender,
+      mobileNumber: dto.mobileNumber?.trim() || null,
+      email: dto.email?.trim().toLowerCase() || null,
       citizenUserId: new Types.ObjectId(userId),
     });
 
@@ -279,7 +284,16 @@ export class CitizensService {
 
     const updated = await this.familyModel.findByIdAndUpdate(
       memberId,
-      { $set: dto },
+      {
+        $set: {
+          fullName: dto.fullName.trim(),
+          relationship: dto.relationship,
+          dateOfBirth: dto.dateOfBirth,
+          gender: dto.gender,
+          mobileNumber: dto.mobileNumber?.trim() || null,
+          email: dto.email?.trim().toLowerCase() || null,
+        },
+      },
       { new: true },
     );
 

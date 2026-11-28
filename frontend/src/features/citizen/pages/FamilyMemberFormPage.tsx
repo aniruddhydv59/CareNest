@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -16,7 +16,6 @@ import {
   Select,
 } from '@/components';
 import { useLanguage } from '@/context';
-import { AUTH_DELAY_MS } from '@/features/authentication';
 import { useDocumentTitle } from '@/hooks';
 import {
   useCitizenDemoStore,
@@ -114,8 +113,8 @@ export function FamilyMemberFormPage({ mode }: FamilyMemberFormPageProps) {
 
   useDocumentTitle(mode === 'edit' ? formCopy.editPageTitle : formCopy.addPageTitle);
 
-  const [pendingValues, setPendingValues] = useState<FamilyMemberFormValues | null>(null);
-  const isSaving = pendingValues !== null;
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   const {
     register,
@@ -154,39 +153,43 @@ export function FamilyMemberFormPage({ mode }: FamilyMemberFormPageProps) {
     [copy.common.genderLabels],
   );
 
-  useEffect(() => {
-    if (pendingValues === null) {
-      return;
-    }
-    const timerId = window.setTimeout(() => {
-      const submitted = pendingValues;
-      setPendingValues(null);
+  async function handleSaveMember(submitted: FamilyMemberFormValues): Promise<void> {
+    if (isSaving) return;
+    setIsSaving(true);
+    setSaveError(null);
 
-      const payload = {
-        fullName: submitted.fullName,
-        relationship: submitted.relationship as FamilyMemberRelationship,
-        dateOfBirth: submitted.dateOfBirth,
-        gender: submitted.gender as Exclude<CitizenGender, ''>,
-        mobileNumber: submitted.mobileNumber,
-        email: submitted.email,
-      };
+    const payload = {
+      fullName: submitted.fullName,
+      relationship: submitted.relationship as FamilyMemberRelationship,
+      dateOfBirth: submitted.dateOfBirth,
+      gender: submitted.gender as Exclude<CitizenGender, ''>,
+      mobileNumber: submitted.mobileNumber,
+      email: submitted.email,
+    };
 
+    try {
       if (mode === 'edit' && existingMember) {
-        updateFamilyMember(existingMember.id, payload);
+        const res = await updateFamilyMember(existingMember.id, payload);
+        if (!res.success) {
+          setSaveError(res.error || 'Failed to update family member. Please try again.');
+          return;
+        }
         void navigate(`/dashboard/family/${existingMember.id}`, {
           state: { memberUpdated: true },
         });
         return;
       }
 
-      addFamilyMember(payload);
+      const res = await addFamilyMember(payload);
+      if (!res.success) {
+        setSaveError(res.error || 'Failed to save family member. Please try again.');
+        return;
+      }
       void navigate('/dashboard/family', { state: { memberSaved: true } });
-    }, AUTH_DELAY_MS);
-
-    return () => {
-      window.clearTimeout(timerId);
-    };
-  }, [pendingValues, mode, existingMember, addFamilyMember, updateFamilyMember, navigate]);
+    } finally {
+      setIsSaving(false);
+    }
+  }
 
   if (isEditMissing) {
     return (
@@ -240,10 +243,15 @@ export function FamilyMemberFormPage({ mode }: FamilyMemberFormPageProps) {
 
       <Card padding="lg" className="border-border-strong border-t-4 border-t-brand-700">
         <form
-          onSubmit={handleSubmit((values) => setPendingValues(values))}
+          onSubmit={handleSubmit((values) => void handleSaveMember(values))}
           noValidate
           className="space-y-5"
         >
+          {saveError && (
+            <Alert variant="danger" title="Unable to Save Family Member">
+              {saveError}
+            </Alert>
+          )}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Input
               label={formCopy.fields.fullNameLabel}

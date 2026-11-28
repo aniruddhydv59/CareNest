@@ -49,6 +49,21 @@ async function bootstrap() {
     allowedHeaders: ['Content-Type', 'Authorization', 'X-Request-Id', 'Idempotency-Key'],
   });
 
+  // Root info endpoint (avoids 404 on GET /)
+  app
+    .getHttpAdapter()
+    .getInstance()
+    .get('/', (_req: unknown, res: { json: (body: unknown) => void }) => {
+      res.json({
+        success: true,
+        service: 'carenest-backend',
+        status: 'running',
+        version: '0.1.0',
+        health: `/${apiPrefix}/health`,
+        docs: '/api/docs',
+      });
+    });
+
   // Global API Prefix
   app.setGlobalPrefix(apiPrefix);
 

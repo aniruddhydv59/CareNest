@@ -128,21 +128,26 @@ export class AuthService {
     dto: VerifyOtpDto,
     meta?: { userAgent?: string; ipAddress?: string },
   ) {
-    const isValid = await this.otpProvider.verifyOtp(dto.challengeId, dto.otpCode);
+    const verification = await this.otpProvider.verifyOtp(dto.challengeId, dto.otpCode);
+    const isValid = verification === true || (typeof verification === 'object' && verification.verified === true);
     if (!isValid) {
       throw new UnauthorizedException('Invalid, expired, or already used OTP verification code');
     }
 
-    // In dev adapter, mobile is tracked or challenge format encodes it
-    // For local dev, find or create Citizen user
-    let user = await this.userModel.findOne({ role: 'citizen', status: 'active' });
+    // Mobile number proven by the verified OTP challenge; registration ('register') and login ('login') share it.
+    const verifiedMobile = verification === true ? undefined : verification.mobileNumber;
+
+    // Find-or-create Citizen keyed strictly by the verified mobile number.
+    let user = verifiedMobile
+      ? await this.userModel.findOne({ role: 'citizen', mobileNumber: verifiedMobile, status: 'active' })
+      : null;
 
     if (!user) {
       user = await this.userModel.create({
         role: 'citizen',
         status: 'active',
-        mobileNumber: '9876543210',
-        displayName: 'Demo Citizen',
+        mobileNumber: verifiedMobile ?? null,
+        displayName: 'Citizen',
       });
     }
 

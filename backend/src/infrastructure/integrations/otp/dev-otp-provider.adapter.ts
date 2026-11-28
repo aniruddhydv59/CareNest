@@ -7,6 +7,7 @@ import * as crypto from 'crypto';
 import {
   OtpProviderPort,
   OtpChallenge,
+  OtpVerificationResult,
 } from '../ports/otp-provider.port';
 
 interface StoredOtpChallenge extends OtpChallenge {
@@ -129,20 +130,20 @@ export class SmsOtpProviderAdapter implements OtpProviderPort {
     return { challengeId };
   }
 
-  async verifyOtp(challengeId: string, otpCode: string): Promise<boolean> {
+  async verifyOtp(challengeId: string, otpCode: string): Promise<OtpVerificationResult> {
     const record = this.challenges.get(challengeId);
     if (!record) {
-      return false;
+      return { verified: false };
     }
 
     if (Date.now() > record.expiresAt.getTime()) {
       this.challenges.delete(challengeId);
-      return false;
+      return { verified: false };
     }
 
     if (record.attemptCount >= MAX_OTP_ATTEMPTS) {
       this.challenges.delete(challengeId);
-      return false;
+      return { verified: false };
     }
 
     const nextAttempts = record.attemptCount + 1;
@@ -159,13 +160,13 @@ export class SmsOtpProviderAdapter implements OtpProviderPort {
 
     if (isMatch) {
       this.challenges.delete(challengeId);
-      return true;
+      return { verified: true, mobileNumber: record.mobileNumber, purpose: record.purpose };
     }
 
     if (nextAttempts >= MAX_OTP_ATTEMPTS) {
       this.challenges.delete(challengeId);
     }
 
-    return false;
+    return { verified: false };
   }
 }

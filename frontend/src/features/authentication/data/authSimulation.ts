@@ -1,4 +1,4 @@
-export const OTP_LENGTH = 6 as const;
+export const OTP_LENGTH = 4 as const;
 export const OTP_RESEND_COOLDOWN_SECONDS = 30 as const;
 export const MAX_OTP_ATTEMPTS = 3 as const;
 export const AUTH_DELAY_MS = 450 as const;

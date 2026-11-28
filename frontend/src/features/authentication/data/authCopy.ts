@@ -261,7 +261,7 @@ export const AUTH_COPY: Record<SupportedLanguage, AuthLocaleCopy> = {
       pageTitle: 'OTP Verification',
       eyebrow: 'Citizen Portal OTP',
       heading: 'Verify OTP',
-      subtitlePrefix: 'Enter the 6-digit code for mobile number',
+      subtitlePrefix: 'Enter the 4-digit code for mobile number',
       alertTitle: 'OTP Verification No Real SMS Sent',
       alertBody:
         'This screen shows accessible 6-digit OTP entry, countdown resend, and error handling purely in your browser. It does not perform real mobile or identity verification.',
@@ -269,7 +269,7 @@ export const AUTH_COPY: Record<SupportedLanguage, AuthLocaleCopy> = {
         'No mobile number was passed from Login. You can enter a mobile number first or continue previewing with a masked placeholder.',
       enterMobileButton: 'Enter Mobile Number',
       changeMobileLink: 'Change mobile number',
-      otpLabel: '6-Digit Code',
+      otpLabel: '4-Digit Code',
       otpHint: 'Type or paste 6 digits. Use Arrow keys or Backspace to move between boxes.',
       scenariosTitle: 'Frontend Test Scenarios',
       scenariosBody:

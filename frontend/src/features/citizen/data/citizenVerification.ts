@@ -59,7 +59,7 @@ export function evaluateProfileReadiness(profile: CitizenDemoProfile): ProfileRe
   if (profile.isFallbackSession || profile.fullName.trim().length < 2) {
     missing.push('fullName');
   }
-  if (profile.isFallbackSession || !/^[6-9][0-9]{9}$/.test(profile.mobileNumber.trim())) {
+  if (profile.isFallbackSession || !/^(?:91)?[6-9][0-9]{9}$/.test(profile.mobileNumber.trim())) {
     missing.push('mobileNumber');
   }
   if (profile.dateOfBirth.trim().length === 0) {

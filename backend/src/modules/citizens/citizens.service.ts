@@ -50,13 +50,21 @@ export class CitizensService {
     private readonly storageAdapter: DocumentStoragePort,
   ) {}
 
+  private normalizeIndianMobile(mobileNumber?: string | null): string | undefined {
+    if (!mobileNumber) return undefined;
+    const digits = String(mobileNumber).replace(/\D/g, '');
+    const match = digits.match(/^(?:91)?([6-9]\d{9})$/);
+    return match ? match[1] : undefined;
+  }
+
   /**
    * Calculates 7-field readiness score required for ₹50 Member Profile Verification
    */
   evaluateReadiness(profile: CitizenProfile, mobileNumber?: string) {
+    const normalizedMobile = this.normalizeIndianMobile(mobileNumber);
     const checks = {
       fullName: Boolean(profile.fullName && profile.fullName.trim().length >= 2),
-      mobileNumber: Boolean(mobileNumber && /^[6-9]\d{9}$/.test(mobileNumber)),
+      mobileNumber: Boolean(normalizedMobile),
       dateOfBirth: Boolean(profile.dateOfBirth && /^\d{4}-\d{2}-\d{2}$/.test(profile.dateOfBirth)),
       gender: Boolean(profile.gender && String(profile.gender).trim().length > 0),
       state: Boolean(profile.stateLabel || profile.stateCode),
@@ -64,13 +72,19 @@ export class CitizensService {
       fullAddress: Boolean(profile.fullAddress && profile.fullAddress.trim().length >= 10),
     };
 
+    const missingFields = Object.entries(checks)
+      .filter(([, ok]) => !ok)
+      .map(([field]) => field);
+
     const completedCount = Object.values(checks).filter(Boolean).length;
     const isReady = completedCount === 7;
 
     return {
       completedCount,
       totalCount: 7,
+      totalRequired: 7,
       isReady,
+      missingFields,
       checks,
     };
   }
@@ -83,25 +97,26 @@ export class CitizensService {
     let profile = await this.profileModel.findOne({ userId: userObjectId });
 
     const user = await this.userModel.findById(userObjectId);
+    const normalizedMobile = this.normalizeIndianMobile(user?.mobileNumber) || user?.mobileNumber || undefined;
 
     if (!profile) {
       profile = await this.profileModel.create({
         userId: userObjectId,
         fullName: user?.displayName || 'Citizen Name',
-        mobileNumber: user?.mobileNumber,
+        mobileNumber: normalizedMobile,
         preferredHospitalIds: [],
       });
     }
 
-    const readiness = this.evaluateReadiness(profile, user?.mobileNumber || undefined);
+    const readiness = this.evaluateReadiness(profile, normalizedMobile);
 
     return {
       profile: {
         id: profile._id.toString(),
         userId: profile.userId.toString(),
         fullName: profile.fullName,
-        mobileNumber: user?.mobileNumber,
-        email: user?.email,
+        mobileNumber: normalizedMobile,
+        email: profile.email || user?.email || undefined,
         dateOfBirth: profile.dateOfBirth,
         gender: profile.gender,
         stateCode: profile.stateCode,
@@ -122,17 +137,62 @@ export class CitizensService {
   async updateProfile(userId: string, dto: UpdateCitizenProfileDto) {
     const userObjectId = new Types.ObjectId(userId);
 
+    const profileUpdate: Record<string, unknown> = {};
+    if (dto.fullName !== undefined) profileUpdate.fullName = dto.fullName.trim();
+    if (dto.email !== undefined) profileUpdate.email = dto.email.trim().toLowerCase();
+    if (dto.dateOfBirth !== undefined) profileUpdate.dateOfBirth = dto.dateOfBirth;
+    if (dto.gender !== undefined) profileUpdate.gender = dto.gender;
+    if (dto.stateCode !== undefined) profileUpdate.stateCode = dto.stateCode;
+    if (dto.stateLabel !== undefined) profileUpdate.stateLabel = dto.stateLabel;
+    if (dto.districtCode !== undefined) profileUpdate.districtCode = dto.districtCode;
+    if (dto.districtLabel !== undefined) profileUpdate.districtLabel = dto.districtLabel;
+    if (dto.fullAddress !== undefined) profileUpdate.fullAddress = dto.fullAddress.trim();
+
     const updated = await this.profileModel.findOneAndUpdate(
       { userId: userObjectId },
-      { $set: dto },
+      { $set: profileUpdate },
       { new: true, upsert: true },
     );
 
     const user = await this.userModel.findById(userObjectId);
-    const readiness = this.evaluateReadiness(updated, user?.mobileNumber || undefined);
+    const normalizedMobile =
+      this.normalizeIndianMobile(user?.mobileNumber) ||
+      this.normalizeIndianMobile(dto.mobileNumber);
+
+    if (typeof this.userModel.findByIdAndUpdate === 'function') {
+      const userUpdates: Record<string, unknown> = {};
+      if (dto.fullName?.trim()) {
+        userUpdates.displayName = dto.fullName.trim();
+      }
+      if (!user?.mobileNumber && normalizedMobile) {
+        userUpdates.mobileNumber = normalizedMobile;
+      } else if (user?.mobileNumber && normalizedMobile && user.mobileNumber !== normalizedMobile) {
+        userUpdates.mobileNumber = normalizedMobile;
+      }
+      if (Object.keys(userUpdates).length > 0) {
+        await this.userModel.findByIdAndUpdate(userObjectId, { $set: userUpdates });
+      }
+    }
+
+    const readiness = this.evaluateReadiness(updated, normalizedMobile);
 
     return {
-      profile: updated,
+      profile: {
+        id: updated._id?.toString(),
+        userId: updated.userId?.toString?.() ?? userId,
+        fullName: updated.fullName,
+        mobileNumber: normalizedMobile,
+        email: updated.email || user?.email || undefined,
+        dateOfBirth: updated.dateOfBirth,
+        gender: updated.gender,
+        stateCode: updated.stateCode,
+        stateLabel: updated.stateLabel,
+        districtCode: updated.districtCode,
+        districtLabel: updated.districtLabel,
+        fullAddress: updated.fullAddress,
+        preferredHospitalIds: updated.preferredHospitalIds,
+        updatedAt: updated.updatedAt,
+      },
       readiness,
     };
   }

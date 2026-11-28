@@ -49,6 +49,7 @@ interface LiveVerificationState {
 interface LiveProfileSummary {
   fullName: string;
   isReady: boolean;
+  missingFields: string[];
 }
 
 interface RazorpayPaymentResponse {
@@ -161,6 +162,7 @@ export function VerificationPaymentPage() {
   const [profileSummary, setProfileSummary] = useState<LiveProfileSummary>({
     fullName: '',
     isReady: false,
+    missingFields: [],
   });
   const [verification, setVerification] = useState<LiveVerificationState>({
     paymentStatus: 'not_started',
@@ -202,6 +204,7 @@ export function VerificationPaymentPage() {
         setProfileSummary({
           fullName: profileRes.data.profile.fullName || '',
           isReady: Boolean(profileRes.data.readiness?.isReady),
+          missingFields: profileRes.data.readiness?.missingFields ?? [],
         });
         setMobileNumber(profileRes.data.profile.mobileNumber);
         setVerification({
@@ -487,10 +490,25 @@ export function VerificationPaymentPage() {
           }
         />
       ) : !profileSummary.isReady ? (
-        <ErrorState
-          title={pay.incompleteRedirectTitle}
-          description={pay.incompleteRedirectBody}
-        />
+        <div className="space-y-4">
+          <ErrorState
+            title={pay.incompleteRedirectTitle}
+            description={
+              profileSummary.missingFields.length > 0
+                ? `${pay.incompleteRedirectBody} (Missing: ${profileSummary.missingFields.join(', ')})`
+                : pay.incompleteRedirectBody
+            }
+            onRetry={handleRetryLoad}
+          />
+          <div>
+            <Link
+              to="/dashboard/profile/edit"
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-brand-700 px-4 text-sm font-medium text-ink-inverse hover:bg-brand-800"
+            >
+              {copy.overview.editProfileLink}
+            </Link>
+          </div>
+        </div>
       ) : verification.paymentStatus === 'payment_pending' ? (
         <Card padding="lg" className="space-y-5 border-status-warning-border">
           <div className="flex items-start gap-3">

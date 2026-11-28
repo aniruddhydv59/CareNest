@@ -42,7 +42,9 @@ export type CitizenFamilyMemberInput = Omit<CitizenFamilyMember, 'id'>;
 
 export interface CitizenDemoStoreContext {
   readonly profile: CitizenDemoProfile;
-  readonly updateProfile: (nextProfile: CitizenDemoProfile) => void;
+  readonly updateProfile: (
+    nextProfile: CitizenDemoProfile,
+  ) => Promise<{ success: boolean; error?: string }>;
   readonly familyMembers: readonly CitizenFamilyMember[];
   readonly addFamilyMember: (input: CitizenFamilyMemberInput) => CitizenFamilyMember;
   readonly updateFamilyMember: (id: string, input: CitizenFamilyMemberInput) => boolean;

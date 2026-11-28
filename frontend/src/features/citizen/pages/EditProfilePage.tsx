@@ -19,7 +19,6 @@ import {
 import { useLanguage } from '@/context';
 import {
   AUTH_COPY,
-  AUTH_DELAY_MS,
   ERROR_TRIGGER_MOBILE,
   INDIAN_STATES,
   maskIndianMobile,
@@ -105,15 +104,16 @@ export function EditProfilePage() {
   useDocumentTitle(editCopy.pageTitle);
 
   const [selectedStateCode, setSelectedStateCode] = useState(profile.stateCode);
-  const [pendingValues, setPendingValues] = useState<EditProfileFormValues | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+  const [serverError, setServerError] = useState<string | null>(null);
   const [errorActive, setDemoErrorActive] = useState(false);
-  const isSaving = pendingValues !== null;
 
   const {
     register,
     handleSubmit,
     setValue,
-    formState: { errors },
+    reset,
+    formState: { errors, isDirty },
   } = useForm<EditProfileFormValues>({
     resolver: zodResolver(editProfileSchema),
     mode: 'onSubmit',
@@ -129,6 +129,23 @@ export function EditProfilePage() {
       fullAddress: profile.fullAddress,
     },
   });
+
+  useEffect(() => {
+    if (isDirty || profile.isFallbackSession) {
+      return;
+    }
+    setSelectedStateCode(profile.stateCode);
+    reset({
+      fullName: profile.fullName === 'Citizen' ? '' : profile.fullName,
+      mobileNumber: profile.mobileNumber,
+      email: profile.email,
+      dateOfBirth: profile.dateOfBirth,
+      gender: profile.gender,
+      state: profile.stateCode,
+      district: profile.districtCode,
+      fullAddress: profile.fullAddress,
+    });
+  }, [isDirty, profile, reset]);
 
   const stateOptions = useMemo(
     () =>
@@ -150,58 +167,55 @@ export function EditProfilePage() {
     }));
   }, [selectedStateCode, language]);
 
-  useEffect(() => {
-    if (pendingValues === null) {
+  async function onSubmit(values: EditProfileFormValues): Promise<void> {
+    setDemoErrorActive(false);
+    setServerError(null);
+
+    if (values.mobileNumber === ERROR_TRIGGER_MOBILE) {
+      setDemoErrorActive(true);
       return;
     }
-    const timerId = window.setTimeout(() => {
-      const submitted = pendingValues;
-      setPendingValues(null);
 
-      if (submitted.mobileNumber === ERROR_TRIGGER_MOBILE) {
-        setDemoErrorActive(true);
-        return;
-      }
+    const matchedState = INDIAN_STATES.find((item) => item.code === values.state);
+    const matchedDistrict = matchedState?.districts.find(
+      (item) => item.code === values.district,
+    );
 
-      const matchedState = INDIAN_STATES.find((item) => item.code === submitted.state);
-      const matchedDistrict = matchedState?.districts.find(
-        (item) => item.code === submitted.district,
-      );
-
-      updateProfile({
-        fullName: submitted.fullName,
-        mobileNumber: submitted.mobileNumber,
-        maskedMobile: maskIndianMobile(submitted.mobileNumber),
-        email: submitted.email,
-        dateOfBirth: submitted.dateOfBirth,
-        gender: submitted.gender as CitizenGender,
-        stateCode: submitted.state,
+    setIsSaving(true);
+    try {
+      const res = await updateProfile({
+        fullName: values.fullName,
+        mobileNumber: values.mobileNumber,
+        maskedMobile: maskIndianMobile(values.mobileNumber),
+        email: values.email,
+        dateOfBirth: values.dateOfBirth,
+        gender: values.gender as CitizenGender,
+        stateCode: values.state,
         stateLabel: matchedState
           ? language === 'hi'
             ? matchedState.labelHi
             : matchedState.labelEn
-          : submitted.state,
-        districtCode: submitted.district,
+          : values.state,
+        districtCode: values.district,
         districtLabel: matchedDistrict
           ? language === 'hi'
             ? matchedDistrict.labelHi
             : matchedDistrict.labelEn
-          : submitted.district,
-        fullAddress: submitted.fullAddress,
+          : values.district,
+        fullAddress: values.fullAddress,
         isFallbackSession: false,
       });
 
-      void navigate('/dashboard/profile', { state: { profileUpdated: true } });
-    }, AUTH_DELAY_MS);
-
-    return () => {
-      window.clearTimeout(timerId);
-    };
-  }, [pendingValues, language, updateProfile, navigate]);
-
-  function onSubmit(values: EditProfileFormValues): void {
-    setDemoErrorActive(false);
-    setPendingValues(values);
+      if (res.success) {
+        void navigate('/dashboard/profile', { state: { profileUpdated: true } });
+      } else {
+        setServerError(res.error || 'Unable to save profile details.');
+      }
+    } catch (err) {
+      setServerError(err instanceof Error ? err.message : 'Network error saving profile.');
+    } finally {
+      setIsSaving(false);
+    }
   }
 
   const stateRegistration = register('state', {
@@ -234,6 +248,12 @@ export function EditProfilePage() {
           {editCopy.noticeBody}
         </Alert>
       </Section>
+
+      {serverError && (
+        <Alert variant="danger" role="alert" title="Profile Save Error">
+          {serverError}
+        </Alert>
+      )}
 
       {errorActive && (
         <ErrorState

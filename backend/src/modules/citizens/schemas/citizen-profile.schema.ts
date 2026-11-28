@@ -13,6 +13,9 @@ export class CitizenProfile {
   @Prop({ required: true, trim: true, minlength: 2, maxlength: 120 })
   fullName: string;
 
+  @Prop({ type: String, trim: true, lowercase: true, default: '' })
+  email?: string;
+
   @Prop({ type: String, default: null })
   dateOfBirth?: string | null;
 

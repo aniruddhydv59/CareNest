@@ -1,10 +1,12 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import {
+  IsEmail,
+  IsIn,
   IsOptional,
   IsString,
   Length,
-  IsIn,
   Matches,
+  ValidateIf,
 } from 'class-validator';
 import { GenderType } from '../schemas/citizen-profile.schema';
 
@@ -14,6 +16,22 @@ export class UpdateCitizenProfileDto {
   @IsString()
   @Length(2, 120)
   fullName?: string;
+
+  @ApiPropertyOptional({ example: '9876543210', description: '10-digit Indian mobile number' })
+  @IsOptional()
+  @IsString()
+  @ValidateIf((_, value) => typeof value === 'string' && value.trim().length > 0)
+  @Matches(/^(?:91)?[6-9]\d{9}$/, {
+    message: 'mobileNumber must be a valid 10-digit Indian mobile number',
+  })
+  mobileNumber?: string;
+
+  @ApiPropertyOptional({ example: 'ramesh@example.com', description: 'Optional contact email' })
+  @IsOptional()
+  @IsString()
+  @ValidateIf((_, value) => typeof value === 'string' && value.trim().length > 0)
+  @IsEmail({}, { message: 'email must be a valid email address' })
+  email?: string;
 
   @ApiPropertyOptional({ example: '1988-06-15', description: 'Date of birth YYYY-MM-DD' })
   @IsOptional()

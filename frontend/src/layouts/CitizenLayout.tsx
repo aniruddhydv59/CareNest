@@ -195,10 +195,10 @@ export function CitizenLayout() {
 
   const activeProfile: CitizenDemoProfile = sessionProfile;
 
-  const updateProfile = useCallback((nextProfile: CitizenDemoProfile) => {
-    setSessionProfile(nextProfile);
-    void citizenApi.updateProfile({
+  const updateProfile = useCallback(async (nextProfile: CitizenDemoProfile) => {
+    const res = await citizenApi.updateProfile({
       fullName: nextProfile.fullName,
+      mobileNumber: nextProfile.mobileNumber,
       email: nextProfile.email,
       dateOfBirth: nextProfile.dateOfBirth,
       gender: nextProfile.gender,
@@ -208,6 +208,21 @@ export function CitizenLayout() {
       districtLabel: nextProfile.districtLabel,
       fullAddress: nextProfile.fullAddress,
     });
+
+    if (res.success) {
+      setSessionProfile({
+        ...nextProfile,
+        fullName: res.data?.profile.fullName || nextProfile.fullName,
+        email: res.data?.profile.email ?? nextProfile.email,
+        isFallbackSession: false,
+      });
+      return { success: true };
+    }
+
+    return {
+      success: false,
+      error: res.error || 'Failed to save profile details to server.',
+    };
   }, []);
 
   const addFamilyMember = useCallback(

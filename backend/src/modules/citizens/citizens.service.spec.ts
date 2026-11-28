@@ -57,6 +57,7 @@ describe('CitizensService', () => {
       mobileNumber: '9876543210',
       displayName: 'Ramesh Sharma',
     }),
+    findByIdAndUpdate: jest.fn().mockResolvedValue({}),
   };
 
   const mockStorageAdapter = {
@@ -215,6 +216,56 @@ describe('CitizensService', () => {
           },
         ),
       ).rejects.toThrow(BadRequestException);
+    });
+  });
+
+  describe('Profile Update & Mobile Normalization', () => {
+    it('should evaluate 7/7 readiness for 91-prefixed Indian mobile number', () => {
+      const readiness = service.evaluateReadiness(
+        {
+          fullName: 'Ajit Kumar',
+          dateOfBirth: '2008-06-10',
+          gender: 'male',
+          stateLabel: 'Uttar Pradesh',
+          districtLabel: 'Lucknow',
+          fullAddress: '287, Village Husainpur Hasanpur Amroha UP 244242',
+        } as any,
+        '919759122042',
+      );
+      expect(readiness.isReady).toBe(true);
+      expect(readiness.missingFields).toEqual([]);
+    });
+
+    it('should persist email and demographic fields in updateProfile without throwing', async () => {
+      mockProfileModel.findOneAndUpdate.mockResolvedValue({
+        _id: 'prof_1',
+        userId: new Types.ObjectId(userAId),
+        fullName: 'Ajit Kumar',
+        email: 'ajit@example.com',
+        dateOfBirth: '2008-06-10',
+        gender: 'male',
+        stateCode: 'UP',
+        stateLabel: 'Uttar Pradesh',
+        districtCode: 'UP_LKO',
+        districtLabel: 'Lucknow',
+        fullAddress: '287, Village Husainpur Hasanpur Amroha UP 244242',
+        preferredHospitalIds: [],
+      });
+
+      const res = await service.updateProfile(userAId, {
+        fullName: 'Ajit Kumar',
+        email: 'ajit@example.com',
+        dateOfBirth: '2008-06-10',
+        gender: 'male',
+        stateCode: 'UP',
+        stateLabel: 'Uttar Pradesh',
+        districtCode: 'UP_LKO',
+        districtLabel: 'Lucknow',
+        fullAddress: '287, Village Husainpur Hasanpur Amroha UP 244242',
+      });
+
+      expect(res.profile.email).toBe('ajit@example.com');
+      expect(res.readiness.isReady).toBe(true);
     });
   });
 });

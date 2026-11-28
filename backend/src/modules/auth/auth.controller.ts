@@ -29,7 +29,7 @@ export class CitizenAuthController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Request citizen mobile OTP challenge',
-    description: 'Dispatches a 6-digit OTP challenge to a 10-digit Indian mobile number via OtpProviderPort.',
+    description: 'Dispatches a 4-digit OTP challenge to a 10-digit Indian mobile number via OtpProviderPort.',
   })
   @ApiResponse({ status: HttpStatus.OK, description: 'OTP challenge generated' })
   async requestOtp(@Body() dto: RequestOtpDto) {

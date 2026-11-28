@@ -14,9 +14,13 @@ export interface OtpVerificationResult {
 export interface OtpProviderPort {
   /**
    * Dispatches an OTP challenge to a 10-digit Indian mobile number.
-   * In production, this invokes client-owned MSG91 API.
+   * When widgetRequestId is provided (already dispatched via browser widget), registers the challenge session directly.
    */
-  requestOtp(mobileNumber: string, purpose: 'login' | 'register'): Promise<{ challengeId: string }>;
+  requestOtp(
+    mobileNumber: string,
+    purpose: 'login' | 'register',
+    options?: { widgetRequestId?: string },
+  ): Promise<{ challengeId: string }>;
 
   /**
    * Verifies an OTP code against a challenge.

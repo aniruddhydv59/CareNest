@@ -1,4 +1,6 @@
 import {
+  BadRequestException,
+  BadGatewayException,
   Injectable,
   InternalServerErrorException,
   Logger,
@@ -13,15 +15,26 @@ import {
 interface StoredOtpChallenge extends OtpChallenge {
   readonly code: string;
   readonly purpose: 'login' | 'register';
+  readonly widgetRequestId?: string;
 }
 
 const OTP_TTL_MS = 5 * 60 * 1000; // 5 minutes
 const MAX_OTP_ATTEMPTS = 3;
 
+function extractIndianMobile(raw: unknown): string | undefined {
+  if (typeof raw !== 'string' && typeof raw !== 'number') {
+    return undefined;
+  }
+  const digits = String(raw).replace(/\D/g, '');
+  const match = digits.match(/^(?:91)?([6-9]\d{9})$/);
+  return match ? match[1] : undefined;
+}
+
 @Injectable()
 export class SmsOtpProviderAdapter implements OtpProviderPort {
   private readonly logger = new Logger(SmsOtpProviderAdapter.name);
   private readonly challenges = new Map<string, StoredOtpChallenge>();
+  private readonly widgetIdCache = new Map<string, boolean>();
 
   private generateSecureOtp(): string {
     return crypto.randomInt(1000, 10000).toString();
@@ -36,34 +49,148 @@ export class SmsOtpProviderAdapter implements OtpProviderPort {
     }
   }
 
-  private async dispatchSms(mobileNumber: string, otpCode: string): Promise<void> {
-    const msg91AuthKey = process.env.MSG91_AUTH_KEY?.trim();
-    const msg91TemplateId = process.env.MSG91_OTP_TEMPLATE_ID?.trim();
+  /**
+   * Determines whether an ID is an MSG91 OTP Widget ID rather than a SendOTP DLT template ID.
+   * Needed because existing deployments may still pass the Widget ID in MSG91_OTP_TEMPLATE_ID.
+   */
+  private async isMsg91WidgetId(candidateId: string, tokenAuth?: string): Promise<boolean> {
+    if (this.widgetIdCache.has(candidateId)) {
+      return this.widgetIdCache.get(candidateId)!;
+    }
 
-    if (msg91AuthKey && msg91TemplateId) {
-      try {
-        const response = await fetch('https://control.msg91.com/api/v5/otp', {
-          method: 'POST',
-          headers: {
-            authkey: msg91AuthKey,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            template_id: msg91TemplateId,
-            mobile: `91${mobileNumber}`,
-            otp: otpCode,
-            otp_expiry: 5,
-          }),
-        });
-
-        if (!response.ok) {
-          const errorText = await response.text();
-          this.logger.warn(`MSG91 direct API response (${response.status}): ${errorText}`);
-        }
-      } catch (err) {
-        this.logger.warn(`MSG91 direct API dispatch warning: ${err}`);
+    try {
+      const headers: Record<string, string> = {};
+      if (tokenAuth) {
+        headers.tokenAuth = tokenAuth;
       }
-      return;
+      const res = await fetch(
+        `https://control.msg91.com/api/v5/widget/getWidgetProcess?widgetId=${encodeURIComponent(candidateId)}`,
+        { method: 'GET', headers },
+      );
+      if (res.ok) {
+        const body = (await res.json()) as Record<string, unknown>;
+        const data = body?.data as Record<string, unknown> | undefined;
+        const isWidget = Boolean(
+          body?.status === 'success' && (data?.widget_id === candidateId || data?.widgetId === candidateId),
+        );
+        this.widgetIdCache.set(candidateId, isWidget);
+        return isWidget;
+      }
+    } catch (err) {
+      this.logger.warn(`Could not probe MSG91 widgetId metadata: ${err}`);
+    }
+
+    this.widgetIdCache.set(candidateId, false);
+    return false;
+  }
+
+  private async resolveMsg91Config(): Promise<{
+    authKey?: string;
+    widgetId?: string;
+    templateId?: string;
+  }> {
+    const authKey = process.env.MSG91_AUTH_KEY?.trim() || undefined;
+    const tokenAuth = process.env.MSG91_TOKEN_AUTH?.trim() || undefined;
+    const explicitWidgetId = process.env.MSG91_WIDGET_ID?.trim() || undefined;
+    const rawTemplateId = process.env.MSG91_OTP_TEMPLATE_ID?.trim() || undefined;
+
+    if (explicitWidgetId) {
+      return {
+        authKey,
+        widgetId: explicitWidgetId,
+        templateId: rawTemplateId && rawTemplateId !== explicitWidgetId ? rawTemplateId : undefined,
+      };
+    }
+
+    if (rawTemplateId && (await this.isMsg91WidgetId(rawTemplateId, tokenAuth))) {
+      return {
+        authKey,
+        widgetId: rawTemplateId,
+        templateId: undefined,
+      };
+    }
+
+    return {
+      authKey,
+      widgetId: undefined,
+      templateId: rawTemplateId,
+    };
+  }
+
+  private async dispatchSms(
+    mobileNumber: string,
+    otpCode: string,
+  ): Promise<{ widgetRequestId?: string }> {
+    const { authKey, widgetId, templateId } = await this.resolveMsg91Config();
+
+    if (authKey && templateId) {
+      const response = await fetch('https://control.msg91.com/api/v5/otp', {
+        method: 'POST',
+        headers: {
+          authkey: authKey,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          template_id: templateId,
+          mobile: `91${mobileNumber}`,
+          otp: otpCode,
+          otp_expiry: 5,
+        }),
+      });
+
+      const bodyText = await response.text();
+      let parsed: Record<string, unknown> | undefined;
+      try {
+        parsed = JSON.parse(bodyText) as Record<string, unknown>;
+      } catch {
+        parsed = undefined;
+      }
+
+      if (!response.ok || parsed?.type === 'error' || parsed?.hasError === true) {
+        const reason = String(parsed?.message || bodyText || response.status);
+        this.logger.error(`MSG91 SendOTP dispatch failed (${response.status}): ${reason}`);
+        throw new BadGatewayException(`MSG91 OTP dispatch failed: ${reason}`);
+      }
+
+      return {};
+    }
+
+    if (authKey && widgetId) {
+      const response = await fetch('https://control.msg91.com/api/v5/widget/sendOtp', {
+        method: 'POST',
+        headers: {
+          authkey: authKey,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          widgetId,
+          identifier: `91${mobileNumber}`,
+        }),
+      });
+
+      const bodyText = await response.text();
+      let parsed: Record<string, unknown> | undefined;
+      try {
+        parsed = JSON.parse(bodyText) as Record<string, unknown>;
+      } catch {
+        parsed = undefined;
+      }
+
+      if (response.ok && parsed?.type === 'success') {
+        const dataObj = parsed?.data as Record<string, unknown> | undefined;
+        const reqId =
+          (typeof parsed?.message === 'string' && parsed.message) ||
+          (typeof dataObj?.request_id === 'string' && dataObj.request_id) ||
+          (typeof dataObj?.reqId === 'string' && dataObj.reqId) ||
+          undefined;
+        return { widgetRequestId: reqId };
+      }
+
+      const reason = String(parsed?.message || bodyText || response.status);
+      this.logger.warn(`MSG91 Widget sendOtp rejected (${response.status}): ${reason}`);
+      throw new BadRequestException(
+        `MSG91 did not send OTP (${reason}). When Captcha validation is enabled on MSG91 Widget (${widgetId}), OTPs must be requested from the browser UI or Captcha validation must be turned off in the MSG91 Widget dashboard for Postman/server API calls.`,
+      );
     }
 
     const twilioSid = process.env.TWILIO_ACCOUNT_SID?.trim();
@@ -95,11 +222,11 @@ export class SmsOtpProviderAdapter implements OtpProviderPort {
         this.logger.error(`Twilio SMS dispatch failed (${response.status}): ${errorText}`);
         throw new InternalServerErrorException('Failed to dispatch SMS verification code');
       }
-      return;
+      return {};
     }
 
     this.logger.error(
-      'No SMS provider configured. Set MSG91_AUTH_KEY + MSG91_OTP_TEMPLATE_ID or TWILIO_ACCOUNT_SID + TWILIO_AUTH_TOKEN + TWILIO_FROM_NUMBER.',
+      'No SMS provider configured. Set MSG91_AUTH_KEY + (MSG91_WIDGET_ID or approved MSG91_OTP_TEMPLATE_ID), or Twilio credentials.',
     );
     throw new InternalServerErrorException('SMS OTP service is not configured');
   }
@@ -107,14 +234,21 @@ export class SmsOtpProviderAdapter implements OtpProviderPort {
   async requestOtp(
     mobileNumber: string,
     purpose: 'login' | 'register',
+    options?: { widgetRequestId?: string },
   ): Promise<{ challengeId: string }> {
     this.pruneExpiredChallenges();
 
     const challengeId = `ch_${crypto.randomUUID()}`;
-    const code = this.generateSecureOtp();
     const expiresAt = new Date(Date.now() + OTP_TTL_MS);
 
-    await this.dispatchSms(mobileNumber, code);
+    let code = '';
+    let widgetRequestId = options?.widgetRequestId?.trim() || undefined;
+
+    if (!widgetRequestId) {
+      code = this.generateSecureOtp();
+      const dispatched = await this.dispatchSms(mobileNumber, code);
+      widgetRequestId = dispatched.widgetRequestId;
+    }
 
     this.challenges.set(challengeId, {
       challengeId,
@@ -123,59 +257,76 @@ export class SmsOtpProviderAdapter implements OtpProviderPort {
       expiresAt,
       attemptCount: 0,
       code,
+      widgetRequestId,
     });
 
     const maskedMobile = `${mobileNumber.slice(0, 2)}******${mobileNumber.slice(-2)}`;
     this.logger.log(
-      `Dispatched SMS OTP for mobile ${maskedMobile} (Purpose: ${purpose}, Challenge: ${challengeId})`,
+      `Registered OTP challenge for mobile ${maskedMobile} (Purpose: ${purpose}, Challenge: ${challengeId}, Mode: ${widgetRequestId ? 'MSG91Widget' : 'DirectSMS'})`,
     );
 
     return { challengeId };
   }
 
   async verifyOtp(challengeId: string, otpCode: string): Promise<OtpVerificationResult> {
-    const msg91AuthKey = process.env.MSG91_AUTH_KEY?.trim();
+    this.pruneExpiredChallenges();
+    const { authKey, widgetId } = await this.resolveMsg91Config();
+    const record = this.challenges.get(challengeId);
+    const trimmedCode = otpCode.trim();
 
-    // Check if the provided code is a MSG91 widget access token (JWT/token string)
-    if (otpCode && (otpCode.startsWith('eyJ') || otpCode.length > 20) && msg91AuthKey) {
+    // 1. MSG91 Widget JWT access-token verification flow
+    if (trimmedCode && (trimmedCode.startsWith('eyJ') || trimmedCode.length > 20) && authKey) {
       try {
         const verifyRes = await fetch('https://control.msg91.com/api/v5/widget/verifyAccessToken', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
+            authkey: authKey,
           },
           body: JSON.stringify({
-            authkey: msg91AuthKey,
-            'access-token': otpCode.trim(),
+            authkey: authKey,
+            'access-token': trimmedCode,
           }),
         });
 
         if (verifyRes.ok) {
-          const verifyData = await verifyRes.json();
-          this.logger.log(`MSG91 verifyAccessToken response: ${JSON.stringify(verifyData)}`);
+          const verifyData = (await verifyRes.json()) as Record<string, unknown>;
+          const safeStatus = String(verifyData.type || verifyData.status || '');
+          this.logger.log(`MSG91 verifyAccessToken status: ${safeStatus}`);
+
           if (
             verifyData.type === 'success' ||
             verifyData.status === 'success' ||
             verifyData.message === 'Valid Token' ||
-            verifyData.message === 'Success' ||
-            verifyData.mobile
+            verifyData.message === 'Success'
           ) {
-            const rawMobile = verifyData.mobile ? String(verifyData.mobile).replace(/^91/, '') : '';
             const mobileNumber =
-              rawMobile || this.challenges.get(challengeId)?.mobileNumber || '9759122042';
+              extractIndianMobile(verifyData.mobile) ||
+              extractIndianMobile(verifyData.message) ||
+              record?.mobileNumber;
+
+            if (!mobileNumber) {
+              this.logger.warn('MSG91 access-token verified but no Indian mobile could be resolved.');
+              return { verified: false };
+            }
+
+            if (record) {
+              this.challenges.delete(challengeId);
+            }
+
             return {
               verified: true,
               mobileNumber,
-              purpose: this.challenges.get(challengeId)?.purpose || 'login',
+              purpose: record?.purpose || 'login',
             };
           }
         }
       } catch (err) {
         this.logger.error(`MSG91 verifyAccessToken error: ${err}`);
       }
+      return { verified: false };
     }
 
-    const record = this.challenges.get(challengeId);
     if (!record) {
       return { verified: false };
     }
@@ -196,15 +347,55 @@ export class SmsOtpProviderAdapter implements OtpProviderPort {
       attemptCount: nextAttempts,
     });
 
-    const expectedBuffer = Buffer.from(record.code, 'utf8');
-    const providedBuffer = Buffer.from(otpCode.trim(), 'utf8');
-    const isMatch =
-      expectedBuffer.length === providedBuffer.length &&
-      crypto.timingSafeEqual(expectedBuffer, providedBuffer);
+    // 2. Server-side MSG91 Widget OTP verification (for Postman/API flows with real widget reqId)
+    if (
+      record.widgetRequestId &&
+      record.widgetRequestId !== 'widget_dispatched' &&
+      authKey &&
+      widgetId
+    ) {
+      try {
+        const verifyRes = await fetch('https://control.msg91.com/api/v5/widget/verifyOtp', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            authkey: authKey,
+          },
+          body: JSON.stringify({
+            widgetId,
+            reqId: record.widgetRequestId,
+            otp: trimmedCode,
+          }),
+        });
 
-    if (isMatch) {
-      this.challenges.delete(challengeId);
-      return { verified: true, mobileNumber: record.mobileNumber, purpose: record.purpose };
+        if (verifyRes.ok) {
+          const verifyData = (await verifyRes.json()) as Record<string, unknown>;
+          if (verifyData.type === 'success' || verifyData.message === 'OTP verified successfully') {
+            this.challenges.delete(challengeId);
+            return {
+              verified: true,
+              mobileNumber: record.mobileNumber,
+              purpose: record.purpose,
+            };
+          }
+        }
+      } catch (err) {
+        this.logger.error(`MSG91 widget/verifyOtp error: ${err}`);
+      }
+    }
+
+    // 3. Direct SMS / Twilio OTP verification
+    if (record.code.length > 0) {
+      const expectedBuffer = Buffer.from(record.code, 'utf8');
+      const providedBuffer = Buffer.from(trimmedCode, 'utf8');
+      const isMatch =
+        expectedBuffer.length === providedBuffer.length &&
+        crypto.timingSafeEqual(expectedBuffer, providedBuffer);
+
+      if (isMatch) {
+        this.challenges.delete(challengeId);
+        return { verified: true, mobileNumber: record.mobileNumber, purpose: record.purpose };
+      }
     }
 
     if (nextAttempts >= MAX_OTP_ATTEMPTS) {

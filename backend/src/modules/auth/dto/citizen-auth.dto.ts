@@ -1,5 +1,5 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsString, Matches, IsIn } from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { IsNotEmpty, IsString, Matches, IsIn, IsOptional } from 'class-validator';
 
 export class RequestOtpDto {
   @ApiProperty({ example: '9876543210', description: '10-digit Indian mobile number starting with 6-9' })
@@ -12,6 +12,14 @@ export class RequestOtpDto {
   @IsString()
   @IsIn(['login', 'register'])
   purpose: 'login' | 'register';
+
+  @ApiPropertyOptional({
+    example: '366b427046744b4b546c7264',
+    description: 'MSG91 Widget request ID when OTP was already dispatched from browser widget',
+  })
+  @IsOptional()
+  @IsString()
+  widgetRequestId?: string;
 }
 
 export class VerifyOtpDto {

@@ -3,6 +3,7 @@ import { apiFetch, setStoredTokens, clearStoredTokens, getStoredUser } from './c
 export interface CitizenOtpRequestInput {
   mobileNumber: string;
   purpose: 'login' | 'register';
+  widgetRequestId?: string;
 }
 
 export interface CitizenOtpVerifyInput {

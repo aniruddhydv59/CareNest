@@ -15,21 +15,25 @@
 
     <script type="text/javascript">
       window.__msg91_widget_loaded__ = false;
+      window.__msg91_init_error__ = null;
       var configuration = {
         widgetId: "366b426a6e41373330303433",
         tokenAuth: "594469TIeXnzLSEn6b0aa99cP1",
         exposeMethods: true,
+        useShadowDOM: false,
         success: function(data) {
           console.log('[MSG91] Success response:', data);
           if (typeof data === 'string') {
             window.__msg91_last_verified_token__ = data;
           } else if (data && typeof data === 'object') {
+            var msg = typeof data.message === 'string' && data.message.indexOf('eyJ') === 0 ? data.message : undefined;
             window.__msg91_last_verified_token__ =
-              data['access-token'] || data.token || data.jwt || JSON.stringify(data);
+              data['access-token'] || data.token || data.jwt || msg || undefined;
           }
         },
         failure: function(error) {
-          console.log('[MSG91] Failure reason:', error);
+          console.warn('[MSG91] Failure reason:', error);
+          window.__msg91_init_error__ = error;
         }
       };
 
@@ -49,6 +53,8 @@
             i++;
             if (i < urls.length) {
               attempt();
+            } else {
+              window.__msg91_init_error__ = 'Unable to load MSG91 OTP script.';
             }
           };
           document.head.appendChild(s);

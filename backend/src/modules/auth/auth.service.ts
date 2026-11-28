@@ -113,7 +113,11 @@ export class AuthService {
    * Citizen OTP Request
    */
   async requestCitizenOtp(dto: RequestOtpDto) {
-    const result = await this.otpProvider.requestOtp(dto.mobileNumber, dto.purpose);
+    const result = await this.otpProvider.requestOtp(
+      dto.mobileNumber,
+      dto.purpose,
+      dto.widgetRequestId ? { widgetRequestId: dto.widgetRequestId } : undefined,
+    );
     return {
       challengeId: result.challengeId,
       message: 'One-time verification code dispatched to mobile number.',

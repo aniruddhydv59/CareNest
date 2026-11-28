@@ -12,7 +12,16 @@ import {
 } from '@/components';
 import { useCitizenSession, useLanguage } from '@/context';
 import { useDocumentTitle } from '@/hooks';
-import { authApi, citizenApi, verifyMsg91WidgetOtp, retryMsg91WidgetOtp } from '@/services/api';
+import {
+  authApi,
+  citizenApi,
+  clearPendingOtpSession,
+  loadPendingOtpSession,
+  requestCitizenOtpWithWidget,
+  retryMsg91WidgetOtp,
+  savePendingOtpSession,
+  verifyMsg91WidgetOtp,
+} from '@/services/api';
 import { OtpDigitInput } from '../components/OtpDigitInput';
 import { AUTH_COPY } from '../data/authCopy';
 import type { AuthWelcomeNavigationState } from '../data/authSimulation';
@@ -24,6 +33,7 @@ const MAX_OTP_ATTEMPTS = 3;
 export interface AuthOtpNavigationState {
   readonly mobileNumber?: string;
   readonly challengeId?: string;
+  readonly msg91ReqId?: string;
   readonly source?: 'login' | 'register';
   /** Registration payload collected before OTP; persisted to `PUT /citizen/profile` after OTP verification. */
   readonly welcome?: AuthWelcomeNavigationState;
@@ -38,28 +48,32 @@ function maskIndianMobile(mobile: string): string {
 }
 
 function readOtpNavState(rawState: unknown): AuthOtpNavigationState {
-  if (!rawState || typeof rawState !== 'object') {
-    return {};
-  }
-  const candidate = rawState as Record<string, unknown>;
+  const stored = loadPendingOtpSession();
+  const candidate =
+    rawState && typeof rawState === 'object'
+      ? (rawState as Record<string, unknown>)
+      : undefined;
+
   const mobileNumber =
-    typeof candidate.mobileNumber === 'string' ? candidate.mobileNumber : undefined;
+    typeof candidate?.mobileNumber === 'string' ? candidate.mobileNumber : stored.mobileNumber;
   const challengeId =
-    typeof candidate.challengeId === 'string' ? candidate.challengeId : undefined;
+    typeof candidate?.challengeId === 'string' ? candidate.challengeId : stored.challengeId;
+  const msg91ReqId =
+    typeof candidate?.msg91ReqId === 'string' ? candidate.msg91ReqId : stored.msg91ReqId;
   const source =
-    candidate.source === 'login' || candidate.source === 'register'
+    candidate?.source === 'login' || candidate?.source === 'register'
       ? candidate.source
-      : undefined;
+      : stored.source;
   const welcome =
-    candidate.welcome && typeof candidate.welcome === 'object'
+    candidate?.welcome && typeof candidate.welcome === 'object'
       ? (candidate.welcome as AuthWelcomeNavigationState)
-      : undefined;
-  return { mobileNumber, source, challengeId, welcome };
+      : (stored.welcome as AuthWelcomeNavigationState | undefined);
+  return { mobileNumber, source, challengeId, msg91ReqId, welcome };
 }
 
 /**
  * Module B3 — OTP Verification Page ("/auth/verify-otp").
- * Verifies the 6-digit SMS OTP via authApi and establishes a real citizen session.
+ * Verifies the 4-digit SMS OTP via MSG91 + authApi and establishes a real citizen session.
  */
 export function OtpVerificationPage() {
   const { language } = useLanguage();
@@ -67,8 +81,15 @@ export function OtpVerificationPage() {
   const copy = AUTH_COPY[language].otp;
   const location = useLocation();
   const navigate = useNavigate();
-  const { mobileNumber, source, challengeId: initialChallengeId, welcome } = readOtpNavState(location.state);
+  const {
+    mobileNumber,
+    source,
+    challengeId: initialChallengeId,
+    msg91ReqId: initialMsg91ReqId,
+    welcome,
+  } = readOtpNavState(location.state);
   const [currentChallengeId, setCurrentChallengeId] = useState<string | undefined>(initialChallengeId);
+  const [currentMsg91ReqId, setCurrentMsg91ReqId] = useState<string | undefined>(initialMsg91ReqId);
 
   useDocumentTitle(copy.pageTitle);
 
@@ -109,6 +130,21 @@ export function OtpVerificationPage() {
     }
   }
 
+  function recordFailedAttempt(errorMessage?: string): void {
+    const nextAttempts = failedAttempts + 1;
+    setFailedAttempts(nextAttempts);
+    const remaining = Math.max(0, MAX_OTP_ATTEMPTS - nextAttempts);
+
+    if (errorMessage?.toLowerCase().includes('expired')) {
+      setStatusError({ kind: 'expired' });
+    } else if (remaining <= 0) {
+      setIsBlocked(true);
+      setStatusError(null);
+    } else {
+      setStatusError({ kind: 'invalid', remaining });
+    }
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
     if (isVerifying || isBlocked) {
@@ -134,13 +170,13 @@ export function OtpVerificationPage() {
 
     try {
       let codeToVerify = otpValue;
-      try {
-        const msg91Res = await verifyMsg91WidgetOtp(otpValue);
-        if (msg91Res.success && msg91Res.token) {
-          codeToVerify = msg91Res.token;
-        }
-      } catch (err) {
-        console.warn('[CareNest MSG91] verifyMsg91WidgetOtp error:', err);
+      const msg91Res = await verifyMsg91WidgetOtp(otpValue, currentMsg91ReqId);
+      if (msg91Res.rejected) {
+        recordFailedAttempt(msg91Res.error);
+        return;
+      }
+      if (msg91Res.success && msg91Res.token) {
+        codeToVerify = msg91Res.token;
       }
 
       const res = await authApi.verifyCitizenOtp({
@@ -151,6 +187,7 @@ export function OtpVerificationPage() {
       if (res.success) {
         setStatusError(null);
         setIsBlocked(false);
+        clearPendingOtpSession();
         activateSession();
         if (source === 'register') {
           // Persist registration profile after OTP (PUT /citizen/profile); never block navigation on it.
@@ -173,18 +210,7 @@ export function OtpVerificationPage() {
           void navigate(ROUTES.citizen.dashboard, { replace: true });
         }
       } else {
-        const nextAttempts = failedAttempts + 1;
-        setFailedAttempts(nextAttempts);
-        const remaining = Math.max(0, MAX_OTP_ATTEMPTS - nextAttempts);
-
-        if (res.error?.toLowerCase().includes('expired')) {
-          setStatusError({ kind: 'expired' });
-        } else if (remaining <= 0) {
-          setIsBlocked(true);
-          setStatusError(null);
-        } else {
-          setStatusError({ kind: 'invalid', remaining });
-        }
+        recordFailedAttempt(res.error);
       }
     } catch (e) {
       setStatusError({
@@ -205,21 +231,54 @@ export function OtpVerificationPage() {
     setResendAnnouncement(false);
 
     try {
-      void retryMsg91WidgetOtp();
-      const res = await authApi.requestCitizenOtp({
-        mobileNumber,
-        purpose: source || 'login',
-      });
-      if (res.success && res.data?.challengeId) {
-        setCurrentChallengeId(res.data.challengeId);
-        setResendCooldown(OTP_RESEND_COOLDOWN_SECONDS);
-        setResendAnnouncement(true);
-      } else {
-        setStatusError({
-          kind: 'server',
-          message: res.error || 'Failed to resend verification code.',
-        });
+      let nextChallengeId: string | undefined;
+      let nextMsg91ReqId = currentMsg91ReqId;
+
+      if (currentMsg91ReqId) {
+        const retryRes = await retryMsg91WidgetOtp(currentMsg91ReqId);
+        if (retryRes.success) {
+          nextMsg91ReqId = retryRes.reqId || currentMsg91ReqId;
+          const backendRes = await authApi.requestCitizenOtp({
+            mobileNumber,
+            purpose: source || 'login',
+            widgetRequestId: nextMsg91ReqId,
+          });
+          if (backendRes.success && backendRes.data?.challengeId) {
+            nextChallengeId = backendRes.data.challengeId;
+          } else {
+            setStatusError({
+              kind: 'server',
+              message: backendRes.error || 'Failed to resend verification code.',
+            });
+            return;
+          }
+        }
       }
+
+      if (!nextChallengeId) {
+        const freshRes = await requestCitizenOtpWithWidget(mobileNumber, source || 'login');
+        if (!freshRes.success || !freshRes.challengeId) {
+          setStatusError({
+            kind: 'server',
+            message: freshRes.error || 'Failed to resend verification code.',
+          });
+          return;
+        }
+        nextChallengeId = freshRes.challengeId;
+        nextMsg91ReqId = freshRes.msg91ReqId;
+      }
+
+      setCurrentChallengeId(nextChallengeId);
+      setCurrentMsg91ReqId(nextMsg91ReqId);
+      savePendingOtpSession({
+        mobileNumber,
+        challengeId: nextChallengeId,
+        msg91ReqId: nextMsg91ReqId,
+        source,
+        welcome,
+      });
+      setResendCooldown(OTP_RESEND_COOLDOWN_SECONDS);
+      setResendAnnouncement(true);
     } catch (e) {
       setStatusError({
         kind: 'server',

@@ -16,14 +16,9 @@ import {
 import { useCitizenSession, useLanguage } from '@/context';
 import { CITIZEN_SETTINGS_COPY } from '@/features/citizen/data/citizenSettingsCopy';
 import { useDocumentTitle } from '@/hooks';
-import { authApi, sendMsg91WidgetOtp } from '@/services/api';
+import { requestCitizenOtpWithWidget, savePendingOtpSession } from '@/services/api';
 import { AUTH_COPY, type MobileValidationErrorKey } from '../data/authCopy';
-
-export interface AuthOtpNavigationState {
-  readonly mobileNumber: string;
-  readonly challengeId?: string;
-  readonly source: 'login' | 'register';
-}
+import type { AuthOtpNavigationState } from './OtpVerificationPage';
 
 const citizenLoginSchema = z.object({
   mobileNumber: z
@@ -100,21 +95,16 @@ export function CitizenLoginPage() {
     setIsSubmitting(true);
 
     try {
-      // 1. Dispatch real SMS OTP via MSG91 widget network
-      void sendMsg91WidgetOtp(values.mobileNumber);
+      const res = await requestCitizenOtpWithWidget(values.mobileNumber, 'login');
 
-      // 2. Request backend verification challenge session
-      const res = await authApi.requestCitizenOtp({
-        mobileNumber: values.mobileNumber,
-        purpose: 'login',
-      });
-
-      if (res.success && res.data?.challengeId) {
+      if (res.success && res.challengeId) {
         const navState: AuthOtpNavigationState = {
           mobileNumber: values.mobileNumber,
-          challengeId: res.data.challengeId,
+          challengeId: res.challengeId,
+          msg91ReqId: res.msg91ReqId,
           source: 'login',
         };
+        savePendingOtpSession(navState);
         void navigate(ROUTES.auth.otpVerification, { state: navState });
       } else {
         setServerErrorMessage(res.error || 'Failed to dispatch verification code');

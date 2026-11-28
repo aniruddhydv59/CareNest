@@ -17,7 +17,7 @@ import {
 } from '@/components';
 import { useLanguage } from '@/context';
 import { useDocumentTitle } from '@/hooks';
-import { authApi, sendMsg91WidgetOtp } from '@/services/api';
+import { requestCitizenOtpWithWidget, savePendingOtpSession } from '@/services/api';
 import { AUTH_COPY, type RegistrationValidationErrorKey } from '../data/authCopy';
 import {
   INDIAN_STATES,
@@ -180,22 +180,17 @@ export function CitizenRegistrationPage() {
     setServerErrorMessage(null);
     setIsSubmitting(true);
     try {
-      // 1. Dispatch real SMS OTP via MSG91 widget network
-      void sendMsg91WidgetOtp(values.mobileNumber);
+      const res = await requestCitizenOtpWithWidget(values.mobileNumber, 'register');
 
-      // 2. Request backend verification challenge session
-      const res = await authApi.requestCitizenOtp({
-        mobileNumber: values.mobileNumber,
-        purpose: 'register',
-      });
-
-      if (res.success && res.data?.challengeId) {
+      if (res.success && res.challengeId) {
         const navState: AuthOtpNavigationState = {
           mobileNumber: values.mobileNumber,
-          challengeId: res.data.challengeId,
+          challengeId: res.challengeId,
+          msg91ReqId: res.msg91ReqId,
           source: 'register',
           welcome: buildWelcomeState(values),
         };
+        savePendingOtpSession(navState);
         void navigate(ROUTES.auth.otpVerification, { state: navState });
       } else {
         setServerErrorMessage(res.error || 'Failed to dispatch verification code');

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { Globe, Menu, X } from 'lucide-react';
 import { ROUTES } from '@/app/config/routes';
-import { useLanguage } from '@/context';
+import { useCitizenSession, useLanguage } from '@/context';
 import { PUBLIC_SITE_COPY } from '@/data';
 import { useEscapeKey } from '@/hooks';
 import { cn } from '@/utils';
@@ -22,9 +22,15 @@ export function PublicLayout() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { pathname } = useLocation();
   const { language, setLanguage } = useLanguage();
+  const { sessionStatus } = useCitizenSession();
   const copy = PUBLIC_SITE_COPY[language];
   const layoutCopy = copy.layout;
   const disclosures = copy.disclosures;
+
+  // Authenticated citizens returning from a public page go straight back to their
+  // portal instead of the login screen (session is preserved across navigation).
+  const citizenPortalTarget =
+    sessionStatus === 'active' ? ROUTES.citizen.dashboard : ROUTES.auth.login;
 
   useEscapeKey(mobileMenuOpen, () => setMobileMenuOpen(false));
 
@@ -64,7 +70,7 @@ export function PublicLayout() {
   ];
 
   const footerPortalLinks: readonly PublicNavItem[] = [
-    { label: layoutCopy.footer.citizenLogin, to: ROUTES.auth.login },
+    { label: layoutCopy.footer.citizenLogin, to: citizenPortalTarget },
     { label: layoutCopy.footer.citizenRegister, to: ROUTES.auth.register },
     { label: layoutCopy.footer.adminPortal, to: ROUTES.admin.login },
     { label: layoutCopy.footer.superAdminPortal, to: ROUTES.superAdmin.login },
@@ -148,7 +154,7 @@ export function PublicLayout() {
               {layoutCopy.comparePlansCta}
             </Link>
             <Link
-              to={ROUTES.auth.login}
+              to={citizenPortalTarget}
               className="inline-flex min-h-11 items-center rounded-md bg-brand-700 px-4 text-sm font-semibold text-ink-inverse transition-colors duration-150 hover:bg-brand-800 whitespace-nowrap"
             >
               {layoutCopy.citizenPortalCta}
@@ -242,7 +248,7 @@ export function PublicLayout() {
 
             <div className="mt-3 border-t border-border-subtle pt-3">
               <Link
-                to={ROUTES.auth.login}
+                to={citizenPortalTarget}
                 onClick={() => setMobileMenuOpen(false)}
                 className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-brand-700 px-4 text-sm font-medium text-ink-inverse transition-colors duration-150 hover:bg-brand-800"
               >

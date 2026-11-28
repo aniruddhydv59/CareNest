@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -89,6 +89,14 @@ export function CitizenLoginPage() {
       mobileNumber: '',
     },
   });
+
+  // An already-authenticated citizen who lands on /auth/login (e.g. via the public
+  // site "Citizen Portal" link) is sent straight back to their portal, not logged out.
+  // Explicit logout/expiry navigations still show this page because sessionStatus
+  // will not be 'active'. Placed after all hooks to respect React hook ordering.
+  if (sessionStatus === 'active' && routeSessionReason === undefined) {
+    return <Navigate to={ROUTES.citizen.dashboard} replace />;
+  }
 
   async function onSubmit(values: CitizenLoginFormValues): Promise<void> {
     setServerErrorMessage(null);

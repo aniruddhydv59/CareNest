@@ -20,6 +20,9 @@ async function bootstrap() {
   ]);
 
   // Security Headers via Helmet
+  // Trust the platform proxy (Render/Vercel) so req.ip + protocol are correct.
+  app.getHttpAdapter().getInstance().set('trust proxy', 1);
+
   app.use(
     helmet({
       crossOriginResourcePolicy: { policy: 'cross-origin' },

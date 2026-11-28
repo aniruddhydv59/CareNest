@@ -27,6 +27,7 @@ export default [
         beforeAll: true,
         afterAll: true,
         Buffer: 'readonly',
+        fetch: 'readonly',
       },
     },
     plugins: {

@@ -92,6 +92,39 @@ export function CitizenLayout() {
     };
   }, []);
 
+  const mapPaymentStatus = useCallback(
+    (raw?: string): CitizenVerificationState['paymentStatus'] => {
+      if (
+        raw === 'payment_successful' ||
+        raw === 'payment_pending' ||
+        raw === 'payment_failed'
+      ) {
+        return raw;
+      }
+      return 'not_started';
+    },
+    [],
+  );
+
+  const syncVerificationStatus = useCallback(
+    (isCancelled?: () => boolean) => {
+      return citizenApi.getVerificationStatus().then((res) => {
+        if (!isCancelled?.() && res.success && res.data) {
+          const v = res.data;
+          setVerification({
+            paymentStatus: mapPaymentStatus(v.paymentStatus),
+            receiptReference: v.receiptReference || null,
+            paidAtIso: v.paidAt ? new Date(v.paidAt).toISOString() : null,
+            deadlineIso: v.deadlineAt ? new Date(v.deadlineAt).toISOString() : null,
+            lastCheckedAtIso: new Date().toISOString(),
+            attemptCount: v.attemptCount || 0,
+          });
+        }
+      });
+    },
+    [mapPaymentStatus],
+  );
+
   // Sync real profile, family members, documents, and verification from MongoDB
   useEffect(() => {
     let cancelled = false;
@@ -153,29 +186,12 @@ export function CitizenLayout() {
       }
     });
 
-    citizenApi.getVerificationStatus().then((res) => {
-      if (!cancelled && res.success && res.data) {
-        const v = res.data;
-        setVerification({
-          paymentStatus:
-            v.paymentStatus === 'payment_successful'
-              ? 'payment_successful'
-              : v.paymentStatus === 'payment_pending'
-                ? 'payment_pending'
-                : 'not_started',
-          receiptReference: v.receiptReference || null,
-          paidAtIso: v.paidAt || null,
-          deadlineIso: v.deadlineAt || null,
-          lastCheckedAtIso: new Date().toISOString(),
-          attemptCount: v.attemptCount || 0,
-        });
-      }
-    });
+    void syncVerificationStatus(() => cancelled);
 
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [syncVerificationStatus]);
 
   const activeProfile: CitizenDemoProfile = sessionProfile;
 
@@ -371,29 +387,12 @@ export function CitizenLayout() {
     [documents],
   );
 
-  const applyPaymentOutcome = useCallback((mode: PaymentOutcomeMode) => {
-    if (mode === 'success') {
-      void citizenApi.getVerificationStatus().then((res) => {
-        if (res.success && res.data) {
-          const v = res.data;
-          const nowIso = new Date().toISOString();
-          setVerification({
-            paymentStatus:
-              v.paymentStatus === 'payment_successful'
-                ? 'payment_successful'
-                : v.paymentStatus === 'payment_pending'
-                  ? 'payment_pending'
-                  : 'not_started',
-            receiptReference: v.receiptReference || null,
-            paidAtIso: v.paidAt ? new Date(v.paidAt).toISOString() : null,
-            deadlineIso: v.deadlineAt ? new Date(v.deadlineAt).toISOString() : null,
-            lastCheckedAtIso: nowIso,
-            attemptCount: v.attemptCount || 0,
-          });
-        }
-      });
-    }
-  }, []);
+  const applyPaymentOutcome = useCallback(
+    (_mode: PaymentOutcomeMode) => {
+      void syncVerificationStatus();
+    },
+    [syncVerificationStatus],
+  );
 
   const resolvePendingPayment = useCallback((resolution: 'success' | 'failed') => {
     setVerification((prev) => {

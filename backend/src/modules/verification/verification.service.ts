@@ -22,6 +22,7 @@ import {
 } from '../../infrastructure/integrations/ports/payment-gateway.port';
 import { CitizensService } from '../citizens/citizens.service';
 import { User, UserDocument } from '../auth/schemas/user.schema';
+import { ConfirmPaymentDto } from './dto/create-payment-order.dto';
 
 @Injectable()
 export class VerificationService {
@@ -39,21 +40,7 @@ export class VerificationService {
     private readonly citizensService: CitizensService,
   ) {}
 
-  /**
-   * Retrieves or initializes member verification status with remaining days countdown
-   */
-  async getVerificationStatus(userId: string) {
-    const userObjectId = new Types.ObjectId(userId);
-    let verif = await this.verificationModel.findOne({ citizenUserId: userObjectId });
-
-    if (!verif) {
-      verif = await this.verificationModel.create({
-        citizenUserId: userObjectId,
-        status: 'not_started',
-        paymentStatus: 'not_started',
-      });
-    }
-
+  private computeVerificationSnapshot(verif: MemberVerificationDocument) {
     let remainingDays: number | null = null;
     let isExpired = false;
 
@@ -76,6 +63,148 @@ export class VerificationService {
       attemptCount: verif.attemptCount,
       fixedFeeInr: 50,
       feePurpose: 'One-time Member Profile Verification',
+    };
+  }
+
+  /**
+   * Shared idempotent finalization used by webhooks, checkout signature confirmation, and status polling.
+   * STRICT RULE: 30-day deadline is computed strictly on the server from verified paidAt.
+   */
+  private async finalizeOrderPayment(params: {
+    order: PaymentOrderDocument;
+    status: 'successful' | 'failed';
+    gatewayPaymentId?: string;
+    verifiedVia: 'webhook' | 'signature' | 'gateway_poll';
+  }) {
+    const { order, status, gatewayPaymentId, verifiedVia } = params;
+    const now = new Date();
+
+    if (status === 'successful') {
+      const receiptNumber =
+        order.receiptNumber ||
+        `REC-CN-${Date.now().toString().slice(-6)}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
+
+      await this.orderModel.findByIdAndUpdate(order._id, {
+        status: 'successful',
+        gatewayPaymentId: gatewayPaymentId || order.gatewayPaymentId || null,
+        receiptNumber,
+        verifiedVia,
+        paidAt: now,
+      });
+
+      const deadlineAt = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
+
+      await this.verificationModel.findOneAndUpdate(
+        { citizenUserId: order.citizenUserId },
+        {
+          status: 'under_review',
+          paymentStatus: 'payment_successful',
+          receiptReference: receiptNumber,
+          paidAt: now,
+          deadlineAt,
+        },
+      );
+
+      this.logger.log(
+        `[VERIFICATION_PAYMENT] Verified ₹50 payment (${verifiedVia}) for User ${order.citizenUserId}. Receipt: ${receiptNumber}, Deadline: ${deadlineAt.toISOString()}`,
+      );
+
+      return { receiptNumber, paidAt: now, deadlineAt };
+    }
+
+    await this.orderModel.findByIdAndUpdate(order._id, {
+      status: 'failed',
+      gatewayPaymentId: gatewayPaymentId || order.gatewayPaymentId || null,
+      verifiedVia,
+    });
+    await this.verificationModel.findOneAndUpdate(
+      { citizenUserId: order.citizenUserId },
+      { paymentStatus: 'payment_failed' },
+    );
+
+    return null;
+  }
+
+  /**
+   * Retrieves or initializes member verification status with remaining days countdown.
+   * When payment_pending has an active order, reconciles captured gateway payments and exposes
+   * activeOrder so the citizen can resume Razorpay Checkout without duplicate order errors.
+   */
+  async getVerificationStatus(userId: string) {
+    const userObjectId = new Types.ObjectId(userId);
+    let verif = await this.verificationModel.findOne({ citizenUserId: userObjectId });
+
+    if (!verif) {
+      verif = await this.verificationModel.create({
+        citizenUserId: userObjectId,
+        status: 'not_started',
+        paymentStatus: 'not_started',
+      });
+    }
+
+    let activeOrderPayload:
+      | {
+          orderId: string;
+          gatewayOrderId: string;
+          gatewayKeyId?: string;
+          amountInr: number;
+          currency: string;
+        }
+      | undefined;
+
+    if (verif.paymentStatus === 'payment_pending' && verif.activePaymentOrderId) {
+      const activeOrder = await this.orderModel.findById(verif.activePaymentOrderId);
+      if (activeOrder && activeOrder.status === 'pending' && activeOrder.gatewayOrderId) {
+        const lookup = await this.paymentGateway.fetchOrderPaymentStatus?.(
+          activeOrder.gatewayOrderId,
+        );
+
+        if (lookup?.status === 'successful') {
+          const finalized = await this.finalizeOrderPayment({
+            order: activeOrder,
+            status: 'successful',
+            gatewayPaymentId: lookup.gatewayPaymentId,
+            verifiedVia: 'gateway_poll',
+          });
+          return {
+            status: 'under_review',
+            paymentStatus: 'payment_successful',
+            paidAt: finalized?.paidAt,
+            deadlineAt: finalized?.deadlineAt,
+            remainingDays: 30,
+            receiptReference: finalized?.receiptNumber,
+            attemptCount: verif.attemptCount,
+            fixedFeeInr: 50,
+            feePurpose: 'One-time Member Profile Verification',
+          };
+        }
+
+        if (lookup?.status === 'failed') {
+          await this.finalizeOrderPayment({
+            order: activeOrder,
+            status: 'failed',
+            gatewayPaymentId: lookup.gatewayPaymentId,
+            verifiedVia: 'gateway_poll',
+          });
+          return {
+            ...this.computeVerificationSnapshot(verif),
+            paymentStatus: 'payment_failed',
+          };
+        }
+
+        activeOrderPayload = {
+          orderId: activeOrder._id.toString(),
+          gatewayOrderId: activeOrder.gatewayOrderId,
+          gatewayKeyId: this.paymentGateway.getPublicKeyId?.(),
+          amountInr: activeOrder.amountInr,
+          currency: activeOrder.currency,
+        };
+      }
+    }
+
+    return {
+      ...this.computeVerificationSnapshot(verif),
+      ...(activeOrderPayload ? { activeOrder: activeOrderPayload } : {}),
     };
   }
 
@@ -148,11 +277,54 @@ export class VerificationService {
     return {
       orderId: order._id.toString(),
       gatewayOrderId: gatewayOrder.gatewayOrderId,
+      gatewayKeyId: gatewayOrder.gatewayKeyId ?? this.paymentGateway.getPublicKeyId?.(),
       amountInr: 50,
       currency: 'INR',
       status: 'pending',
       purpose: 'CareNest Member Profile Verification',
     };
+  }
+
+  /**
+   * Verifies Razorpay Checkout callback signature synchronously so localhost & instant UX succeed cleanly.
+   */
+  async confirmPayment(userId: string, dto: ConfirmPaymentDto) {
+    const userObjectId = new Types.ObjectId(userId);
+    const order = await this.orderModel.findOne({
+      citizenUserId: userObjectId,
+      gatewayOrderId: dto.gatewayOrderId,
+    });
+
+    if (!order) {
+      throw new NotFoundException('Payment order not found for this citizen account.');
+    }
+
+    if (order.status === 'successful') {
+      return this.getVerificationStatus(userId);
+    }
+
+    if (!this.paymentGateway.verifyCheckoutSignature) {
+      throw new BadRequestException('Payment signature verification is not supported.');
+    }
+
+    const verified = await this.paymentGateway.verifyCheckoutSignature({
+      gatewayOrderId: dto.gatewayOrderId,
+      gatewayPaymentId: dto.gatewayPaymentId,
+      signature: dto.signature,
+    });
+
+    if (!verified.isValid) {
+      throw new BadRequestException('Invalid Razorpay payment signature.');
+    }
+
+    await this.finalizeOrderPayment({
+      order,
+      status: verified.status === 'failed' ? 'failed' : 'successful',
+      gatewayPaymentId: dto.gatewayPaymentId,
+      verifiedVia: 'signature',
+    });
+
+    return this.getVerificationStatus(userId);
   }
 
   /**
@@ -180,48 +352,12 @@ export class VerificationService {
       return { received: true, alreadyProcessed: true };
     }
 
-    const now = new Date();
-
-    if (verified.status === 'successful') {
-      const receiptNumber = `REC-CN-${Date.now().toString().slice(-6)}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
-
-      // Update Order
-      await this.orderModel.findByIdAndUpdate(order._id, {
-        status: 'successful',
-        gatewayPaymentId: verified.gatewayPaymentId,
-        receiptNumber,
-        verifiedVia: 'webhook',
-        paidAt: now,
-      });
-
-      // Compute 30-day verification deadline strictly on server
-      const deadlineAt = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
-
-      // Transition MemberVerification to under_review
-      await this.verificationModel.findOneAndUpdate(
-        { citizenUserId: order.citizenUserId },
-        {
-          status: 'under_review',
-          paymentStatus: 'payment_successful',
-          receiptReference: receiptNumber,
-          paidAt: now,
-          deadlineAt,
-        },
-      );
-
-      this.logger.log(
-        `[VERIFICATION_PAYMENT] Verified ₹50 payment for User ${order.citizenUserId}. Receipt: ${receiptNumber}, Deadline: ${deadlineAt.toISOString()}`,
-      );
-    } else {
-      await this.orderModel.findByIdAndUpdate(order._id, {
-        status: 'failed',
-        verifiedVia: 'webhook',
-      });
-      await this.verificationModel.findOneAndUpdate(
-        { citizenUserId: order.citizenUserId },
-        { paymentStatus: 'payment_failed' },
-      );
-    }
+    await this.finalizeOrderPayment({
+      order,
+      status: verified.status === 'successful' ? 'successful' : 'failed',
+      gatewayPaymentId: verified.gatewayPaymentId,
+      verifiedVia: 'webhook',
+    });
 
     return { received: true, status: verified.status };
   }

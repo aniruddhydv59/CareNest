@@ -4,6 +4,8 @@ import {
   Post,
   Body,
   Headers,
+  Req,
+  RawBodyRequest,
   UseGuards,
   HttpStatus,
   HttpCode,
@@ -15,8 +17,12 @@ import {
   ApiBearerAuth,
   ApiHeader,
 } from '@nestjs/swagger';
+import { Request } from 'express';
 import { VerificationService } from './verification.service';
-import { CreatePaymentOrderDto } from './dto/create-payment-order.dto';
+import {
+  ConfirmPaymentDto,
+  CreatePaymentOrderDto,
+} from './dto/create-payment-order.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
@@ -71,6 +77,43 @@ export class VerificationController {
     return { success: true, message: 'Payment order initiated successfully', data: order };
   }
 
+  @Post('confirm')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Confirm Razorpay Checkout payment via HMAC-SHA256 signature',
+    description:
+      'Cryptographically verifies razorpay_order_id|razorpay_payment_id signature and transitions verification to under_review.',
+  })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Payment confirmed and verified' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid Razorpay signature' })
+  async confirmPayment(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() dto: ConfirmPaymentDto,
+  ) {
+    const status = await this.verificationService.confirmPayment(user.userId, dto);
+    return { success: true, message: 'Payment verified successfully', data: status };
+  }
+
+  @Public()
+  @Post('webhook')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Razorpay payment webhook endpoint (/citizen/verification/webhook)',
+    description: 'Receives Razorpay webhook events using raw HTTP payload HMAC-SHA256 verification.',
+  })
+  async handleCitizenVerificationWebhook(
+    @Req() req: RawBodyRequest<Request>,
+    @Body() body: unknown,
+    @Headers('x-razorpay-signature') signature?: string,
+  ) {
+    const rawBody = req.rawBody
+      ? req.rawBody.toString('utf8')
+      : typeof body === 'string'
+        ? body
+        : JSON.stringify(body);
+    return this.verificationService.handlePaymentWebhook(rawBody, signature ?? '');
+  }
+
   @Get('receipt')
   @ApiOperation({
     summary: 'Get printable ₹50 verification payment receipt',
@@ -101,14 +144,18 @@ export class PaymentWebhookController {
   @ApiResponse({ status: HttpStatus.OK, description: 'Webhook processed' })
   @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Signature invalid' })
   async handleWebhook(
+    @Req() req: RawBodyRequest<Request>,
     @Body() body: unknown,
     @Headers('x-razorpay-signature') signature?: string,
   ) {
-    const rawBody = typeof body === 'string' ? body : JSON.stringify(body);
-    const result = await this.verificationService.handlePaymentWebhook(
+    const rawBody = req.rawBody
+      ? req.rawBody.toString('utf8')
+      : typeof body === 'string'
+        ? body
+        : JSON.stringify(body);
+    return this.verificationService.handlePaymentWebhook(
       rawBody,
       signature ?? '',
     );
-    return result;
   }
 }

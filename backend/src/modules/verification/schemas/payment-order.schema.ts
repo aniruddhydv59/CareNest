@@ -41,10 +41,10 @@ export class PaymentOrder {
 
   @Prop({
     type: String,
-    enum: ['webhook', 'gateway_poll', 'dev_simulation', null],
+    enum: ['webhook', 'signature', 'gateway_poll', 'dev_simulation', null],
     default: null,
   })
-  verifiedVia?: 'webhook' | 'gateway_poll' | 'dev_simulation' | null;
+  verifiedVia?: 'webhook' | 'signature' | 'gateway_poll' | 'dev_simulation' | null;
 
   @Prop({ type: Date, default: null })
   paidAt?: Date | null;

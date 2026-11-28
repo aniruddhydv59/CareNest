@@ -121,6 +121,13 @@ export const citizenApi = {
       receiptReference?: string;
       attemptCount?: number;
       fixedFeeInr: number;
+      activeOrder?: {
+        orderId: string;
+        gatewayOrderId: string;
+        gatewayKeyId?: string;
+        amountInr: number;
+        currency: string;
+      };
     }>('/citizen/verification');
   },
 
@@ -128,6 +135,7 @@ export const citizenApi = {
     return apiFetch<{
       orderId: string;
       gatewayOrderId: string;
+      gatewayKeyId?: string;
       amountInr: number;
       currency: string;
       status: string;
@@ -138,6 +146,24 @@ export const citizenApi = {
           idempotencyKey ||
           `idem_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
       }),
+    });
+  },
+
+  async confirmPayment(input: {
+    gatewayOrderId: string;
+    gatewayPaymentId: string;
+    signature: string;
+  }) {
+    return apiFetch<{
+      status: string;
+      paymentStatus: string;
+      paidAt?: string;
+      deadlineAt?: string;
+      remainingDays?: number;
+      receiptReference?: string;
+    }>('/citizen/verification/confirm', {
+      method: 'POST',
+      body: JSON.stringify(input),
     });
   },
 

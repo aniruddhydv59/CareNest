@@ -23,6 +23,7 @@ import {
 import { useLanguage } from '@/context';
 import { useDocumentTitle } from '@/hooks';
 import { citizenApi } from '@/services/api';
+import { useCitizenDemoStore } from '../data/citizenDemoState';
 import { CITIZEN_VERIFICATION_COPY } from '../data/citizenVerificationCopy';
 
 type PaymentStatus =
@@ -31,14 +32,37 @@ type PaymentStatus =
   | 'payment_successful'
   | 'payment_failed';
 
+interface ActiveGatewayOrder {
+  orderId?: string;
+  gatewayOrderId: string;
+  gatewayKeyId?: string;
+  amountInr: number;
+  currency: string;
+}
+
 interface LiveVerificationState {
   paymentStatus: PaymentStatus;
   receiptReference?: string | null;
+  activeOrder?: ActiveGatewayOrder | null;
 }
 
 interface LiveProfileSummary {
   fullName: string;
   isReady: boolean;
+}
+
+interface RazorpayPaymentResponse {
+  razorpay_payment_id: string;
+  razorpay_order_id: string;
+  razorpay_signature: string;
+}
+
+interface RazorpayCheckoutInstance {
+  open: () => void;
+  on: (
+    event: 'payment.failed',
+    handler: (response: { error?: { description?: string; reason?: string } }) => void,
+  ) => void;
 }
 
 interface RazorpayCheckoutOptions {
@@ -52,7 +76,7 @@ interface RazorpayCheckoutOptions {
     name?: string;
     contact?: string;
   };
-  handler: () => void;
+  handler: (response: RazorpayPaymentResponse) => void;
   modal?: {
     ondismiss?: () => void;
   };
@@ -60,19 +84,74 @@ interface RazorpayCheckoutOptions {
 
 declare global {
   interface Window {
-    Razorpay?: new (options: RazorpayCheckoutOptions) => { open: () => void };
+    Razorpay?: new (options: RazorpayCheckoutOptions) => RazorpayCheckoutInstance;
   }
+}
+
+const RAZORPAY_CHECKOUT_SRC = 'https://checkout.razorpay.com/v1/checkout.js';
+
+function ensureRazorpayLoaded(timeoutMs = 10000): Promise<void> {
+  if (typeof window !== 'undefined' && window.Razorpay) {
+    return Promise.resolve();
+  }
+
+  return new Promise((resolve, reject) => {
+    const existing = document.querySelector<HTMLScriptElement>(
+      `script[src="${RAZORPAY_CHECKOUT_SRC}"]`,
+    );
+
+    const timer = window.setTimeout(() => {
+      reject(
+        new Error(
+          'Razorpay Checkout script timed out. Please disable ad blockers or check your internet connection.',
+        ),
+      );
+    }, timeoutMs);
+
+    const onLoad = () => {
+      window.clearTimeout(timer);
+      if (window.Razorpay) {
+        resolve();
+      } else {
+        reject(new Error('Razorpay Checkout failed to initialize.'));
+      }
+    };
+
+    const onError = () => {
+      window.clearTimeout(timer);
+      reject(
+        new Error(
+          'Unable to load Razorpay Checkout script. Please allow checkout.razorpay.com in your browser.',
+        ),
+      );
+    };
+
+    if (existing) {
+      existing.addEventListener('load', onLoad, { once: true });
+      existing.addEventListener('error', onError, { once: true });
+      return;
+    }
+
+    const script = document.createElement('script');
+    script.src = RAZORPAY_CHECKOUT_SRC;
+    script.async = true;
+    script.onload = onLoad;
+    script.onerror = onError;
+    document.head.appendChild(script);
+  });
 }
 
 /**
  * Module C11 — ₹50.00 Member Profile Verification Payment Page ("/dashboard/verification/payment").
- * Initiates a server-side payment order, launches Razorpay Checkout, and polls live server status.
+ * Initiates a server-side payment order, launches Razorpay Checkout, verifies signature synchronously,
+ * and polls/resumes live server status.
  */
 export function VerificationPaymentPage() {
   const { language } = useLanguage();
   const copy = CITIZEN_VERIFICATION_COPY[language];
   const pay = copy.payment;
   const navigate = useNavigate();
+  const { applyPaymentOutcome } = useCitizenDemoStore();
 
   useDocumentTitle(pay.pageTitle);
 
@@ -128,10 +207,12 @@ export function VerificationPaymentPage() {
         setVerification({
           paymentStatus: verifRes.data.paymentStatus as PaymentStatus,
           receiptReference: verifRes.data.receiptReference,
+          activeOrder: verifRes.data.activeOrder ?? null,
         });
         setIsLoadingInitial(false);
 
         if (verifRes.data.paymentStatus === 'payment_successful') {
+          applyPaymentOutcome('success');
           void navigate('/dashboard/verification/receipt', { replace: true });
         }
       } catch (error) {
@@ -149,7 +230,7 @@ export function VerificationPaymentPage() {
     return () => {
       isCancelled = true;
     };
-  }, [navigate, reloadNonce]);
+  }, [applyPaymentOutcome, navigate, reloadNonce]);
 
   function handleRetryLoad(): void {
     setLoadError(null);
@@ -175,10 +256,16 @@ export function VerificationPaymentPage() {
       setVerification({
         paymentStatus: nextStatus,
         receiptReference: verifRes.data.receiptReference,
+        activeOrder: verifRes.data.activeOrder ?? null,
       });
 
       if (nextStatus === 'payment_successful') {
+        applyPaymentOutcome('success');
         void navigate('/dashboard/verification/receipt');
+      } else if (nextStatus === 'payment_failed') {
+        applyPaymentOutcome('failed');
+      } else if (nextStatus === 'payment_pending') {
+        applyPaymentOutcome('pending');
       }
     } catch (error) {
       setActionError(
@@ -187,6 +274,83 @@ export function VerificationPaymentPage() {
     } finally {
       setIsCheckingStatus(false);
     }
+  }
+
+  async function launchRazorpayCheckout(order: ActiveGatewayOrder): Promise<void> {
+    await ensureRazorpayLoaded();
+
+    const razorpayKey =
+      order.gatewayKeyId || (import.meta.env.VITE_RAZORPAY_KEY_ID as string | undefined);
+
+    if (!razorpayKey || !window.Razorpay) {
+      throw new Error(
+        'Razorpay checkout configuration is unavailable. Please contact support.',
+      );
+    }
+
+    const checkout = new window.Razorpay({
+      key: razorpayKey,
+      amount: Math.round(order.amountInr * 100),
+      currency: order.currency || 'INR',
+      name: 'CareNest',
+      description: 'One-time Member Profile Verification Fee',
+      order_id: order.gatewayOrderId,
+      prefill: {
+        name: profileSummary.fullName,
+        contact: mobileNumber,
+      },
+      handler: (rzpResponse: RazorpayPaymentResponse) => {
+        void (async () => {
+          setIsCheckingStatus(true);
+          setActionError(null);
+          try {
+            const confirmRes = await citizenApi.confirmPayment({
+              gatewayOrderId: rzpResponse.razorpay_order_id || order.gatewayOrderId,
+              gatewayPaymentId: rzpResponse.razorpay_payment_id,
+              signature: rzpResponse.razorpay_signature,
+            });
+
+            if (confirmRes.success && confirmRes.data?.paymentStatus === 'payment_successful') {
+              setVerification({
+                paymentStatus: 'payment_successful',
+                receiptReference: confirmRes.data.receiptReference,
+                activeOrder: null,
+              });
+              applyPaymentOutcome('success');
+              void navigate('/dashboard/verification/receipt', { replace: true });
+              return;
+            }
+
+            setActionError(
+              confirmRes.error || 'Payment verification is still processing. Click Refresh Status.',
+            );
+            await handleCheckPaymentStatus();
+          } catch (err) {
+            setActionError(
+              err instanceof Error ? err.message : 'Unable to confirm payment signature.',
+            );
+          } finally {
+            setIsCheckingStatus(false);
+          }
+        })();
+      },
+      modal: {
+        ondismiss: () => {
+          void handleCheckPaymentStatus();
+        },
+      },
+    });
+
+    checkout.on('payment.failed', (failureResp) => {
+      const description =
+        failureResp?.error?.description ||
+        failureResp?.error?.reason ||
+        'Payment attempt failed in Razorpay Checkout.';
+      setActionError(description);
+      void handleCheckPaymentStatus();
+    });
+
+    checkout.open();
   }
 
   async function handleConfirmPayment(): Promise<void> {
@@ -215,38 +379,43 @@ export function VerificationPaymentPage() {
         return;
       }
 
+      const activeOrder: ActiveGatewayOrder = {
+        orderId: orderRes.data.orderId,
+        gatewayOrderId: orderRes.data.gatewayOrderId,
+        gatewayKeyId: orderRes.data.gatewayKeyId,
+        amountInr: orderRes.data.amountInr,
+        currency: orderRes.data.currency || 'INR',
+      };
+
       setVerification((prev) => ({
         ...prev,
         paymentStatus: 'payment_pending',
+        activeOrder,
       }));
+      applyPaymentOutcome('pending');
 
-      const razorpayKey = import.meta.env.VITE_RAZORPAY_KEY_ID as string | undefined;
-      if (window.Razorpay && razorpayKey) {
-        const checkout = new window.Razorpay({
-          key: razorpayKey,
-          amount: Math.round(orderRes.data.amountInr * 100),
-          currency: orderRes.data.currency || 'INR',
-          name: 'CareNest',
-          description: 'One-time Member Profile Verification Fee',
-          order_id: orderRes.data.gatewayOrderId,
-          prefill: {
-            name: profileSummary.fullName,
-            contact: mobileNumber,
-          },
-          handler: () => {
-            void handleCheckPaymentStatus();
-          },
-          modal: {
-            ondismiss: () => {
-              void handleCheckPaymentStatus();
-            },
-          },
-        });
-        checkout.open();
-      }
+      await launchRazorpayCheckout(activeOrder);
     } catch (error) {
       setActionError(
         error instanceof Error ? error.message : 'Payment initiation failed.',
+      );
+    } finally {
+      setIsInitiatingOrder(false);
+    }
+  }
+
+  async function handleResumePendingPayment(): Promise<void> {
+    if (!verification.activeOrder || isBusy) {
+      return;
+    }
+    setActionError(null);
+    setIsInitiatingOrder(true);
+
+    try {
+      await launchRazorpayCheckout(verification.activeOrder);
+    } catch (error) {
+      setActionError(
+        error instanceof Error ? error.message : 'Unable to reopen Razorpay Checkout.',
       );
     } finally {
       setIsInitiatingOrder(false);
@@ -338,8 +507,20 @@ export function VerificationPaymentPage() {
           <Alert variant="warning">{pay.pendingNoDuplicateNote}</Alert>
 
           <div className="flex flex-wrap items-center gap-3">
+            {verification.activeOrder && (
+              <Button
+                variant="primary"
+                isLoading={isInitiatingOrder}
+                disabled={isBusy}
+                loadingText={pay.processingLabel}
+                leftIcon={<CreditCard className="h-4 w-4" />}
+                onClick={() => void handleResumePendingPayment()}
+              >
+                {language === 'hi' ? '₹50.00 भुगतान पूरा करें' : 'Complete Pending ₹50.00 Payment'}
+              </Button>
+            )}
             <Button
-              variant="primary"
+              variant={verification.activeOrder ? 'outline' : 'primary'}
               isLoading={isCheckingStatus}
               disabled={isBusy}
               loadingText={pay.checkingStatusLabel}

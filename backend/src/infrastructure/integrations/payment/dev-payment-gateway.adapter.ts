@@ -5,8 +5,11 @@ import {
 } from '@nestjs/common';
 import * as crypto from 'crypto';
 import {
-  PaymentGatewayPort,
+  CheckoutSignatureInput,
+  CheckoutSignatureVerificationResult,
   CreatePaymentOrderInput,
+  OrderPaymentLookupResult,
+  PaymentGatewayPort,
   PaymentOrderResult,
   WebhookVerificationResult,
 } from '../ports/payment-gateway.port';
@@ -22,10 +25,22 @@ interface RazorpayOrderResponse {
   status: string;
 }
 
+interface RazorpayPaymentEntity {
+  id: string;
+  order_id: string;
+  status: string;
+  amount: number;
+  currency: string;
+}
+
 @Injectable()
 export class RazorpayPaymentGatewayAdapter implements PaymentGatewayPort {
   private readonly logger = new Logger(RazorpayPaymentGatewayAdapter.name);
   private readonly apiBaseUrl = 'https://api.razorpay.com/v1';
+
+  getPublicKeyId(): string | undefined {
+    return process.env.RAZORPAY_KEY_ID?.trim() || undefined;
+  }
 
   private getCredentials(): { keyId: string; keySecret: string } {
     const keyId = process.env.RAZORPAY_KEY_ID?.trim();
@@ -43,18 +58,21 @@ export class RazorpayPaymentGatewayAdapter implements PaymentGatewayPort {
     return { keyId, keySecret };
   }
 
+  private buildBasicAuthHeader(keyId: string, keySecret: string): string {
+    return `Basic ${Buffer.from(`${keyId}:${keySecret}`).toString('base64')}`;
+  }
+
   async createOrder(
     input: CreatePaymentOrderInput,
   ): Promise<PaymentOrderResult> {
     const { keyId, keySecret } = this.getCredentials();
-    const authHeader = Buffer.from(`${keyId}:${keySecret}`).toString('base64');
     const amountInSubunits = Math.round(input.amountInr * 100);
     const receipt = `cn_ver_${input.userId.slice(-8)}_${Date.now()}`;
 
     const response = await fetch(`${this.apiBaseUrl}/orders`, {
       method: 'POST',
       headers: {
-        Authorization: `Basic ${authHeader}`,
+        Authorization: this.buildBasicAuthHeader(keyId, keySecret),
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
@@ -91,7 +109,117 @@ export class RazorpayPaymentGatewayAdapter implements PaymentGatewayPort {
       amountInr: input.amountInr,
       currency: order.currency,
       status: normalizedStatus,
+      gatewayKeyId: keyId,
     };
+  }
+
+  async verifyCheckoutSignature(
+    input: CheckoutSignatureInput,
+  ): Promise<CheckoutSignatureVerificationResult> {
+    const { keyId, keySecret } = this.getCredentials();
+
+    const expectedSignature = crypto
+      .createHmac('sha256', keySecret)
+      .update(`${input.gatewayOrderId}|${input.gatewayPaymentId}`)
+      .digest('hex');
+
+    const providedBuffer = Buffer.from(input.signature.trim(), 'utf8');
+    const expectedBuffer = Buffer.from(expectedSignature, 'utf8');
+
+    const signatureValid =
+      providedBuffer.length === expectedBuffer.length &&
+      crypto.timingSafeEqual(providedBuffer, expectedBuffer);
+
+    if (!signatureValid) {
+      this.logger.warn(
+        `Razorpay Checkout HMAC signature mismatch for order ${input.gatewayOrderId}`,
+      );
+      return { isValid: false };
+    }
+
+    try {
+      const paymentRes = await fetch(
+        `${this.apiBaseUrl}/payments/${encodeURIComponent(input.gatewayPaymentId)}`,
+        {
+          method: 'GET',
+          headers: {
+            Authorization: this.buildBasicAuthHeader(keyId, keySecret),
+          },
+        },
+      );
+
+      if (paymentRes.ok) {
+        const payment = (await paymentRes.json()) as RazorpayPaymentEntity;
+        if (payment.order_id && payment.order_id !== input.gatewayOrderId) {
+          this.logger.warn(
+            `Payment ${input.gatewayPaymentId} belongs to different order ${payment.order_id}`,
+          );
+          return { isValid: false };
+        }
+        if (payment.status === 'failed') {
+          return { isValid: true, status: 'failed' };
+        }
+      }
+    } catch (err) {
+      this.logger.warn(
+        `Could not cross-check Razorpay payment entity; trusting verified HMAC signature: ${err instanceof Error ? err.message : String(err)}`,
+      );
+    }
+
+    return { isValid: true, status: 'successful' };
+  }
+
+  async fetchOrderPaymentStatus(
+    gatewayOrderId: string,
+  ): Promise<OrderPaymentLookupResult | null> {
+    const keyId = process.env.RAZORPAY_KEY_ID?.trim();
+    const keySecret = process.env.RAZORPAY_KEY_SECRET?.trim();
+    if (!keyId || !keySecret) {
+      return null;
+    }
+
+    try {
+      const res = await fetch(
+        `${this.apiBaseUrl}/orders/${encodeURIComponent(gatewayOrderId)}/payments`,
+        {
+          method: 'GET',
+          headers: {
+            Authorization: this.buildBasicAuthHeader(keyId, keySecret),
+          },
+        },
+      );
+      if (!res.ok) {
+        return null;
+      }
+
+      const data = (await res.json()) as { items?: RazorpayPaymentEntity[] };
+      const items = Array.isArray(data.items) ? data.items : [];
+      const captured = items.find(
+        (p) => p.status === 'captured' || p.status === 'authorized',
+      );
+      if (captured) {
+        return {
+          gatewayOrderId,
+          gatewayPaymentId: captured.id,
+          status: 'successful',
+        };
+      }
+
+      const failed = items.find((p) => p.status === 'failed');
+      if (failed && items.every((p) => p.status === 'failed')) {
+        return {
+          gatewayOrderId,
+          gatewayPaymentId: failed.id,
+          status: 'failed',
+        };
+      }
+    } catch (err) {
+      this.logger.warn(
+        `Unable to poll Razorpay order ${gatewayOrderId}: ${err instanceof Error ? err.message : String(err)}`,
+      );
+    }
+
+    return null;
   }
 
   async verifyWebhook(

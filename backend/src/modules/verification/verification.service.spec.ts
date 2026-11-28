@@ -34,7 +34,10 @@ describe('VerificationService', () => {
   };
 
   const mockPaymentGateway = {
+    getPublicKeyId: jest.fn().mockReturnValue('rzp_test_mock_key'),
     createOrder: jest.fn(),
+    verifyCheckoutSignature: jest.fn(),
+    fetchOrderPaymentStatus: jest.fn().mockResolvedValue(null),
     verifyWebhook: jest.fn(),
   };
 
@@ -281,6 +284,95 @@ describe('VerificationService', () => {
       expect(receipt.disclosures).toContain(
         'This fee is strictly separate from any insurance premiums.',
       );
+    });
+  });
+
+  describe('confirmPayment & pending order reconciliation', () => {
+    it('should reject invalid Razorpay checkout signature', async () => {
+      mockOrderModel.findOne.mockResolvedValue({
+        _id: new Types.ObjectId(),
+        citizenUserId: mockUserObjectId,
+        gatewayOrderId: 'order_rzp_123',
+        status: 'pending',
+      });
+      mockPaymentGateway.verifyCheckoutSignature.mockResolvedValue({ isValid: false });
+
+      await expect(
+        service.confirmPayment(mockUserId, {
+          gatewayOrderId: 'order_rzp_123',
+          gatewayPaymentId: 'pay_rzp_456',
+          signature: 'bad_sig',
+        }),
+      ).rejects.toThrow(BadRequestException);
+    });
+
+    it('should verify valid Razorpay checkout signature and finalize 30-day deadline', async () => {
+      const orderId = new Types.ObjectId();
+      mockOrderModel.findOne.mockResolvedValue({
+        _id: orderId,
+        citizenUserId: mockUserObjectId,
+        gatewayOrderId: 'order_rzp_123',
+        status: 'pending',
+      });
+      mockPaymentGateway.verifyCheckoutSignature.mockResolvedValue({
+        isValid: true,
+        status: 'successful',
+      });
+      mockVerificationModel.findOne.mockResolvedValue({
+        citizenUserId: mockUserObjectId,
+        status: 'under_review',
+        paymentStatus: 'payment_successful',
+        paidAt: new Date(),
+        deadlineAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+        receiptReference: 'REC-CN-1234',
+        attemptCount: 1,
+      });
+
+      const status = await service.confirmPayment(mockUserId, {
+        gatewayOrderId: 'order_rzp_123',
+        gatewayPaymentId: 'pay_rzp_456',
+        signature: 'valid_hmac_sig',
+      });
+
+      expect(mockOrderModel.findByIdAndUpdate).toHaveBeenCalledWith(
+        orderId,
+        expect.objectContaining({
+          status: 'successful',
+          gatewayPaymentId: 'pay_rzp_456',
+          verifiedVia: 'signature',
+        }),
+      );
+      expect(status.paymentStatus).toBe('payment_successful');
+      expect(status.remainingDays).toBe(30);
+    });
+
+    it('should expose activeOrder for pending payment so UI can resume Checkout', async () => {
+      const orderId = new Types.ObjectId();
+      mockVerificationModel.findOne.mockResolvedValue({
+        citizenUserId: mockUserObjectId,
+        status: 'payment_pending',
+        paymentStatus: 'payment_pending',
+        activePaymentOrderId: orderId,
+        attemptCount: 1,
+      });
+      mockOrderModel.findById.mockResolvedValue({
+        _id: orderId,
+        gatewayOrderId: 'order_rzp_pending_1',
+        amountInr: 50,
+        currency: 'INR',
+        status: 'pending',
+      });
+
+      const status = await service.getVerificationStatus(mockUserId);
+
+      expect(status.paymentStatus).toBe('payment_pending');
+      expect((status as { activeOrder?: { gatewayOrderId: string; gatewayKeyId?: string } }).activeOrder).toEqual({
+        orderId: orderId.toString(),
+        gatewayOrderId: 'order_rzp_pending_1',
+        gatewayKeyId: 'rzp_test_mock_key',
+        amountInr: 50,
+        currency: 'INR',
+      });
     });
   });
 });

@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { ArrowLeft, Printer, ShieldCheck } from 'lucide-react';
 import { ROUTES } from '@/app/config/routes';
@@ -8,17 +9,26 @@ import {
   Button,
   Card,
   ErrorState,
+  LoadingState,
   Section,
 } from '@/components';
 import { useLanguage } from '@/context';
 import { useDocumentTitle } from '@/hooks';
+import { citizenApi } from '@/services/api';
 import { useCitizenDemoStore } from '../data/citizenDemoState';
 import { formatTimestamp } from '../data/citizenVerification';
 import { CITIZEN_VERIFICATION_COPY } from '../data/citizenVerificationCopy';
 
+interface LiveReceiptState {
+  receiptNumber: string;
+  transactionDate: string;
+  verificationDeadlineAt: string;
+  memberName: string;
+}
+
 /**
- * Module C13 — Demo Payment Receipt UI ("/dashboard/verification/receipt").
- * Renders a clearly watermarked simulated receipt with payment-only disclaimer and print button.
+ * Module C13 — Member Verification Payment Receipt ("/dashboard/verification/receipt").
+ * Fetches persisted receipt data from backend API and falls back cleanly to CitizenLayout context.
  */
 export function VerificationReceiptPage() {
   const { language } = useLanguage();
@@ -28,13 +38,62 @@ export function VerificationReceiptPage() {
 
   useDocumentTitle(rec.pageTitle);
 
-  const hasValidReceipt =
-    verification.paymentStatus === 'payment_successful' &&
-    Boolean(verification.receiptReference) &&
-    Boolean(verification.paidAtIso) &&
-    Boolean(verification.deadlineIso);
+  const [isLoading, setIsLoading] = useState(true);
+  const [liveReceipt, setLiveReceipt] = useState<LiveReceiptState | null>(null);
 
-  if (!hasValidReceipt || !verification.paidAtIso || !verification.deadlineIso) {
+  useEffect(() => {
+    let cancelled = false;
+
+    citizenApi
+      .getReceipt()
+      .then((res) => {
+        if (!cancelled && res.success && res.data?.receiptNumber) {
+          setLiveReceipt({
+            receiptNumber: res.data.receiptNumber,
+            transactionDate: res.data.transactionDate,
+            verificationDeadlineAt: res.data.verificationDeadlineAt,
+            memberName:
+              res.data.payerDetails?.fullName ||
+              (language === 'hi' ? 'नागरिक' : 'Citizen'),
+          });
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setIsLoading(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [language]);
+
+  const fallbackMemberName = profile.isFallbackSession
+    ? language === 'hi'
+      ? 'नागरिक'
+      : 'Citizen'
+    : profile.fullName;
+
+  const resolvedReceipt: LiveReceiptState | null =
+    liveReceipt ||
+    (verification.paymentStatus === 'payment_successful' &&
+    verification.receiptReference &&
+    verification.paidAtIso &&
+    verification.deadlineIso
+      ? {
+          receiptNumber: verification.receiptReference,
+          transactionDate: verification.paidAtIso,
+          verificationDeadlineAt: verification.deadlineIso,
+          memberName: fallbackMemberName,
+        }
+      : null);
+
+  if (isLoading && !resolvedReceipt) {
+    return <LoadingState title="Loading payment receipt…" />;
+  }
+
+  if (!resolvedReceipt) {
     return (
       <div className="space-y-6">
         <Breadcrumb
@@ -58,12 +117,6 @@ export function VerificationReceiptPage() {
       </div>
     );
   }
-
-  const memberName = profile.isFallbackSession
-    ? language === 'hi'
-      ? 'नागरिक'
-      : 'Citizen'
-    : profile.fullName;
 
   return (
     <div className="space-y-6">
@@ -108,8 +161,8 @@ export function VerificationReceiptPage() {
                 <p className="text-xs text-ink-muted">{copy.common.badge}</p>
               </div>
             </div>
-            <Badge variant="warning" icon={<ShieldCheck className="h-3.5 w-3.5" />}>
-              {rec.simulatedWatermark}
+            <Badge variant="success" icon={<ShieldCheck className="h-3.5 w-3.5" />}>
+              {rec.statusValue}
             </Badge>
           </div>
 
@@ -120,7 +173,7 @@ export function VerificationReceiptPage() {
               <div>
                 <dt className="text-xs text-ink-muted">{rec.referenceLabel}</dt>
                 <dd className="mt-0.5 font-mono font-semibold text-ink-primary tabular-nums">
-                  {verification.receiptReference}
+                  {resolvedReceipt.receiptNumber}
                 </dd>
               </div>
               <div>
@@ -131,7 +184,9 @@ export function VerificationReceiptPage() {
               </div>
               <div>
                 <dt className="text-xs text-ink-muted">{rec.memberNameLabel}</dt>
-                <dd className="mt-0.5 font-semibold text-ink-primary">{memberName}</dd>
+                <dd className="mt-0.5 font-semibold text-ink-primary">
+                  {resolvedReceipt.memberName}
+                </dd>
               </div>
               <div>
                 <dt className="text-xs text-ink-muted">{rec.feeNameLabel}</dt>
@@ -152,13 +207,13 @@ export function VerificationReceiptPage() {
               <div>
                 <dt className="text-xs text-ink-muted">{rec.paymentDateLabel}</dt>
                 <dd className="mt-0.5 font-mono font-medium text-ink-primary tabular-nums">
-                  {formatTimestamp(verification.paidAtIso, language)}
+                  {formatTimestamp(resolvedReceipt.transactionDate, language)}
                 </dd>
               </div>
               <div>
                 <dt className="text-xs text-ink-muted">{rec.deadlineLabel}</dt>
                 <dd className="mt-0.5 font-mono font-medium text-ink-primary tabular-nums">
-                  {formatTimestamp(verification.deadlineIso, language)}
+                  {formatTimestamp(resolvedReceipt.verificationDeadlineAt, language)}
                 </dd>
               </div>
             </dl>

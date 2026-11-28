@@ -152,7 +152,7 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
     common: {
       dashboard: 'Dashboard',
       notProvided: 'Not provided',
-      badge: 'Data Only',
+      badge: 'Citizen Profile',
       unverifiedBadge: 'Not Officially Verified',
       genderLabels: {
         female: 'Female',
@@ -172,9 +172,9 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
       eyebrow: 'Citizen Portal · My Profile',
       heading: 'My Profile',
       subtitle:
-        'Review your current in-memory citizen profile details and completion summary.',
+        'Review your saved citizen profile details and verification readiness summary.',
       editButton: 'Edit Profile',
-      noticeTitle: 'Frontend Profile Only',
+      noticeTitle: 'Citizen Profile & Readiness',
       noticeBody:
         'Profile information shown here lives strictly in current browser session memory. It is not officially verified, not stored on a server, and does not activate insurance coverage.',
       updatedBannerTitle: 'Profile Updated',

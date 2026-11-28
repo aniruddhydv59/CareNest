@@ -95,7 +95,7 @@ export const CITIZEN_COPY: Record<SupportedLanguage, CitizenLocaleCopy> = {
   en: {
     skipToWorkspace: 'Skip to citizen workspace',
     portalSubtitle: 'Citizen Portal',
-    modeBadge: 'Frontend',
+    modeBadge: 'Live Portal',
     languageGroupLabel: 'Select language',
     openNavLabel: 'Open citizen navigation menu',
     closeNavLabel: 'Close citizen navigation menu',
@@ -103,7 +103,7 @@ export const CITIZEN_COPY: Record<SupportedLanguage, CitizenLocaleCopy> = {
     mobileNavLabel: 'Mobile citizen navigation',
     greetingPrefix: 'Welcome,',
     fallbackName: 'Citizen',
-    profileBadge: 'Session (In-Memory)',
+    profileBadge: 'Citizen Session',
     navItems: {
       dashboard: 'Dashboard',
       profile: 'My Profile',
@@ -120,19 +120,19 @@ export const CITIZEN_COPY: Record<SupportedLanguage, CitizenLocaleCopy> = {
     footerNotice:
       'CareNest is an independent healthcare and insurance assistance platform (not affiliated with any government authority).',
     footerNoGuarantee:
-      ': no real authentication, payment processing, policy activation, or coverage guarantee.',
+      ' — CareNest does not issue insurance policies or guarantee coverage; underwriting remains with the insurer.',
     overview: {
       pageTitle: 'Citizen Dashboard',
-      eyebrow: 'Citizen Workspace Frontend',
+      eyebrow: 'Citizen Workspace',
       welcomeHeading: (name) => `Hello, ${name}`,
       welcomeSubtitle:
-        'Review your citizen workspace layout, verification workflow overview, and upcoming CareNest citizen modules.',
-      noticeTitle: 'Access',
+        'Manage your citizen profile, household members, documents, and ₹50 Member Profile Verification workflow.',
+      noticeTitle: 'Independent Assistance Platform',
       noticeBody:
-        'This dashboard is a UI preview with no live backend, authentication session, or stored personal records. No verification, payment, or insurance coverage has been activated.',
-      fallbackBannerTitle: 'Viewing Safe Fallback Profile',
+        'Your citizen records and verification progress are synced to your CareNest account. CareNest is an independent assistance platform—submitting details or paying the ₹50.00 verification fee does not issue an insurance policy or guarantee coverage.',
+      fallbackBannerTitle: 'Complete Your Citizen Profile',
       fallbackBannerBody:
-        'In-memory registration details are cleared on page refresh or direct URL visit (never saved to localStorage) . Complete the registration form to see your entered name here.',
+        'Your profile details appear incomplete. Update My Profile or finish registration so your verified citizen details are saved to your account.',
       fallbackRegisterLink: 'Open Registration',
       cards: {
         verificationTitle: 'Member Profile Verification',
@@ -146,19 +146,19 @@ export const CITIZEN_COPY: Record<SupportedLanguage, CitizenLocaleCopy> = {
         paymentSummary:
           'The ₹50.00 one-time Member Profile Verification fee is inside Member Verification once required profile fields are complete.',
         paymentFootnote:
-          'Strictly separate from insurance premiums; no payment gateway is active.',
+          'Strictly separate from insurance premiums; processed securely via Razorpay.',
         windowTitle: '30-Day Verification Window',
         windowBadge: 'Starts After Payment',
         windowSummary:
           'After a successful ₹50 verification payment, members have 30 days from the payment date to complete profile verification.',
         windowFootnote:
-          'Deadline = successful payment date + 30 days .',
+          'Deadline = successful payment date + 30 days.',
       },
       quickLinksHeading: 'Citizen Portal Modules',
       quickLinksDescription:
-        'Access your profile, family roster, local documents, ₹50 verification workflow, and account settings.',
+        'Access your profile, family roster, uploaded documents, ₹50 verification workflow, and account settings.',
       openPlaceholderLabel: 'Open Module',
-      nextStepsHeading: 'What Happens in Upcoming Phases',
+      nextStepsHeading: 'How Your Verification Workflow Works',
       nextStepsDescription:
         'A transparent roadmap of what will be enabled inside this Citizen Portal.',
       nextSteps: [

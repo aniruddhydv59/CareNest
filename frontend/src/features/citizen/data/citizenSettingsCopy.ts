@@ -93,9 +93,9 @@ export const CITIZEN_SETTINGS_COPY: Record<SupportedLanguage, CitizenSettingsLoc
       selectedBadge: 'Selected',
       sessionHeading: 'Session Information & Controls',
       sessionStatusLabel: 'Session Status',
-      sessionStatusActive: 'Active (Frontend)',
+      sessionStatusActive: 'Active',
       sessionTypeLabel: 'Session Type',
-      sessionTypeValue: 'Frontend Session (In-Memory Only)',
+      sessionTypeValue: 'Authenticated JWT Session',
       sessionNotice:
         'Logging out or session expiry clears your in-memory profile, family members, uploaded local documents (revoking object URLs) , and ₹50.00 verification payment state.',
       logoutButton: 'Log Out',

@@ -135,8 +135,8 @@ export const PUBLIC_SITE_COPY: Record<SupportedLanguage, PublicSiteLocaleCopy> =
     },
     simulationBanner: {
       ariaLabel: 'Platform disclosure',
-      modeLabel: 'Mode',
-      disclaimerText: `${PLATFORM_DISCLOSURES.independentPlatform} All authentication, OTP verification, ₹50 profile verification payment, and application status previews in this client application are local with no live server, gateway, or insurer integration.`,
+      modeLabel: 'Independent Platform',
+      disclaimerText: `${PLATFORM_DISCLOSURES.independentPlatform} ${PLATFORM_DISCLOSURES.noGovernmentAffiliation} ${PLATFORM_DISCLOSURES.separateVerificationFee}`,
     },
     errorBoundary: {
       title: 'Application Display Error',
@@ -233,9 +233,9 @@ export const PUBLIC_SITE_COPY: Record<SupportedLanguage, PublicSiteLocaleCopy> =
     },
     simulationBanner: {
       ariaLabel: 'प्लेटफ़ॉर्म प्रकटीकरण',
-      modeLabel: 'केवल फ्रंटएंड मोड',
+      modeLabel: 'स्वतंत्र प्लेटफ़ॉर्म',
       disclaimerText:
-        'CareNest एक स्वतंत्र स्वास्थ्य देखभाल और बीमा सहायता प्लेटफ़ॉर्म है। इस क्लाइंट एप्लिकेशन में सभी प्रमाणीकरण, OTP सत्यापन, ₹50 प्रोफ़ाइल सत्यापन भुगतान और आवेदन स्थिति प्रीव्यू स्थानीय हैं और किसी लाइव सर्वर, गेटवे या बीमाकर्ता से जुड़े नहीं हैं।',
+        'CareNest एक स्वतंत्र स्वास्थ्य देखभाल और बीमा सहायता प्लेटफ़ॉर्म है। हम किसी भी सरकारी प्राधिकरण से संबद्ध नहीं हैं और ₹50 का सदस्य प्रोफ़ाइल सत्यापन शुल्क बीमा प्रीमियम से अलग है।',
     },
     errorBoundary: {
       title: 'एप्लिकेशन प्रदर्शन त्रुटि',

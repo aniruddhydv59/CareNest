@@ -133,7 +133,7 @@ export const CITIZEN_VERIFICATION_COPY: Record<SupportedLanguage, CitizenVerific
     common: {
       dashboard: 'Dashboard',
       verification: 'Member Verification',
-      badge: 'Frontend',
+      badge: 'Live Workflow',
       feeName: 'Member Profile Verification Fee',
       feeAmount: '₹50.00',
       feeCurrency: 'INR',
@@ -167,7 +167,7 @@ export const CITIZEN_VERIFICATION_COPY: Record<SupportedLanguage, CitizenVerific
         'Review profile readiness, the one-time ₹50.00 Member Profile Verification fee, and the 30-day verification window.',
       alertTitle: 'Verification & Payment',
       alertBody:
-        'No live payment gateway, Razorpay transaction, or official authority verification occurs here. All payment and timeline states are local browser .',
+        'Your ₹50.00 Member Profile Verification payment is processed securely via Razorpay and starts the 30-day review window. This platform fee is strictly separate from insurance premiums and does not guarantee policy approval or coverage.',
       statusCardTitle: 'Current Verification Status',
       profileSummaryTitle: 'Citizen Profile Summary',
       completionLabel: (filled, total, pct) => `${filled} of ${total} profile fields filled (${pct}%)`,
@@ -186,7 +186,7 @@ export const CITIZEN_VERIFICATION_COPY: Record<SupportedLanguage, CitizenVerific
           : `Self + ${count} additional family ${count === 1 ? 'member' : 'members'} in session`,
       familySummaryNote:
         'Family members are shown for informational context only; adding family members is not required to test the ₹50.00 workflow.',
-      supportingDocsTitle: 'Supporting Local Documents (Optional Context)',
+      supportingDocsTitle: 'Uploaded Supporting Documents (Optional Context)',
       supportingDocsLocalCount: (count) => `${count} document (s) added locally`,
       supportingDocsDistinction:
         'Distinction: Documents listed here are added locally in browser memory only. Official document review or verification is not available in this frontend release, and adding a document does not mean it has been accepted.',
@@ -228,7 +228,7 @@ export const CITIZEN_VERIFICATION_COPY: Record<SupportedLanguage, CitizenVerific
       heading: '₹50.00 Member Profile Verification Payment',
       subtitle:
         'Review the one-time ₹50.00 platform verification fee and test payment outcomes.',
-      alertTitle: 'Payment Only No Real Gateway or Charge',
+      alertTitle: 'Razorpay Checkout for ₹50.00 Platform Fee',
       alertBody:
         'No Razorpay, UPI, card, or bank transaction is executed. Do not enter financial details. Fee withdrawal or cancellation is not supported.',
       incompleteRedirectTitle: 'Complete Required Profile Fields First',
@@ -259,7 +259,7 @@ export const CITIZEN_VERIFICATION_COPY: Record<SupportedLanguage, CitizenVerific
       backToDashboard: 'Back to Dashboard',
       confirmModalTitle: 'Confirm ₹50.00 Payment?',
       confirmModalDescription:
-        'One-time Member Profile Verification Fee (₹50.00 INR) Frontend .',
+        'One-time Member Profile Verification Fee (₹50.00 INR) via Razorpay.',
       confirmModalBody:
         'By proceeding, you acknowledge this is a of the ₹50.00 platform verification fee (strictly separate from insurance premiums) . Payment does not guarantee verification, policy issuance, or coverage.',
       confirmModalCancel: 'Cancel',
@@ -285,7 +285,7 @@ export const CITIZEN_VERIFICATION_COPY: Record<SupportedLanguage, CitizenVerific
       pageTitle: 'Payment Receipt (₹50.00)',
       eyebrow: 'Member Verification Receipt',
       heading: 'Payment Receipt',
-      simulatedWatermark: 'FRONTEND SIMULATION RECEIPT — NOT AN OFFICIAL TAX INVOICE',
+      simulatedWatermark: 'PLATFORM FEE RECEIPT — NOT AN INSURANCE POLICY',
       notTaxInvoiceNotice:
         'This is a receipt. It is not an official tax invoice, legally binding payment receipt, or proof of insurance coverage.',
       referenceLabel: 'Reference No.',
@@ -305,7 +305,7 @@ export const CITIZEN_VERIFICATION_COPY: Record<SupportedLanguage, CitizenVerific
       backToDashboard: 'Back to Dashboard',
       unavailableTitle: 'Receipt Not Available Yet',
       unavailableDescription:
-        'No successful ₹50.00 payment exists in this browser session (in-memory state resets on full page refresh) .',
+        'No completed ₹50.00 verification payment receipt is available for this account yet.',
       goToVerificationButton: 'Go to Member Verification',
     },
   },

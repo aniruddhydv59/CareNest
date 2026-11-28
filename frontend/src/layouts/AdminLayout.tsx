@@ -165,7 +165,7 @@ export function AdminLayout() {
       {/* Desktop Sidebar (lg+) */}
       <aside
         aria-label={copy.adminPortal.sidebarNavLabel}
-        className="hidden w-64 shrink-0 flex-col border-r border-brand-800 bg-brand-900 text-ink-inverse lg:sticky lg:top-0 lg:flex lg:h-dvh"
+        className="hidden w-64 shrink-0 flex-col border-r border-brand-800 bg-brand-900 text-ink-inverse lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:flex"
       >
         <div className="border-b border-brand-800 px-4 py-3.5">
           <Link to="/admin/dashboard" className="inline-flex min-h-11 items-center gap-2.5 rounded-md">
@@ -278,7 +278,7 @@ export function AdminLayout() {
         </div>
       )}
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col lg:pl-64">
         <header className="sticky top-0 z-30 border-b-2 border-brand-700 bg-surface-card">
           <div className="portal-accent-strip" aria-hidden="true" />
           <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-2.5 sm:px-6 lg:px-8">

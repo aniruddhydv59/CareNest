@@ -1,5 +1,10 @@
 import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import {
+  clearStoredTokens,
+  getStoredAccessToken,
+  getStoredUser,
+} from '@/services/api';
+import {
   persistAdminSessionStatus,
   readInitialAdminSessionStatus,
   type AdminSessionStatus,
@@ -10,33 +15,49 @@ export interface AdminSessionProviderProps {
   readonly children: ReactNode;
 }
 
+function readInitialStatus(): AdminSessionStatus {
+  const token = getStoredAccessToken();
+  const user = getStoredUser<{ role?: string }>();
+
+  if (token && user?.role === 'admin') {
+    return 'admin';
+  }
+  if (token && user?.role === 'super_admin') {
+    return 'super_admin';
+  }
+
+  const fallback = readInitialAdminSessionStatus();
+  return fallback === 'expired' ? 'expired' : 'logged_out';
+}
+
 /**
- * Isolated Admin / Super Admin demo session provider (Phase 5.1).
- * Completely separate from CitizenSessionProvider. Persists only the minimal non-sensitive
- * status marker ('admin' | 'super_admin' | 'logged_out' | 'expired') in tab-scoped sessionStorage.
- * Frontend demonstration only — not production security enforcement.
+ * Isolated Admin / Super Admin session provider.
+ * Derives the active portal from the real JWT session stored by the API client and keeps
+ * only the non-sensitive session marker in tab-scoped sessionStorage.
  */
 export function AdminSessionProvider({ children }: AdminSessionProviderProps) {
   const [sessionStatus, setSessionStatus] = useState<AdminSessionStatus>(() =>
-    readInitialAdminSessionStatus(),
+    readInitialStatus(),
   );
 
-  const loginAsAdminDemo = useCallback(() => {
+  const loginAsAdmin = useCallback(() => {
     persistAdminSessionStatus('admin');
     setSessionStatus('admin');
   }, []);
 
-  const loginAsSuperAdminDemo = useCallback(() => {
+  const loginAsSuperAdmin = useCallback(() => {
     persistAdminSessionStatus('super_admin');
     setSessionStatus('super_admin');
   }, []);
 
   const logoutAdminSession = useCallback(() => {
+    clearStoredTokens();
     persistAdminSessionStatus('logged_out');
     setSessionStatus('logged_out');
   }, []);
 
   const expireAdminSession = useCallback(() => {
+    clearStoredTokens();
     persistAdminSessionStatus('expired');
     setSessionStatus('expired');
   }, []);
@@ -44,15 +65,17 @@ export function AdminSessionProvider({ children }: AdminSessionProviderProps) {
   const value = useMemo(
     () => ({
       sessionStatus,
-      loginAsAdminDemo,
-      loginAsSuperAdminDemo,
+      loginAsAdmin,
+      loginAsSuperAdmin,
+      loginAsAdminDemo: loginAsAdmin,
+      loginAsSuperAdminDemo: loginAsSuperAdmin,
       logoutAdminSession,
       expireAdminSession,
     }),
     [
       sessionStatus,
-      loginAsAdminDemo,
-      loginAsSuperAdminDemo,
+      loginAsAdmin,
+      loginAsSuperAdmin,
       logoutAdminSession,
       expireAdminSession,
     ],

@@ -1,0 +1,272 @@
+import {
+  Injectable,
+  Inject,
+  UnauthorizedException,
+  ForbiddenException,
+  BadRequestException,
+} from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model, Types } from 'mongoose';
+import { JwtService } from '@nestjs/jwt';
+import { ConfigService } from '@nestjs/config';
+import * as crypto from 'crypto';
+import * as argon2 from 'argon2';
+import { User, UserDocument } from './schemas/user.schema';
+import { Session, SessionDocument } from './schemas/session.schema';
+import {
+  OTP_PROVIDER_PORT,
+  OtpProviderPort,
+} from '@/infrastructure/integrations/ports/otp-provider.port';
+import { RequestOtpDto, VerifyOtpDto } from './dto/citizen-auth.dto';
+import {
+  AdminLoginDto,
+  SuperAdminLoginDto,
+  RefreshTokenDto,
+} from './dto/admin-auth.dto';
+
+@Injectable()
+export class AuthService {
+  constructor(
+    @InjectModel(User.name)
+    private readonly userModel: Model<UserDocument>,
+    @InjectModel(Session.name)
+    private readonly sessionModel: Model<SessionDocument>,
+    private readonly jwtService: JwtService,
+    private readonly configService: ConfigService,
+    @Inject(OTP_PROVIDER_PORT)
+    private readonly otpProvider: OtpProviderPort,
+  ) {}
+
+  /**
+   * Hashes a password using Argon2id.
+   */
+  async hashPassword(password: string): Promise<string> {
+    return argon2.hash(password, { type: argon2.argon2id });
+  }
+
+  /**
+   * Hashes an opaque refresh token using SHA-256 for secure DB storage.
+   */
+  hashToken(token: string): string {
+    return crypto.createHash('sha256').update(token).digest('hex');
+  }
+
+  /**
+   * Generates a pair of short-lived JWT access token and rotating refresh token.
+   */
+  private async createSessionAndTokens(
+    user: UserDocument,
+    meta?: { userAgent?: string; ipAddress?: string },
+  ) {
+    const sessionId = new Types.ObjectId();
+    const rawRefreshToken = `ref_${Date.now()}_${crypto.randomBytes(32).toString('hex')}`;
+    const refreshTokenHash = this.hashToken(rawRefreshToken);
+
+    const ttlDays = user.role === 'citizen' ? 7 : user.role === 'admin' ? 1 : 0.5;
+    const expiresAt = new Date(Date.now() + ttlDays * 24 * 60 * 60 * 1000);
+
+    // Save session in DB
+    await this.sessionModel.create({
+      _id: sessionId,
+      userId: user._id,
+      role: user.role,
+      refreshTokenHash,
+      expiresAt,
+      userAgent: meta?.userAgent || null,
+      ipAddress: meta?.ipAddress || null,
+    });
+
+    // Update user last login
+    await this.userModel.findByIdAndUpdate(user._id, { lastLoginAt: new Date() });
+
+    // Sign JWT access token
+    const accessToken = this.jwtService.sign(
+      {
+        sub: user._id.toString(),
+        role: user.role,
+        sessionId: sessionId.toString(),
+      },
+      {
+        secret: this.configService.get<string>('JWT_ACCESS_SECRET'),
+        expiresIn: (this.configService.get<string>('JWT_ACCESS_TTL') || '15m') as any,
+      },
+    );
+
+    return {
+      accessToken,
+      refreshToken: rawRefreshToken,
+      tokenType: 'Bearer',
+      expiresIn: this.configService.get<string>('JWT_ACCESS_TTL', '15m'),
+      user: {
+        id: user._id.toString(),
+        role: user.role,
+        displayName: user.displayName || 'CareNest User',
+        mobileNumber: user.mobileNumber || undefined,
+        email: user.email || undefined,
+        adminCode: user.adminCode || undefined,
+        superAdminCode: user.superAdminCode || undefined,
+      },
+    };
+  }
+
+  /**
+   * Citizen OTP Request
+   */
+  async requestCitizenOtp(dto: RequestOtpDto) {
+    const result = await this.otpProvider.requestOtp(dto.mobileNumber, dto.purpose);
+    return {
+      challengeId: result.challengeId,
+      message: 'One-time verification code dispatched to mobile number.',
+      expiresInSeconds: 300,
+    };
+  }
+
+  /**
+   * Citizen OTP Verification & Login/Registration
+   */
+  async verifyCitizenOtp(
+    dto: VerifyOtpDto,
+    meta?: { userAgent?: string; ipAddress?: string },
+  ) {
+    const isValid = await this.otpProvider.verifyOtp(dto.challengeId, dto.otpCode);
+    if (!isValid) {
+      throw new UnauthorizedException('Invalid, expired, or already used OTP verification code');
+    }
+
+    // In dev adapter, mobile is tracked or challenge format encodes it
+    // For local dev, find or create Citizen user
+    let user = await this.userModel.findOne({ role: 'citizen', status: 'active' });
+
+    if (!user) {
+      user = await this.userModel.create({
+        role: 'citizen',
+        status: 'active',
+        mobileNumber: '9876543210',
+        displayName: 'Demo Citizen',
+      });
+    }
+
+    return this.createSessionAndTokens(user, meta);
+  }
+
+  /**
+   * Admin Login (Argon2id + Active Check)
+   */
+  async loginAdmin(
+    dto: AdminLoginDto,
+    meta?: { userAgent?: string; ipAddress?: string },
+  ) {
+    if (!dto.email && !dto.adminCode) {
+      throw new BadRequestException('Either email or adminCode must be provided');
+    }
+
+    const query: Record<string, unknown> = { role: 'admin' };
+    if (dto.email) query.email = dto.email.toLowerCase().trim();
+    if (dto.adminCode) query.adminCode = dto.adminCode.trim();
+
+    const user = await this.userModel.findOne(query).select('+passwordHash');
+    if (!user) {
+      throw new UnauthorizedException('Invalid administrator credentials');
+    }
+
+    if (user.status !== 'active') {
+      throw new ForbiddenException('Admin account is inactive or disabled. Contact Super Admin.');
+    }
+
+    if (!user.passwordHash) {
+      throw new UnauthorizedException('Password authentication not configured for this account');
+    }
+
+    const isMatch = await argon2.verify(user.passwordHash, dto.password);
+    if (!isMatch) {
+      throw new UnauthorizedException('Invalid administrator credentials');
+    }
+
+    return this.createSessionAndTokens(user, meta);
+  }
+
+  /**
+   * Super Admin Login (Argon2id + Active Check)
+   */
+  async loginSuperAdmin(
+    dto: SuperAdminLoginDto,
+    meta?: { userAgent?: string; ipAddress?: string },
+  ) {
+    const user = await this.userModel
+      .findOne({ email: dto.email.toLowerCase().trim(), role: 'super_admin' })
+      .select('+passwordHash');
+
+    if (!user) {
+      throw new UnauthorizedException('Invalid super administrator credentials');
+    }
+
+    if (user.status !== 'active') {
+      throw new ForbiddenException('Super Admin account is inactive or locked');
+    }
+
+    if (!user.passwordHash) {
+      throw new UnauthorizedException('Password authentication not configured for this account');
+    }
+
+    const isMatch = await argon2.verify(user.passwordHash, dto.password);
+    if (!isMatch) {
+      throw new UnauthorizedException('Invalid super administrator credentials');
+    }
+
+    return this.createSessionAndTokens(user, meta);
+  }
+
+  /**
+   * Refresh Token Rotation with Reuse Detection
+   */
+  async refreshSession(
+    dto: RefreshTokenDto,
+    meta?: { userAgent?: string; ipAddress?: string },
+  ) {
+    const tokenHash = this.hashToken(dto.refreshToken);
+
+    const session = await this.sessionModel.findOne({ refreshTokenHash: tokenHash });
+
+    if (!session) {
+      throw new UnauthorizedException('Invalid or expired refresh token');
+    }
+
+    // REUSE DETECTION: If this refresh token was already revoked, a token replay attack is occurring!
+    if (session.revokedAt !== null) {
+      // Revoke all active sessions for this user immediately
+      await this.sessionModel.updateMany(
+        { userId: session.userId, revokedAt: null },
+        { revokedAt: new Date() },
+      );
+      throw new UnauthorizedException(
+        'Security Alert: Compromised refresh token detected. All active sessions have been terminated.',
+      );
+    }
+
+    if (new Date() > session.expiresAt) {
+      await this.sessionModel.findByIdAndUpdate(session._id, { revokedAt: new Date() });
+      throw new UnauthorizedException('Refresh token has expired. Please log in again.');
+    }
+
+    // Revoke old session
+    await this.sessionModel.findByIdAndUpdate(session._id, { revokedAt: new Date() });
+
+    const user = await this.userModel.findById(session.userId);
+    if (!user || user.status !== 'active') {
+      throw new UnauthorizedException('User account no longer active');
+    }
+
+    // Issue new pair
+    return this.createSessionAndTokens(user, meta);
+  }
+
+  /**
+   * Logout (revokes session)
+   */
+  async logout(sessionId: string) {
+    if (Types.ObjectId.isValid(sessionId)) {
+      await this.sessionModel.findByIdAndUpdate(sessionId, { revokedAt: new Date() });
+    }
+    return { success: true, message: 'Logged out successfully' };
+  }
+}

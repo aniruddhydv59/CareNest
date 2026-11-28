@@ -46,7 +46,6 @@ import {
   RadioGroup,
   Section,
   Select,
-  SimulationBanner,
   Skeleton,
   SkeletonText,
   Stack,
@@ -255,7 +254,6 @@ export function DesignSystemShowcaseView() {
                 Zero Backend / Zero Product Pages
               </Badge>
             </div>
-            <SimulationBanner />
           </Stack>
         </Section>
 
@@ -737,7 +735,7 @@ export function DesignSystemShowcaseView() {
 
             <Grid cols={1} lgCols={2} gap="md">
               <ErrorState
-                title="Simulated Preview Error State"
+                title="Preview Error State"
                 description="Displays clear recovery instructions and a safe retry control."
                 details={`Error recovery check count: ${errorRetryCount}`}
                 onRetry={() => setErrorRetryCount((count) => count + 1)}
@@ -746,7 +744,7 @@ export function DesignSystemShowcaseView() {
               <SuccessState
                 title="Preview Confirmation State"
                 description="Confirms step completion cleanly without claiming real financial or underwriting outcomes."
-                notice="Frontend-Only UI Preview: No real payment, policy issuance, or underwriting approval occurred."
+                notice="UI Preview: No real payment, policy issuance, or underwriting approval occurred."
                 action={<Button size="sm">Continue Preview</Button>}
               />
             </Grid>

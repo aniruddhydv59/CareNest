@@ -1,4 +1,5 @@
-import { useCallback, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { adminApi } from '@/services/api';
 import {
   applyAdminProfileEdit,
   DEFAULT_DEMO_ADMIN_PROFILE,
@@ -13,12 +14,36 @@ export interface AdminDemoProfileProviderProps {
 }
 
 /**
- * Isolated in-memory React state provider for the authenticated Admin's own demo profile.
- * Mounted inside `AdminLayout` so edits reset automatically on Admin logout or session expiry.
- * Zero browser storage persistence; never accesses Super Admin directory data.
+ * Isolated in-memory React state provider for the authenticated Admin's own profile.
+ * Mounted inside `AdminLayout` and synced with backend `/admin/profile`.
  */
 export function AdminDemoProfileProvider({ children }: AdminDemoProfileProviderProps) {
   const [profile, setProfile] = useState<DemoAdminOwnProfile>(DEFAULT_DEMO_ADMIN_PROFILE);
+
+  useEffect(() => {
+    let active = true;
+    adminApi
+      .getProfile()
+      .then((res) => {
+        if (active && res.success && res.data && res.data.id) {
+          const d = res.data;
+          setProfile((prev) => ({
+            ...prev,
+            id: d.id,
+            adminCode: d.id,
+            displayName: d.displayName || prev.displayName,
+            assignedDistrict: d.assignedDistricts?.[0] || prev.assignedDistrict,
+            assignedSchemeIds: d.assignedSchemes || prev.assignedSchemeIds,
+          }));
+        }
+      })
+      .catch(() => {
+        // Fallback gracefully
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const updateProfile = useCallback(
     (

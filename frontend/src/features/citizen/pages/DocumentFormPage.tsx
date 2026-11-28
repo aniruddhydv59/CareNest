@@ -93,8 +93,8 @@ export function DocumentFormPage({ mode }: DocumentFormPageProps) {
 
   const selfLabel = profile.isFallbackSession
     ? language === 'hi'
-      ? 'स्वयं (डेमो नागरिक)'
-      : 'Self (Demo Citizen)'
+      ? 'स्वयं (नागरिक)'
+      : 'Self (Citizen)'
     : `${profile.fullName} (${language === 'hi' ? 'स्वयं' : 'Self'})`;
 
   const categoryOptions = useMemo(

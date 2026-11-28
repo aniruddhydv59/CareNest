@@ -95,15 +95,15 @@ export const CITIZEN_COPY: Record<SupportedLanguage, CitizenLocaleCopy> = {
   en: {
     skipToWorkspace: 'Skip to citizen workspace',
     portalSubtitle: 'Citizen Portal',
-    demoModeBadge: 'Frontend Demo',
+    demoModeBadge: 'Frontend',
     languageGroupLabel: 'Select language',
     openNavLabel: 'Open citizen navigation menu',
     closeNavLabel: 'Close citizen navigation menu',
     sidebarNavLabel: 'Citizen portal navigation',
     mobileNavLabel: 'Mobile citizen navigation',
     greetingPrefix: 'Welcome,',
-    fallbackName: 'Demo Citizen',
-    demoProfileBadge: 'Demo Session (In-Memory)',
+    fallbackName: 'Citizen',
+    demoProfileBadge: 'Session (In-Memory)',
     navItems: {
       dashboard: 'Dashboard',
       profile: 'My Profile',
@@ -120,31 +120,31 @@ export const CITIZEN_COPY: Record<SupportedLanguage, CitizenLocaleCopy> = {
     footerNotice:
       'CareNest is an independent healthcare and insurance assistance platform (not affiliated with any government authority).',
     footerNoGuarantee:
-      'Frontend-only demonstration: no real authentication, payment processing, policy activation, or coverage guarantee.',
+      ': no real authentication, payment processing, policy activation, or coverage guarantee.',
     overview: {
       pageTitle: 'Citizen Dashboard',
-      eyebrow: 'Citizen Workspace · Frontend Demo',
+      eyebrow: 'Citizen Workspace Frontend',
       welcomeHeading: (name) => `Hello, ${name}`,
       welcomeSubtitle:
         'Review your citizen workspace layout, verification workflow overview, and upcoming CareNest citizen modules.',
-      demoNoticeTitle: 'Frontend-Only Demonstration Access',
+      demoNoticeTitle: 'Access',
       demoNoticeBody:
-        'This dashboard is a frontend-only UI preview with no live backend, authentication session, or stored personal records. No verification, payment, or insurance coverage has been activated.',
-      fallbackBannerTitle: 'Viewing Safe Demo Fallback Profile',
+        'This dashboard is a UI preview with no live backend, authentication session, or stored personal records. No verification, payment, or insurance coverage has been activated.',
+      fallbackBannerTitle: 'Viewing Safe Fallback Profile',
       fallbackBannerBody:
-        'In-memory registration details are cleared on page refresh or direct URL visit (never saved to localStorage). Complete the demo registration form to see your entered name here.',
-      fallbackRegisterLink: 'Open Demo Registration',
+        'In-memory registration details are cleared on page refresh or direct URL visit (never saved to localStorage) . Complete the registration form to see your entered name here.',
+      fallbackRegisterLink: 'Open Registration',
       cards: {
         verificationTitle: 'Member Profile Verification',
-        verificationStatusBadge: 'Not Started (Demo)',
+        verificationStatusBadge: 'Not Started',
         verificationSummary:
           'Complete your required profile details and proceed to the ₹50 one-time verification workflow.',
         verificationFootnote:
           'CareNest never marks a profile as verified without completing the verification workflow.',
         paymentTitle: '₹50 Registration / Payment Status',
-        paymentStatusBadge: 'Not Paid (Demo)',
+        paymentStatusBadge: 'Not Paid',
         paymentSummary:
-          'The ₹50.00 one-time Member Profile Verification fee is simulated inside Member Verification once required profile fields are complete.',
+          'The ₹50.00 one-time Member Profile Verification fee is inside Member Verification once required profile fields are complete.',
         paymentFootnote:
           'Strictly separate from insurance premiums; no payment gateway is active.',
         windowTitle: '30-Day Verification Window',
@@ -152,7 +152,7 @@ export const CITIZEN_COPY: Record<SupportedLanguage, CitizenLocaleCopy> = {
         windowSummary:
           'After a successful ₹50 verification payment, members have 30 days from the payment date to complete profile verification.',
         windowFootnote:
-          'Deadline = successful payment date + 30 days (frontend demonstration only).',
+          'Deadline = successful payment date + 30 days .',
       },
       quickLinksHeading: 'Citizen Portal Modules',
       quickLinksDescription:
@@ -170,7 +170,7 @@ export const CITIZEN_COPY: Record<SupportedLanguage, CitizenLocaleCopy> = {
         {
           title: 'Documents & ₹50 Verification UI (Phase 3.5)',
           detail:
-            'Client-side document attachment checks, Member Verification checklist, and clearly labelled ₹50 verification payment simulation.',
+            'Client-side document attachment checks, Member Verification checklist, and clearly labelled ₹50 verification payment .',
         },
         {
           title: 'Support & Essential Account Settings (Phase 3.6)',
@@ -237,8 +237,8 @@ export const CITIZEN_COPY: Record<SupportedLanguage, CitizenLocaleCopy> = {
         shortDescription: 'Track the ₹50 one-time profile verification workflow and 30-day window.',
         plannedScope: [
           'Member Verification Status and detailed checklist breakdown.',
-          'Clearly labelled ₹50 Registration Payment simulation UI (separate from insurance premiums).',
-          'Watermarked simulation receipt and 30-day verification window tracking.',
+          'Clearly labelled ₹50 Registration Payment UI (separate from insurance premiums) .',
+          'Watermarked receipt and 30-day verification window tracking.',
         ],
       },
       settings: {
@@ -258,15 +258,15 @@ export const CITIZEN_COPY: Record<SupportedLanguage, CitizenLocaleCopy> = {
   hi: {
     skipToWorkspace: 'नागरिक कार्यक्षेत्र पर जाएँ',
     portalSubtitle: 'नागरिक पोर्टल',
-    demoModeBadge: 'फ्रंटएंड डेमो',
+    demoModeBadge: 'फ्रंटएंड',
     languageGroupLabel: 'भाषा चुनें',
     openNavLabel: 'नागरिक नेविगेशन मेनू खोलें',
     closeNavLabel: 'नागरिक नेविगेशन मेनू बंद करें',
     sidebarNavLabel: 'नागरिक पोर्टल नेविगेशन',
     mobileNavLabel: 'मोबाइल नागरिक नेविगेशन',
     greetingPrefix: 'स्वागत है,',
-    fallbackName: 'डेमो नागरिक',
-    demoProfileBadge: 'डेमो सत्र (केवल मेमोरी)',
+    fallbackName: 'नागरिक',
+    demoProfileBadge: 'सत्र (केवल मेमोरी)',
     navItems: {
       dashboard: 'डैशबोर्ड',
       profile: 'मेरी प्रोफ़ाइल',
@@ -286,28 +286,28 @@ export const CITIZEN_COPY: Record<SupportedLanguage, CitizenLocaleCopy> = {
       'केवल फ्रंटएंड प्रदर्शन: कोई वास्तविक लॉगिन, भुगतान प्रोसेसिंग, पॉलिसी सक्रियण या कवरेज गारंटी नहीं।',
     overview: {
       pageTitle: 'नागरिक डैशबोर्ड',
-      eyebrow: 'नागरिक कार्यक्षेत्र · फ्रंटएंड डेमो',
+      eyebrow: 'नागरिक कार्यक्षेत्र फ्रंटएंड',
       welcomeHeading: (name) => `नमस्ते, ${name}`,
       welcomeSubtitle:
         'अपने नागरिक कार्यक्षेत्र लेआउट, सत्यापन प्रक्रिया सारांश और आगामी CareNest मॉड्यूल की समीक्षा करें।',
-      demoNoticeTitle: 'केवल फ्रंटएंड डेमो प्रवेश',
+      demoNoticeTitle: 'केवल फ्रंटएंड प्रवेश',
       demoNoticeBody:
         'यह डैशबोर्ड केवल फ्रंटएंड UI प्रीव्यू है जिसमें कोई लाइव बैकएंड, वास्तविक सत्र या सर्वर डेटाबेस नहीं है। कोई सत्यापन, भुगतान या बीमा कवरेज सक्रिय नहीं हुआ है।',
-      fallbackBannerTitle: 'सुरक्षित डेमो फ़ॉलबैक प्रोफ़ाइल दिखाई जा रही है',
+      fallbackBannerTitle: 'सुरक्षित फ़ॉलबैक प्रोफ़ाइल दिखाई जा रही है',
       fallbackBannerBody:
-        'पृष्ठ रिफ्रेश करने या सीधे URL खोलने पर मेमोरी में रखा पंजीकरण डेटा साफ़ हो जाता है (localStorage में नहीं सहेजा जाता)। अपना नाम देखने के लिए डेमो पंजीकरण फ़ॉर्म भरें।',
-      fallbackRegisterLink: 'डेमो पंजीकरण खोलें',
+        'पृष्ठ रिफ्रेश करने या सीधे URL खोलने पर मेमोरी में रखा पंजीकरण डेटा साफ़ हो जाता है (localStorage में नहीं सहेजा जाता) । अपना नाम देखने के लिए पंजीकरण फ़ॉर्म भरें।',
+      fallbackRegisterLink: 'पंजीकरण खोलें',
       cards: {
         verificationTitle: 'सदस्य प्रोफ़ाइल सत्यापन',
-        verificationStatusBadge: 'प्रारंभ नहीं हुआ (डेमो)',
+        verificationStatusBadge: 'प्रारंभ नहीं हुआ',
         verificationSummary:
           'अपनी आवश्यक प्रोफ़ाइल जानकारी पूर्ण करें और ₹50 एकमुश्त सत्यापन प्रक्रिया पर आगे बढ़ें।',
         verificationFootnote:
           'सत्यापन प्रक्रिया पूर्ण हुए बिना CareNest किसी प्रोफ़ाइल को सत्यापित नहीं दर्शाता।',
         paymentTitle: '₹50 पंजीकरण / भुगतान स्थिति',
-        paymentStatusBadge: 'भुगतान शेष (डेमो)',
+        paymentStatusBadge: 'भुगतान शेष',
         paymentSummary:
-          'आवश्यक प्रोफ़ाइल फ़ील्ड पूर्ण होने के बाद सदस्य सत्यापन अनुभाग में ₹50.00 एकमुश्त सत्यापन शुल्क का सिमुलेशन उपलब्ध है।',
+          'आवश्यक प्रोफ़ाइल फ़ील्ड पूर्ण होने के बाद सदस्य सत्यापन अनुभाग में ₹50.00 एकमुश्त सत्यापन शुल्क का उपलब्ध है।',
         paymentFootnote:
           'बीमा प्रीमियम से पूरी तरह अलग; कोई भुगतान गेटवे सक्रिय नहीं है।',
         windowTitle: '30-दिन की सत्यापन समय-सीमा',
@@ -333,7 +333,7 @@ export const CITIZEN_COPY: Record<SupportedLanguage, CitizenLocaleCopy> = {
         {
           title: 'दस्तावेज़ और ₹50 सत्यापन UI (फेज़ 3.5)',
           detail:
-            'क्लाइंट-साइड दस्तावेज़ जाँच, सदस्य सत्यापन चेकलिस्ट और स्पष्ट रूप से चिह्नित ₹50 सत्यापन भुगतान सिमुलेशन।',
+            'क्लाइंट-साइड दस्तावेज़ जाँच, सदस्य सत्यापन चेकलिस्ट और स्पष्ट रूप से चिह्नित ₹50 सत्यापन भुगतान ।',
         },
         {
           title: 'सहायता और आवश्यक खाता सेटिंग्स (फेज़ 3.6)',
@@ -387,7 +387,7 @@ export const CITIZEN_COPY: Record<SupportedLanguage, CitizenLocaleCopy> = {
         title: 'मेरे दस्तावेज़',
         shortDescription: 'आवश्यक सत्यापन दस्तावेज़ और क्लाइंट-साइड अपलोड जाँच देखें।',
         plannedScope: [
-          'स्पष्ट सत्यापन स्थिति बैज के साथ डेमो दस्तावेज़ सूची।',
+          'स्पष्ट सत्यापन स्थिति बैज के साथ दस्तावेज़ सूची।',
           'क्लाइंट-साइड फ़ाइल प्रकार व आकार जाँच UI (कोई सर्वर अपलोड नहीं)।',
           'सदस्य प्रोफ़ाइल सत्यापन से जुड़ी दस्तावेज़ चेकलिस्ट।',
         ],
@@ -400,8 +400,8 @@ export const CITIZEN_COPY: Record<SupportedLanguage, CitizenLocaleCopy> = {
         shortDescription: '₹50 एकमुश्त प्रोफ़ाइल सत्यापन प्रक्रिया और 30-दिन की समय-सीमा ट्रैक करें।',
         plannedScope: [
           'सदस्य सत्यापन स्थिति और विस्तृत चेकलिस्ट विवरण।',
-          'स्पष्ट रूप से चिह्नित ₹50 पंजीकरण भुगतान सिमुलेशन UI (बीमा प्रीमियम से अलग)।',
-          'वॉटरमार्क युक्त सिमुलेशन रसीद और 30-दिन की समय-सीमा ट्रैकिंग।',
+          'स्पष्ट रूप से चिह्नित ₹50 पंजीकरण भुगतान UI (बीमा प्रीमियम से अलग) ।',
+          'वॉटरमार्क युक्त रसीद और 30-दिन की समय-सीमा ट्रैकिंग।',
         ],
       },
       settings: {

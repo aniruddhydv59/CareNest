@@ -1,0 +1,99 @@
+import { NestFactory } from '@nestjs/core';
+import { ConfigService } from '@nestjs/config';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import helmet from 'helmet';
+import { AppModule } from './app.module';
+import { StructuredLoggerService } from './infrastructure/logger/logger.service';
+
+async function bootstrap() {
+  const logger = new StructuredLoggerService();
+  const app = await NestFactory.create(AppModule, {
+    logger,
+  });
+
+  const configService = app.get(ConfigService);
+  const port = configService.get<number>('app.port', 4000);
+  const apiPrefix = configService.get<string>('app.apiPrefix', 'api/v1');
+  const corsOrigins = configService.get<string[]>('app.corsOrigins', [
+    'http://localhost:5173',
+    'http://localhost:3000',
+  ]);
+
+  // Security Headers via Helmet
+  app.use(
+    helmet({
+      crossOriginResourcePolicy: { policy: 'cross-origin' },
+      contentSecurityPolicy: process.env.NODE_ENV === 'production' ? undefined : false,
+    }),
+  );
+
+  // Strict CORS Configuration
+  app.enableCors({
+    origin: (
+      origin: string | undefined,
+      callback: (err: Error | null, allow?: boolean) => void,
+    ) => {
+      // Allow requests with no origin (e.g. mobile apps, curl, server-to-server)
+      if (!origin) return callback(null, true);
+      if (corsOrigins.includes(origin) || corsOrigins.includes('*')) {
+        return callback(null, true);
+      }
+      return callback(new Error(`Origin ${origin} not allowed by CareNest CORS policy`), false);
+    },
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-Request-Id', 'Idempotency-Key'],
+  });
+
+  // Global API Prefix
+  app.setGlobalPrefix(apiPrefix);
+
+  // Swagger OpenAPI Documentation
+  const swaggerConfig = new DocumentBuilder()
+    .setTitle('CareNest API')
+    .setDescription(
+      'CareNest Independent Healthcare & Insurance Assistance Platform — Modular Monolith REST API Documentation',
+    )
+    .setVersion('0.1.0')
+    .addTag('Health', 'Liveness & readiness probes')
+    .addTag('Public Catalog', 'Informational plans, owner-approved schemes, and legal content')
+    .addTag('Hospitals', 'Verified hospitals discovery & hierarchy')
+    .addTag('Citizen Auth', 'Citizen mobile OTP verification and sessions')
+    .addTag('Citizen Portal', 'Profile, family, documents, verification, and payments')
+    .addTag('Admin Portal', 'Assigned District + Scheme application operational reviews')
+    .addTag('Super Admin', 'Platform governance, admin assignment, and audit trails')
+    .addBearerAuth(
+      {
+        type: 'http',
+        scheme: 'bearer',
+        bearerFormat: 'JWT',
+        name: 'Authorization',
+        description: 'Enter your JWT access token',
+        in: 'header',
+      },
+      'JWT-auth',
+    )
+    .build();
+
+  const document = SwaggerModule.createDocument(app, swaggerConfig);
+  SwaggerModule.setup('api/docs', app, document, {
+    customSiteTitle: 'CareNest API Documentation',
+    swaggerOptions: {
+      persistAuthorization: true,
+      docExpansion: 'list',
+      filter: true,
+    },
+  });
+
+  await app.listen(port);
+  logger.log(
+    `🚀 CareNest Backend successfully started on port ${port} [${process.env.NODE_ENV || 'development'}]`,
+  );
+  logger.log(`📚 Swagger OpenAPI Documentation available at: http://localhost:${port}/api/docs`);
+  logger.log(`❤️  Health Probe available at: http://localhost:${port}/${apiPrefix}/health`);
+}
+
+bootstrap().catch((err) => {
+  console.error('❌ Failed to bootstrap CareNest backend application:', err);
+  process.exit(1);
+});

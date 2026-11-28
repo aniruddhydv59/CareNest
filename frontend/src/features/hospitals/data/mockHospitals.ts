@@ -98,7 +98,7 @@ const DEMO_FIXTURE_PENDING_DETAILS = {
   recordKind: 'demo_fixture',
   isDemoRecord: true,
   verificationSummary:
-    'Demonstration-only fixture (not a genuinely verified real-world hospital). Listing does not imply insurer-network approval or cashless availability.',
+    '-only fixture (not a genuinely verified real-world hospital) . Listing does not imply insurer-network approval or cashless availability.',
   verificationSummaryHi:
     'केवल प्रदर्शन फ़िक्स्चर (वास्तविक सत्यापित अस्पताल नहीं)। सूचीबद्ध होने का अर्थ बीमाकर्ता-नेटवर्क स्वीकृति या कैशलेस सुविधा की उपलब्धता नहीं है।',
   insurerNetworkClaimed: false,
@@ -109,9 +109,9 @@ const DEMO_FIXTURE_REJECTED_DETAILS = {
   recordKind: 'demo_fixture',
   isDemoRecord: true,
   verificationSummary:
-    'Demonstration-only rejected fixture. Must remain excluded from both public verified results and demo previews.',
+    '-only rejected fixture. Must remain excluded from both public verified results and previews.',
   verificationSummaryHi:
-    'केवल प्रदर्शन अस्वीकृत फ़िक्स्चर। इसे सार्वजनिक सत्यापित परिणामों और डेमो प्रीव्यू दोनों से बाहर रखा जाना चाहिए।',
+    'केवल प्रदर्शन अस्वीकृत फ़िक्स्चर। इसे सार्वजनिक सत्यापित परिणामों और प्रीव्यू दोनों से बाहर रखा जाना चाहिए।',
   insurerNetworkClaimed: false,
   cashlessClaimed: false,
 } as const;
@@ -138,8 +138,8 @@ export const PUBLIC_VERIFIED_HOSPITALS_SOURCE: readonly Hospital[] = [] as const
 export const DEMO_HOSPITAL_FIXTURES: readonly Hospital[] = [
   {
     id: 'hosp-demo-dl-001',
-    name: 'CareNest Demo General Hospital — Central Delhi',
-    address: 'Plot 14, Demonstration Civic Block, Central Delhi',
+    name: 'CareNest General Hospital Central Delhi',
+    address: 'Plot 14, Civic Block, Central Delhi',
     state: 'Delhi',
     district: 'Central Delhi',
     pinCode: '110002',
@@ -148,8 +148,8 @@ export const DEMO_HOSPITAL_FIXTURES: readonly Hospital[] = [
   },
   {
     id: 'hosp-demo-dl-002',
-    name: 'CareNest Demo Community Care Centre — New Delhi',
-    address: 'Block B, Demonstration Health Enclave, New Delhi',
+    name: 'CareNest Community Care Centre New Delhi',
+    address: 'Block B, Health Enclave, New Delhi',
     state: 'Delhi',
     district: 'New Delhi',
     pinCode: '110001',
@@ -158,8 +158,8 @@ export const DEMO_HOSPITAL_FIXTURES: readonly Hospital[] = [
   },
   {
     id: 'hosp-demo-ka-001',
-    name: 'CareNest Demo Multispecialty Clinic — Bengaluru Urban',
-    address: 'No. 28, Demonstration Residency Road, Bengaluru Urban',
+    name: 'CareNest Multispecialty Clinic Bengaluru Urban',
+    address: 'No. 28, Residency Road, Bengaluru Urban',
     state: 'Karnataka',
     district: 'Bengaluru Urban',
     pinCode: '560001',
@@ -168,8 +168,8 @@ export const DEMO_HOSPITAL_FIXTURES: readonly Hospital[] = [
   },
   {
     id: 'hosp-demo-mh-001',
-    name: 'CareNest Demo Care Hospital — Pune',
-    address: 'Sector 4, Demonstration Medical Square, Pune',
+    name: 'CareNest Care Hospital Pune',
+    address: 'Sector 4, Medical Square, Pune',
     state: 'Maharashtra',
     district: 'Pune',
     pinCode: '411001',
@@ -178,8 +178,8 @@ export const DEMO_HOSPITAL_FIXTURES: readonly Hospital[] = [
   },
   {
     id: 'hosp-demo-rj-001',
-    name: 'CareNest Demo Medical Centre — Jaipur',
-    address: 'Lane 7, Demonstration Health Park, Jaipur',
+    name: 'CareNest Medical Centre Jaipur',
+    address: 'Lane 7, Health Park, Jaipur',
     state: 'Rajasthan',
     district: 'Jaipur',
     pinCode: '302001',
@@ -188,8 +188,8 @@ export const DEMO_HOSPITAL_FIXTURES: readonly Hospital[] = [
   },
   {
     id: 'hosp-demo-tn-001',
-    name: 'CareNest Demo Health Facility — Chennai',
-    address: 'No. 19, Demonstration Avenue, Chennai',
+    name: 'CareNest Health Facility Chennai',
+    address: 'No. 19, Avenue, Chennai',
     state: 'Tamil Nadu',
     district: 'Chennai',
     pinCode: '600001',
@@ -198,8 +198,8 @@ export const DEMO_HOSPITAL_FIXTURES: readonly Hospital[] = [
   },
   {
     id: 'hosp-demo-up-001',
-    name: 'CareNest Demo District Care Hospital — Lucknow',
-    address: 'Plot 9, Demonstration Gomti Block, Lucknow',
+    name: 'CareNest District Care Hospital Lucknow',
+    address: 'Plot 9, Gomti Block, Lucknow',
     state: 'Uttar Pradesh',
     district: 'Lucknow',
     pinCode: '226001',
@@ -208,8 +208,8 @@ export const DEMO_HOSPITAL_FIXTURES: readonly Hospital[] = [
   },
   {
     id: 'hosp-demo-rejected-001',
-    name: 'CareNest Demo Rejected Submission — Mumbai Suburban',
-    address: 'Plot 3, Demonstration Unverified Wing, Mumbai Suburban',
+    name: 'CareNest Rejected Submission Mumbai Suburban',
+    address: 'Plot 3, Unverified Wing, Mumbai Suburban',
     state: 'Maharashtra',
     district: 'Mumbai Suburban',
     pinCode: '400050',

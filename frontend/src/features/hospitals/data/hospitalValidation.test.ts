@@ -69,15 +69,15 @@ describe('Phase 4.1 — Hospital Finder Foundation Utilities (Data Integrity)', 
     });
   });
 
-  describe('Strict separation of demo fixtures vs genuine verified public hospitals', () => {
-    it('default public verified dataset is empty and never exposes fictional demo fixtures', () => {
+  describe('Strict separation of fixtures vs genuine verified public hospitals', () => {
+    it('default public verified dataset is empty and never exposes fictional fixtures', () => {
       assert.equal(PUBLIC_VERIFIED_HOSPITALS_SOURCE.length, 0);
       assert.equal(filterPublicVerifiedHospitals().length, 0);
       assert.equal(filterPublicVerifiedHospitals(DEMO_HOSPITAL_FIXTURES).length, 0);
       assert.equal(getPublicHospitalById('hosp-demo-dl-001', DEMO_HOSPITAL_FIXTURES), null);
     });
 
-    it('rejects a demo fixture from public verified results even if verificationStatus is forced to verified', () => {
+    it('rejects a fixture from public verified results even if verificationStatus is forced to verified', () => {
       const spoofedDemoHospital: Hospital = {
         ...DEMO_HOSPITAL_FIXTURES[0]!,
         verificationStatus: 'verified',
@@ -89,7 +89,7 @@ describe('Phase 4.1 — Hospital Finder Foundation Utilities (Data Integrity)', 
       assert.equal(getPublicHospitalById(spoofedDemoHospital.id, [spoofedDemoHospital]), null);
     });
 
-    it('exposes demo fixtures only through the opt-in demo helper and excludes rejected fixtures', () => {
+    it('exposes fixtures only through the opt-in helper and excludes rejected fixtures', () => {
       const demoFixtures = filterDemoHospitalFixtures(
         DEMO_HOSPITAL_FIXTURES,
         DEMO_HOSPITAL_LOCATIONS,

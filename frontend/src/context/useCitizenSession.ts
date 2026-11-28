@@ -4,6 +4,7 @@ export type CitizenSessionStatus = 'active' | 'logged_out' | 'expired';
 
 export interface CitizenSessionContextValue {
   readonly sessionStatus: CitizenSessionStatus;
+  readonly activateSession: () => void;
   readonly activateDemoSession: () => void;
   readonly markSessionLoggedOut: () => void;
   readonly markSessionExpired: () => void;
@@ -12,8 +13,8 @@ export interface CitizenSessionContextValue {
 export const CitizenSessionContext = createContext<CitizenSessionContextValue | null>(null);
 
 /**
- * Reads and updates the CareNest frontend demo citizen session status.
- * Persists only the minimal status marker in tab-scoped sessionStorage; never stores PII,
+ * Reads and updates the authenticated CareNest citizen session status.
+ * Persists only the minimal expiry marker in tab-scoped sessionStorage; never stores PII,
  * tokens, documents, or payments in sessionStorage or localStorage.
  */
 export function useCitizenSession(): CitizenSessionContextValue {

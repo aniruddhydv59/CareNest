@@ -152,7 +152,7 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
     common: {
       dashboard: 'Dashboard',
       notProvided: 'Not provided',
-      demoBadge: 'Demo Data Only',
+      demoBadge: 'Data Only',
       unverifiedBadge: 'Not Officially Verified',
       genderLabels: {
         female: 'Female',
@@ -172,15 +172,15 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
       eyebrow: 'Citizen Portal · My Profile',
       heading: 'My Profile',
       subtitle:
-        'Review your current in-memory citizen demo profile details and completion summary.',
+        'Review your current in-memory citizen profile details and completion summary.',
       editButton: 'Edit Profile',
-      demoNoticeTitle: 'Frontend Demonstration Profile Only',
+      demoNoticeTitle: 'Frontend Profile Only',
       demoNoticeBody:
         'Profile information shown here lives strictly in current browser session memory. It is not officially verified, not stored on a server, and does not activate insurance coverage.',
-      updatedBannerTitle: 'Demo Profile Updated',
+      updatedBannerTitle: 'Profile Updated',
       updatedBannerBody:
-        'Your changes were applied to the current in-memory browser session (demo only — not saved to any backend server).',
-      completionHeading: 'Demo Profile Completion',
+        'Your changes were applied to the current in-memory browser session (only not saved to any backend server) .',
+      completionHeading: 'Profile Completion',
       completionSummary: (filled, total, pct) => `${filled} of ${total} profile fields filled (${pct}%)`,
       completionNote:
         'Calculated dynamically from actual populated fields in this browser session (email is optional).',
@@ -197,24 +197,24 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
       },
       familyCtaHeading: 'Manage Household Family Members',
       familyCtaBody:
-        'Add Spouse, Children, or Parents to your demo household list. Self is already represented by this primary profile.',
+        'Add Spouse, Children, or Parents to your household list. Self is already represented by this primary profile.',
       familyCtaLink: 'Go to Family Members',
     },
     editProfile: {
       pageTitle: 'Edit Profile',
       eyebrow: 'Citizen Portal · Edit Profile',
-      heading: 'Edit Profile (Demo)',
+      heading: 'Edit Profile',
       subtitle:
         'Update your citizen profile fields. Changes apply only to the current browser session.',
-      demoNoticeTitle: 'Demo-Only Update — No Server Persistence',
+      demoNoticeTitle: '-Only Update No Server Persistence',
       demoNoticeBody:
         'Saving changes updates in-memory state for this browser session only. No server API or real identity update occurs.',
-      saveButton: 'Save Changes (Demo)',
-      savingLabel: 'Saving demo changes…',
+      saveButton: 'Save Changes',
+      savingLabel: 'Saving changes…',
       cancelButton: 'Cancel',
-      demoErrorTitle: 'Simulated Save Error (Demo)',
+      demoErrorTitle: 'Save Error',
       demoErrorDescription:
-        'Mobile number 9000000000 triggered a simulated save error so you can verify error recovery.',
+        'Mobile number 9000000000 triggered a save error so you can verify error recovery.',
       demoErrorRetry: 'Dismiss & Continue Editing',
     },
     family: {
@@ -222,9 +222,9 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
       eyebrow: 'Citizen Portal · Household Roster',
       heading: 'Family Members',
       subtitle:
-        'Manage demo household members under Spouse, Child, and Parent relationships. Self is represented by your primary citizen profile.',
+        'Manage household members under Spouse, Child, and Parent relationships. Self is represented by your primary citizen profile.',
       addButton: 'Add Family Member',
-      demoNoticeTitle: 'Frontend Demo Household Roster',
+      demoNoticeTitle: 'Frontend Household Roster',
       demoNoticeBody:
         'Family members added here exist only in current browser session memory. Listing a family member does not grant insurance coverage, underwriting approval, or policy activation.',
       primarySelfHeading: 'Primary Member (Self)',
@@ -233,17 +233,17 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
       manageSelfLink: 'View My Profile',
       listHeading: 'Additional Household Members',
       memberCountLabel: (count) =>
-        count === 1 ? '1 family member in demo session' : `${count} family members in demo session`,
+        count === 1 ? '1 family member in session' : `${count} family members in session`,
       emptyTitle: 'No family members added yet',
       emptyDescription:
-        'Add your Spouse, Children, or Parents to build your demo household roster. Multiple children and multiple parents are supported.',
+        'Add your Spouse, Children, or Parents to build your household roster. Multiple children and multiple parents are supported.',
       emptyAction: 'Add First Family Member',
       viewDetailsButton: 'View Details',
       editButton: 'Edit',
-      removedBannerTitle: 'Family Member Removed (Demo)',
-      removedBannerBody: 'The selected demo family member was removed from this browser session.',
-      savedBannerTitle: 'Family Roster Updated (Demo)',
-      savedBannerBody: 'Your demo family member details were updated in this browser session.',
+      removedBannerTitle: 'Family Member Removed',
+      removedBannerBody: 'The selected family member was removed from this browser session.',
+      savedBannerTitle: 'Family Roster Updated',
+      savedBannerBody: 'Your family member details were updated in this browser session.',
       coverageNoticeTitle: 'No Implied Insurance Coverage',
       coverageNoticeBody:
         'CareNest does not imply active policies, verified member status, or guaranteed eligibility for listed family members.',
@@ -253,12 +253,12 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
       editPageTitle: 'Edit Family Member',
       addEyebrow: 'Family Members · Add Member',
       editEyebrow: 'Family Members · Edit Member',
-      addHeading: 'Add Family Member (Demo)',
-      editHeading: 'Edit Family Member (Demo)',
+      addHeading: 'Add Family Member',
+      editHeading: 'Edit Family Member',
       addSubtitle:
-        'Add a Spouse, Child, or Parent to your demo household roster. Multiple children and multiple parents are supported.',
+        'Add a Spouse, Child, or Parent to your household roster. Multiple children and multiple parents are supported.',
       editSubtitle:
-        'Update this demo family member’s details for the current browser session.',
+        'Update this family member’s details for the current browser session.',
       selfRuleNotice:
         'Self is your primary citizen profile (managed under My Profile) and cannot be added as a duplicate family member.',
       fields: {
@@ -288,9 +288,9 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
         mobileInvalid: 'If provided, enter a valid 10-digit Indian mobile number starting with 6–9.',
         emailInvalid: 'If provided, enter a valid email address.',
       },
-      addSubmitButton: 'Add Member (Demo)',
-      editSubmitButton: 'Save Member Changes (Demo)',
-      savingLabel: 'Saving demo member…',
+      addSubmitButton: 'Add Member',
+      editSubmitButton: 'Save Member Changes',
+      savingLabel: 'Saving member…',
       cancelButton: 'Cancel',
       notFoundTitle: 'Family Member Not Found',
       notFoundDescription:
@@ -303,7 +303,7 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
       editButton: 'Edit Member',
       removeButton: 'Remove Member',
       backToFamily: 'Back to Family Members',
-      demoNoticeTitle: 'Demo Household Record (Unverified)',
+      demoNoticeTitle: 'Household Record (Unverified)',
       demoNoticeBody:
         'This record exists only in current browser memory. It is not officially verified and does not imply active insurance coverage.',
       infoHeading: 'Member Information',
@@ -314,21 +314,21 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
       relationshipLabel: 'Relationship',
       notFoundTitle: 'Family Member Not Found',
       notFoundDescription:
-        'The requested family member ID could not be found in this browser session (in-memory demo entries reset on full page reload).',
+        'The requested family member ID could not be found in this browser session (in-memory entries reset on full page reload) .',
       modalTitle: 'Remove Family Member?',
       modalDescription: (name) =>
-        `Confirm removal of ${name} from your demo household list.`,
+        `Confirm removal of ${name} from your household list.`,
       modalBody:
         'This will remove the member from your current browser session. You can add them again anytime.',
       modalCancelButton: 'Cancel',
-      modalConfirmButton: 'Remove Member (Demo)',
+      modalConfirmButton: 'Remove Member',
     },
   },
   hi: {
     common: {
       dashboard: 'डैशबोर्ड',
       notProvided: 'प्रदान नहीं किया गया',
-      demoBadge: 'केवल डेमो डेटा',
+      demoBadge: 'केवल डेटा',
       unverifiedBadge: 'आधिकारिक रूप से सत्यापित नहीं',
       genderLabels: {
         female: 'महिला',
@@ -348,15 +348,15 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
       eyebrow: 'नागरिक पोर्टल · मेरी प्रोफ़ाइल',
       heading: 'मेरी प्रोफ़ाइल',
       subtitle:
-        'अपने वर्तमान इन-मेमोरी नागरिक डेमो प्रोफ़ाइल विवरण और पूर्णता सारांश की समीक्षा करें।',
+        'अपने वर्तमान इन-मेमोरी नागरिक प्रोफ़ाइल विवरण और पूर्णता सारांश की समीक्षा करें।',
       editButton: 'प्रोफ़ाइल संपादित करें',
-      demoNoticeTitle: 'केवल फ्रंटएंड डेमो प्रोफ़ाइल',
+      demoNoticeTitle: 'केवल फ्रंटएंड प्रोफ़ाइल',
       demoNoticeBody:
         'यहाँ दिखाया गया प्रोफ़ाइल विवरण केवल वर्तमान ब्राउज़र सत्र की मेमोरी में है। यह आधिकारिक रूप से सत्यापित नहीं है और न ही किसी सर्वर पर सहेजा गया है।',
-      updatedBannerTitle: 'डेमो प्रोफ़ाइल अपडेट हो गई',
+      updatedBannerTitle: 'प्रोफ़ाइल अपडेट हो गई',
       updatedBannerBody:
-        'आपके परिवर्तन वर्तमान ब्राउज़र सत्र में लागू हो गए हैं (केवल डेमो — किसी सर्वर पर सहेजे नहीं गए)।',
-      completionHeading: 'डेमो प्रोफ़ाइल पूर्णता',
+        'आपके परिवर्तन वर्तमान ब्राउज़र सत्र में लागू हो गए हैं (केवल किसी सर्वर पर सहेजे नहीं गए) ।',
+      completionHeading: 'प्रोफ़ाइल पूर्णता',
       completionSummary: (filled, total, pct) => `${total} में से ${filled} विवरण भरे गए (${pct}%)`,
       completionNote:
         'इस ब्राउज़र सत्र में उपलब्ध वास्तविक फ़ील्ड से गणना की गई (ईमेल वैकल्पिक है)।',
@@ -373,24 +373,24 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
       },
       familyCtaHeading: 'परिवार के सदस्य प्रबंधित करें',
       familyCtaBody:
-        'अपनी डेमो परिवार सूची में जीवनसाथी, बच्चे या माता-पिता जोड़ें। स्वयं इस प्राथमिक प्रोफ़ाइल में पहले से शामिल है।',
+        'अपनी परिवार सूची में जीवनसाथी, बच्चे या माता-पिता जोड़ें। स्वयं इस प्राथमिक प्रोफ़ाइल में पहले से शामिल है।',
       familyCtaLink: 'परिवार के सदस्यों पर जाएँ',
     },
     editProfile: {
       pageTitle: 'प्रोफ़ाइल संपादित करें',
       eyebrow: 'नागरिक पोर्टल · प्रोफ़ाइल संपादन',
-      heading: 'प्रोफ़ाइल संपादित करें (डेमो)',
+      heading: 'प्रोफ़ाइल संपादित करें',
       subtitle:
         'अपने नागरिक प्रोफ़ाइल विवरण अपडेट करें। परिवर्तन केवल वर्तमान ब्राउज़र सत्र पर लागू होते हैं।',
-      demoNoticeTitle: 'केवल डेमो अपडेट — कोई सर्वर स्टोरेज नहीं',
+      demoNoticeTitle: 'केवल अपडेट कोई सर्वर स्टोरेज नहीं',
       demoNoticeBody:
         'परिवर्तन सहेजने पर केवल वर्तमान ब्राउज़र सत्र का इन-मेमोरी डेटा अपडेट होता है। कोई सर्वर API या वास्तविक पहचान अपडेट नहीं होता।',
-      saveButton: 'परिवर्तन सहेजें (डेमो)',
-      savingLabel: 'डेमो परिवर्तन सहेजे जा रहे हैं…',
+      saveButton: 'परिवर्तन सहेजें',
+      savingLabel: 'परिवर्तन सहेजे जा रहे हैं…',
       cancelButton: 'रद्द करें',
-      demoErrorTitle: 'सिम्युलेटेड सहेजने की त्रुटि (डेमो)',
+      demoErrorTitle: 'सहेजने की त्रुटि',
       demoErrorDescription:
-        'मोबाइल नंबर 9000000000 से सिम्युलेटेड त्रुटि दिखाई गई है ताकि आप सुधार प्रक्रिया की जाँच कर सकें।',
+        'मोबाइल नंबर 9000000000 से त्रुटि दिखाई गई है ताकि आप सुधार प्रक्रिया की जाँच कर सकें।',
       demoErrorRetry: 'बंद करें और संपादन जारी रखें',
     },
     family: {
@@ -398,9 +398,9 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
       eyebrow: 'नागरिक पोर्टल · परिवार सूची',
       heading: 'परिवार के सदस्य',
       subtitle:
-        'जीवनसाथी, बच्चा और माता-पिता संबंधों के अंतर्गत डेमो परिवार के सदस्य प्रबंधित करें। स्वयं आपकी प्राथमिक प्रोफ़ाइल है।',
+        'जीवनसाथी, बच्चा और माता-पिता संबंधों के अंतर्गत परिवार के सदस्य प्रबंधित करें। स्वयं आपकी प्राथमिक प्रोफ़ाइल है।',
       addButton: 'परिवार का सदस्य जोड़ें',
-      demoNoticeTitle: 'फ्रंटएंड डेमो परिवार सूची',
+      demoNoticeTitle: 'फ्रंटएंड परिवार सूची',
       demoNoticeBody:
         'यहाँ जोड़े गए सदस्य केवल वर्तमान ब्राउज़र सत्र में रहते हैं। किसी सदस्य को सूचीबद्ध करने से बीमा कवरेज या पॉलिसी सक्रिय नहीं होती।',
       primarySelfHeading: 'प्राथमिक सदस्य (स्वयं)',
@@ -408,17 +408,17 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
         'स्वयं को मेरी प्रोफ़ाइल में प्रबंधित किया जाता है और इसे दोबारा परिवार के सदस्य के रूप में नहीं जोड़ा जा सकता।',
       manageSelfLink: 'मेरी प्रोफ़ाइल देखें',
       listHeading: 'अतिरिक्त परिवार के सदस्य',
-      memberCountLabel: (count) => `डेमो सत्र में ${count} परिवार के सदस्य`,
+      memberCountLabel: (count) => `सत्र में ${count} परिवार के सदस्य`,
       emptyTitle: 'अभी कोई परिवार का सदस्य नहीं जोड़ा गया है',
       emptyDescription:
-        'अपनी डेमो परिवार सूची बनाने के लिए जीवनसाथी, बच्चे या माता-पिता जोड़ें। एक से अधिक बच्चे और माता-पिता जोड़े जा सकते हैं।',
+        'अपनी परिवार सूची बनाने के लिए जीवनसाथी, बच्चे या माता-पिता जोड़ें। एक से अधिक बच्चे और माता-पिता जोड़े जा सकते हैं।',
       emptyAction: 'पहला परिवार सदस्य जोड़ें',
       viewDetailsButton: 'विवरण देखें',
       editButton: 'संपादित करें',
-      removedBannerTitle: 'परिवार का सदस्य हटाया गया (डेमो)',
-      removedBannerBody: 'चयनित डेमो परिवार सदस्य इस ब्राउज़र सत्र से हटा दिया गया।',
-      savedBannerTitle: 'परिवार सूची अपडेट हुई (डेमो)',
-      savedBannerBody: 'आपके डेमो परिवार सदस्य का विवरण वर्तमान ब्राउज़र सत्र में अपडेट हो गया।',
+      removedBannerTitle: 'परिवार का सदस्य हटाया गया',
+      removedBannerBody: 'चयनित परिवार सदस्य इस ब्राउज़र सत्र से हटा दिया गया।',
+      savedBannerTitle: 'परिवार सूची अपडेट हुई',
+      savedBannerBody: 'आपके परिवार सदस्य का विवरण वर्तमान ब्राउज़र सत्र में अपडेट हो गया।',
       coverageNoticeTitle: 'कोई निहित बीमा कवरेज नहीं',
       coverageNoticeBody:
         'CareNest सूचीबद्ध परिवार के सदस्यों के लिए किसी सक्रिय पॉलिसी, सत्यापित स्थिति या गारंटीकृत पात्रता का दावा नहीं करता।',
@@ -428,12 +428,12 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
       editPageTitle: 'परिवार सदस्य संपादित करें',
       addEyebrow: 'परिवार के सदस्य · सदस्य जोड़ें',
       editEyebrow: 'परिवार के सदस्य · सदस्य संपादन',
-      addHeading: 'परिवार का सदस्य जोड़ें (डेमो)',
-      editHeading: 'परिवार सदस्य संपादित करें (डेमो)',
+      addHeading: 'परिवार का सदस्य जोड़ें',
+      editHeading: 'परिवार सदस्य संपादित करें',
       addSubtitle:
-        'अपनी डेमो परिवार सूची में जीवनसाथी, बच्चा या माता-पिता जोड़ें। एक से अधिक बच्चे और माता-पिता समर्थित हैं।',
+        'अपनी परिवार सूची में जीवनसाथी, बच्चा या माता-पिता जोड़ें। एक से अधिक बच्चे और माता-पिता समर्थित हैं।',
       editSubtitle:
-        'वर्तमान ब्राउज़र सत्र के लिए इस डेमो परिवार सदस्य का विवरण अपडेट करें।',
+        'वर्तमान ब्राउज़र सत्र के लिए इस परिवार सदस्य का विवरण अपडेट करें।',
       selfRuleNotice:
         'स्वयं आपकी प्राथमिक नागरिक प्रोफ़ाइल है (मेरी प्रोफ़ाइल में प्रबंधित) और इसे दोबारा नहीं जोड़ा जा सकता।',
       fields: {
@@ -463,9 +463,9 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
         mobileInvalid: 'यदि दर्ज किया गया है, तो 6–9 से शुरू होने वाला 10-अंकीय भारतीय नंबर लिखें।',
         emailInvalid: 'यदि दर्ज किया गया है, तो मान्य ईमेल पता लिखें।',
       },
-      addSubmitButton: 'सदस्य जोड़ें (डेमो)',
-      editSubmitButton: 'परिवर्तन सहेजें (डेमो)',
-      savingLabel: 'डेमो सदस्य सहेजा जा रहा है…',
+      addSubmitButton: 'सदस्य जोड़ें',
+      editSubmitButton: 'परिवर्तन सहेजें',
+      savingLabel: 'सदस्य सहेजा जा रहा है…',
       cancelButton: 'रद्द करें',
       notFoundTitle: 'परिवार का सदस्य नहीं मिला',
       notFoundDescription:
@@ -478,7 +478,7 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
       editButton: 'सदस्य संपादित करें',
       removeButton: 'सदस्य हटाएँ',
       backToFamily: 'परिवार के सदस्यों पर लौटें',
-      demoNoticeTitle: 'डेमो परिवार रिकॉर्ड (असत्यापित)',
+      demoNoticeTitle: 'परिवार रिकॉर्ड (असत्यापित)',
       demoNoticeBody:
         'यह रिकॉर्ड केवल वर्तमान ब्राउज़र मेमोरी में है। यह आधिकारिक रूप से सत्यापित नहीं है और न ही सक्रिय बीमा कवरेज दर्शाता है।',
       infoHeading: 'सदस्य जानकारी',
@@ -489,13 +489,13 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
       relationshipLabel: 'संबंध',
       notFoundTitle: 'परिवार का सदस्य नहीं मिला',
       notFoundDescription:
-        'अनुरोधित परिवार सदस्य ID इस ब्राउज़र सत्र में नहीं मिली (पेज रीलोड करने पर इन-मेमोरी डेमो डेटा रीसेट हो जाता है)।',
+        'अनुरोधित परिवार सदस्य ID इस ब्राउज़र सत्र में नहीं मिली (पेज रीलोड करने पर इन-मेमोरी डेटा रीसेट हो जाता है) ।',
       modalTitle: 'परिवार का सदस्य हटाएँ?',
-      modalDescription: (name) => `डेमो परिवार सूची से ${name} को हटाने की पुष्टि करें।`,
+      modalDescription: (name) => `परिवार सूची से ${name} को हटाने की पुष्टि करें।`,
       modalBody:
         'इससे यह सदस्य वर्तमान ब्राउज़र सत्र से हट जाएगा। आप इन्हें कभी भी फिर से जोड़ सकते हैं।',
       modalCancelButton: 'रद्द करें',
-      modalConfirmButton: 'सदस्य हटाएँ (डेमो)',
+      modalConfirmButton: 'सदस्य हटाएँ',
     },
   },
 };

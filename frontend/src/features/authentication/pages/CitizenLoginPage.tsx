@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { ArrowRight, RotateCcw, ShieldCheck } from 'lucide-react';
+import { ArrowRight, ShieldCheck } from 'lucide-react';
 import { ROUTES } from '@/app/config/routes';
 import {
   Alert,
@@ -11,20 +11,19 @@ import {
   Button,
   Card,
   Divider,
-  ErrorState,
   Input,
-  SuccessState,
 } from '@/components';
 import { useCitizenSession, useLanguage } from '@/context';
 import { CITIZEN_SETTINGS_COPY } from '@/features/citizen/data/citizenSettingsCopy';
 import { useDocumentTitle } from '@/hooks';
+import { authApi } from '@/services/api';
 import { AUTH_COPY, type MobileValidationErrorKey } from '../data/authCopy';
-import {
-  DEMO_AUTH_DELAY_MS,
-  DEMO_ERROR_TRIGGER_MOBILE,
-  maskIndianMobile,
-  type AuthOtpNavigationState,
-} from '../data/authSimulation';
+
+export interface AuthOtpNavigationState {
+  readonly mobileNumber: string;
+  readonly challengeId?: string;
+  readonly source: 'login' | 'register';
+}
 
 const citizenLoginSchema = z.object({
   mobileNumber: z
@@ -53,11 +52,11 @@ function resolveValidationMessage(
 
 /**
  * Module B1 — Citizen Login Page ("/auth/login").
- * Preserves Phase 3.1 validation/demo states and connects to Phase 3.2 simulated OTP UI.
+ * Dispatches a real SMS OTP via authApi and navigates to OTP verification.
  */
 export function CitizenLoginPage() {
   const { language } = useLanguage();
-  const { sessionStatus, activateDemoSession } = useCitizenSession();
+  const { sessionStatus } = useCitizenSession();
   const copy = AUTH_COPY[language].login;
   const feedbackCopy = CITIZEN_SETTINGS_COPY[language].loginFeedback;
   const location = useLocation();
@@ -79,10 +78,8 @@ export function CitizenLoginPage() {
 
   useDocumentTitle(copy.pageTitle);
 
-  const [pendingMobile, setPendingMobile] = useState<string | null>(null);
-  const [demoErrorActive, setDemoErrorActive] = useState(false);
-  const [validatedMobile, setValidatedMobile] = useState<string | null>(null);
-  const isSubmittingDemo = pendingMobile !== null;
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [serverErrorMessage, setServerErrorMessage] = useState<string | null>(null);
 
   const {
     register,
@@ -98,50 +95,35 @@ export function CitizenLoginPage() {
     },
   });
 
-  useEffect(() => {
-    if (pendingMobile === null) {
-      return;
-    }
-    const timerId = window.setTimeout(() => {
-      const submitted = pendingMobile;
-      setPendingMobile(null);
-      if (submitted === DEMO_ERROR_TRIGGER_MOBILE) {
-        setDemoErrorActive(true);
-        return;
+  async function onSubmit(values: CitizenLoginFormValues): Promise<void> {
+    setServerErrorMessage(null);
+    setIsSubmitting(true);
+
+    try {
+      const res = await authApi.requestCitizenOtp({
+        mobileNumber: values.mobileNumber,
+        purpose: 'login',
+      });
+
+      if (res.success && res.data?.challengeId) {
+        const navState: AuthOtpNavigationState = {
+          mobileNumber: values.mobileNumber,
+          challengeId: res.data.challengeId,
+          source: 'login',
+        };
+        void navigate(ROUTES.auth.otpVerification, { state: navState });
+      } else {
+        setServerErrorMessage(res.error || 'Failed to dispatch verification code');
       }
-      activateDemoSession();
-      setValidatedMobile(submitted);
-    }, DEMO_AUTH_DELAY_MS);
-
-    return () => {
-      window.clearTimeout(timerId);
-    };
-  }, [pendingMobile, activateDemoSession]);
-
-  function onSubmit(values: CitizenLoginFormValues): void {
-    setDemoErrorActive(false);
-    setValidatedMobile(null);
-    setPendingMobile(values.mobileNumber);
-  }
-
-  function handleProceedToOtp(): void {
-    if (!validatedMobile) {
-      return;
+    } catch (e) {
+      setServerErrorMessage(e instanceof Error ? e.message : 'Network error');
+    } finally {
+      setIsSubmitting(false);
     }
-    const navState: AuthOtpNavigationState = {
-      mobileNumber: validatedMobile,
-      source: 'login',
-    };
-    void navigate(ROUTES.auth.otpVerification, { state: navState });
   }
 
-  function handleRetryFromError(): void {
-    setDemoErrorActive(false);
-  }
-
-  function handleResetFlow(): void {
-    setDemoErrorActive(false);
-    setValidatedMobile(null);
+  function handleResetForm(): void {
+    setServerErrorMessage(null);
     reset({ mobileNumber: '' });
   }
 
@@ -162,118 +144,80 @@ export function CitizenLoginPage() {
         <p className="text-sm leading-relaxed text-ink-secondary">{copy.subtitle}</p>
       </div>
 
-      {sessionReason === 'logged_out' && !validatedMobile && (
+      {sessionReason === 'logged_out' && (
         <Alert variant="info" role="status" title={feedbackCopy.loggedOutTitle}>
           {feedbackCopy.loggedOutBody}
         </Alert>
       )}
 
-      {sessionReason === 'expired' && !validatedMobile && (
+      {sessionReason === 'expired' && (
         <Alert variant="warning" role="status" title={feedbackCopy.expiredTitle}>
           {feedbackCopy.expiredBody}
         </Alert>
       )}
 
-      <Alert variant="info" title={copy.demoAlertTitle}>
-        {copy.demoAlertBody}
-      </Alert>
+      {serverErrorMessage && (
+        <Alert variant="danger" role="alert" title="Login Error">
+          {serverErrorMessage}
+        </Alert>
+      )}
 
-      {validatedMobile ? (
-        <SuccessState
-          title={copy.demoSuccessTitle}
-          description={`${copy.demoSuccessDescriptionPrefix} ${maskIndianMobile(validatedMobile)}`}
-          notice={copy.demoSuccessNotice}
-          action={
+      <div className="space-y-5">
+        <div className="rounded-lg border border-border-subtle bg-surface-subtle p-4">
+          <h2 className="text-xs font-semibold tracking-wide text-ink-primary uppercase">
+            {copy.stepsHeading}
+          </h2>
+          <ol className="mt-2 list-decimal space-y-1 pl-5 text-xs leading-relaxed text-ink-secondary sm:text-sm">
+            {copy.steps.map((step) => (
+              <li key={step}>{step}</li>
+            ))}
+          </ol>
+        </div>
+
+        <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
+          <Input
+            label={copy.mobileLabel}
+            type="tel"
+            inputMode="numeric"
+            autoComplete="tel-national"
+            maxLength={10}
+            required
+            disabled={isSubmitting}
+            placeholder={copy.mobilePlaceholder}
+            hint={copy.mobileHint}
+            error={localizedMobileError}
+            leftIcon={
+              <span className="font-mono text-xs font-semibold text-ink-secondary">+91</span>
+            }
+            className="pl-12 font-mono tracking-wider tabular-nums"
+            {...register('mobileNumber')}
+          />
+
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
             <Button
+              type="submit"
               variant="primary"
-              onClick={handleProceedToOtp}
+              size="lg"
+              fullWidth
+              isLoading={isSubmitting}
+              loadingText={copy.submittingLabel}
               rightIcon={<ArrowRight className="h-4 w-4" />}
             >
-              {copy.proceedToOtpButton}
+              {copy.continueButton}
             </Button>
-          }
-          secondaryAction={
             <Button
+              type="button"
               variant="outline"
-              onClick={handleResetFlow}
-              leftIcon={<RotateCcw className="h-4 w-4" />}
+              size="lg"
+              disabled={isSubmitting || !isDirty}
+              onClick={handleResetForm}
+              className="sm:w-auto sm:shrink-0"
             >
-              {copy.editNumberButton}
+              {copy.clearButton}
             </Button>
-          }
-        />
-      ) : (
-        <div className="space-y-5">
-          {demoErrorActive && (
-            <ErrorState
-              title={copy.demoErrorTitle}
-              description={copy.demoErrorDescription}
-              details={copy.demoErrorDetails}
-              onRetry={handleRetryFromError}
-              retryLabel={copy.demoErrorRetry}
-            />
-          )}
-
-          <div className="rounded-lg border border-border-subtle bg-surface-subtle p-4">
-            <h2 className="text-xs font-semibold tracking-wide text-ink-primary uppercase">
-              {copy.stepsHeading}
-            </h2>
-            <ol className="mt-2 list-decimal space-y-1 pl-5 text-xs leading-relaxed text-ink-secondary sm:text-sm">
-              {copy.steps.map((step) => (
-                <li key={step}>{step}</li>
-              ))}
-            </ol>
           </div>
-
-          <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
-            <Input
-              label={copy.mobileLabel}
-              type="tel"
-              inputMode="numeric"
-              autoComplete="tel-national"
-              maxLength={10}
-              required
-              disabled={isSubmittingDemo}
-              placeholder={copy.mobilePlaceholder}
-              hint={copy.mobileHint}
-              error={localizedMobileError}
-              leftIcon={
-                <span className="font-mono text-xs font-semibold text-ink-secondary">+91</span>
-              }
-              className="pl-12 font-mono tracking-wider tabular-nums"
-              {...register('mobileNumber')}
-            />
-
-            <p className="rounded-md border border-border-subtle bg-surface-subtle px-3 py-2 text-xs leading-relaxed text-ink-muted">
-              {copy.demoTestHint}
-            </p>
-
-            <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
-              <Button
-                type="submit"
-                variant="primary"
-                size="lg"
-                fullWidth
-                isLoading={isSubmittingDemo}
-                loadingText={copy.submittingLabel}
-                rightIcon={<ArrowRight className="h-4 w-4" />}
-              >
-                {copy.continueButton}
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="lg"
-                disabled={isSubmittingDemo || !isDirty}
-                onClick={handleResetFlow}
-                className="sm:w-auto sm:shrink-0"
-              >
-                {copy.clearButton}
-              </Button>
-            </div>
-          </form>
-        </div>
-      )}
+        </form>
+      </div>
 
       <Divider />
 

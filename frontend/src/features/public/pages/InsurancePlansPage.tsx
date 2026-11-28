@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { ArrowRight, Check, Plus, Scale, Search } from 'lucide-react';
 import { ROUTES } from '@/app/config/routes';
@@ -17,7 +17,6 @@ import {
   Input,
   Section,
   Select,
-  SimulationBanner,
 } from '@/components';
 import { useLanguage } from '@/context';
 import {
@@ -27,10 +26,12 @@ import {
   PUBLIC_SITE_COPY,
   localizePlan,
   type InsurancePlanCategory,
+  type MockInsurancePlan,
 } from '@/data';
 import { useDocumentTitle } from '@/hooks';
 import { formatInrCurrency } from '@/utils';
 import { PUBLIC_PAGES_COPY } from '../data/publicPagesCopy';
+import { catalogApi, type PlanItem } from '@/services/api';
 
 type SortOption = 'premium_asc' | 'premium_desc' | 'sum_desc';
 
@@ -51,11 +52,48 @@ export function InsurancePlansPage() {
   const [selectedCategory, setSelectedCategory] = useState<'all' | InsurancePlanCategory>('all');
   const [sortBy, setSortBy] = useState<SortOption>('premium_asc');
   const [compareIds, setCompareIds] = useState<string[]>([]);
+  const [livePlans, setLivePlans] = useState<PlanItem[]>([]);
 
-  const localizedPlans = useMemo(
-    () => MOCK_INSURANCE_PLANS.map((p) => localizePlan(p, language)),
-    [language],
-  );
+  useEffect(() => {
+    let cancelled = false;
+    catalogApi.getPlans().then((res) => {
+      if (!cancelled && res.success && res.data && res.data.length > 0) {
+        setLivePlans(res.data);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const localizedPlans = useMemo(() => {
+    if (livePlans.length > 0) {
+      return livePlans.map((p): MockInsurancePlan => ({
+        id: p.slug,
+        code: p.slug.toUpperCase(),
+        name: language === 'hi' && p.nameHi ? p.nameHi : p.name,
+        category: p.category as InsurancePlanCategory,
+        categoryLabel: p.category,
+        providerLabel: 'Network Insurer',
+        sumInsuredInr: 500000,
+        indicativeAnnualPremiumInr: p.indicativeAnnualPremiumStartingInr || 5000,
+        waitingPeriodMonths: p.waitingPeriodPreExistingMonths || 24,
+        roomRentRule: p.roomRentLimitEn || 'Standard Room',
+        preHospitalizationDays: 30,
+        postHospitalizationDays: 60,
+        dayCareCovered: (p.dayCareProceduresCount || 0) > 0,
+        annualCheckupIncluded: true,
+        copayPercent: 0,
+        summary: `Entry age ${p.entryAgeMin}-${p.entryAgeMax} yrs. Waiting period ${p.waitingPeriodPreExistingMonths} months for pre-existing conditions.`,
+        eligibilitySummary: `Entry age: ${p.entryAgeMin} - ${p.entryAgeMax} years`,
+        keyHighlights: [p.sumInsuredRange, p.roomRentLimitEn],
+        exclusions: ['Self-inflicted injuries', 'Cosmetic surgeries'],
+        underwritingNotes: ['Subject to standard underwriting.'],
+        isDemoData: true,
+      }));
+    }
+    return MOCK_INSURANCE_PLANS.map((p) => localizePlan(p, language));
+  }, [livePlans, language]);
 
   const categoryOptions = useMemo(
     () =>
@@ -157,7 +195,6 @@ export function InsurancePlansPage() {
         </div>
       </Section>
 
-      <SimulationBanner />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p role="status" aria-live="polite" className="text-sm text-ink-secondary">

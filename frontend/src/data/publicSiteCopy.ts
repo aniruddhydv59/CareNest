@@ -36,7 +36,6 @@ export interface PublicSiteLocaleCopy {
     readonly hospitalFinderLabel: string;
     readonly footer: {
       readonly descriptionTail: string;
-      readonly simulationBadge: string;
       readonly publicHeading: string;
       readonly legalHeading: string;
       readonly portalsHeading: string;
@@ -115,7 +114,6 @@ export const PUBLIC_SITE_COPY: Record<SupportedLanguage, PublicSiteLocaleCopy> =
       footer: {
         descriptionTail:
           'Structured health-plan comparison, owner-approved scheme guidance, and transparent verification workflows.',
-        simulationBadge: 'Frontend-Only Simulation Mode — illustrative demo data only.',
         publicHeading: 'Public Website',
         legalHeading: 'Legal & Compliance',
         portalsHeading: 'Isolated Portals',
@@ -136,9 +134,9 @@ export const PUBLIC_SITE_COPY: Record<SupportedLanguage, PublicSiteLocaleCopy> =
       },
     },
     simulationBanner: {
-      ariaLabel: 'Platform simulation disclosure',
-      modeLabel: 'Frontend-Only Simulation Mode',
-      disclaimerText: `${PLATFORM_DISCLOSURES.independentPlatform} All authentication, OTP verification, ₹50 profile verification payment, and application status previews in this client application are local simulations with no live server, gateway, or insurer integration.`,
+      ariaLabel: 'Platform disclosure',
+      modeLabel: 'Mode',
+      disclaimerText: `${PLATFORM_DISCLOSURES.independentPlatform} All authentication, OTP verification, ₹50 profile verification payment, and application status previews in this client application are local with no live server, gateway, or insurer integration.`,
     },
     errorBoundary: {
       title: 'Application Display Error',
@@ -214,7 +212,6 @@ export const PUBLIC_SITE_COPY: Record<SupportedLanguage, PublicSiteLocaleCopy> =
       footer: {
         descriptionTail:
           'संरचित स्वास्थ्य-योजना तुलना, स्वामी-अनुमोदित योजना मार्गदर्शन और पारदर्शी सत्यापन प्रक्रियाएँ।',
-        simulationBadge: 'केवल फ्रंटएंड सिमुलेशन मोड — केवल उदाहरणात्मक डेमो डेटा।',
         publicHeading: 'सार्वजनिक वेबसाइट',
         legalHeading: 'कानूनी और अनुपालन',
         portalsHeading: 'पृथक पोर्टल',
@@ -235,10 +232,10 @@ export const PUBLIC_SITE_COPY: Record<SupportedLanguage, PublicSiteLocaleCopy> =
       },
     },
     simulationBanner: {
-      ariaLabel: 'प्लेटफ़ॉर्म सिमुलेशन प्रकटीकरण',
-      modeLabel: 'केवल फ्रंटएंड सिमुलेशन मोड',
+      ariaLabel: 'प्लेटफ़ॉर्म प्रकटीकरण',
+      modeLabel: 'केवल फ्रंटएंड मोड',
       disclaimerText:
-        'CareNest एक स्वतंत्र स्वास्थ्य देखभाल और बीमा सहायता प्लेटफ़ॉर्म है। इस क्लाइंट एप्लिकेशन में सभी प्रमाणीकरण, OTP सत्यापन, ₹50 प्रोफ़ाइल सत्यापन भुगतान और आवेदन स्थिति प्रीव्यू स्थानीय सिमुलेशन हैं और किसी लाइव सर्वर, गेटवे या बीमाकर्ता से जुड़े नहीं हैं।',
+        'CareNest एक स्वतंत्र स्वास्थ्य देखभाल और बीमा सहायता प्लेटफ़ॉर्म है। इस क्लाइंट एप्लिकेशन में सभी प्रमाणीकरण, OTP सत्यापन, ₹50 प्रोफ़ाइल सत्यापन भुगतान और आवेदन स्थिति प्रीव्यू स्थानीय हैं और किसी लाइव सर्वर, गेटवे या बीमाकर्ता से जुड़े नहीं हैं।',
     },
     errorBoundary: {
       title: 'एप्लिकेशन प्रदर्शन त्रुटि',

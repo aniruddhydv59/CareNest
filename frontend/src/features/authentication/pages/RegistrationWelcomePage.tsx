@@ -74,7 +74,7 @@ export function RegistrationWelcomePage() {
         <dl className="mt-3 grid grid-cols-1 gap-3 text-sm sm:grid-cols-3">
           <div>
             <dt className="text-xs text-ink-muted">{copy.nameLabel}</dt>
-            <dd className="mt-0.5 font-semibold text-ink-primary">{fullName ?? 'Demo Citizen'}</dd>
+            <dd className="mt-0.5 font-semibold text-ink-primary">{fullName ?? 'Citizen'}</dd>
           </div>
           <div>
             <dt className="text-xs text-ink-muted">{copy.mobileLabel}</dt>

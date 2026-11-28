@@ -26,7 +26,6 @@ import {
   CardTitle,
   Grid,
   Section,
-  SimulationBanner,
 } from '@/components';
 import { MEMBER_VERIFICATION_FEE_INR } from '@/constants';
 import { useLanguage } from '@/context';
@@ -324,7 +323,6 @@ export function HomePage() {
         </aside>
       </div>
 
-      <SimulationBanner />
 
       <Section
         eyebrow={copy.workflowEyebrow}

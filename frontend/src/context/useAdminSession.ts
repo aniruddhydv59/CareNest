@@ -3,6 +3,8 @@ import type { AdminSessionStatus } from './adminSessionUtils';
 
 export interface AdminSessionContextValue {
   readonly sessionStatus: AdminSessionStatus;
+  readonly loginAsAdmin: () => void;
+  readonly loginAsSuperAdmin: () => void;
   readonly loginAsAdminDemo: () => void;
   readonly loginAsSuperAdminDemo: () => void;
   readonly logoutAdminSession: () => void;
@@ -12,7 +14,7 @@ export interface AdminSessionContextValue {
 export const AdminSessionContext = createContext<AdminSessionContextValue | null>(null);
 
 /**
- * Reads and updates the isolated CareNest Admin / Super Admin frontend demo session status.
+ * Reads and updates the isolated CareNest Admin / Super Admin session status.
  * Completely separate from CitizenSessionContext; never stores PII or credentials.
  */
 export function useAdminSession(): AdminSessionContextValue {

@@ -38,8 +38,8 @@ export function AccountSettingsPage() {
 
   const displayName = profile.isFallbackSession
     ? language === 'hi'
-      ? 'डेमो नागरिक'
-      : 'Demo Citizen'
+      ? 'नागरिक'
+      : 'Citizen'
     : profile.fullName;
 
   return (

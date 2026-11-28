@@ -33,9 +33,6 @@ import {
   CitizenRegistrationRoute,
   ContactRoute,
   DataProtectionRoute,
-  DevHospitalDetailsHarnessRoute,
-  DevHospitalFinderHarnessRoute,
-  DevPreferredHospitalsHarnessRoute,
   DisclaimerRoute,
   DocumentDetailsRoute,
   EditDocumentRoute,
@@ -164,22 +161,6 @@ export const appRouter = createBrowserRouter([
         path: '__design-system',
         element: <DesignSystemShowcaseRoute />,
       },
-      ...(import.meta.env.DEV
-        ? [
-            {
-              path: '__test-hospitals',
-              element: <DevHospitalFinderHarnessRoute />,
-            },
-            {
-              path: '__test-hospitals/preferred',
-              element: <DevPreferredHospitalsHarnessRoute />,
-            },
-            {
-              path: '__test-hospital-details/:hospitalId',
-              element: <DevHospitalDetailsHarnessRoute />,
-            },
-          ]
-        : []),
       {
         path: '*',
         element: (

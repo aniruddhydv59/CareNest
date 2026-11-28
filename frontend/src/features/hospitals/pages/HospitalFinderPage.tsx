@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { Building2, Globe, Heart, RotateCcw, Search, ShieldAlert } from 'lucide-react';
 import { ROUTES } from '@/app/config/routes';
@@ -30,6 +30,7 @@ import {
   type HospitalSearchFilters,
 } from '../data/hospitalSearch';
 import { usePreferredHospitals } from '../data/usePreferredHospitals';
+import { catalogApi, type HospitalItem } from '@/services/api';
 
 export interface HospitalFinderPageProps {
   readonly recordsSource?: readonly unknown[];
@@ -54,6 +55,22 @@ export function HospitalFinderPage({
 
   useDocumentTitle(sc.pageTitle);
 
+  const [liveHospitals, setLiveHospitals] = useState<HospitalItem[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    catalogApi.getHospitals({ limit: 100 }).then((res) => {
+      if (!cancelled && res.success && res.data?.records?.length) {
+        setLiveHospitals(res.data.records);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const effectiveSource = liveHospitals.length > 0 ? liveHospitals : recordsSource;
+
   const [filters, setFilters] = useState<HospitalSearchFilters>(INITIAL_HOSPITAL_SEARCH_FILTERS);
   const {
     canManagePreferred,
@@ -61,20 +78,20 @@ export function HospitalFinderPage({
     feedback: preferredFeedback,
     isHospitalSaved,
     togglePreferredHospital,
-  } = usePreferredHospitals(recordsSource);
+  } = usePreferredHospitals(effectiveSource);
 
   const availableStates = useMemo(
-    () => getAvailableHospitalStates(recordsSource),
-    [recordsSource],
+    () => getAvailableHospitalStates(effectiveSource),
+    [effectiveSource],
   );
   const availableDistricts = useMemo(
-    () => getDistrictsForHospitalState(filters.state, recordsSource),
-    [filters.state, recordsSource],
+    () => getDistrictsForHospitalState(filters.state, effectiveSource),
+    [filters.state, effectiveSource],
   );
 
   const searchResult = useMemo(
-    () => searchPublicHospitals(filters, recordsSource),
-    [filters, recordsSource],
+    () => searchPublicHospitals(filters, effectiveSource),
+    [filters, effectiveSource],
   );
 
   const stateOptions = useMemo(

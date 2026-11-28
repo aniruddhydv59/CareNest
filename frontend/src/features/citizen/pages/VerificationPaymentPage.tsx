@@ -1,6 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { ArrowLeft, CheckCircle2, Clock, CreditCard, RefreshCw, Receipt } from 'lucide-react';
+import {
+  ArrowLeft,
+  Clock,
+  CreditCard,
+  RefreshCw,
+  Receipt,
+} from 'lucide-react';
 import { ROUTES } from '@/app/config/routes';
 import {
   Alert,
@@ -9,119 +15,245 @@ import {
   Button,
   Card,
   ErrorState,
+  LoadingState,
   Modal,
-  RadioGroup,
   Section,
   SuccessState,
 } from '@/components';
 import { useLanguage } from '@/context';
 import { useDocumentTitle } from '@/hooks';
-import { useCitizenDemoStore } from '../data/citizenDemoState';
-import {
-  DEMO_PAYMENT_DELAY_MS,
-  evaluateProfileReadiness,
-  type DemoPaymentOutcomeMode,
-} from '../data/citizenVerification';
+import { citizenApi } from '@/services/api';
 import { CITIZEN_VERIFICATION_COPY } from '../data/citizenVerificationCopy';
 
+type PaymentStatus =
+  | 'not_started'
+  | 'payment_pending'
+  | 'payment_successful'
+  | 'payment_failed';
+
+interface LiveVerificationState {
+  paymentStatus: PaymentStatus;
+  receiptReference?: string | null;
+}
+
+interface LiveProfileSummary {
+  fullName: string;
+  isReady: boolean;
+}
+
+interface RazorpayCheckoutOptions {
+  key: string;
+  amount: number;
+  currency: string;
+  name: string;
+  description: string;
+  order_id: string;
+  prefill?: {
+    name?: string;
+    contact?: string;
+  };
+  handler: () => void;
+  modal?: {
+    ondismiss?: () => void;
+  };
+}
+
+declare global {
+  interface Window {
+    Razorpay?: new (options: RazorpayCheckoutOptions) => { open: () => void };
+  }
+}
+
 /**
- * Module C11 — ₹50.00 Registration / Verification Payment UI ("/dashboard/verification/payment").
- * Enforces duplicate-payment protection, pending status-check without repay, and confirmation modal.
+ * Module C11 — ₹50.00 Member Profile Verification Payment Page ("/dashboard/verification/payment").
+ * Initiates a server-side payment order, launches Razorpay Checkout, and polls live server status.
  */
 export function VerificationPaymentPage() {
   const { language } = useLanguage();
   const copy = CITIZEN_VERIFICATION_COPY[language];
   const pay = copy.payment;
-  const {
-    profile,
-    verification,
-    applyDemoPaymentOutcome,
-    resolvePendingPayment,
-  } = useCitizenDemoStore();
   const navigate = useNavigate();
 
   useDocumentTitle(pay.pageTitle);
 
-  const readiness = evaluateProfileReadiness(profile);
-  const [selectedOutcome, setSelectedOutcome] = useState<DemoPaymentOutcomeMode>('success');
-  const [confirmModalOpen, setConfirmModalOpen] = useState(false);
-  const [pendingAction, setPendingAction] = useState<
-    | { readonly kind: 'pay'; readonly mode: DemoPaymentOutcomeMode }
-    | { readonly kind: 'check_pending'; readonly resolution: 'success' | 'failed' }
-    | null
-  >(null);
+  const [isLoadingInitial, setIsLoadingInitial] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadNonce, setReloadNonce] = useState(0);
+  const [profileSummary, setProfileSummary] = useState<LiveProfileSummary>({
+    fullName: '',
+    isReady: false,
+  });
+  const [verification, setVerification] = useState<LiveVerificationState>({
+    paymentStatus: 'not_started',
+  });
+  const [mobileNumber, setMobileNumber] = useState<string | undefined>(undefined);
 
-  const isBusy = pendingAction !== null;
+  const [confirmModalOpen, setConfirmModalOpen] = useState(false);
+  const [isInitiatingOrder, setIsInitiatingOrder] = useState(false);
+  const [isCheckingStatus, setIsCheckingStatus] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (pendingAction === null) {
+    let isCancelled = false;
+
+    async function loadInitialData() {
+      try {
+        const [profileRes, verifRes] = await Promise.all([
+          citizenApi.getProfile(),
+          citizenApi.getVerificationStatus(),
+        ]);
+
+        if (isCancelled) {
+          return;
+        }
+
+        if (!profileRes.success || !profileRes.data) {
+          setLoadError(profileRes.error || 'Unable to load citizen profile.');
+          setIsLoadingInitial(false);
+          return;
+        }
+
+        if (!verifRes.success || !verifRes.data) {
+          setLoadError(verifRes.error || 'Unable to load verification status.');
+          setIsLoadingInitial(false);
+          return;
+        }
+
+        setLoadError(null);
+        setProfileSummary({
+          fullName: profileRes.data.profile.fullName || '',
+          isReady: Boolean(profileRes.data.readiness?.isReady),
+        });
+        setMobileNumber(profileRes.data.profile.mobileNumber);
+        setVerification({
+          paymentStatus: verifRes.data.paymentStatus as PaymentStatus,
+          receiptReference: verifRes.data.receiptReference,
+        });
+        setIsLoadingInitial(false);
+
+        if (verifRes.data.paymentStatus === 'payment_successful') {
+          void navigate('/dashboard/verification/receipt', { replace: true });
+        }
+      } catch (error) {
+        if (!isCancelled) {
+          setLoadError(
+            error instanceof Error ? error.message : 'Failed to connect to server.',
+          );
+          setIsLoadingInitial(false);
+        }
+      }
+    }
+
+    void loadInitialData();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [navigate, reloadNonce]);
+
+  function handleRetryLoad(): void {
+    setLoadError(null);
+    setIsLoadingInitial(true);
+    setReloadNonce((prev) => prev + 1);
+  }
+
+  async function handleCheckPaymentStatus(): Promise<void> {
+    if (isCheckingStatus) {
       return;
     }
-    const timerId = window.setTimeout(() => {
-      const action = pendingAction;
-      setPendingAction(null);
+    setActionError(null);
+    setIsCheckingStatus(true);
 
-      if (action.kind === 'pay') {
-        applyDemoPaymentOutcome(action.mode);
-        if (action.mode === 'success') {
-          void navigate('/dashboard/verification/receipt');
-        }
+    try {
+      const verifRes = await citizenApi.getVerificationStatus();
+      if (!verifRes.success || !verifRes.data) {
+        setActionError(verifRes.error || 'Unable to verify payment status.');
         return;
       }
 
-      resolvePendingPayment(action.resolution);
-      if (action.resolution === 'success') {
+      const nextStatus = verifRes.data.paymentStatus as PaymentStatus;
+      setVerification({
+        paymentStatus: nextStatus,
+        receiptReference: verifRes.data.receiptReference,
+      });
+
+      if (nextStatus === 'payment_successful') {
         void navigate('/dashboard/verification/receipt');
       }
-    }, DEMO_PAYMENT_DELAY_MS);
+    } catch (error) {
+      setActionError(
+        error instanceof Error ? error.message : 'Network error checking status.',
+      );
+    } finally {
+      setIsCheckingStatus(false);
+    }
+  }
 
-    return () => {
-      window.clearTimeout(timerId);
-    };
-  }, [pendingAction, applyDemoPaymentOutcome, resolvePendingPayment, navigate]);
-
-  function handleConfirmDemoPay(): void {
+  async function handleConfirmPayment(): Promise<void> {
     if (
-      isBusy ||
+      isInitiatingOrder ||
       verification.paymentStatus === 'payment_successful' ||
       verification.paymentStatus === 'payment_pending'
     ) {
       return;
     }
+
     setConfirmModalOpen(false);
-    setPendingAction({ kind: 'pay', mode: selectedOutcome });
-  }
+    setActionError(null);
+    setIsInitiatingOrder(true);
 
-  function handlePendingCheck(resolution: 'success' | 'failed'): void {
-    if (isBusy || verification.paymentStatus !== 'payment_pending') {
-      return;
+    try {
+      const idempotencyKey =
+        typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+          ? crypto.randomUUID()
+          : `cn-ver-${Date.now()}`;
+
+      const orderRes = await citizenApi.createPaymentOrder(idempotencyKey);
+
+      if (!orderRes.success || !orderRes.data) {
+        setActionError(orderRes.error || 'Unable to create payment order.');
+        return;
+      }
+
+      setVerification((prev) => ({
+        ...prev,
+        paymentStatus: 'payment_pending',
+      }));
+
+      const razorpayKey = import.meta.env.VITE_RAZORPAY_KEY_ID as string | undefined;
+      if (window.Razorpay && razorpayKey) {
+        const checkout = new window.Razorpay({
+          key: razorpayKey,
+          amount: Math.round(orderRes.data.amountInr * 100),
+          currency: orderRes.data.currency || 'INR',
+          name: 'CareNest',
+          description: 'One-time Member Profile Verification Fee',
+          order_id: orderRes.data.gatewayOrderId,
+          prefill: {
+            name: profileSummary.fullName,
+            contact: mobileNumber,
+          },
+          handler: () => {
+            void handleCheckPaymentStatus();
+          },
+          modal: {
+            ondismiss: () => {
+              void handleCheckPaymentStatus();
+            },
+          },
+        });
+        checkout.open();
+      }
+    } catch (error) {
+      setActionError(
+        error instanceof Error ? error.message : 'Payment initiation failed.',
+      );
+    } finally {
+      setIsInitiatingOrder(false);
     }
-    setPendingAction({ kind: 'check_pending', resolution });
   }
 
-  const scenarioOptions = [
-    {
-      value: 'success',
-      label: pay.scenarioOptions.success.label,
-      description: pay.scenarioOptions.success.description,
-    },
-    {
-      value: 'pending',
-      label: pay.scenarioOptions.pending.label,
-      description: pay.scenarioOptions.pending.description,
-    },
-    {
-      value: 'failed',
-      label: pay.scenarioOptions.failed.label,
-      description: pay.scenarioOptions.failed.description,
-    },
-  ];
-
-  const memberDisplayName = profile.isFallbackSession
-    ? language === 'hi'
-      ? 'डेमो नागरिक'
-      : 'Demo Citizen'
-    : profile.fullName;
+  const isBusy = isInitiatingOrder || isCheckingStatus;
 
   return (
     <div className="space-y-6">
@@ -145,16 +277,24 @@ export function VerificationPaymentPage() {
           <Badge variant="brand">
             {copy.common.feeAmount} {copy.common.feeCurrency} · {copy.common.feeFrequency}
           </Badge>
-          <Badge variant="info">{copy.common.demoBadge}</Badge>
         </div>
       </Section>
 
-      <Alert variant="info" title={pay.demoAlertTitle}>
-        {pay.demoAlertBody}
-      </Alert>
+      {actionError && (
+        <Alert variant="danger" role="alert" title="Payment Error">
+          {actionError}
+        </Alert>
+      )}
 
-      {/* Already Paid — strictly block duplicate payment */}
-      {verification.paymentStatus === 'payment_successful' ? (
+      {isLoadingInitial ? (
+        <LoadingState title="Loading verification status…" />
+      ) : loadError ? (
+        <ErrorState
+          title="Unable to Load Verification Details"
+          description={loadError}
+          onRetry={handleRetryLoad}
+        />
+      ) : verification.paymentStatus === 'payment_successful' ? (
         <SuccessState
           title={pay.alreadyPaidTitle}
           description={pay.alreadyPaidBody}
@@ -177,13 +317,12 @@ export function VerificationPaymentPage() {
             </Link>
           }
         />
-      ) : !readiness.isReady ? (
+      ) : !profileSummary.isReady ? (
         <ErrorState
           title={pay.incompleteRedirectTitle}
           description={pay.incompleteRedirectBody}
         />
       ) : verification.paymentStatus === 'payment_pending' ? (
-        /* Pending Payment — status check only, never forces repay */
         <Card padding="lg" className="space-y-5 border-status-warning-border">
           <div className="flex items-start gap-3">
             <Clock
@@ -201,23 +340,13 @@ export function VerificationPaymentPage() {
           <div className="flex flex-wrap items-center gap-3">
             <Button
               variant="primary"
-              isLoading={isBusy && pendingAction?.kind === 'check_pending' && pendingAction.resolution === 'success'}
-              disabled={isBusy}
-              loadingText={pay.checkingStatusLabel}
-              leftIcon={<CheckCircle2 className="h-4 w-4" />}
-              onClick={() => handlePendingCheck('success')}
-            >
-              {pay.checkStatusSuccessButton}
-            </Button>
-            <Button
-              variant="outline"
-              isLoading={isBusy && pendingAction?.kind === 'check_pending' && pendingAction.resolution === 'failed'}
+              isLoading={isCheckingStatus}
               disabled={isBusy}
               loadingText={pay.checkingStatusLabel}
               leftIcon={<RefreshCw className="h-4 w-4" />}
-              onClick={() => handlePendingCheck('failed')}
+              onClick={() => void handleCheckPaymentStatus()}
             >
-              {pay.checkStatusFailButton}
+              Refresh Payment Status
             </Button>
           </div>
         </Card>
@@ -237,7 +366,9 @@ export function VerificationPaymentPage() {
               <dl className="grid grid-cols-1 gap-3 rounded-lg border border-border-subtle bg-surface-subtle p-4 text-sm sm:grid-cols-2">
                 <div>
                   <dt className="text-xs text-ink-muted">{pay.memberLabel}</dt>
-                  <dd className="mt-0.5 font-semibold text-ink-primary">{memberDisplayName}</dd>
+                  <dd className="mt-0.5 font-semibold text-ink-primary">
+                    {profileSummary.fullName}
+                  </dd>
                 </div>
                 <div>
                   <dt className="text-xs text-ink-muted">{copy.overview.amountLabel}</dt>
@@ -260,22 +391,11 @@ export function VerificationPaymentPage() {
               <Alert variant="warning">{copy.common.notInsurancePremium}</Alert>
             </div>
 
-            <RadioGroup
-              name="demo-payment-outcome"
-              legend={pay.scenarioHeading}
-              hint={pay.scenarioHint}
-              value={selectedOutcome}
-              onChange={(val) => setSelectedOutcome(val as DemoPaymentOutcomeMode)}
-              options={scenarioOptions}
-              variant="card"
-              disabled={isBusy}
-            />
-
             <div className="flex flex-col gap-2.5 pt-1 sm:flex-row sm:items-center">
               <Button
                 variant="primary"
                 size="lg"
-                isLoading={isBusy}
+                isLoading={isInitiatingOrder}
                 disabled={isBusy}
                 loadingText={pay.processingLabel}
                 leftIcon={<CreditCard className="h-4 w-4" />}
@@ -316,7 +436,11 @@ export function VerificationPaymentPage() {
             <Button variant="outline" onClick={() => setConfirmModalOpen(false)}>
               {pay.confirmModalCancel}
             </Button>
-            <Button variant="primary" disabled={isBusy} onClick={handleConfirmDemoPay}>
+            <Button
+              variant="primary"
+              disabled={isBusy}
+              onClick={() => void handleConfirmPayment()}
+            >
               {pay.confirmModalProceed}
             </Button>
           </>

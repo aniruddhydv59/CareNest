@@ -13,7 +13,7 @@ export type CitizenVerificationPaymentStatus =
   | 'payment_failed'
   | 'payment_successful';
 
-export type DemoPaymentOutcomeMode = 'success' | 'pending' | 'failed';
+export type PaymentOutcomeMode = 'success' | 'pending' | 'failed';
 
 export type RequiredProfileFieldKey =
   | 'fullName'

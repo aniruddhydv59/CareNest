@@ -1,6 +1,3 @@
-export { SIMULATION_CONFIG } from './simulationMetadata';
-export type { SimulationConfig } from './simulationMetadata';
-
 export {
   INSURANCE_PLAN_CATEGORIES,
   MOCK_INSURANCE_PLANS,

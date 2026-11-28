@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import {
   ArrowDownWideNarrow,
@@ -44,6 +44,7 @@ import {
   DEMO_ADMIN_ASSIGNMENT_SCOPE,
   MOCK_ADMIN_APPLICATIONS,
 } from '../data/mockAdminApplications';
+import { adminApi } from '@/services/api';
 
 export interface AdminApplicationsPageProps {
   readonly scope?: AdminAssignmentScope | null;
@@ -87,12 +88,62 @@ export function AdminApplicationsPage({
   useDocumentTitle(copy.listPageTitle);
 
   const [query, setQuery] = useState<AdminApplicationsQuery>(DEFAULT_ADMIN_APPLICATIONS_QUERY);
+  const [liveApplications, setLiveApplications] = useState<readonly AdminDemoApplication[] | null>(null);
 
+  useEffect(() => {
+    let active = true;
+    adminApi
+      .getApplications()
+      .then((res) => {
+        if (active && res.success && res.data && Array.isArray(res.data.items) && res.data.items.length > 0) {
+          const mapped: AdminDemoApplication[] = res.data.items.map((item) => ({
+            id: item._id || item.referenceId,
+            referenceId: item.referenceId,
+            applicantAlias: item.citizenName || 'Applicant',
+            state: item.state,
+            district: item.district,
+            schemeId: item.schemeId,
+            schemeNameEn: item.schemeName,
+            schemeNameHi: item.schemeName,
+            status: item.status,
+            submittedAt: item.submittedAt || new Date().toISOString(),
+            lastUpdatedAt: item.submittedAt || new Date().toISOString(),
+            applicantAgeGroup: '25-45',
+            familyMemberCount: 1,
+            submissionChannelEn: 'CareNest Web Portal',
+            submissionChannelHi: 'केयरनेस्ट वेब पोर्टल',
+            submittedSummaryEn: `Application submitted under ${item.schemeName}`,
+            submittedSummaryHi: `${item.schemeName} के तहत आवेदन प्रस्तुत किया गया`,
+            isDemoRecord: true as const,
+            documents: (item.documentReviews || []).map((doc, idx: number) => ({
+              id: doc.documentId || `doc-${idx}`,
+              categoryEn: doc.category || 'Identity Document',
+              categoryHi: doc.category || 'पहचान दस्तावेज़',
+              fileName: doc.documentName || 'document.pdf',
+              mimeType: 'application/pdf',
+              uploadedAt: item.submittedAt || new Date().toISOString(),
+              demoStatusLabelEn: doc.status,
+              demoStatusLabelHi: doc.status,
+              isDemoRecord: true as const,
+            })),
+          }));
+          setLiveApplications(mapped);
+        }
+      })
+      .catch(() => {
+        // Fallback gracefully
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const effectiveApplications = liveApplications ?? applications;
   const assignedSchemeOptions = useMemo(() => getAssignedSchemeOptions(scope), [scope]);
 
   const result = useMemo(
-    () => queryScopedAdminApplications(applications, scope, query),
-    [applications, scope, query],
+    () => queryScopedAdminApplications(effectiveApplications, scope, query),
+    [effectiveApplications, scope, query],
   );
 
   const statusSelectOptions: readonly SelectOption[] = useMemo(

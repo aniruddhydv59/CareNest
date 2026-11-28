@@ -58,7 +58,7 @@ describe('Phase 4.3 — Hospital Details Utilities', () => {
       }
     });
 
-    it('returns unavailable for empty public source, unknown IDs, demo fixtures, pending, and rejected IDs', () => {
+    it('returns unavailable for empty public source, unknown IDs, fixtures, pending, and rejected IDs', () => {
       assert.equal(PUBLIC_VERIFIED_HOSPITALS_SOURCE.length, 0);
       assert.deepEqual(resolvePublicHospitalDetails('hosp-real-details-001'), {
         status: 'unavailable',

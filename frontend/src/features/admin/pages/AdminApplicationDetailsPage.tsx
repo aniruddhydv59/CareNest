@@ -1,5 +1,6 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link, useParams } from 'react-router';
+import { adminApi } from '@/services/api';
 import {
   Activity,
   ArrowLeft,
@@ -103,16 +104,77 @@ export function AdminApplicationDetailsPage({
   const copy = ADMIN_APPLICATIONS_COPY[language];
   const dashboardCopy = ADMIN_DASHBOARD_COPY[language];
 
+  const [liveApp, setLiveApp] = useState<AdminDemoApplication | null>(null);
+
+  useEffect(() => {
+    if (!applicationId) return;
+    let active = true;
+    adminApi
+      .getApplicationById(applicationId)
+      .then((res) => {
+        const item = res.data;
+        if (active && item && item.referenceId) {
+          setLiveApp({
+            id: item._id || item.referenceId,
+            referenceId: item.referenceId,
+            applicantAlias: item.citizenName || 'Applicant',
+            state: item.state,
+            district: item.district,
+            schemeId: item.schemeId,
+            schemeNameEn: item.schemeName,
+            schemeNameHi: item.schemeName,
+            status: item.status,
+            submittedAt: item.submittedAt || new Date().toISOString(),
+            lastUpdatedAt: item.submittedAt || new Date().toISOString(),
+            applicantAgeGroup: '25-45',
+            familyMemberCount: 1,
+            submissionChannelEn: 'CareNest Web Portal',
+            submissionChannelHi: 'केयरनेस्ट वेब पोर्टल',
+            submittedSummaryEn: `Application submitted under ${item.schemeName}`,
+            submittedSummaryHi: `${item.schemeName} के तहत आवेदन प्रस्तुत किया गया`,
+            isDemoRecord: true as const,
+            documents: (item.documentReviews || []).map((doc, idx: number) => ({
+              id: doc.documentId || `doc-${idx}`,
+              categoryEn: doc.category || 'Identity Document',
+              categoryHi: doc.category || 'पहचान दस्तावेज़',
+              fileName: doc.documentName || 'document.pdf',
+              mimeType: 'application/pdf',
+              uploadedAt: item.submittedAt || new Date().toISOString(),
+              demoStatusLabelEn: doc.status,
+              demoStatusLabelHi: doc.status,
+              isDemoRecord: true as const,
+            })),
+          });
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [applicationId]);
+
+  const effectiveApplications = useMemo(() => {
+    if (liveApp) {
+      return [
+        liveApp,
+        ...applications.filter(
+          (a) => a.id !== liveApp.id && a.referenceId !== liveApp.referenceId,
+        ),
+      ];
+    }
+    return applications;
+  }, [liveApp, applications]);
+
   const resolved = useMemo(
     () =>
       resolveScopedAdminApplicationById(
-        applications,
+        effectiveApplications,
         activityEvents,
         initialNotes,
         scope,
         applicationId,
       ),
-    [applications, activityEvents, initialNotes, scope, applicationId],
+    [effectiveApplications, activityEvents, initialNotes, scope, applicationId],
   );
 
   useDocumentTitle(
@@ -170,7 +232,7 @@ export function AdminApplicationDetailsPage({
   );
   const localAddedNotes = addedNotesByAppId[application.id] ?? [];
   const allNotes = [...localAddedNotes, ...scopedInitialNotes];
-  const adminAuthorLabel = scope ? `Admin Demo (${scope.adminId})` : 'Admin Demo';
+  const adminAuthorLabel = scope ? `Admin (${scope.adminId})` : 'Admin';
 
   function handleOverlayChange(nextOverlay: AdminApplicationWorkflowOverlay): void {
     setWorkflowByAppId((prev) => ({

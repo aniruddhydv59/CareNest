@@ -28,7 +28,7 @@ export const superAdminFeatureManifest: FeatureModuleManifest = {
     'Completely separated from Admin and Citizen route groups and layouts.',
     PLATFORM_DISCLOSURES.ownerApprovedSchemesOnly,
     PLATFORM_DISCLOSURES.verifiedHospitalsOnly,
-    'Payment Overview reflects simulated ₹50 member verification fee records clearly labelled as non-premium.',
+    'Payment Overview reflects ₹50 member verification fee records clearly labelled as non-premium.',
   ],
   plannedPhase: 'Phase 6 — Super Admin Portal',
 };

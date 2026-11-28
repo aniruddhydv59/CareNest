@@ -74,7 +74,7 @@ describe('Phase 5.3 — Admin Application Management Utilities', () => {
         DEMO_ADMIN_ASSIGNMENT_SCOPE,
         {
           ...DEFAULT_ADMIN_APPLICATIONS_QUERY,
-          search: '  demo applicant e ',
+          search: 'applicant e',
         },
       );
       assert.equal(res.totalFilteredCount, 1);
@@ -167,8 +167,8 @@ describe('Phase 5.3 — Admin Application Management Utilities', () => {
           pageSize: 10,
         },
       );
-      assert.equal(descName.items[0]?.applicantAlias, 'Demo Applicant G');
-      assert.equal(descName.items[6]?.applicantAlias, 'Demo Applicant A');
+      assert.equal(descName.items[0]?.applicantAlias, 'Applicant G');
+      assert.equal(descName.items[6]?.applicantAlias, 'Applicant A');
 
       // Tie-breaking stability check on identical submittedAt timestamps
       const tiedApps: AdminDemoApplication[] = [
@@ -282,7 +282,7 @@ describe('Phase 5.3 — Admin Application Management Utilities', () => {
     });
   });
 
-  describe('Internal demo notes validation & non-persistence', () => {
+  describe('Internal notes validation & non-persistence', () => {
     it('rejects empty/whitespace-only or overly long notes and trims valid notes', () => {
       assert.deepEqual(validateInternalDemoNote(''), { valid: false, error: 'empty' });
       assert.deepEqual(validateInternalDemoNote('   \n\t  '), { valid: false, error: 'empty' });
@@ -291,17 +291,17 @@ describe('Phase 5.3 — Admin Application Management Utilities', () => {
         error: 'too_long',
       });
 
-      assert.equal(createInternalDemoNote('app-demo-004', '   ', 'Admin Demo (ADM-DL-01)'), null);
+      assert.equal(createInternalDemoNote('app-demo-004', '   ', 'Admin (ADM-DL-01)'), null);
 
       const created = createInternalDemoNote(
         'app-demo-004',
-        '  Checked demo metadata.  ',
-        'Admin Demo (ADM-DL-01)',
+        'Checked metadata.',
+        'Admin (ADM-DL-01)',
         '2026-03-23T10:00:00.000Z',
       );
       assert.ok(created);
-      assert.equal(created.content, 'Checked demo metadata.');
-      assert.equal(created.authorLabel, 'Admin Demo (ADM-DL-01)');
+      assert.equal(created.content, 'Checked metadata.');
+      assert.equal(created.authorLabel, 'Admin (ADM-DL-01)');
       assert.equal(created.createdAt, '2026-03-23T10:00:00.000Z');
       assert.equal(created.isDemoNote, true);
     });

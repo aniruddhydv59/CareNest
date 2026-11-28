@@ -1,0 +1,55 @@
+import {
+  IsArray,
+  IsEmail,
+  IsEnum,
+  IsInt,
+  IsOptional,
+  IsString,
+  Length,
+  Max,
+  Min,
+} from 'class-validator';
+import { ApiPropertyOptional } from '@nestjs/swagger';
+
+export class UpdatePlatformSettingsDto {
+  @ApiPropertyOptional({ example: 'CareNest' })
+  @IsOptional()
+  @IsString()
+  @Length(2, 50)
+  platformDisplayName?: string;
+
+  @ApiPropertyOptional({ example: 'Independent Public Health Assistance Platform' })
+  @IsOptional()
+  @IsString()
+  @Length(5, 120)
+  platformTagline?: string;
+
+  @ApiPropertyOptional({ enum: ['en', 'hi'], example: 'en' })
+  @IsOptional()
+  @IsEnum(['en', 'hi'])
+  defaultLanguage?: 'en' | 'hi';
+
+  @ApiPropertyOptional({ example: ['en', 'hi'], type: [String] })
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  supportedLanguages?: string[];
+
+  @ApiPropertyOptional({ example: 15, minimum: 5, maximum: 120 })
+  @IsOptional()
+  @IsInt()
+  @Min(5)
+  @Max(120)
+  sessionTimeoutMinutesInfo?: number;
+
+  @ApiPropertyOptional({ example: 'support@carenest.org' })
+  @IsOptional()
+  @IsEmail()
+  supportContactEmail?: string;
+
+  @ApiPropertyOptional({ example: '+91 1800 123 4567' })
+  @IsOptional()
+  @IsString()
+  @Length(8, 25)
+  supportContactPhone?: string;
+}

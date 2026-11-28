@@ -342,8 +342,8 @@ export function createAdditionalDocumentRequest(
     applicationId: resolved.application.id,
     applicationReferenceId: resolved.application.referenceId,
     eventType: 'additional_documents_requested',
-    summaryEn: `Simulated additional document request recorded: ${validation.documentName} (demo only; no citizen message sent).`,
-    summaryHi: `सिम्युलेटेड अतिरिक्त दस्तावेज़ अनुरोध दर्ज: ${validation.documentName} (केवल डेमो; कोई नागरिक संदेश नहीं भेजा गया)।`,
+    summaryEn: `additional document request recorded: ${validation.documentName} (only; no citizen message sent) .`,
+    summaryHi: `अतिरिक्त दस्तावेज़ अनुरोध दर्ज: ${validation.documentName} (केवल; कोई नागरिक संदेश नहीं भेजा गया) ।`,
     timestamp: nowIso,
     isDemoEvent: true,
   };
@@ -425,8 +425,8 @@ export function applyApplicationStatusTransition(
         : nextStatus === 'additional_documents_required'
           ? 'additional_documents_requested'
           : 'demo_status_updated',
-    summaryEn: `Demo status changed from ${currentStatus} to ${nextStatus} by ${actorLabel} (frontend simulation only).`,
-    summaryHi: `${actorLabel} द्वारा डेमो स्थिति ${currentStatus} से ${nextStatus} में बदली गई (केवल फ्रंटएंड सिमुलेशन)।`,
+    summaryEn: `status changed from ${currentStatus} to ${nextStatus} by ${actorLabel} .`,
+    summaryHi: `${actorLabel} द्वारा स्थिति ${currentStatus} से ${nextStatus} में बदली गई (केवल फ्रंटएंड) ।`,
     timestamp: nowIso,
     isDemoEvent: true,
   };

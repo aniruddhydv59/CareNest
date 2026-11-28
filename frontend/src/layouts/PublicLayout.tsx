@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
-import { Globe, Menu, ShieldCheck, X } from 'lucide-react';
+import { Globe, Menu, X } from 'lucide-react';
 import { ROUTES } from '@/app/config/routes';
 import { useLanguage } from '@/context';
 import { PUBLIC_SITE_COPY } from '@/data';
@@ -279,10 +279,6 @@ export function PublicLayout() {
               <p className="text-xs leading-relaxed text-brand-100">
                 {disclosures.independentPlatform} {layoutCopy.footer.descriptionTail}
               </p>
-              <div className="inline-flex items-start gap-2 rounded-md border border-brand-700 bg-brand-800 px-3 py-2 text-xs text-brand-100">
-                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-accent-saffron" aria-hidden="true" />
-                <span>{layoutCopy.footer.simulationBadge}</span>
-              </div>
             </div>
 
             <div>

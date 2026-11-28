@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Link, useLocation } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { ArrowLeft, ArrowRight, Clock, RefreshCw, ShieldCheck } from 'lucide-react';
 import { ROUTES } from '@/app/config/routes';
 import {
@@ -9,20 +9,30 @@ import {
   Card,
   Divider,
   ErrorState,
-  SuccessState,
 } from '@/components';
 import { useCitizenSession, useLanguage } from '@/context';
 import { useDocumentTitle } from '@/hooks';
+import { authApi } from '@/services/api';
 import { OtpDigitInput } from '../components/OtpDigitInput';
 import { AUTH_COPY } from '../data/authCopy';
-import {
-  DEMO_AUTH_DELAY_MS,
-  OTP_LENGTH,
-  OTP_RESEND_COOLDOWN_SECONDS,
-  evaluateSimulatedOtp,
-  maskIndianMobile,
-  type AuthOtpNavigationState,
-} from '../data/authSimulation';
+
+const OTP_LENGTH = 6;
+const OTP_RESEND_COOLDOWN_SECONDS = 30;
+const MAX_OTP_ATTEMPTS = 3;
+
+export interface AuthOtpNavigationState {
+  readonly mobileNumber?: string;
+  readonly challengeId?: string;
+  readonly source?: 'login' | 'register';
+}
+
+function maskIndianMobile(mobile: string): string {
+  const digits = mobile.replace(/\D/g, '');
+  if (digits.length < 4) {
+    return '+91 ••••••••••';
+  }
+  return `+91 ••••••${digits.slice(-4)}`;
+}
 
 function readOtpNavState(rawState: unknown): AuthOtpNavigationState {
   if (!rawState || typeof rawState !== 'object') {
@@ -31,44 +41,46 @@ function readOtpNavState(rawState: unknown): AuthOtpNavigationState {
   const candidate = rawState as Record<string, unknown>;
   const mobileNumber =
     typeof candidate.mobileNumber === 'string' ? candidate.mobileNumber : undefined;
+  const challengeId =
+    typeof candidate.challengeId === 'string' ? candidate.challengeId : undefined;
   const source =
     candidate.source === 'login' || candidate.source === 'register'
       ? candidate.source
       : undefined;
-  return { mobileNumber, source };
+  return { mobileNumber, source, challengeId };
 }
 
 /**
- * Module B3 — Simulated OTP Verification UI ("/auth/verify-otp").
- * Demonstrates 6-digit accessible OTP input, countdown resend, invalid/expired/blocked states.
+ * Module B3 — OTP Verification Page ("/auth/verify-otp").
+ * Verifies the 6-digit SMS OTP via authApi and establishes a real citizen session.
  */
 export function OtpVerificationPage() {
   const { language } = useLanguage();
-  const { activateDemoSession } = useCitizenSession();
+  const { activateSession } = useCitizenSession();
   const copy = AUTH_COPY[language].otp;
   const location = useLocation();
-  const { mobileNumber, source } = readOtpNavState(location.state);
+  const navigate = useNavigate();
+  const { mobileNumber, source, challengeId: initialChallengeId } = readOtpNavState(location.state);
+  const [currentChallengeId, setCurrentChallengeId] = useState<string | undefined>(initialChallengeId);
 
   useDocumentTitle(copy.pageTitle);
 
-  const maskedMobile = mobileNumber ? maskIndianMobile(mobileNumber) : '+91 ••••••3210';
+  const maskedMobile = mobileNumber ? maskIndianMobile(mobileNumber) : '+91 ••••••••••';
   const changeMobileRoute = source === 'register' ? ROUTES.auth.register : ROUTES.auth.login;
 
   const [otpValue, setOtpValue] = useState('');
-  const [pendingCode, setPendingCode] = useState<string | null>(null);
+  const [isVerifying, setIsVerifying] = useState(false);
   const [failedAttempts, setFailedAttempts] = useState(0);
   const [statusError, setStatusError] = useState<
     | { readonly kind: 'incomplete' }
     | { readonly kind: 'invalid'; readonly remaining: number }
     | { readonly kind: 'expired' }
+    | { readonly kind: 'server'; readonly message: string }
     | null
   >(null);
   const [isBlocked, setIsBlocked] = useState(false);
-  const [isVerifiedDemo, setIsVerifiedDemo] = useState(false);
   const [resendCooldown, setResendCooldown] = useState<number>(OTP_RESEND_COOLDOWN_SECONDS);
   const [resendAnnouncement, setResendAnnouncement] = useState(false);
-
-  const isVerifying = pendingCode !== null;
 
   useEffect(() => {
     if (resendCooldown <= 0) {
@@ -83,44 +95,6 @@ export function OtpVerificationPage() {
     };
   }, [resendCooldown]);
 
-  useEffect(() => {
-    if (pendingCode === null) {
-      return;
-    }
-    const timerId = window.setTimeout(() => {
-      const code = pendingCode;
-      setPendingCode(null);
-      const outcome = evaluateSimulatedOtp(code, failedAttempts);
-
-      if (outcome.status === 'valid') {
-        setStatusError(null);
-        setIsBlocked(false);
-        activateDemoSession();
-        setIsVerifiedDemo(true);
-        return;
-      }
-
-      if (outcome.status === 'expired') {
-        setStatusError({ kind: 'expired' });
-        return;
-      }
-
-      if (outcome.status === 'blocked') {
-        setFailedAttempts((prev) => prev + 1);
-        setStatusError(null);
-        setIsBlocked(true);
-        return;
-      }
-
-      setFailedAttempts((prev) => prev + 1);
-      setStatusError({ kind: 'invalid', remaining: outcome.attemptsRemaining });
-    }, DEMO_AUTH_DELAY_MS);
-
-    return () => {
-      window.clearTimeout(timerId);
-    };
-  }, [pendingCode, failedAttempts, activateDemoSession]);
-
   function handleOtpChange(next: string): void {
     setOtpValue(next);
     if (statusError?.kind === 'incomplete' && next.length === OTP_LENGTH) {
@@ -128,39 +102,95 @@ export function OtpVerificationPage() {
     }
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>): void {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
     if (isVerifying || isBlocked) {
       return;
     }
     setResendAnnouncement(false);
+
+    if (!currentChallengeId) {
+      setStatusError({
+        kind: 'server',
+        message: 'Verification session missing. Please request a new OTP.',
+      });
+      return;
+    }
+
     if (otpValue.length < OTP_LENGTH) {
       setStatusError({ kind: 'incomplete' });
       return;
     }
+
     setStatusError(null);
-    setPendingCode(otpValue);
+    setIsVerifying(true);
+
+    try {
+      const res = await authApi.verifyCitizenOtp({
+        challengeId: currentChallengeId,
+        otpCode: otpValue,
+      });
+
+      if (res.success) {
+        setStatusError(null);
+        setIsBlocked(false);
+        activateSession();
+        const nextRoute =
+          source === 'register' ? ROUTES.auth.register : ROUTES.citizen.dashboard;
+        void navigate(nextRoute, { replace: true });
+      } else {
+        const nextAttempts = failedAttempts + 1;
+        setFailedAttempts(nextAttempts);
+        const remaining = Math.max(0, MAX_OTP_ATTEMPTS - nextAttempts);
+
+        if (res.error?.toLowerCase().includes('expired')) {
+          setStatusError({ kind: 'expired' });
+        } else if (remaining <= 0) {
+          setIsBlocked(true);
+          setStatusError(null);
+        } else {
+          setStatusError({ kind: 'invalid', remaining });
+        }
+      }
+    } catch (e) {
+      setStatusError({
+        kind: 'server',
+        message: e instanceof Error ? e.message : 'Unable to verify OTP. Please try again.',
+      });
+    } finally {
+      setIsVerifying(false);
+    }
   }
 
-  function handleResend(): void {
-    if (resendCooldown > 0 || isVerifying || isBlocked) {
+  async function handleResend(): Promise<void> {
+    if (resendCooldown > 0 || isVerifying || isBlocked || !mobileNumber) {
       return;
     }
     setOtpValue('');
     setStatusError(null);
-    setResendCooldown(OTP_RESEND_COOLDOWN_SECONDS);
-    setResendAnnouncement(true);
-  }
-
-  function handleResetDemoSession(): void {
-    setOtpValue('');
-    setPendingCode(null);
-    setFailedAttempts(0);
-    setStatusError(null);
-    setIsBlocked(false);
-    setIsVerifiedDemo(false);
-    setResendCooldown(OTP_RESEND_COOLDOWN_SECONDS);
     setResendAnnouncement(false);
+
+    try {
+      const res = await authApi.requestCitizenOtp({
+        mobileNumber,
+        purpose: source || 'login',
+      });
+      if (res.success && res.data?.challengeId) {
+        setCurrentChallengeId(res.data.challengeId);
+        setResendCooldown(OTP_RESEND_COOLDOWN_SECONDS);
+        setResendAnnouncement(true);
+      } else {
+        setStatusError({
+          kind: 'server',
+          message: res.error || 'Failed to resend verification code.',
+        });
+      }
+    } catch (e) {
+      setStatusError({
+        kind: 'server',
+        message: e instanceof Error ? e.message : 'Network error while resending OTP.',
+      });
+    }
   }
 
   const inlineFieldError =
@@ -194,11 +224,7 @@ export function OtpVerificationPage() {
         </p>
       </div>
 
-      <Alert variant="info" title={copy.demoAlertTitle}>
-        {copy.demoAlertBody}
-      </Alert>
-
-      {!mobileNumber && (
+      {(!mobileNumber || !currentChallengeId) && (
         <Alert variant="warning">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <span>{copy.missingMobileNotice}</span>
@@ -212,121 +238,97 @@ export function OtpVerificationPage() {
         </Alert>
       )}
 
-      {isVerifiedDemo ? (
-        <SuccessState
-          title={copy.successTitle}
-          description={`${copy.successDescriptionPrefix} ${maskedMobile}`}
-          notice={copy.successNotice}
-          action={
-            <Link
-              to={ROUTES.auth.register}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-brand-700 px-4 text-sm font-medium text-ink-inverse transition-colors duration-150 hover:bg-brand-800"
+      <div className="space-y-5">
+        {isBlocked && (
+          <ErrorState
+            title={copy.blockedTitle}
+            description={copy.blockedDescription}
+            details={copy.blockedDetails}
+            onRetry={() => void navigate(changeMobileRoute)}
+            retryLabel={copy.changeMobileLink}
+          />
+        )}
+
+        {statusError?.kind === 'expired' && (
+          <Alert variant="warning" role="alert" title={copy.expiredTitle}>
+            {copy.expiredBody}
+          </Alert>
+        )}
+
+        {statusError?.kind === 'server' && (
+          <Alert variant="danger" role="alert" title="Verification Error">
+            {statusError.message}
+          </Alert>
+        )}
+
+        {resendAnnouncement && (
+          <Alert variant="success" role="status">
+            {copy.resendConfirmed}
+          </Alert>
+        )}
+
+        <form onSubmit={handleSubmit} noValidate className="space-y-5">
+          <OtpDigitInput
+            id="citizen-otp-input"
+            value={otpValue}
+            onChange={handleOtpChange}
+            label={copy.otpLabel}
+            hint={copy.otpHint}
+            error={inlineFieldError}
+            disabled={isVerifying || isBlocked || !currentChallengeId}
+            getDigitAriaLabel={copy.digitAriaLabel}
+          />
+
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+            <Button
+              type="submit"
+              variant="primary"
+              size="lg"
+              fullWidth
+              disabled={isBlocked || !currentChallengeId}
+              isLoading={isVerifying}
+              loadingText={copy.verifyingLabel}
+              rightIcon={<ArrowRight className="h-4 w-4" />}
             >
-              <span>{copy.continueToRegisterButton}</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-          }
-          secondaryAction={
-            <Link
-              to={ROUTES.auth.login}
-              className="inline-flex min-h-11 items-center rounded-lg border border-border-strong bg-surface-card px-4 text-sm font-medium text-ink-primary transition-colors duration-150 hover:bg-surface-subtle"
-            >
-              {copy.backToLoginButton}
-            </Link>
-          }
-        />
-      ) : (
-        <div className="space-y-5">
-          {isBlocked && (
-            <ErrorState
-              title={copy.blockedTitle}
-              description={copy.blockedDescription}
-              details={copy.blockedDetails}
-              onRetry={handleResetDemoSession}
-              retryLabel={copy.blockedResetButton}
-            />
-          )}
-
-          {statusError?.kind === 'expired' && (
-            <Alert variant="warning" role="alert" title={copy.expiredTitle}>
-              {copy.expiredBody}
-            </Alert>
-          )}
-
-          {resendAnnouncement && (
-            <Alert variant="success" role="status">
-              {copy.resendConfirmed}
-            </Alert>
-          )}
-
-          <form onSubmit={handleSubmit} noValidate className="space-y-5">
-            <OtpDigitInput
-              id="citizen-otp-input"
-              value={otpValue}
-              onChange={handleOtpChange}
-              label={copy.otpLabel}
-              hint={copy.otpHint}
-              error={inlineFieldError}
-              disabled={isVerifying || isBlocked}
-              getDigitAriaLabel={copy.digitAriaLabel}
-            />
-
-            <div className="rounded-lg border border-border-subtle bg-surface-subtle p-3.5 text-xs leading-relaxed text-ink-secondary">
-              <p className="font-semibold text-ink-primary">{copy.demoScenariosTitle}</p>
-              <p className="mt-1">{copy.demoScenariosBody}</p>
-            </div>
-
-            <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
-              <Button
-                type="submit"
-                variant="primary"
-                size="lg"
-                fullWidth
-                disabled={isBlocked}
-                isLoading={isVerifying}
-                loadingText={copy.verifyingLabel}
-                rightIcon={<ArrowRight className="h-4 w-4" />}
-              >
-                {copy.verifyButton}
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="lg"
-                disabled={isVerifying || isBlocked || otpValue.length === 0}
-                onClick={() => {
-                  setOtpValue('');
-                  setStatusError(null);
-                }}
-                className="sm:w-auto sm:shrink-0"
-              >
-                {copy.clearButton}
-              </Button>
-            </div>
-          </form>
-
-          <div className="flex flex-col gap-3 rounded-lg border border-border-subtle bg-surface-subtle px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-2 text-xs text-ink-secondary">
-              <Clock className="h-4 w-4 shrink-0 text-ink-muted" aria-hidden="true" />
-              <span aria-live="polite" className="tabular-nums">
-                {resendCooldown > 0
-                  ? copy.resendCountdown(resendCooldown)
-                  : copy.resendButton}
-              </span>
-            </div>
+              {copy.verifyButton}
+            </Button>
             <Button
               type="button"
               variant="outline"
-              size="sm"
-              disabled={resendCooldown > 0 || isVerifying || isBlocked}
-              onClick={handleResend}
-              leftIcon={<RefreshCw className="h-3.5 w-3.5" />}
+              size="lg"
+              disabled={isVerifying || isBlocked || otpValue.length === 0}
+              onClick={() => {
+                setOtpValue('');
+                setStatusError(null);
+              }}
+              className="sm:w-auto sm:shrink-0"
             >
-              {copy.resendButton}
+              {copy.clearButton}
             </Button>
           </div>
+        </form>
+
+        <div className="flex flex-col gap-3 rounded-lg border border-border-subtle bg-surface-subtle px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-2 text-xs text-ink-secondary">
+            <Clock className="h-4 w-4 shrink-0 text-ink-muted" aria-hidden="true" />
+            <span aria-live="polite" className="tabular-nums">
+              {resendCooldown > 0
+                ? copy.resendCountdown(resendCooldown)
+                : copy.resendButton}
+            </span>
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={resendCooldown > 0 || isVerifying || isBlocked || !mobileNumber}
+            onClick={handleResend}
+            leftIcon={<RefreshCw className="h-3.5 w-3.5" />}
+          >
+            {copy.resendButton}
+          </Button>
         </div>
-      )}
+      </div>
 
       <Divider />
 

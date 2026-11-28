@@ -1,0 +1,450 @@
+import {
+  Injectable,
+  Inject,
+  NotFoundException,
+  ForbiddenException,
+  BadRequestException,
+} from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model, Types } from 'mongoose';
+import {
+  CitizenProfile,
+  CitizenProfileDocument,
+} from './schemas/citizen-profile.schema';
+import {
+  FamilyMember,
+  FamilyMemberDocument,
+} from './schemas/family-member.schema';
+import {
+  CitizenDocument,
+  CitizenDocumentDocument,
+} from './schemas/citizen-document.schema';
+import { Hospital, HospitalDocument } from '@/modules/hospitals/schemas/hospital.schema';
+import { User, UserDocument } from '@/modules/auth/schemas/user.schema';
+import {
+  DOCUMENT_STORAGE_PORT,
+  DocumentStoragePort,
+} from '@/infrastructure/integrations/ports/document-storage.port';
+import { UpdateCitizenProfileDto } from './dto/update-profile.dto';
+import {
+  CreateFamilyMemberDto,
+  UpdateFamilyMemberDto,
+} from './dto/family-member.dto';
+import { UploadDocumentMetadataDto } from './dto/upload-document.dto';
+import { LocalDocumentStorageAdapter } from '@/infrastructure/storage/local-document-storage.adapter';
+
+@Injectable()
+export class CitizensService {
+  constructor(
+    @InjectModel(CitizenProfile.name)
+    private readonly profileModel: Model<CitizenProfileDocument>,
+    @InjectModel(FamilyMember.name)
+    private readonly familyModel: Model<FamilyMemberDocument>,
+    @InjectModel(CitizenDocument.name)
+    private readonly documentModel: Model<CitizenDocumentDocument>,
+    @InjectModel(Hospital.name)
+    private readonly hospitalModel: Model<HospitalDocument>,
+    @InjectModel(User.name)
+    private readonly userModel: Model<UserDocument>,
+    @Inject(DOCUMENT_STORAGE_PORT)
+    private readonly storageAdapter: DocumentStoragePort,
+  ) {}
+
+  /**
+   * Calculates 7-field readiness score required for ₹50 Member Profile Verification
+   */
+  evaluateReadiness(profile: CitizenProfile, mobileNumber?: string) {
+    const checks = {
+      fullName: Boolean(profile.fullName && profile.fullName.trim().length >= 2),
+      mobileNumber: Boolean(mobileNumber && /^[6-9]\d{9}$/.test(mobileNumber)),
+      dateOfBirth: Boolean(profile.dateOfBirth && /^\d{4}-\d{2}-\d{2}$/.test(profile.dateOfBirth)),
+      gender: Boolean(profile.gender && String(profile.gender).trim().length > 0),
+      state: Boolean(profile.stateLabel || profile.stateCode),
+      district: Boolean(profile.districtLabel || profile.districtCode),
+      fullAddress: Boolean(profile.fullAddress && profile.fullAddress.trim().length >= 10),
+    };
+
+    const completedCount = Object.values(checks).filter(Boolean).length;
+    const isReady = completedCount === 7;
+
+    return {
+      completedCount,
+      totalCount: 7,
+      isReady,
+      checks,
+    };
+  }
+
+  /**
+   * Gets or initializes Citizen profile with readiness score
+   */
+  async getProfile(userId: string) {
+    const userObjectId = new Types.ObjectId(userId);
+    let profile = await this.profileModel.findOne({ userId: userObjectId });
+
+    const user = await this.userModel.findById(userObjectId);
+
+    if (!profile) {
+      profile = await this.profileModel.create({
+        userId: userObjectId,
+        fullName: user?.displayName || 'Citizen Name',
+        mobileNumber: user?.mobileNumber,
+        preferredHospitalIds: [],
+      });
+    }
+
+    const readiness = this.evaluateReadiness(profile, user?.mobileNumber || undefined);
+
+    return {
+      profile: {
+        id: profile._id.toString(),
+        userId: profile.userId.toString(),
+        fullName: profile.fullName,
+        mobileNumber: user?.mobileNumber,
+        email: user?.email,
+        dateOfBirth: profile.dateOfBirth,
+        gender: profile.gender,
+        stateCode: profile.stateCode,
+        stateLabel: profile.stateLabel,
+        districtCode: profile.districtCode,
+        districtLabel: profile.districtLabel,
+        fullAddress: profile.fullAddress,
+        preferredHospitalIds: profile.preferredHospitalIds,
+        updatedAt: profile.updatedAt,
+      },
+      readiness,
+    };
+  }
+
+  /**
+   * Updates citizen profile
+   */
+  async updateProfile(userId: string, dto: UpdateCitizenProfileDto) {
+    const userObjectId = new Types.ObjectId(userId);
+
+    const updated = await this.profileModel.findOneAndUpdate(
+      { userId: userObjectId },
+      { $set: dto },
+      { new: true, upsert: true },
+    );
+
+    const user = await this.userModel.findById(userObjectId);
+    const readiness = this.evaluateReadiness(updated, user?.mobileNumber || undefined);
+
+    return {
+      profile: updated,
+      readiness,
+    };
+  }
+
+  /**
+   * Gets all active family members for the citizen
+   */
+  async getFamilyMembers(userId: string) {
+    const members = await this.familyModel
+      .find({
+        citizenUserId: new Types.ObjectId(userId),
+        deletedAt: null,
+      })
+      .sort({ createdAt: 1 })
+      .lean();
+
+    return members.map((m) => ({
+      id: m._id.toString(),
+      fullName: m.fullName,
+      relationship: m.relationship,
+      dateOfBirth: m.dateOfBirth,
+      gender: m.gender,
+      mobileNumber: m.mobileNumber || undefined,
+      email: m.email || undefined,
+      createdAt: m.createdAt,
+    }));
+  }
+
+  /**
+   * Adds a new family member (strictly spouse, child, parent)
+   */
+  async addFamilyMember(userId: string, dto: CreateFamilyMemberDto) {
+    const created = await this.familyModel.create({
+      ...dto,
+      citizenUserId: new Types.ObjectId(userId),
+    });
+
+    return {
+      id: created._id.toString(),
+      fullName: created.fullName,
+      relationship: created.relationship,
+      dateOfBirth: created.dateOfBirth,
+      gender: created.gender,
+      mobileNumber: created.mobileNumber || undefined,
+      email: created.email || undefined,
+      createdAt: created.createdAt,
+    };
+  }
+
+  /**
+   * Resolves a family member with strict owner isolation
+   */
+  async getFamilyMemberById(userId: string, memberId: string) {
+    if (!Types.ObjectId.isValid(memberId)) {
+      throw new NotFoundException('Invalid family member identifier');
+    }
+
+    const member = await this.familyModel.findById(memberId);
+    if (!member || member.deletedAt !== null) {
+      throw new NotFoundException('Family member not found');
+    }
+
+    if (member.citizenUserId.toString() !== userId) {
+      throw new ForbiddenException('Access denied: You do not own this family member record');
+    }
+
+    return {
+      id: member._id.toString(),
+      fullName: member.fullName,
+      relationship: member.relationship,
+      dateOfBirth: member.dateOfBirth,
+      gender: member.gender,
+      mobileNumber: member.mobileNumber || undefined,
+      email: member.email || undefined,
+      createdAt: member.createdAt,
+    };
+  }
+
+  /**
+   * Updates family member with strict owner isolation
+   */
+  async updateFamilyMember(userId: string, memberId: string, dto: UpdateFamilyMemberDto) {
+    await this.getFamilyMemberById(userId, memberId); // Verifies ownership
+
+    const updated = await this.familyModel.findByIdAndUpdate(
+      memberId,
+      { $set: dto },
+      { new: true },
+    );
+
+    return updated;
+  }
+
+  /**
+   * Soft-deletes a family member
+   */
+  async removeFamilyMember(userId: string, memberId: string) {
+    await this.getFamilyMemberById(userId, memberId); // Verifies ownership
+
+    await this.familyModel.findByIdAndUpdate(memberId, {
+      deletedAt: new Date(),
+    });
+
+    return { success: true, message: 'Family member removed successfully' };
+  }
+
+  /**
+   * Gets citizen documents
+   */
+  async getDocuments(userId: string) {
+    const docs = await this.documentModel
+      .find({
+        citizenUserId: new Types.ObjectId(userId),
+        deletedAt: null,
+      })
+      .select('-__v -storageKey')
+      .sort({ createdAt: -1 })
+      .lean();
+
+    return docs.map((d) => ({
+      id: d._id.toString(),
+      name: d.name,
+      category: d.category,
+      associatedPersonType: d.associatedPersonType,
+      associatedPersonId: d.associatedPersonId?.toString() || null,
+      fileName: d.fileName,
+      mimeType: d.mimeType,
+      fileSizeBytes: d.fileSizeBytes,
+      status: d.status,
+      sha256: d.sha256,
+      createdAt: d.createdAt,
+    }));
+  }
+
+  /**
+   * Uploads and records a citizen document
+   */
+  async uploadDocument(
+    userId: string,
+    file: { buffer: Buffer; originalname: string; mimetype: string; size: number },
+    dto: UploadDocumentMetadataDto,
+  ) {
+    if (!file || !file.buffer) {
+      throw new BadRequestException('File is required for upload');
+    }
+
+    if (!['application/pdf', 'image/jpeg', 'image/png'].includes(file.mimetype)) {
+      throw new BadRequestException(
+        'Invalid file type. Only PDF, JPG, and PNG files under 5 MB are supported.',
+      );
+    }
+
+    // If associated with family member, verify ownership
+    let assocPersonId: Types.ObjectId | null = null;
+    if (dto.associatedPersonType === 'family_member') {
+      if (!dto.associatedPersonId) {
+        throw new BadRequestException(
+          'associatedPersonId is required when associatedPersonType is family_member',
+        );
+      }
+      await this.getFamilyMemberById(userId, dto.associatedPersonId);
+      assocPersonId = new Types.ObjectId(dto.associatedPersonId);
+    }
+
+    // Save to private storage with magic-byte verification
+    const stored = await this.storageAdapter.upload({
+      fileBuffer: file.buffer,
+      originalFileName: file.originalname,
+      mimeType: file.mimetype as any,
+      fileSizeBytes: file.size,
+      userId,
+    });
+
+    const doc = await this.documentModel.create({
+      citizenUserId: new Types.ObjectId(userId),
+      associatedPersonType: dto.associatedPersonType,
+      associatedPersonId: assocPersonId,
+      name: dto.name,
+      category: dto.category,
+      description: dto.description || '',
+      fileName: file.originalname,
+      mimeType: file.mimetype,
+      fileSizeBytes: file.size,
+      storageKey: stored.storageKey,
+      sha256: stored.sha256,
+      status: 'uploaded',
+    });
+
+    return {
+      id: doc._id.toString(),
+      name: doc.name,
+      category: doc.category,
+      fileName: doc.fileName,
+      mimeType: doc.mimeType,
+      fileSizeBytes: doc.fileSizeBytes,
+      status: doc.status,
+      createdAt: doc.createdAt,
+    };
+  }
+
+  /**
+   * Resolves document with strict owner isolation
+   */
+  async getDocumentById(userId: string, docId: string) {
+    if (!Types.ObjectId.isValid(docId)) {
+      throw new NotFoundException('Invalid document identifier');
+    }
+
+    const doc = await this.documentModel.findById(docId).select('+storageKey');
+    if (!doc || doc.deletedAt !== null) {
+      throw new NotFoundException('Document not found');
+    }
+
+    if (doc.citizenUserId.toString() !== userId) {
+      throw new ForbiddenException('Access denied: You do not own this document');
+    }
+
+    return doc;
+  }
+
+  /**
+   * Soft-deletes a document
+   */
+  async removeDocument(userId: string, docId: string) {
+    const doc = await this.getDocumentById(userId, docId);
+
+    await this.documentModel.findByIdAndUpdate(doc._id, {
+      deletedAt: new Date(),
+    });
+
+    return { success: true, message: 'Document deleted successfully' };
+  }
+
+  /**
+   * Retrieves local file path for secure authenticated streaming
+   */
+  async getLocalFilePath(userId: string, docId: string) {
+    const doc = await this.getDocumentById(userId, docId);
+
+    if (this.storageAdapter instanceof LocalDocumentStorageAdapter) {
+      const fullPath = this.storageAdapter.getFilePath(doc.storageKey);
+      if (!fullPath) {
+        throw new NotFoundException('Physical file not found in storage');
+      }
+      return {
+        filePath: fullPath,
+        fileName: doc.fileName,
+        mimeType: doc.mimeType,
+      };
+    }
+
+    throw new BadRequestException('Direct streaming not supported on external cloud storage');
+  }
+
+  /**
+   * Preferred Hospitals Management
+   */
+  async getPreferredHospitals(userId: string) {
+    const { profile } = await this.getProfile(userId);
+    const slugs = profile.preferredHospitalIds || [];
+
+    if (slugs.length === 0) {
+      return [];
+    }
+
+    const hospitals = await this.hospitalModel
+      .find({
+        slug: { $in: slugs },
+        verificationStatus: 'verified',
+        recordKind: 'real_verified',
+      })
+      .select('slug name address state district pinCode phone')
+      .lean();
+
+    return hospitals.map((h) => ({
+      id: h.slug,
+      name: h.name,
+      address: h.address,
+      state: h.state,
+      district: h.district,
+      pinCode: h.pinCode,
+      phone: h.phone || undefined,
+    }));
+  }
+
+  async addPreferredHospital(userId: string, hospitalSlug: string) {
+    // Verify hospital is genuine verified record
+    const hospital = await this.hospitalModel.findOne({
+      slug: hospitalSlug,
+      verificationStatus: 'verified',
+      recordKind: 'real_verified',
+    });
+
+    if (!hospital) {
+      throw new NotFoundException('Hospital not found or not verified as a genuine facility');
+    }
+
+    await this.profileModel.findOneAndUpdate(
+      { userId: new Types.ObjectId(userId) },
+      { $addToSet: { preferredHospitalIds: hospitalSlug } },
+      { upsert: true },
+    );
+
+    return { success: true, message: `Added '${hospital.name}' to preferred hospitals` };
+  }
+
+  async removePreferredHospital(userId: string, hospitalSlug: string) {
+    await this.profileModel.findOneAndUpdate(
+      { userId: new Types.ObjectId(userId) },
+      { $pull: { preferredHospitalIds: hospitalSlug } },
+    );
+
+    return { success: true, message: 'Removed hospital from preferences' };
+  }
+}

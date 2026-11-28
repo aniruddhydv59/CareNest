@@ -115,24 +115,24 @@ export const SUPER_ADMIN_ASSIGNMENT_COPY: Record<
     eyebrow: 'Super Admin Portal · Platform-Wide Assignment Oversight',
     heading: 'Assignment Management & Platform Oversight',
     subtitle:
-      'Review and manage temporary frontend-only District + Scheme responsibilities across fictional CareNest Admins.',
-    demoNoticeTitle: 'Frontend-Only Demonstration Assignments — Zero Persistent Storage',
+      'Review and manage temporary District + Scheme responsibilities across fictional CareNest Admins.',
+    demoNoticeTitle: 'Assignments Zero Persistent Storage',
     demoNoticeBody:
       'All District and Scheme assignments below are stored strictly in in-memory React state for this Super Admin session. Changes are never written to localStorage or sessionStorage, do not modify real permissions, and reset automatically on logout or session expiry.',
-    metricsHeading: 'Platform Assignment Summary (Demo)',
+    metricsHeading: 'Platform Assignment Summary',
     metricsDescription:
       'All totals below are computed directly from the active in-memory assignment dataset.',
     metrics: {
-      totalAdmins: 'Total Admins (Demo)',
-      activeAdmins: 'Active Admins (Demo)',
-      inactiveAdmins: 'Inactive Admins (Demo)',
+      totalAdmins: 'Total Admins',
+      activeAdmins: 'Active Admins',
+      inactiveAdmins: 'Inactive Admins',
       totalAssignedDistricts: 'Assigned Districts',
       totalAssignedSchemes: 'Assigned Schemes',
       adminsWithAssignments: 'Admins with Assignments',
       adminsWithoutAssignments: 'Admins without Assignments',
       overlappingCombinations: 'Overlapping Scopes (Conflicts)',
     },
-    distributionHeading: 'Assignment Distribution (Demo)',
+    distributionHeading: 'Assignment Distribution',
     distributionDescription:
       'Breakdown of assigned Admins grouped by approved District and approved Scheme.',
     districtDistributionTitle: 'Distribution by District',
@@ -142,7 +142,7 @@ export const SUPER_ADMIN_ASSIGNMENT_COPY: Record<
     matrixDescription:
       'An Admin is responsible for a combination only when both the District and Scheme are assigned. Overlapping responsibilities are flagged explicitly.',
     searchLabel: 'Search District, Scheme, or Admin',
-    searchPlaceholder: 'e.g. New Delhi, ADM-DL-01, CN-DEMO-SCH-01',
+    searchPlaceholder: 'e.g. New Delhi, ADM-DL-01, CN--SCH-01',
     clearSearchLabel: 'Clear search',
     adminFilterLabel: 'Filter by Admin',
     allAdminsOption: 'All Admins',
@@ -164,7 +164,7 @@ export const SUPER_ADMIN_ASSIGNMENT_COPY: Record<
     conflictBadge: 'Overlap Conflict',
     clearScopeBadge: 'Single Owner',
     manageAssignmentLink: 'Manage Assignments',
-    adminRosterHeading: 'Admin Assignment Roster (Demo)',
+    adminRosterHeading: 'Admin Assignment Roster',
     adminRosterDescription:
       'All Active and Inactive Admins remain visible. Only Active Admins are eligible for assignment changes.',
     noAssignmentsLabel: 'No District or Scheme assignments',
@@ -175,17 +175,17 @@ export const SUPER_ADMIN_ASSIGNMENT_COPY: Record<
     emptyMatrixTitle: 'No Matching Responsibilities Found',
     emptyMatrixDescription:
       'No District + Scheme combinations match your current search or filter criteria.',
-    quickManageHeading: 'Quick Admin Assignment Editor (Demo)',
+    quickManageHeading: 'Quick Admin Assignment Editor',
     quickManageDescription:
       'Select an Admin below to inspect or update their District + Scheme scope directly, or open their full Admin Details page.',
     selectAdminToManageLabel: 'Select Admin to Manage',
     selectAdminPlaceholder: 'Choose an Admin...',
-    sectionHeading: 'District & Scheme Assignment Management (Demo)',
+    sectionHeading: 'District & Scheme Assignment Management',
     sectionDescription:
       'Assign or remove approved Districts and owner-approved Schemes in temporary in-memory state.',
     scopeRuleNote:
       'Scope rule: Assigning a District does not automatically grant access to all Schemes, and assigning a Scheme does not grant access to all Districts. Operational coverage applies only to explicit District + Scheme pairs.',
-    inactiveBannerTitle: 'Assignment Controls Disabled — Admin Is Inactive (Demo)',
+    inactiveBannerTitle: 'Assignment Controls Disabled Admin Is Inactive',
     inactiveBannerBody:
       'Only Active Admins are eligible for new assignment changes. This Inactive Admin remains visible in the overview, and their assignment controls are locked until re-activated.',
     currentDistrictsHeading: 'Assigned Districts',
@@ -197,31 +197,31 @@ export const SUPER_ADMIN_ASSIGNMENT_COPY: Record<
     selectStatePlaceholder: 'Select State',
     selectDistrictLabel: 'District',
     selectDistrictPlaceholder: 'Select District',
-    addDistrictButton: 'Add District (Demo)',
+    addDistrictButton: 'Add District',
     removeDistrictButton: 'Remove',
     addSchemeHeading: 'Add Approved Scheme',
     selectSchemeLabel: 'Approved Scheme',
     selectSchemePlaceholder: 'Select Approved Scheme',
-    addSchemeButton: 'Add Scheme (Demo)',
+    addSchemeButton: 'Add Scheme',
     removeSchemeButton: 'Remove',
     resultingSummaryHeading: 'Resulting District + Scheme Scope Summary',
     resultingSummaryDescription:
       'Effective District + Scheme combinations derived from the assignments above.',
     resultingSummaryEmpty:
       'No active District + Scheme combinations. Assign at least one District and one Scheme to establish operational scope.',
-    removeModalTitle: 'Confirm Assignment Removal (Demo)',
+    removeModalTitle: 'Confirm Assignment Removal',
     removeDistrictModalBody: (districtLabel, adminName) =>
-      `Remove District "${districtLabel}" from "${adminName}"? This temporary frontend demo update will recalculate their District + Scheme scope immediately.`,
+      `Remove District "${districtLabel}" from "${adminName}"? This temporary frontend update will recalculate their District + Scheme scope immediately.`,
     removeSchemeModalBody: (schemeLabel, adminName) =>
-      `Remove Scheme "${schemeLabel}" from "${adminName}"? This temporary frontend demo update will recalculate their District + Scheme scope immediately.`,
-    removeModalConfirm: 'Confirm Removal (Demo)',
+      `Remove Scheme "${schemeLabel}" from "${adminName}"? This temporary frontend update will recalculate their District + Scheme scope immediately.`,
+    removeModalConfirm: 'Confirm Removal',
     removeModalCancel: 'Cancel',
     conflictModalTitle: 'Overlapping District + Scheme Responsibility Detected',
     conflictModalDescription:
       'Proceeding will create shared responsibility with one or more existing Admins. Existing Admin assignments will NOT be overwritten.',
     conflictModalNotice:
-      'Review the overlapping District + Scheme combination(s) below and choose whether to cancel or explicitly allow shared demo coverage.',
-    conflictModalConfirm: 'Confirm Shared Overlap (Demo)',
+      'Review the overlapping District + Scheme combination (s) below and choose whether to cancel or explicitly allow shared coverage.',
+    conflictModalConfirm: 'Confirm Shared Overlap',
     conflictModalCancel: 'Cancel Change',
     districtAddedFeedback: (districtLabel) =>
       `District "${districtLabel}" added to temporary in-memory assignments.`,
@@ -254,23 +254,23 @@ export const SUPER_ADMIN_ASSIGNMENT_COPY: Record<
     heading: 'असाइनमेंट प्रबंधन और प्लेटफ़ॉर्म निगरानी',
     subtitle:
       'काल्पनिक CareNest एडमिन के लिए अस्थायी फ्रंटएंड-केवल जिला + योजना जिम्मेदारियों की समीक्षा और प्रबंधन करें।',
-    demoNoticeTitle: 'केवल फ्रंटएंड डेमो असाइनमेंट — कोई स्थायी स्टोरेज नहीं',
+    demoNoticeTitle: 'केवल फ्रंटएंड असाइनमेंट कोई स्थायी स्टोरेज नहीं',
     demoNoticeBody:
       'नीचे दिए गए सभी जिला और योजना असाइनमेंट केवल इस सुपर एडमिन सत्र के लिए इन-मेमोरी React स्टेट में संग्रहीत हैं। परिवर्तन कभी भी localStorage या sessionStorage में नहीं लिखे जाते और लॉग आउट या सत्र समाप्ति पर स्वतः रीसेट हो जाते हैं।',
-    metricsHeading: 'प्लेटफ़ॉर्म असाइनमेंट सारांश (डेमो)',
+    metricsHeading: 'प्लेटफ़ॉर्म असाइनमेंट सारांश',
     metricsDescription:
       'नीचे दिए गए सभी आंकड़े सीधे सक्रिय इन-मेमोरी असाइनमेंट डेटासेट से गणना किए गए हैं।',
     metrics: {
-      totalAdmins: 'कुल एडमिन (डेमो)',
-      activeAdmins: 'सक्रिय एडमिन (डेमो)',
-      inactiveAdmins: 'निष्क्रिय एडमिन (डेमो)',
+      totalAdmins: 'कुल एडमिन',
+      activeAdmins: 'सक्रिय एडमिन',
+      inactiveAdmins: 'निष्क्रिय एडमिन',
       totalAssignedDistricts: 'नियुक्त जिले',
       totalAssignedSchemes: 'नियुक्त योजनाएँ',
       adminsWithAssignments: 'असाइनमेंट वाले एडमिन',
       adminsWithoutAssignments: 'बिना असाइनमेंट वाले एडमिन',
       overlappingCombinations: 'ओवरलैपिंग दायरे (टकराव)',
     },
-    distributionHeading: 'असाइनमेंट वितरण (डेमो)',
+    distributionHeading: 'असाइनमेंट वितरण',
     distributionDescription:
       'स्वीकृत जिला और स्वीकृत योजना के अनुसार नियुक्त एडमिन का विवरण।',
     districtDistributionTitle: 'जिले के अनुसार वितरण',
@@ -280,7 +280,7 @@ export const SUPER_ADMIN_ASSIGNMENT_COPY: Record<
     matrixDescription:
       'एडमिन किसी संयोजन के लिए तभी जिम्मेदार होता है जब जिला और योजना दोनों नियुक्त हों। ओवरलैपिंग जिम्मेदारियाँ स्पष्ट रूप से चिह्नित की गई हैं।',
     searchLabel: 'जिला, योजना या एडमिन खोजें',
-    searchPlaceholder: 'जैसे नई दिल्ली, ADM-DL-01, CN-DEMO-SCH-01',
+    searchPlaceholder: 'जैसे नई दिल्ली, ADM-DL-01, CN--SCH-01',
     clearSearchLabel: 'खोज साफ़ करें',
     adminFilterLabel: 'एडमिन द्वारा फ़िल्टर करें',
     allAdminsOption: 'सभी एडमिन',
@@ -302,28 +302,28 @@ export const SUPER_ADMIN_ASSIGNMENT_COPY: Record<
     conflictBadge: 'ओवरलैप टकराव',
     clearScopeBadge: 'एकल स्वामित्व',
     manageAssignmentLink: 'असाइनमेंट प्रबंधित करें',
-    adminRosterHeading: 'एडमिन असाइनमेंट सूची (डेमो)',
+    adminRosterHeading: 'एडमिन असाइनमेंट सूची',
     adminRosterDescription:
       'सभी सक्रिय और निष्क्रिय एडमिन दिखाई देते हैं। केवल सक्रिय एडमिन ही असाइनमेंट परिवर्तन के पात्र हैं।',
     noAssignmentsLabel: 'कोई जिला या योजना असाइनमेंट नहीं',
     incompleteScopeBadge: 'अपूर्ण दायरा',
     emptyOverviewTitle: 'कोई असाइनमेंट डेटा उपलब्ध नहीं',
     emptyOverviewDescription:
-      'प्लेटफ़ॉर्म-व्यापी असाइनमेंट की गणना के लिए वर्तमान में कोई डेमो एडमिन रिकॉर्ड लोड नहीं है।',
+      'प्लेटफ़ॉर्म-व्यापी असाइनमेंट की गणना के लिए वर्तमान में कोई एडमिन रिकॉर्ड लोड नहीं है।',
     emptyMatrixTitle: 'कोई मेल खाने वाली जिम्मेदारी नहीं मिली',
     emptyMatrixDescription:
       'आपकी वर्तमान खोज या फ़िल्टर मानदंड से कोई जिला + योजना संयोजन मेल नहीं खाता।',
-    quickManageHeading: 'त्वरित एडमिन असाइनमेंट संपादक (डेमो)',
+    quickManageHeading: 'त्वरित एडमिन असाइनमेंट संपादक',
     quickManageDescription:
       'जिला + योजना दायरे की जांच या अपडेट करने के लिए नीचे किसी एडमिन का चयन करें, या उनका पूर्ण विवरण पृष्ठ खोलें।',
     selectAdminToManageLabel: 'प्रबंधन के लिए एडमिन चुनें',
     selectAdminPlaceholder: 'एडमिन चुनें...',
-    sectionHeading: 'जिला और योजना असाइनमेंट प्रबंधन (डेमो)',
+    sectionHeading: 'जिला और योजना असाइनमेंट प्रबंधन',
     sectionDescription:
       'अस्थायी इन-मेमोरी स्टेट में स्वीकृत जिले और स्वामी-अनुमोदित योजनाएँ जोड़ें या हटाएँ।',
     scopeRuleNote:
       'दायरा नियम: किसी जिले को असाइन करने से सभी योजनाओं तक स्वतः पहुँच नहीं मिलती, और किसी योजना को असाइन करने से सभी जिलों तक पहुँच नहीं मिलती।',
-    inactiveBannerTitle: 'असाइनमेंट नियंत्रण अक्षम — एडमिन निष्क्रिय है (डेमो)',
+    inactiveBannerTitle: 'असाइनमेंट नियंत्रण अक्षम एडमिन निष्क्रिय है',
     inactiveBannerBody:
       'केवल सक्रिय एडमिन ही नए असाइनमेंट परिवर्तनों के पात्र हैं। यह निष्क्रिय एडमिन अवलोकन में दिखाई देता रहेगा, लेकिन पुनः सक्रिय होने तक इसके असाइनमेंट नियंत्रण बंद रहेंगे।',
     currentDistrictsHeading: 'नियुक्त जिले',
@@ -335,31 +335,31 @@ export const SUPER_ADMIN_ASSIGNMENT_COPY: Record<
     selectStatePlaceholder: 'राज्य चुनें',
     selectDistrictLabel: 'जिला',
     selectDistrictPlaceholder: 'जिला चुनें',
-    addDistrictButton: 'जिला जोड़ें (डेमो)',
+    addDistrictButton: 'जिला जोड़ें',
     removeDistrictButton: 'हटाएँ',
     addSchemeHeading: 'स्वीकृत योजना जोड़ें',
     selectSchemeLabel: 'स्वीकृत योजना',
     selectSchemePlaceholder: 'स्वीकृत योजना चुनें',
-    addSchemeButton: 'योजना जोड़ें (डेमो)',
+    addSchemeButton: 'योजना जोड़ें',
     removeSchemeButton: 'हटाएँ',
     resultingSummaryHeading: 'परिणामी जिला + योजना दायरा सारांश',
     resultingSummaryDescription:
       'उपरोक्त असाइनमेंट से प्राप्त प्रभावी जिला + योजना संयोजन।',
     resultingSummaryEmpty:
       'कोई सक्रिय जिला + योजना संयोजन नहीं। संचालन दायरा स्थापित करने के लिए कम से कम एक जिला और एक योजना नियुक्त करें।',
-    removeModalTitle: 'असाइनमेंट हटाने की पुष्टि करें (डेमो)',
+    removeModalTitle: 'असाइनमेंट हटाने की पुष्टि करें',
     removeDistrictModalBody: (districtLabel, adminName) =>
-      `क्या आप "${adminName}" से जिला "${districtLabel}" हटाना चाहते हैं? यह अस्थायी फ्रंटएंड डेमो अपडेट तुरंत जिला + योजना दायरे की पुनः गणना करेगा।`,
+      `क्या आप "${adminName}" से जिला "${districtLabel}" हटाना चाहते हैं? यह अस्थायी फ्रंटएंड अपडेट तुरंत जिला + योजना दायरे की पुनः गणना करेगा।`,
     removeSchemeModalBody: (schemeLabel, adminName) =>
-      `क्या आप "${adminName}" से योजना "${schemeLabel}" हटाना चाहते हैं? यह अस्थायी फ्रंटएंड डेमो अपडेट तुरंत जिला + योजना दायरे की पुनः गणना करेगा।`,
-    removeModalConfirm: 'हटाने की पुष्टि करें (डेमो)',
+      `क्या आप "${adminName}" से योजना "${schemeLabel}" हटाना चाहते हैं? यह अस्थायी फ्रंटएंड अपडेट तुरंत जिला + योजना दायरे की पुनः गणना करेगा।`,
+    removeModalConfirm: 'हटाने की पुष्टि करें',
     removeModalCancel: 'रद्द करें',
     conflictModalTitle: 'ओवरलैपिंग जिला + योजना जिम्मेदारी का पता चला',
     conflictModalDescription:
       'आगे बढ़ने से एक या अधिक मौजूदा एडमिन के साथ साझा जिम्मेदारी बनेगी। मौजूदा एडमिन के असाइनमेंट ओवरराइट नहीं होंगे।',
     conflictModalNotice:
-      'नीचे दिए गए ओवरलैपिंग जिला + योजना संयोजन की समीक्षा करें और रद्द करने या स्पष्ट रूप से साझा डेमो कवरेज की अनुमति देने का निर्णय लें।',
-    conflictModalConfirm: 'साझा ओवरलैप की पुष्टि करें (डेमो)',
+      'नीचे दिए गए ओवरलैपिंग जिला + योजना संयोजन की समीक्षा करें और रद्द करने या स्पष्ट रूप से साझा कवरेज की अनुमति देने का निर्णय लें।',
+    conflictModalConfirm: 'साझा ओवरलैप की पुष्टि करें',
     conflictModalCancel: 'परिवर्तन रद्द करें',
     districtAddedFeedback: (districtLabel) =>
       `जिला "${districtLabel}" अस्थायी इन-मेमोरी असाइनमेंट में जोड़ा गया।`,

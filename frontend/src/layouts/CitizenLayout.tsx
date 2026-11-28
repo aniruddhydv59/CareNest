@@ -23,12 +23,13 @@ import type {
   CitizenDocument,
   CitizenDocumentCreateInput,
   CitizenDocumentUpdateInput,
+  DocumentCategory,
 } from '@/features/citizen/data/citizenDocuments';
 import {
   INITIAL_VERIFICATION_STATE,
   computeVerificationDeadlineIso,
   type CitizenVerificationState,
-  type DemoPaymentOutcomeMode,
+  type PaymentOutcomeMode,
 } from '@/features/citizen/data/citizenVerification';
 import {
   FALLBACK_CITIZEN_PROFILE,
@@ -37,7 +38,9 @@ import {
   type CitizenDemoStoreContext,
   type CitizenFamilyMember,
   type CitizenFamilyMemberInput,
+  type CitizenGender,
 } from '@/features/citizen/data/citizenDemoState';
+import { citizenApi } from '@/services/api';
 import { useEscapeKey, useFocusTrap } from '@/hooks';
 import { cn } from '@/utils';
 
@@ -89,20 +92,135 @@ export function CitizenLayout() {
     };
   }, []);
 
+  // Sync real profile, family members, documents, and verification from MongoDB
+  useEffect(() => {
+    let cancelled = false;
+
+    citizenApi.getProfile().then((res) => {
+      if (!cancelled && res.success && res.data?.profile) {
+        const p = res.data.profile;
+        setSessionProfile((prev) => ({
+          ...prev,
+          fullName: p.fullName || prev.fullName,
+          mobileNumber: p.mobileNumber || prev.mobileNumber,
+          maskedMobile: p.mobileNumber ? `+91 ••••••${p.mobileNumber.slice(-4)}` : prev.maskedMobile,
+          email: p.email || '',
+          dateOfBirth: p.dateOfBirth || '',
+          gender: (p.gender as CitizenGender) || '',
+          stateCode: p.stateCode || '',
+          stateLabel: p.stateLabel || '',
+          districtCode: p.districtCode || '',
+          districtLabel: p.districtLabel || '',
+          fullAddress: p.fullAddress || '',
+          isFallbackSession: false,
+        }));
+      }
+    });
+
+    citizenApi.getFamilyMembers().then((res) => {
+      if (!cancelled && res.success && res.data) {
+        const mapped: CitizenFamilyMember[] = res.data.map((m) => ({
+          id: m._id || m.id || '',
+          fullName: m.fullName,
+          relationship: m.relationship,
+          dateOfBirth: m.dateOfBirth,
+          gender: m.gender as Exclude<CitizenGender, ''>,
+          mobileNumber: m.mobileNumber || '',
+          email: m.email || '',
+        }));
+        setFamilyMembers(mapped);
+      }
+    });
+
+    citizenApi.getDocuments().then((res) => {
+      if (!cancelled && res.success && res.data) {
+        const mapped: CitizenDocument[] = res.data.map((d) => ({
+          id: d._id || d.id || d.documentId || '',
+          name: d.name || d.documentName || 'Document',
+          category: d.category as DocumentCategory,
+          associatedPersonId: d.associatedPersonId || 'self',
+          associatedPersonLabel: 'Self',
+          description: d.description || '',
+          fileName: d.name || 'document.pdf',
+          fileSizeBytes: d.fileSizeBytes || 1024,
+          mimeType: d.mimeType || 'application/pdf',
+          fileKind: d.mimeType?.includes('pdf') ? 'pdf' : 'image',
+          objectUrl: `/api/v1/citizen/documents/${d._id || d.id}/stream`,
+          uploadedAt: d.uploadedAt ? d.uploadedAt.slice(0, 10) : new Date().toISOString().slice(0, 10),
+          status: 'added_demo',
+        }));
+        setDocuments(mapped);
+      }
+    });
+
+    citizenApi.getVerificationStatus().then((res) => {
+      if (!cancelled && res.success && res.data) {
+        const v = res.data;
+        setVerification({
+          paymentStatus:
+            v.paymentStatus === 'payment_successful'
+              ? 'payment_successful'
+              : v.paymentStatus === 'payment_pending'
+                ? 'payment_pending'
+                : 'not_started',
+          receiptReference: v.receiptReference || null,
+          paidAtIso: v.paidAt || null,
+          deadlineIso: v.deadlineAt || null,
+          lastCheckedAtIso: new Date().toISOString(),
+          attemptCount: v.attemptCount || 0,
+        });
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const activeProfile: CitizenDemoProfile = sessionProfile;
 
   const updateProfile = useCallback((nextProfile: CitizenDemoProfile) => {
     setSessionProfile(nextProfile);
+    void citizenApi.updateProfile({
+      fullName: nextProfile.fullName,
+      email: nextProfile.email,
+      dateOfBirth: nextProfile.dateOfBirth,
+      gender: nextProfile.gender,
+      stateCode: nextProfile.stateCode,
+      stateLabel: nextProfile.stateLabel,
+      districtCode: nextProfile.districtCode,
+      districtLabel: nextProfile.districtLabel,
+      fullAddress: nextProfile.fullAddress,
+    });
   }, []);
 
   const addFamilyMember = useCallback(
     (input: CitizenFamilyMemberInput): CitizenFamilyMember => {
+      const tempId = `fam-${nextMemberSeq}`;
       const created: CitizenFamilyMember = {
-        id: `fam-${nextMemberSeq}`,
+        id: tempId,
         ...input,
       };
       setNextMemberSeq((prev) => prev + 1);
       setFamilyMembers((prev) => [...prev, created]);
+
+      void citizenApi
+        .addFamilyMember({
+          fullName: input.fullName,
+          relationship: input.relationship,
+          dateOfBirth: input.dateOfBirth,
+          gender: input.gender,
+          mobileNumber: input.mobileNumber,
+          email: input.email,
+        })
+        .then((res) => {
+          if (res.success && res.data?._id) {
+            setFamilyMembers((prev) =>
+              prev.map((m) => (m.id === tempId ? { ...m, id: res.data!._id! } : m)),
+            );
+          }
+        });
+
       return created;
     },
     [nextMemberSeq],
@@ -120,6 +238,8 @@ export function CitizenLayout() {
           return { id, ...input };
         }),
       );
+
+      void citizenApi.updateFamilyMember(id, input);
       return found;
     },
     [],
@@ -127,6 +247,7 @@ export function CitizenLayout() {
 
   const removeFamilyMember = useCallback((id: string) => {
     setFamilyMembers((prev) => prev.filter((member) => member.id !== id));
+    void citizenApi.deleteFamilyMember(id);
   }, []);
 
   const getFamilyMemberById = useCallback(
@@ -141,8 +262,9 @@ export function CitizenLayout() {
       const objectUrl = URL.createObjectURL(input.file);
       trackedObjectUrlsRef.current.add(objectUrl);
       const uploadedAt = new Date().toISOString().slice(0, 10);
+      const tempId = `doc-${nextDocSeq}`;
       const created: CitizenDocument = {
-        id: `doc-${nextDocSeq}`,
+        id: tempId,
         name: input.name,
         category: input.category,
         associatedPersonId: input.associatedPersonId,
@@ -158,6 +280,25 @@ export function CitizenLayout() {
       };
       setNextDocSeq((prev) => prev + 1);
       setDocuments((prev) => [created, ...prev]);
+
+      const formData = new FormData();
+      formData.append('file', input.file);
+      formData.append('name', input.name);
+      formData.append('category', input.category);
+      if (input.associatedPersonId) formData.append('associatedPersonId', input.associatedPersonId);
+      if (input.description) formData.append('description', input.description);
+
+      void citizenApi.uploadDocument(formData).then((res) => {
+        if (res.success && res.data) {
+          const docId = res.data._id || res.data.id || res.data.documentId;
+          if (docId) {
+            setDocuments((prev) =>
+              prev.map((d) => (d.id === tempId ? { ...d, id: docId, status: 'added_demo' } : d)),
+            );
+          }
+        }
+      });
+
       return created;
     },
     [nextDocSeq],
@@ -220,6 +361,7 @@ export function CitizenLayout() {
       }
       return prev.filter((doc) => doc.id !== id);
     });
+    void citizenApi.deleteDocument(id);
   }, []);
 
   const getDocumentById = useCallback(
@@ -229,47 +371,28 @@ export function CitizenLayout() {
     [documents],
   );
 
-  const applyDemoPaymentOutcome = useCallback((mode: DemoPaymentOutcomeMode) => {
-    setVerification((prev) => {
-      // Strictly prevent duplicate payment when already successful or pending.
-      if (prev.paymentStatus === 'payment_successful' || prev.paymentStatus === 'payment_pending') {
-        return prev;
-      }
-
-      const nextAttempt = prev.attemptCount + 1;
-      const nowIso = new Date().toISOString();
-
-      if (mode === 'success') {
-        return {
-          paymentStatus: 'payment_successful',
-          receiptReference: `CN-SIM-PAY-${String(100000 + nextAttempt)}`,
-          paidAtIso: nowIso,
-          deadlineIso: computeVerificationDeadlineIso(nowIso),
-          lastCheckedAtIso: nowIso,
-          attemptCount: nextAttempt,
-        };
-      }
-
-      if (mode === 'pending') {
-        return {
-          paymentStatus: 'payment_pending',
-          receiptReference: null,
-          paidAtIso: null,
-          deadlineIso: null,
-          lastCheckedAtIso: nowIso,
-          attemptCount: nextAttempt,
-        };
-      }
-
-      return {
-        paymentStatus: 'payment_failed',
-        receiptReference: null,
-        paidAtIso: null,
-        deadlineIso: null,
-        lastCheckedAtIso: nowIso,
-        attemptCount: nextAttempt,
-      };
-    });
+  const applyPaymentOutcome = useCallback((mode: PaymentOutcomeMode) => {
+    if (mode === 'success') {
+      void citizenApi.getVerificationStatus().then((res) => {
+        if (res.success && res.data) {
+          const v = res.data;
+          const nowIso = new Date().toISOString();
+          setVerification({
+            paymentStatus:
+              v.paymentStatus === 'payment_successful'
+                ? 'payment_successful'
+                : v.paymentStatus === 'payment_pending'
+                  ? 'payment_pending'
+                  : 'not_started',
+            receiptReference: v.receiptReference || null,
+            paidAtIso: v.paidAt ? new Date(v.paidAt).toISOString() : null,
+            deadlineIso: v.deadlineAt ? new Date(v.deadlineAt).toISOString() : null,
+            lastCheckedAtIso: nowIso,
+            attemptCount: v.attemptCount || 0,
+          });
+        }
+      });
+    }
   }, []);
 
   const resolvePendingPayment = useCallback((resolution: 'success' | 'failed') => {
@@ -348,7 +471,7 @@ export function CitizenLayout() {
       removeDocument,
       getDocumentById,
       verification,
-      applyDemoPaymentOutcome,
+      applyPaymentOutcome,
       resolvePendingPayment,
       requestLogoutModal,
       simulateSessionExpiry,
@@ -367,7 +490,7 @@ export function CitizenLayout() {
       removeDocument,
       getDocumentById,
       verification,
-      applyDemoPaymentOutcome,
+      applyPaymentOutcome,
       resolvePendingPayment,
       requestLogoutModal,
       simulateSessionExpiry,

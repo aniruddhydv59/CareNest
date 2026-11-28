@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
+import { superAdminApi } from '@/services/api';
 import { ArrowLeft, Lock, UserCheck, UserMinus } from 'lucide-react';
 import { Alert, Badge, Button, EmptyState, Modal, Section } from '@/components';
 import { useLanguage } from '@/context';
@@ -47,10 +48,48 @@ export function SuperAdminAdminDetailsPage({
   const { language } = useLanguage();
   const copy = SUPER_ADMIN_COPY[language];
   const { statusOverrides, setAdminDemoStatus } = useSuperAdminDemoStore();
+  const [liveAdmin, setLiveAdmin] = useState<DemoAdminDirectoryRecord | null>(null);
+
+  useEffect(() => {
+    if (!adminId) return;
+    let active = true;
+    superAdminApi
+      .getAdminById(adminId)
+      .then((res) => {
+        if (active && res && res.data) {
+          const item = res.data;
+          setLiveAdmin({
+            id: item._id || item.adminCode || 'ADM-01',
+            adminCode: item.adminCode || 'ADM-01',
+            displayName: item.displayName || 'Administrator',
+            demoEmail: item.email || `${item.adminCode}@carenest.invalid`,
+            demoContactNumber: '+91 90000 00000',
+            status: item.status === 'active' ? 'active' : 'inactive',
+            createdAt: item.createdAt || new Date().toISOString(),
+            assignedState: 'Delhi',
+            assignedDistrict: (Array.isArray(item.assignedDistricts) ? item.assignedDistricts[0] : typeof item.assignedDistricts === 'string' ? item.assignedDistricts.split(' ')[0] : null) || 'Central Delhi',
+            assignedSchemeIds: Array.isArray(item.assignedSchemes) ? item.assignedSchemes : typeof item.assignedSchemes === 'string' && item.assignedSchemes ? item.assignedSchemes.split(' ') : [],
+            assignedSchemeLabels: {},
+            isDemoRecord: true as const,
+          });
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [adminId]);
+
+  const effectiveAdmins = useMemo(() => {
+    if (liveAdmin) {
+      return [liveAdmin, ...admins.filter((a) => a.id !== liveAdmin.id && a.adminCode !== liveAdmin.adminCode)];
+    }
+    return admins;
+  }, [liveAdmin, admins]);
 
   const resolved = useMemo(
-    () => resolveAdminById(admins, statusOverrides, adminId),
-    [admins, statusOverrides, adminId],
+    () => resolveAdminById(effectiveAdmins, statusOverrides, adminId),
+    [effectiveAdmins, statusOverrides, adminId],
   );
 
   useDocumentTitle(

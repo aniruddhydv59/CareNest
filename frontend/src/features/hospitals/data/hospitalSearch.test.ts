@@ -73,7 +73,7 @@ describe('Phase 4.2 — Hospital Search & Filter Utilities', () => {
       assert.deepEqual(getDistrictsForHospitalState('Delhi'), []);
     });
 
-    it('never derives public State or District options from demo fixtures, pending, rejected, or malformed records', () => {
+    it('never derives public State or District options from fixtures, pending, rejected, or malformed records', () => {
       const pendingReal = makeGenuineRecord({
         id: 'hosp-pending-1',
         name: 'Pending Care Hospital',
@@ -292,7 +292,7 @@ describe('Phase 4.2 — Hospital Search & Filter Utilities', () => {
       assert.equal(result.hospitals.length, 0);
     });
 
-    it('never exposes pending, rejected, or fictional demo fixtures in search results', () => {
+    it('never exposes pending, rejected, or fictional fixtures in search results', () => {
       const pendingReal = makeGenuineRecord({
         id: 'hosp-pending-1',
         name: 'Pending Care Hospital',

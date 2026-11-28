@@ -61,8 +61,8 @@ export function VerificationReceiptPage() {
 
   const memberName = profile.isFallbackSession
     ? language === 'hi'
-      ? 'डेमो नागरिक'
-      : 'Demo Citizen'
+      ? 'नागरिक'
+      : 'Citizen'
     : profile.fullName;
 
   return (

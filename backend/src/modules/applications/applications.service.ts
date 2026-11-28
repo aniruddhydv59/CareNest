@@ -1,0 +1,408 @@
+import {
+  Injectable,
+  NotFoundException,
+  ForbiddenException,
+  ConflictException,
+  BadRequestException,
+  Logger,
+} from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model, Types } from 'mongoose';
+import {
+  Application,
+  ApplicationDocument,
+} from './schemas/application.schema';
+import {
+  AdminAssignment,
+  AdminAssignmentDocument,
+} from '@/modules/super-admin/schemas/admin-assignment.schema';
+import { User, UserDocument } from '@/modules/auth/schemas/user.schema';
+import { AuditService } from '@/modules/audit/audit.service';
+import { AdminScope } from './guards/admin-scope.guard';
+import { QueryApplicationsDto } from './dto/query-applications.dto';
+import { ReviewDocumentDto } from './dto/review-document.dto';
+import { AdditionalDocRequestDto } from './dto/additional-doc-request.dto';
+import { TransitionStatusDto } from './dto/transition-status.dto';
+import { AuthenticatedUser } from '@/common/decorators/current-user.decorator';
+
+/**
+ * CareNest Non-Negotiable Allowed Workflow Transitions
+ */
+export const ALLOWED_STATUS_TRANSITIONS: Record<string, string[]> = {
+  submitted: ['under_review'],
+  under_review: ['additional_documents_required', 'approved', 'rejected'],
+  additional_documents_required: ['documents_resubmitted', 'under_review', 'rejected'],
+  documents_resubmitted: ['under_review'],
+  approved: [], // Terminal state
+  rejected: [], // Terminal state
+};
+
+@Injectable()
+export class ApplicationsService {
+  private readonly logger = new Logger(ApplicationsService.name);
+
+  constructor(
+    @InjectModel(Application.name)
+    private readonly applicationModel: Model<ApplicationDocument>,
+    @InjectModel(AdminAssignment.name)
+    private readonly assignmentModel: Model<AdminAssignmentDocument>,
+    @InjectModel(User.name)
+    private readonly userModel: Model<UserDocument>,
+    private readonly auditService: AuditService,
+  ) {}
+
+  /**
+   * Helper: Validates whether an application falls within the admin's assigned District and Scheme scope
+   */
+  private checkScope(app: ApplicationDocument, adminScope: AdminScope): void {
+    if (adminScope.districtCodes.includes('*') && adminScope.schemeIds.includes('*')) {
+      return; // Super Admin bypass
+    }
+
+    const districtMatch = adminScope.districtCodes.includes(app.district);
+    const schemeMatch = adminScope.schemeIds.includes(app.schemeId);
+
+    if (!districtMatch || !schemeMatch) {
+      throw new ForbiddenException(
+        `ADMIN_SCOPE_FORBIDDEN: You do not have administrative authority for District "${app.district}" and Scheme "${app.schemeId}".`,
+      );
+    }
+  }
+
+  /**
+   * Helper: Builds scoped MongoDB filter
+   */
+  private buildScopeFilter(adminScope: AdminScope): Record<string, any> {
+    if (adminScope.districtCodes.includes('*') && adminScope.schemeIds.includes('*')) {
+      return {};
+    }
+
+    return {
+      district: { $in: adminScope.districtCodes },
+      schemeId: { $in: adminScope.schemeIds },
+    };
+  }
+
+  /**
+   * Retrieves operational dashboard metrics scoped strictly to assigned District + Scheme
+   */
+  async getDashboardMetrics(adminScope: AdminScope) {
+    const scopeFilter = this.buildScopeFilter(adminScope);
+
+    const [
+      totalApplications,
+      submitted,
+      underReview,
+      additionalDocsRequired,
+      approved,
+      rejected,
+      recentApplications,
+    ] = await Promise.all([
+      this.applicationModel.countDocuments(scopeFilter).exec(),
+      this.applicationModel.countDocuments({ ...scopeFilter, status: 'submitted' }).exec(),
+      this.applicationModel.countDocuments({ ...scopeFilter, status: 'under_review' }).exec(),
+      this.applicationModel
+        .countDocuments({ ...scopeFilter, status: 'additional_documents_required' })
+        .exec(),
+      this.applicationModel.countDocuments({ ...scopeFilter, status: 'approved' }).exec(),
+      this.applicationModel.countDocuments({ ...scopeFilter, status: 'rejected' }).exec(),
+      this.applicationModel
+        .find(scopeFilter)
+        .sort({ submittedAt: -1 })
+        .limit(5)
+        .lean()
+        .exec(),
+    ]);
+
+    return {
+      metrics: {
+        totalApplications,
+        submitted,
+        underReview,
+        additionalDocsRequired,
+        approved,
+        rejected,
+      },
+      recentApplications,
+    };
+  }
+
+  /**
+   * Alias for findApplications to support getApplications
+   */
+  async getApplications(adminScope: AdminScope, query: QueryApplicationsDto) {
+    return this.findApplications(query, adminScope);
+  }
+
+  /**
+   * Queries paginated applications strictly scoped to admin's assigned District + Scheme
+   */
+  async findApplications(query: QueryApplicationsDto, adminScope: AdminScope) {
+    const filter = this.buildScopeFilter(adminScope);
+
+    if (query.status) {
+      filter.status = query.status;
+    }
+
+    if (query.schemeId) {
+      // If admin specified schemeId, verify it's within assigned scope
+      if (!adminScope.schemeIds.includes('*') && !adminScope.schemeIds.includes(query.schemeId)) {
+        // Return empty result set gracefully if querying unassigned scheme
+        filter.schemeId = '__none__';
+      } else {
+        filter.schemeId = query.schemeId;
+      }
+    }
+
+    if (query.search) {
+      const searchRegex = new RegExp(query.search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+      filter.$or = [
+        { referenceId: searchRegex },
+        { citizenName: searchRegex },
+        { citizenMobile: searchRegex },
+      ];
+    }
+
+    if (query.dateFrom || query.dateTo) {
+      filter.submittedAt = {};
+      if (query.dateFrom) {
+        filter.submittedAt.$gte = new Date(query.dateFrom);
+      }
+      if (query.dateTo) {
+        filter.submittedAt.$lte = new Date(query.dateTo);
+      }
+    }
+
+    const page = Math.max(1, query.page || 1);
+    const pageSize = Math.min(100, Math.max(1, query.pageSize || 20));
+    const skip = (page - 1) * pageSize;
+
+    const sortField = query.sortBy || 'submittedAt';
+    const sortOrder = query.sortDir === 'asc' ? 1 : -1;
+
+    const [items, total] = await Promise.all([
+      this.applicationModel
+        .find(filter)
+        .sort({ [sortField]: sortOrder })
+        .skip(skip)
+        .limit(pageSize)
+        .lean()
+        .exec(),
+      this.applicationModel.countDocuments(filter).exec(),
+    ]);
+
+    return {
+      items,
+      pagination: {
+        page,
+        pageSize,
+        total,
+        totalPages: Math.ceil(total / pageSize),
+      },
+    };
+  }
+
+  /**
+   * Retrieves single application detail with strict District + Scheme boundary enforcement
+   */
+  async getApplicationById(id: string, adminScope: AdminScope): Promise<ApplicationDocument> {
+    const isObjectId = Types.ObjectId.isValid(id);
+    const filter = isObjectId ? { $or: [{ _id: id }, { referenceId: id }] } : { referenceId: id };
+
+    const app = await this.applicationModel.findOne(filter);
+    if (!app) {
+      throw new NotFoundException(`Application with ID or Reference "${id}" not found.`);
+    }
+
+    this.checkScope(app, adminScope);
+    return app;
+  }
+
+  /**
+   * Reviews an uploaded document (accept or require correction with mandatory reason)
+   */
+  async reviewDocument(
+    id: string,
+    docId: string,
+    dto: ReviewDocumentDto,
+    adminUser: AuthenticatedUser,
+    adminScope: AdminScope,
+  ) {
+    const app = await this.getApplicationById(id, adminScope);
+
+    const docIndex = app.documentReviews.findIndex((d) => d.documentId === docId);
+    if (docIndex === -1) {
+      throw new NotFoundException(`Document "${docId}" not found in application "${app.referenceId}".`);
+    }
+
+    const existingReview = app.documentReviews[docIndex];
+    if (existingReview.status === dto.decision && (!dto.reason || existingReview.reason === dto.reason)) {
+      throw new ConflictException(
+        `Document "${existingReview.documentName}" has already been marked as "${dto.decision}".`,
+      );
+    }
+
+    const updatedDocReviews = [...app.documentReviews];
+    updatedDocReviews[docIndex] = {
+      ...existingReview,
+      status: dto.decision,
+      reason: dto.decision === 'correction_required' ? dto.reason : undefined,
+      reviewedByAdminId: new Types.ObjectId(adminUser.userId),
+      reviewedAt: new Date(),
+    };
+
+    app.documentReviews = updatedDocReviews;
+    await app.save();
+
+    await this.auditService.record({
+      category: 'document_review',
+      eventTypeEn: `Document Reviewed: ${existingReview.documentName}`,
+      eventTypeHi: `दस्तावेज़ समीक्षा: ${existingReview.documentName}`,
+      actorUserId: adminUser.userId,
+      actorRole: adminUser.role as any,
+      actorLabel: adminUser.email || (adminUser as any).displayName || adminUser.userId,
+      affectedEntity: 'applications',
+      affectedEntityId: app.referenceId,
+      status: dto.decision === 'accepted' ? 'completed' : 'correction_requested',
+      descriptionEn: `Admin reviewed document "${existingReview.documentName}" with decision "${dto.decision}".`,
+      descriptionHi: `प्रशासक ने निर्णय "${dto.decision}" के साथ दस्तावेज़ "${existingReview.documentName}" की समीक्षा की।`,
+      detailsEn: dto.reason || '',
+    });
+
+    return app;
+  }
+
+  /**
+   * Requests an additional document from the citizen and triggers status transition if needed
+   */
+  async requestAdditionalDocument(
+    id: string,
+    dto: AdditionalDocRequestDto,
+    adminUser: AuthenticatedUser,
+    adminScope: AdminScope,
+  ) {
+    const app = await this.getApplicationById(id, adminScope);
+
+    const newRequest = {
+      requestId: `REQ-${Date.now().toString().slice(-6)}-${Math.random().toString(36).substring(2, 5).toUpperCase()}`,
+      documentName: dto.documentName,
+      instruction: dto.instruction,
+      requestedByAdminId: new Types.ObjectId(adminUser.userId),
+      requestedAt: new Date(),
+      status: 'requested' as const,
+    };
+
+    app.additionalDocRequests.push(newRequest);
+
+    // If application is under_review, auto-transition to additional_documents_required
+    if (app.status === 'under_review') {
+      const fromStatus = app.status;
+      app.status = 'additional_documents_required';
+      app.statusHistory.push({
+        fromStatus,
+        toStatus: 'additional_documents_required',
+        reason: `Additional document requested: ${dto.documentName}`,
+        actorUserId: new Types.ObjectId(adminUser.userId),
+        actorRole: adminUser.role,
+        timestamp: new Date(),
+      });
+    }
+
+    await app.save();
+
+    await this.auditService.record({
+      category: 'application_workflow',
+      eventTypeEn: `Additional Document Requested: ${dto.documentName}`,
+      eventTypeHi: `अतिरिक्त दस्तावेज़ का अनुरोध किया गया: ${dto.documentName}`,
+      actorUserId: adminUser.userId,
+      actorRole: adminUser.role as any,
+      actorLabel: adminUser.email || (adminUser as any).displayName || adminUser.userId,
+      affectedEntity: 'applications',
+      affectedEntityId: app.referenceId,
+      status: 'correction_requested',
+      descriptionEn: `Admin requested additional document "${dto.documentName}".`,
+      descriptionHi: `प्रशासक ने अतिरिक्त दस्तावेज़ "${dto.documentName}" का अनुरोध किया।`,
+      detailsEn: dto.instruction,
+    });
+
+    return app;
+  }
+
+  /**
+   * Enforces ALLOWED_STATUS_TRANSITIONS and records status history + audit log
+   */
+  async transitionStatus(
+    id: string,
+    dto: TransitionStatusDto,
+    adminUser: AuthenticatedUser,
+    adminScope: AdminScope,
+  ) {
+    const app = await this.getApplicationById(id, adminScope);
+
+    const allowedNext = ALLOWED_STATUS_TRANSITIONS[app.status] || [];
+    if (!allowedNext.includes(dto.toStatus)) {
+      throw new ConflictException(
+        `INVALID_TRANSITION: Cannot transition application from "${app.status}" to "${dto.toStatus}". Allowed transitions from "${app.status}": [${allowedNext.join(', ')}].`,
+      );
+    }
+
+    if (dto.toStatus === 'rejected' && (!dto.reason || dto.reason.trim().length < 5)) {
+      throw new BadRequestException('A reason of at least 5 characters is mandatory when rejecting an application.');
+    }
+
+    const fromStatus = app.status;
+    app.status = dto.toStatus;
+
+    app.statusHistory.push({
+      fromStatus,
+      toStatus: dto.toStatus,
+      reason: dto.reason,
+      actorUserId: new Types.ObjectId(adminUser.userId),
+      actorRole: adminUser.role,
+      timestamp: new Date(),
+    });
+
+    await app.save();
+
+    await this.auditService.record({
+      category: 'application_workflow',
+      eventTypeEn: `Status Transition: ${fromStatus} -> ${dto.toStatus}`,
+      eventTypeHi: `स्थिति परिवर्तन: ${fromStatus} -> ${dto.toStatus}`,
+      actorUserId: adminUser.userId,
+      actorRole: adminUser.role as any,
+      actorLabel: adminUser.email || (adminUser as any).displayName || adminUser.userId,
+      affectedEntity: 'applications',
+      affectedEntityId: app.referenceId,
+      status: dto.toStatus === 'rejected' ? 'rejected' : 'completed',
+      descriptionEn: `Application status transitioned from ${fromStatus} to ${dto.toStatus}.`,
+      descriptionHi: `आवेदन की स्थिति ${fromStatus} से ${dto.toStatus} में बदल दी गई।`,
+      detailsEn: dto.reason || '',
+    });
+
+    return app;
+  }
+
+  /**
+   * Retrieves Admin's own profile and assigned District + Scheme scope
+   */
+  async getAdminProfile(adminUserId: string) {
+    const user = await this.userModel.findById(new Types.ObjectId(adminUserId));
+    if (!user) {
+      throw new NotFoundException('Admin user record not found.');
+    }
+
+    const assignment = await this.assignmentModel.findOne({
+      adminUserId: new Types.ObjectId(adminUserId),
+    });
+
+    return {
+      id: user._id.toString(),
+      displayName: user.displayName,
+      email: user.email,
+      role: user.role,
+      status: user.status,
+      assignedDistricts: assignment?.districtCodes || [],
+      assignedSchemes: assignment?.schemeIds || [],
+    };
+  }
+}

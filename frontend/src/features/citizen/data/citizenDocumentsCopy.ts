@@ -135,7 +135,7 @@ export const CITIZEN_DOCUMENTS_COPY: Record<SupportedLanguage, CitizenDocumentsL
     common: {
       dashboard: 'Dashboard',
       documents: 'My Documents',
-      demoBadge: 'Local Demo File',
+      demoBadge: 'Local File',
       categories: {
         identity_proof: 'Identity Proof',
         address_proof: 'Address Proof',
@@ -146,7 +146,7 @@ export const CITIZEN_DOCUMENTS_COPY: Record<SupportedLanguage, CitizenDocumentsL
         other_documents: 'Other Documents',
       },
       statuses: {
-        added_demo: 'Added (Demo)',
+        added_demo: 'Added',
         preview_unavailable: 'Preview Unavailable',
         not_uploaded: 'Not Uploaded',
       },
@@ -156,12 +156,12 @@ export const CITIZEN_DOCUMENTS_COPY: Record<SupportedLanguage, CitizenDocumentsL
       eyebrow: 'Citizen Portal · Local Document Manager',
       heading: 'My Documents',
       subtitle:
-        'Organize local demonstration documents for yourself and family members. Files remain strictly in your browser session.',
+        'Organize local documents for yourself and family members. Files remain strictly in your browser session.',
       uploadButton: 'Upload Document',
-      demoNoticeTitle: 'Frontend-Only Document Simulation (No Server Upload)',
+      demoNoticeTitle: 'Document (No Server Upload)',
       demoNoticeBody:
         'Documents added here are handled purely in local browser memory using temporary object URLs. No files are transmitted to CareNest servers, officially verified, or persisted across full page refreshes.',
-      summaryTotalLabel: 'Demo Documents',
+      summaryTotalLabel: 'Documents',
       summaryCategoriesLabel: 'Categories Used',
       summaryLocalFilesLabel: 'Local Previews Ready',
       searchLabel: 'Search Documents',
@@ -170,14 +170,14 @@ export const CITIZEN_DOCUMENTS_COPY: Record<SupportedLanguage, CitizenDocumentsL
       filterCategoryAll: 'All Categories',
       filterPersonLabel: 'Associated Person',
       filterPersonAll: 'All Household Members',
-      filterStatusLabel: 'Demo Status',
+      filterStatusLabel: 'Status',
       filterStatusAll: 'All Statuses',
       clearFiltersButton: 'Clear Filters',
-      resultsCount: (shown, total) => `Showing ${shown} of ${total} demo documents`,
+      resultsCount: (shown, total) => `Showing ${shown} of ${total} documents`,
       emptyTitle: 'No documents added yet',
       emptyDescription:
         'Add a local PDF, JPG, or PNG file to test CareNest’s client-side document organization and preview experience.',
-      emptyAction: 'Upload First Document (Demo)',
+      emptyAction: 'Upload First Document',
       filteredEmptyTitle: 'No matching documents',
       filteredEmptyDescription:
         'Adjust your search text or clear active category, person, and status filters.',
@@ -187,27 +187,27 @@ export const CITIZEN_DOCUMENTS_COPY: Record<SupportedLanguage, CitizenDocumentsL
       viewDetailsButton: 'View & Preview',
       editButton: 'Edit',
       deleteButton: 'Delete',
-      addedBannerTitle: 'Demo Document Added Locally',
+      addedBannerTitle: 'Document Added Locally',
       addedBannerBody:
         'Your file was validated locally and added to this browser session only. It was not uploaded to any server.',
-      deletedBannerTitle: 'Demo Document Removed',
+      deletedBannerTitle: 'Document Removed',
       deletedBannerBody:
         'The document and its temporary local object URL were removed from this browser session.',
     },
     form: {
-      uploadPageTitle: 'Upload Document (Demo)',
-      editPageTitle: 'Edit / Replace Document (Demo)',
-      uploadEyebrow: 'My Documents · Simulated Upload',
+      uploadPageTitle: 'Upload Document',
+      editPageTitle: 'Edit / Replace Document',
+      uploadEyebrow: 'My Documents Upload',
       editEyebrow: 'My Documents · Edit & Replace',
-      uploadHeading: 'Upload Document (Local Demo)',
-      editHeading: 'Edit or Replace Document (Demo)',
+      uploadHeading: 'Upload Document (Local)',
+      editHeading: 'Edit or Replace Document',
       uploadSubtitle:
         'Validate a PDF, JPG/JPEG, or PNG file locally (max 5 MB). No file leaves your device.',
       editSubtitle:
         'Update document metadata or optionally replace the local file for this browser session.',
-      simulationNoticeTitle: 'Local Browser Simulation Only',
+      simulationNoticeTitle: 'Local Browser Only',
       simulationNoticeBody:
-        'Upload progress is a local UI simulation. CareNest does not transmit files to cloud storage or perform official document verification in this frontend release.',
+        'Upload progress is a local UI . CareNest does not transmit files to cloud storage or perform official document verification in this frontend release.',
       categoryLabel: 'Document Category',
       categoryPlaceholder: 'Select document category',
       nameLabel: 'Document Name',
@@ -224,9 +224,9 @@ export const CITIZEN_DOCUMENTS_COPY: Record<SupportedLanguage, CitizenDocumentsL
       replaceFileButton: 'Choose Replacement File',
       removeSelectedFileButton: 'Remove Selected File',
       currentFileLabel: 'Current local file:',
-      progressLabel: (pct) => `Local Demo Simulation (${pct}%) — Not transmitted to server`,
-      uploadSubmitButton: 'Upload Document (Demo)',
-      editSubmitButton: 'Save Changes (Demo)',
+      progressLabel: (pct) => `Local (${pct}%) Not transmitted to server`,
+      uploadSubmitButton: 'Upload Document',
+      editSubmitButton: 'Save Changes',
       cancelButton: 'Cancel',
       metadataErrors: {
         categoryRequired: 'Please select a document category.',
@@ -242,7 +242,7 @@ export const CITIZEN_DOCUMENTS_COPY: Record<SupportedLanguage, CitizenDocumentsL
       },
       notFoundTitle: 'Document Not Found',
       notFoundDescription:
-        'This document ID does not exist in the current browser session (demo files reset on full refresh).',
+        'This document ID does not exist in the current browser session (files reset on full refresh) .',
       backToDocuments: 'Back to My Documents',
     },
     details: {
@@ -255,7 +255,7 @@ export const CITIZEN_DOCUMENTS_COPY: Record<SupportedLanguage, CitizenDocumentsL
       demoNoticeTitle: 'Temporary Local Session File (Not Verified)',
       demoNoticeBody:
         'This document is stored only in browser memory and may disappear after a full page reload. It is not officially verified, approved, or stored on CareNest servers.',
-      updatedBannerTitle: 'Demo Document Updated',
+      updatedBannerTitle: 'Document Updated',
       updatedBannerBody: 'Document details were updated locally for this browser session.',
       metadataHeading: 'Document Metadata',
       categoryLabel: 'Category',
@@ -263,7 +263,7 @@ export const CITIZEN_DOCUMENTS_COPY: Record<SupportedLanguage, CitizenDocumentsL
       fileNameLabel: 'File Name',
       fileSizeLabel: 'File Size',
       uploadedAtLabel: 'Added Date',
-      statusLabel: 'Demo Status',
+      statusLabel: 'Status',
       descriptionLabel: 'Description',
       noDescription: 'No description provided',
       previewHeading: 'Local File Preview',
@@ -277,18 +277,18 @@ export const CITIZEN_DOCUMENTS_COPY: Record<SupportedLanguage, CitizenDocumentsL
         'The requested document ID could not be found in this browser session. Temporary local files are cleared on full page refresh.',
     },
     deleteModal: {
-      title: 'Delete Demo Document?',
+      title: 'Delete Document?',
       description: (name) => `Confirm local removal of "${name}".`,
       body: 'This removes the document from your current browser session and revokes its local preview URL. No server deletion occurs.',
       cancelButton: 'Cancel',
-      confirmButton: 'Delete Document (Demo)',
+      confirmButton: 'Delete Document',
     },
   },
   hi: {
     common: {
       dashboard: 'डैशबोर्ड',
       documents: 'मेरे दस्तावेज़',
-      demoBadge: 'स्थानीय डेमो फ़ाइल',
+      demoBadge: 'स्थानीय फ़ाइल',
       categories: {
         identity_proof: 'पहचान प्रमाण',
         address_proof: 'पता प्रमाण',
@@ -299,7 +299,7 @@ export const CITIZEN_DOCUMENTS_COPY: Record<SupportedLanguage, CitizenDocumentsL
         other_documents: 'अन्य दस्तावेज़',
       },
       statuses: {
-        added_demo: 'जोड़ा गया (डेमो)',
+        added_demo: 'जोड़ा गया',
         preview_unavailable: 'प्रीव्यू उपलब्ध नहीं',
         not_uploaded: 'अपलोड नहीं किया गया',
       },
@@ -309,12 +309,12 @@ export const CITIZEN_DOCUMENTS_COPY: Record<SupportedLanguage, CitizenDocumentsL
       eyebrow: 'नागरिक पोर्टल · स्थानीय दस्तावेज़ प्रबंधक',
       heading: 'मेरे दस्तावेज़',
       subtitle:
-        'अपने और परिवार के सदस्यों के लिए स्थानीय डेमो दस्तावेज़ व्यवस्थित करें। फ़ाइलें केवल आपके ब्राउज़र सत्र में रहती हैं।',
+        'अपने और परिवार के सदस्यों के लिए स्थानीय दस्तावेज़ व्यवस्थित करें। फ़ाइलें केवल आपके ब्राउज़र सत्र में रहती हैं।',
       uploadButton: 'दस्तावेज़ अपलोड करें',
-      demoNoticeTitle: 'केवल फ्रंटएंड दस्तावेज़ सिमुलेशन (कोई सर्वर अपलोड नहीं)',
+      demoNoticeTitle: 'केवल फ्रंटएंड दस्तावेज़ (कोई सर्वर अपलोड नहीं)',
       demoNoticeBody:
         'यहाँ जोड़े गए दस्तावेज़ केवल स्थानीय ब्राउज़र मेमोरी और अस्थायी ऑब्जेक्ट URL में रहते हैं। कोई भी फ़ाइल सर्वर पर नहीं भेजी जाती और पेज रिफ्रेश करने पर हट सकती है।',
-      summaryTotalLabel: 'डेमो दस्तावेज़',
+      summaryTotalLabel: 'दस्तावेज़',
       summaryCategoriesLabel: 'उपयोग की गई श्रेणियाँ',
       summaryLocalFilesLabel: 'स्थानीय प्रीव्यू तैयार',
       searchLabel: 'दस्तावेज़ खोजें',
@@ -323,14 +323,14 @@ export const CITIZEN_DOCUMENTS_COPY: Record<SupportedLanguage, CitizenDocumentsL
       filterCategoryAll: 'सभी श्रेणियाँ',
       filterPersonLabel: 'संबद्ध व्यक्ति',
       filterPersonAll: 'परिवार के सभी सदस्य',
-      filterStatusLabel: 'डेमो स्थिति',
+      filterStatusLabel: 'स्थिति',
       filterStatusAll: 'सभी स्थितियाँ',
       clearFiltersButton: 'फ़िल्टर साफ़ करें',
-      resultsCount: (shown, total) => `${total} में से ${shown} डेमो दस्तावेज़ दिखाए जा रहे हैं`,
+      resultsCount: (shown, total) => `${total} में से ${shown} दस्तावेज़ दिखाए जा रहे हैं`,
       emptyTitle: 'अभी कोई दस्तावेज़ नहीं जोड़ा गया है',
       emptyDescription:
         'CareNest के क्लाइंट-साइड दस्तावेज़ प्रबंधन और प्रीव्यू का परीक्षण करने के लिए PDF, JPG या PNG फ़ाइल चुनें।',
-      emptyAction: 'पहला दस्तावेज़ अपलोड करें (डेमो)',
+      emptyAction: 'पहला दस्तावेज़ अपलोड करें',
       filteredEmptyTitle: 'कोई मेल खाने वाला दस्तावेज़ नहीं',
       filteredEmptyDescription:
         'अपना खोज शब्द बदलें या श्रेणी, व्यक्ति और स्थिति फ़िल्टर साफ़ करें।',
@@ -340,27 +340,27 @@ export const CITIZEN_DOCUMENTS_COPY: Record<SupportedLanguage, CitizenDocumentsL
       viewDetailsButton: 'विवरण व प्रीव्यू',
       editButton: 'संपादित करें',
       deleteButton: 'हटाएँ',
-      addedBannerTitle: 'डेमो दस्तावेज़ स्थानीय रूप से जोड़ा गया',
+      addedBannerTitle: 'दस्तावेज़ स्थानीय रूप से जोड़ा गया',
       addedBannerBody:
         'आपकी फ़ाइल स्थानीय रूप से जाँची गई और केवल इस ब्राउज़र सत्र में जोड़ी गई। यह किसी सर्वर पर अपलोड नहीं हुई।',
-      deletedBannerTitle: 'डेमो दस्तावेज़ हटाया गया',
+      deletedBannerTitle: 'दस्तावेज़ हटाया गया',
       deletedBannerBody:
         'दस्तावेज़ और उसका अस्थायी स्थानीय ऑब्जेक्ट URL इस ब्राउज़र सत्र से हटा दिया गया।',
     },
     form: {
-      uploadPageTitle: 'दस्तावेज़ अपलोड करें (डेमो)',
-      editPageTitle: 'दस्तावेज़ संपादित / बदलें (डेमो)',
-      uploadEyebrow: 'मेरे दस्तावेज़ · सिम्युलेटेड अपलोड',
+      uploadPageTitle: 'दस्तावेज़ अपलोड करें',
+      editPageTitle: 'दस्तावेज़ संपादित / बदलें',
+      uploadEyebrow: 'मेरे दस्तावेज़ अपलोड',
       editEyebrow: 'मेरे दस्तावेज़ · संपादन व प्रतिस्थापन',
-      uploadHeading: 'दस्तावेज़ अपलोड करें (स्थानीय डेमो)',
-      editHeading: 'दस्तावेज़ संपादित करें या बदलें (डेमो)',
+      uploadHeading: 'दस्तावेज़ अपलोड करें (स्थानीय)',
+      editHeading: 'दस्तावेज़ संपादित करें या बदलें',
       uploadSubtitle:
         'PDF, JPG/JPEG या PNG फ़ाइल (अधिकतम 5 MB) स्थानीय रूप से जाँचें। कोई फ़ाइल आपके डिवाइस से बाहर नहीं जाती।',
       editSubtitle:
         'दस्तावेज़ विवरण अपडेट करें या वैकल्पिक रूप से इस ब्राउज़र सत्र की स्थानीय फ़ाइल बदलें।',
-      simulationNoticeTitle: 'केवल स्थानीय ब्राउज़र सिमुलेशन',
+      simulationNoticeTitle: 'केवल स्थानीय ब्राउज़र',
       simulationNoticeBody:
-        'अपलोड प्रगति केवल स्थानीय UI सिमुलेशन है। इस फ्रंटएंड संस्करण में कोई फ़ाइल क्लाउड स्टोरेज पर नहीं भेजी जाती और कोई आधिकारिक सत्यापन नहीं होता।',
+        'अपलोड प्रगति केवल स्थानीय UI है। इस फ्रंटएंड संस्करण में कोई फ़ाइल क्लाउड स्टोरेज पर नहीं भेजी जाती और कोई आधिकारिक सत्यापन नहीं होता।',
       categoryLabel: 'दस्तावेज़ श्रेणी',
       categoryPlaceholder: 'दस्तावेज़ श्रेणी चुनें',
       nameLabel: 'दस्तावेज़ का नाम',
@@ -377,9 +377,9 @@ export const CITIZEN_DOCUMENTS_COPY: Record<SupportedLanguage, CitizenDocumentsL
       replaceFileButton: 'नई फ़ाइल चुनें',
       removeSelectedFileButton: 'चयनित फ़ाइल हटाएँ',
       currentFileLabel: 'वर्तमान स्थानीय फ़ाइल:',
-      progressLabel: (pct) => `स्थानीय डेमो सिमुलेशन (${pct}%) — सर्वर पर नहीं भेजा गया`,
-      uploadSubmitButton: 'दस्तावेज़ अपलोड करें (डेमो)',
-      editSubmitButton: 'परिवर्तन सहेजें (डेमो)',
+      progressLabel: (pct) => `स्थानीय (${pct}%) सर्वर पर नहीं भेजा गया`,
+      uploadSubmitButton: 'दस्तावेज़ अपलोड करें',
+      editSubmitButton: 'परिवर्तन सहेजें',
       cancelButton: 'रद्द करें',
       metadataErrors: {
         categoryRequired: 'कृपया दस्तावेज़ श्रेणी चुनें।',
@@ -395,7 +395,7 @@ export const CITIZEN_DOCUMENTS_COPY: Record<SupportedLanguage, CitizenDocumentsL
       },
       notFoundTitle: 'दस्तावेज़ नहीं मिला',
       notFoundDescription:
-        'यह दस्तावेज़ ID वर्तमान ब्राउज़र सत्र में उपलब्ध नहीं है (पेज रिफ्रेश पर डेमो फ़ाइलें रीसेट हो जाती हैं)।',
+        'यह दस्तावेज़ ID वर्तमान ब्राउज़र सत्र में उपलब्ध नहीं है (पेज रिफ्रेश पर फ़ाइलें रीसेट हो जाती हैं) ।',
       backToDocuments: 'मेरे दस्तावेज़ों पर लौटें',
     },
     details: {
@@ -408,7 +408,7 @@ export const CITIZEN_DOCUMENTS_COPY: Record<SupportedLanguage, CitizenDocumentsL
       demoNoticeTitle: 'अस्थायी स्थानीय सत्र फ़ाइल (असत्यापित)',
       demoNoticeBody:
         'यह दस्तावेज़ केवल ब्राउज़र मेमोरी में है और पेज रीलोड करने पर हट सकता है। यह आधिकारिक रूप से सत्यापित या सर्वर पर सहेजा नहीं गया है।',
-      updatedBannerTitle: 'डेमो दस्तावेज़ अपडेट हुआ',
+      updatedBannerTitle: 'दस्तावेज़ अपडेट हुआ',
       updatedBannerBody: 'दस्तावेज़ विवरण इस ब्राउज़र सत्र के लिए स्थानीय रूप से अपडेट हो गया।',
       metadataHeading: 'दस्तावेज़ मेटाडेटा',
       categoryLabel: 'श्रेणी',
@@ -416,7 +416,7 @@ export const CITIZEN_DOCUMENTS_COPY: Record<SupportedLanguage, CitizenDocumentsL
       fileNameLabel: 'फ़ाइल नाम',
       fileSizeLabel: 'फ़ाइल आकार',
       uploadedAtLabel: 'जोड़ने की तिथि',
-      statusLabel: 'डेमो स्थिति',
+      statusLabel: 'स्थिति',
       descriptionLabel: 'विवरण',
       noDescription: 'कोई विवरण नहीं दिया गया',
       previewHeading: 'स्थानीय फ़ाइल प्रीव्यू',
@@ -430,11 +430,11 @@ export const CITIZEN_DOCUMENTS_COPY: Record<SupportedLanguage, CitizenDocumentsL
         'अनुरोधित दस्तावेज़ ID इस ब्राउज़र सत्र में नहीं मिली। पेज रिफ्रेश करने पर अस्थायी स्थानीय फ़ाइलें हट जाती हैं।',
     },
     deleteModal: {
-      title: 'डेमो दस्तावेज़ हटाएँ?',
+      title: 'दस्तावेज़ हटाएँ?',
       description: (name) => `"${name}" को स्थानीय सत्र से हटाने की पुष्टि करें।`,
       body: 'यह दस्तावेज़ आपके वर्तमान ब्राउज़र सत्र से हट जाएगा और इसका स्थानीय प्रीव्यू URL समाप्त हो जाएगा। कोई सर्वर डिलीट नहीं होता।',
       cancelButton: 'रद्द करें',
-      confirmButton: 'दस्तावेज़ हटाएँ (डेमो)',
+      confirmButton: 'दस्तावेज़ हटाएँ',
     },
   },
 };

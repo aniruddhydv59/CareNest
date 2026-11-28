@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -16,6 +17,7 @@ import {
 } from '@/data/adminPortalCopy';
 import { useDocumentTitle } from '@/hooks';
 import { cn } from '@/utils';
+import { authApi } from '@/services/api';
 
 const superAdminLoginSchema = z.object({
   governanceId: z.string().trim().min(1, 'staffIdRequired').min(3, 'staffIdMin'),
@@ -59,6 +61,9 @@ export function SuperAdminLoginPage() {
         ? 'expired'
         : undefined;
 
+  const [serverError, setServerError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   const {
     register,
     handleSubmit,
@@ -73,10 +78,30 @@ export function SuperAdminLoginPage() {
     },
   });
 
-  function onSubmit(): void {
-    loginAsSuperAdminDemo();
-    const target = resolveSafeAdminRedirect(navState.from, 'super_admin');
-    void navigate(target, { replace: true });
+  async function onSubmit(values: SuperAdminLoginFormValues): Promise<void> {
+    setServerError(null);
+    setIsSubmitting(true);
+    try {
+      const email = values.governanceId.includes('@')
+        ? values.governanceId
+        : 'superadmin@carenest.invalid';
+
+      const res = await authApi.loginSuperAdmin(email, values.passcode);
+
+      if (!res.success) {
+        setServerError(res.error || 'Invalid super administrator credentials.');
+        setIsSubmitting(false);
+        return;
+      }
+
+      loginAsSuperAdminDemo();
+      const target = resolveSafeAdminRedirect(navState.from, 'super_admin');
+      void navigate(target, { replace: true });
+    } catch (e) {
+      setServerError(e instanceof Error ? e.message : 'Network connectivity error.');
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -177,6 +202,12 @@ export function SuperAdminLoginPage() {
               </Alert>
             )}
 
+            {serverError && (
+              <Alert variant="danger" role="alert" title="Authentication Error">
+                {serverError}
+              </Alert>
+            )}
+
             <Alert variant="info" title={l.demoAlertTitle}>
               {l.demoAlertBody}
             </Alert>
@@ -210,6 +241,7 @@ export function SuperAdminLoginPage() {
                 variant="primary"
                 size="lg"
                 fullWidth
+                isLoading={isSubmitting}
                 rightIcon={<ArrowRight className="h-4 w-4" />}
               >
                 {l.superAdminSubmitButton}

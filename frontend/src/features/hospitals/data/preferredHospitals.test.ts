@@ -130,7 +130,7 @@ describe('Phase 4.4 — My Preferred Hospitals Utilities', () => {
   });
 
   describe('Strict eligibility & data integrity safeguards', () => {
-    it('rejects demo fixtures, pending, rejected, unknown, and inconsistent records', () => {
+    it('rejects fixtures, pending, rejected, unknown, and inconsistent records', () => {
       const storage = createMemoryStorage();
       const pending = makeGenuineHospital({
         id: 'hosp-pending-44',
@@ -168,7 +168,7 @@ describe('Phase 4.4 — My Preferred Hospitals Utilities', () => {
       assert.equal(storage.getItem(PREFERRED_HOSPITALS_STORAGE_KEY), null);
     });
 
-    it('revalidates stored IDs on load and prunes stale/ineligible/demo IDs safely', () => {
+    it('revalidates stored IDs on load and prunes stale/ineligible/ IDs safely', () => {
       const storage = createMemoryStorage();
       // Simulate tampered or stale storage containing demo + unknown + genuine IDs
       storage.setItem(

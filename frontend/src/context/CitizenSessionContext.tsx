@@ -1,30 +1,39 @@
 import { useCallback, useMemo, useState, type ReactNode } from 'react';
+import {
+  clearStoredTokens,
+  getStoredAccessToken,
+  getStoredUser,
+} from '@/services/api';
 import { CitizenSessionContext, type CitizenSessionStatus } from './useCitizenSession';
 
-const CITIZEN_SESSION_STORAGE_KEY = 'carenest_demo_session_status';
-const PREFERRED_HOSPITALS_STORAGE_KEY = 'carenest_demo_preferred_hospitals';
+const CITIZEN_SESSION_STORAGE_KEY = 'carenest_citizen_session_status';
 
 function isCitizenSessionStatus(value: string | null): value is CitizenSessionStatus {
   return value === 'active' || value === 'logged_out' || value === 'expired';
 }
 
-function readInitialSessionStatus(): CitizenSessionStatus {
+function readStoredExpiryMarker(): CitizenSessionStatus | null {
   if (typeof window === 'undefined') {
-    return 'active';
+    return null;
   }
   try {
     const raw = window.sessionStorage.getItem(CITIZEN_SESSION_STORAGE_KEY);
-    if (raw === null) {
-      return 'active';
-    }
-    if (isCitizenSessionStatus(raw)) {
-      return raw;
-    }
-    // Fail closed on corrupted/unrecognized session markers rather than silently activating.
-    return 'logged_out';
+    return isCitizenSessionStatus(raw) ? raw : null;
   } catch {
+    return null;
+  }
+}
+
+function readInitialSessionStatus(): CitizenSessionStatus {
+  const token = getStoredAccessToken();
+  const user = getStoredUser<{ role?: string }>();
+
+  if (token && user?.role === 'citizen') {
     return 'active';
   }
+
+  const stored = readStoredExpiryMarker();
+  return stored === 'expired' ? 'expired' : 'logged_out';
 }
 
 function persistSessionStatus(status: CitizenSessionStatus): void {
@@ -43,48 +52,41 @@ export interface CitizenSessionProviderProps {
 }
 
 /**
- * Manages frontend demo citizen session status ('active' | 'logged_out' | 'expired').
- * Persists only the minimal non-sensitive status marker in tab-scoped sessionStorage so
- * explicit logout and simulated expiry survive browser refreshes without storing any PII.
+ * Manages the authenticated citizen session status ('active' | 'logged_out' | 'expired').
+ * The status is derived from the real JWT session stored by the API client; sessionStorage
+ * only carries the non-sensitive expiry marker so the session-expired screen survives reloads.
  */
 export function CitizenSessionProvider({ children }: CitizenSessionProviderProps) {
   const [sessionStatus, setSessionStatus] = useState<CitizenSessionStatus>(() =>
     readInitialSessionStatus(),
   );
 
-  const activateDemoSession = useCallback(() => {
+  const activateSession = useCallback(() => {
     persistSessionStatus('active');
     setSessionStatus('active');
   }, []);
 
   const markSessionLoggedOut = useCallback(() => {
+    clearStoredTokens();
     persistSessionStatus('logged_out');
-    try {
-      window.sessionStorage.removeItem(PREFERRED_HOSPITALS_STORAGE_KEY);
-    } catch {
-      // Ignore unavailable storage during logout cleanup.
-    }
     setSessionStatus('logged_out');
   }, []);
 
   const markSessionExpired = useCallback(() => {
+    clearStoredTokens();
     persistSessionStatus('expired');
-    try {
-      window.sessionStorage.removeItem(PREFERRED_HOSPITALS_STORAGE_KEY);
-    } catch {
-      // Ignore unavailable storage during expiry cleanup.
-    }
     setSessionStatus('expired');
   }, []);
 
   const value = useMemo(
     () => ({
       sessionStatus,
-      activateDemoSession,
+      activateSession,
+      activateDemoSession: activateSession, // Backward-compatibility alias
       markSessionLoggedOut,
       markSessionExpired,
     }),
-    [sessionStatus, activateDemoSession, markSessionLoggedOut, markSessionExpired],
+    [sessionStatus, activateSession, markSessionLoggedOut, markSessionExpired],
   );
 
   return (

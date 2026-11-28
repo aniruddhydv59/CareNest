@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { ArrowRight, CheckCircle2, Search } from 'lucide-react';
 import { ROUTES } from '@/app/config/routes';
@@ -17,7 +17,6 @@ import {
   Input,
   Section,
   Select,
-  SimulationBanner,
 } from '@/components';
 import { useLanguage } from '@/context';
 import {
@@ -27,10 +26,12 @@ import {
   getOwnerApprovedSchemes,
   localizeScheme,
   type HealthSchemeCategory,
+  type MockHealthScheme,
 } from '@/data';
 import { useDocumentTitle } from '@/hooks';
 import { formatInrCurrency } from '@/utils';
 import { PUBLIC_PAGES_COPY } from '../data/publicPagesCopy';
+import { catalogApi, type SchemeItem } from '@/services/api';
 
 /**
  * Module A7 — Health Schemes Directory ("/schemes").
@@ -46,11 +47,44 @@ export function HealthSchemesPage() {
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<'all' | HealthSchemeCategory>('all');
+  const [liveSchemes, setLiveSchemes] = useState<SchemeItem[]>([]);
 
-  const ownerApprovedSchemes = useMemo(
-    () => getOwnerApprovedSchemes().map((s) => localizeScheme(s, language)),
-    [language],
-  );
+  useEffect(() => {
+    let cancelled = false;
+    catalogApi.getSchemes().then((res) => {
+      if (!cancelled && res.success && res.data && res.data.length > 0) {
+        setLiveSchemes(res.data);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const ownerApprovedSchemes = useMemo(() => {
+    if (liveSchemes.length > 0) {
+      return liveSchemes.map((s): MockHealthScheme => ({
+        id: s.slug,
+        code: s.slug.toUpperCase(),
+        name: language === 'hi' && s.nameHi ? s.nameHi : s.name,
+        category: s.category as HealthSchemeCategory,
+        categoryLabel: s.category,
+        approvalStatus: 'owner_approved',
+        ownerApprovedAt: '2026-01-01T00:00:00.000Z',
+        coverageScope: 'Assistance Consultation',
+        targetBeneficiaries: s.beneficiaryType,
+        regionScope: 'All India',
+        indicativeBenefitCapInr: s.coverageAmount,
+        assistanceType: 'Guidance and Facilitation',
+        summary: language === 'hi' && s.featuresHi?.length ? s.featuresHi.join('. ') : s.featuresEn?.join('. ') || '',
+        eligibilityCriteria: s.featuresEn || [],
+        requiredDocuments: ['Aadhaar', 'Income Certificate'],
+        importantDisclosures: ['CareNest is an independent non-governmental facilitator.'],
+        isDemoData: true,
+      }));
+    }
+    return getOwnerApprovedSchemes().map((s) => localizeScheme(s, language));
+  }, [liveSchemes, language]);
 
   const categoryOptions = useMemo(
     () =>
@@ -117,7 +151,6 @@ export function HealthSchemesPage() {
         </div>
       </Section>
 
-      <SimulationBanner />
 
       <p role="status" aria-live="polite" className="text-sm text-ink-secondary">
         {copy.showingCount(filteredSchemes.length)}

@@ -33,21 +33,21 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
     title: 'Privacy Policy',
     shortTitle: 'Privacy Policy',
     summary:
-      'Explains how CareNest handles user-supplied household, contact, and verification details and clarifies the current frontend-only simulation scope.',
+      'Explains how CareNest handles user-supplied household, contact, and verification details and clarifies the current scope.',
     effectiveDate: '1 November 2026',
     lastReviewed: '25 November 2026',
-    complianceTag: 'Transparency & Simulation Clarity',
+    complianceTag: 'Transparency & Clarity',
     keyTakeaways: [
-      'Current frontend build runs strictly in browser simulation mode with no live server storage.',
+      'Current frontend build runs strictly in browser mode with no live server storage.',
       'Essential communications are limited to OTP, payment, and account security workflows.',
       'CareNest does not sell personal health or family profile data to third-party brokers.',
     ],
     sections: [
       {
-        id: 'scope-and-simulation',
-        heading: '1. Scope & Frontend Simulation Notice',
+        id: 'scope',
+        heading: '1. Scope & Frontend Notice',
         paragraphs: [
-          'CareNest is an independent healthcare and insurance assistance platform. In the current frontend-only release, interactive forms (including Contact Us, authentication previews, and document checklists) operate strictly within local browser memory for demonstration and UX verification.',
+          'CareNest is an independent healthcare and insurance assistance platform. In the current release, interactive forms (including Contact Us, authentication previews, and document checklists) operate strictly within local browser memory for and UX verification.',
           'Do not submit sensitive personal identification numbers, live financial credentials, or confidential clinical records into this frontend preview environment.',
         ],
       },
@@ -138,7 +138,7 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
     title: 'Platform Disclaimer',
     shortTitle: 'Disclaimer',
     summary:
-      'Explicit non-government, non-insurer, non-medical, and frontend simulation disclosures governing all CareNest pages.',
+      'Explicit non-government, non-insurer, non-medical, and frontend disclosures governing all CareNest pages.',
     effectiveDate: '1 November 2026',
     lastReviewed: '25 November 2026',
     complianceTag: 'Non-Government & Non-Insurer Notice',
@@ -159,7 +159,7 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
         id: 'non-insurer-statement',
         heading: '2. No Unverified Insurer Partnership',
         paragraphs: [
-          'CareNest does not represent or imply any formal partnership, agency, or brokerage relationship with any insurance company unless backed by verified, explicitly documented evidence. Plan names and figures displayed in this frontend release are illustrative demo records.',
+          'CareNest does not represent or imply any formal partnership, agency, or brokerage relationship with any insurance company unless backed by verified, explicitly documented evidence. Plan names and figures displayed in this frontend release are illustrative records.',
         ],
       },
       {
@@ -192,14 +192,14 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
     keyTakeaways: [
       '₹50 verification fee covers profile verification administration only — never insurance premiums.',
       '30-day completion window begins immediately upon successful registration payment.',
-      'Current frontend build processes zero real payments (simulation receipts only).',
+      'Current frontend build processes zero real payments (receipts only).',
     ],
     sections: [
       {
-        id: 'simulation-payment-clarity',
-        heading: '1. Frontend Simulation Payment Notice',
+        id: 'payment-clarity',
+        heading: '1. Frontend Payment Notice',
         paragraphs: [
-          'In this frontend-only demonstration release, no real UPI, card, or bank payments are collected or processed. Any ₹50 payment confirmation or receipt displayed is strictly a local simulation.',
+          'In this release, no real UPI, card, or bank payments are collected or processed. Any ₹50 payment confirmation or receipt displayed is strictly a local preview.',
         ],
       },
       {
@@ -244,7 +244,7 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
     keyTakeaways: [
       'Data minimization restricts collection to essential identity, household, and verification fields.',
       'Admin visibility is scoped strictly to assigned District + Scheme combinations.',
-      'No personal data leaves the browser in this frontend-only release.',
+      'No personal data leaves the browser in this release.',
     ],
     sections: [
       {
@@ -270,7 +270,7 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
         id: 'document-handling',
         heading: '3. Document Verification & Retention Hygiene',
         paragraphs: [
-          'Document upload interfaces validate file type and size client-side before submission. In the current frontend-only phase, no files are transmitted to external servers.',
+          'Document upload interfaces validate file type and size client-side before submission. In the current phase, no files are transmitted to external servers.',
         ],
       },
       {

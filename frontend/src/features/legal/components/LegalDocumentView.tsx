@@ -7,7 +7,6 @@ import {
   Breadcrumb,
   Card,
   Section,
-  SimulationBanner,
 } from '@/components';
 import { useLanguage } from '@/context';
 import {
@@ -74,7 +73,6 @@ export function LegalDocumentView({ document }: LegalDocumentViewProps) {
         </div>
       </Section>
 
-      <SimulationBanner />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
         <aside className="space-y-4 lg:sticky lg:top-20 lg:col-span-4">

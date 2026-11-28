@@ -1,0 +1,275 @@
+import { Test, TestingModule } from '@nestjs/testing';
+import { getModelToken } from '@nestjs/mongoose';
+import { NotFoundException, BadRequestException, ConflictException } from '@nestjs/common';
+import { Types } from 'mongoose';
+import { SuperAdminService } from './super-admin.service';
+import { User } from '@/modules/auth/schemas/user.schema';
+import { AdminAssignment } from './schemas/admin-assignment.schema';
+import { PlatformSettings } from './schemas/platform-settings.schema';
+import { Application } from '@/modules/applications/schemas/application.schema';
+import { AuditService } from '@/modules/audit/audit.service';
+
+describe('SuperAdminService', () => {
+  let service: SuperAdminService;
+
+  const mockSuperAdmin = {
+    userId: '507f1f77bcf86cd799439099',
+    role: 'super_admin' as const,
+    email: 'superadmin@carenest.org',
+    sessionId: 'session_super_1',
+  };
+
+  const mockAdminId = '507f1f77bcf86cd799439001';
+  const mockAdminObjectId = new Types.ObjectId(mockAdminId);
+
+  const mockAdminUser = {
+    _id: mockAdminObjectId,
+    role: 'admin',
+    email: 'admin.pune@carenest.org',
+    displayName: 'Pune District Admin',
+    status: 'active',
+    save: jest.fn().mockResolvedValue(true),
+  };
+
+  const mockUserModel = {
+    find: jest.fn(),
+    findOne: jest.fn(),
+    findById: jest.fn(),
+    countDocuments: jest.fn(),
+  };
+
+  const mockAssignmentModel = {
+    find: jest.fn(),
+    findOne: jest.fn(),
+    findOneAndUpdate: jest.fn(),
+  };
+
+  const mockSettingsModel = {
+    findOne: jest.fn(),
+    create: jest.fn(),
+    findOneAndUpdate: jest.fn(),
+  };
+
+  const mockApplicationModel = {
+    countDocuments: jest.fn(),
+  };
+
+  const mockAuditService = {
+    record: jest.fn().mockResolvedValue({}),
+    queryLogs: jest.fn().mockResolvedValue({ items: [], pagination: { totalCount: 0 } }),
+  };
+
+  beforeEach(async () => {
+    jest.clearAllMocks();
+
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [
+        SuperAdminService,
+        {
+          provide: getModelToken(User.name),
+          useValue: mockUserModel,
+        },
+        {
+          provide: getModelToken(AdminAssignment.name),
+          useValue: mockAssignmentModel,
+        },
+        {
+          provide: getModelToken(PlatformSettings.name),
+          useValue: mockSettingsModel,
+        },
+        {
+          provide: getModelToken(Application.name),
+          useValue: mockApplicationModel,
+        },
+        {
+          provide: AuditService,
+          useValue: mockAuditService,
+        },
+      ],
+    }).compile();
+
+    service = module.get<SuperAdminService>(SuperAdminService);
+  });
+
+  describe('updateAdminStatus', () => {
+    it('should throw NotFoundException if admin does not exist', async () => {
+      mockUserModel.findOne.mockResolvedValue(null);
+
+      await expect(
+        service.updateAdminStatus(mockAdminId, 'inactive', mockSuperAdmin),
+      ).rejects.toThrow(NotFoundException);
+    });
+
+    it('should toggle admin status and append an audit log', async () => {
+      const adminToUpdate = { ...mockAdminUser, status: 'active', save: jest.fn().mockResolvedValue(true) };
+      mockUserModel.findOne.mockResolvedValue(adminToUpdate);
+
+      const result = await service.updateAdminStatus(mockAdminId, 'inactive', mockSuperAdmin);
+
+      expect(result.status).toBe('inactive');
+      expect(adminToUpdate.save).toHaveBeenCalled();
+      expect(mockAuditService.record).toHaveBeenCalledWith(
+        expect.objectContaining({
+          category: 'admin_status',
+          status: 'completed',
+        }),
+      );
+    });
+  });
+
+  describe('assignAdmin (Overlap & Active Validation)', () => {
+    it('should throw BadRequestException if admin is inactive', async () => {
+      const inactiveAdmin = { ...mockAdminUser, status: 'inactive' };
+      mockUserModel.findOne.mockResolvedValue(inactiveAdmin);
+
+      await expect(
+        service.assignAdmin(
+          mockAdminId,
+          { districtCodes: ['pune'], schemeIds: ['pm-jay-ayushman-bharat'] },
+          mockSuperAdmin,
+        ),
+      ).rejects.toThrow(BadRequestException);
+    });
+
+    it('should detect district + scheme overlap and throw ConflictException if confirmOverlap is false', async () => {
+      mockUserModel.findOne.mockResolvedValue(mockAdminUser);
+
+      // Active admins lookup
+      const otherAdminId = new Types.ObjectId();
+      mockUserModel.find.mockReturnValue({
+        select: jest.fn().mockReturnValue({
+          lean: jest.fn().mockReturnValue({
+            exec: jest.fn().mockResolvedValue([
+              { _id: otherAdminId, displayName: 'Other Admin', email: 'other@carenest.org' },
+            ]),
+          }),
+        }),
+      });
+
+      // Existing assignment with overlapping district and scheme
+      mockAssignmentModel.find.mockReturnValue({
+        lean: jest.fn().mockReturnValue({
+          exec: jest.fn().mockResolvedValue([
+            {
+              adminUserId: otherAdminId,
+              districtCodes: ['pune', 'mumbai'],
+              schemeIds: ['pm-jay-ayushman-bharat'],
+            },
+          ]),
+        }),
+      });
+
+      await expect(
+        service.assignAdmin(
+          mockAdminId,
+          {
+            districtCodes: ['pune'],
+            schemeIds: ['pm-jay-ayushman-bharat'],
+            confirmOverlap: false,
+          },
+          mockSuperAdmin,
+        ),
+      ).rejects.toThrow(ConflictException);
+    });
+
+    it('should allow overlap assignment when confirmOverlap is true and write audit log', async () => {
+      mockUserModel.findOne.mockResolvedValue(mockAdminUser);
+
+      const otherAdminId = new Types.ObjectId();
+      mockUserModel.find.mockReturnValue({
+        select: jest.fn().mockReturnValue({
+          lean: jest.fn().mockReturnValue({
+            exec: jest.fn().mockResolvedValue([
+              { _id: otherAdminId, displayName: 'Other Admin', email: 'other@carenest.org' },
+            ]),
+          }),
+        }),
+      });
+
+      mockAssignmentModel.find.mockReturnValue({
+        lean: jest.fn().mockReturnValue({
+          exec: jest.fn().mockResolvedValue([
+            {
+              adminUserId: otherAdminId,
+              districtCodes: ['pune'],
+              schemeIds: ['pm-jay-ayushman-bharat'],
+            },
+          ]),
+        }),
+      });
+
+      const mockSavedAssignment = {
+        _id: new Types.ObjectId(),
+        adminUserId: mockAdminObjectId,
+        districtCodes: ['pune'],
+        schemeIds: ['pm-jay-ayushman-bharat'],
+      };
+      mockAssignmentModel.findOneAndUpdate.mockResolvedValue(mockSavedAssignment);
+
+      const result = await service.assignAdmin(
+        mockAdminId,
+        {
+          districtCodes: ['pune'],
+          schemeIds: ['pm-jay-ayushman-bharat'],
+          confirmOverlap: true,
+        },
+        mockSuperAdmin,
+      );
+
+      expect(result).toBeDefined();
+      expect(mockAuditService.record).toHaveBeenCalledWith(
+        expect.objectContaining({
+          category: 'assignment',
+          status: 'conflict_confirmed',
+        }),
+      );
+    });
+  });
+
+  describe('updatePlatformSettings (CareNest Rule 1 Compliance)', () => {
+    it('should reject branding or tagline claiming government or insurer authority', async () => {
+      await expect(
+        service.updatePlatformSettings(
+          {
+            platformDisplayName: 'Official Government Health Portal',
+          },
+          mockSuperAdmin,
+        ),
+      ).rejects.toThrow(BadRequestException);
+
+      await expect(
+        service.updatePlatformSettings(
+          {
+            platformTagline: 'Official Ayushman Card Issuer for all citizens',
+          },
+          mockSuperAdmin,
+        ),
+      ).rejects.toThrow(BadRequestException);
+    });
+
+    it('should accept valid assistance platform settings and write audit log', async () => {
+      const mockUpdated = {
+        _id: new Types.ObjectId(),
+        platformDisplayName: 'CareNest Health Navigator',
+        platformTagline: 'Independent Citizen Health Assistance Platform',
+      };
+      mockSettingsModel.findOneAndUpdate.mockResolvedValue(mockUpdated);
+
+      const result = await service.updatePlatformSettings(
+        {
+          platformDisplayName: 'CareNest Health Navigator',
+          platformTagline: 'Independent Citizen Health Assistance Platform',
+        },
+        mockSuperAdmin,
+      );
+
+      expect(result.platformDisplayName).toBe('CareNest Health Navigator');
+      expect(mockAuditService.record).toHaveBeenCalledWith(
+        expect.objectContaining({
+          category: 'settings',
+          status: 'completed',
+        }),
+      );
+    });
+  });
+});

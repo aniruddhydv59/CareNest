@@ -1,7 +1,6 @@
 import { ArrowLeft, Shield } from 'lucide-react';
 import { Link, useLocation } from 'react-router';
 import { ROUTES } from '@/app/config/routes';
-import { SimulationBanner } from '@/components';
 import { useLanguage } from '@/context';
 import { PUBLIC_SITE_COPY } from '@/data';
 import { useDocumentTitle } from '@/hooks';
@@ -54,7 +53,6 @@ export function RoutePlaceholderView({
         </div>
       </section>
 
-      <SimulationBanner />
     </div>
   );
 }

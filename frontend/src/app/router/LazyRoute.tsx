@@ -401,7 +401,7 @@ export function VerificationPaymentRoute() {
 
 export function VerificationReceiptRoute() {
   return (
-    <RouteBoundary title="Loading Demo Receipt…">
+    <RouteBoundary title="Loading Receipt…">
       <LazyVerificationReceiptPage />
     </RouteBoundary>
   );
@@ -547,63 +547,6 @@ export function SuperAdminProfileRoute() {
   return (
     <RouteBoundary title="Loading Super Admin Profile…">
       <LazySuperAdminProfilePage />
-    </RouteBoundary>
-  );
-}
-
-const LazyDevHospitalDetailsHarness = import.meta.env.DEV
-  ? lazy(() =>
-      import('@/features/hospitals/testing/DevHospitalDetailsHarness').then((module) => ({
-        default: module.DevHospitalDetailsHarness,
-      })),
-    )
-  : null;
-
-const LazyDevHospitalFinderHarness = import.meta.env.DEV
-  ? lazy(() =>
-      import('@/features/hospitals/testing/DevHospitalDetailsHarness').then((module) => ({
-        default: module.DevHospitalFinderHarness,
-      })),
-    )
-  : null;
-
-const LazyDevPreferredHospitalsHarness = import.meta.env.DEV
-  ? lazy(() =>
-      import('@/features/hospitals/testing/DevHospitalDetailsHarness').then((module) => ({
-        default: module.DevPreferredHospitalsHarness,
-      })),
-    )
-  : null;
-
-export function DevHospitalDetailsHarnessRoute() {
-  if (!import.meta.env.DEV || !LazyDevHospitalDetailsHarness) {
-    return null;
-  }
-  return (
-    <RouteBoundary title="Loading Hospital Details Test Harness…">
-      <LazyDevHospitalDetailsHarness />
-    </RouteBoundary>
-  );
-}
-
-export function DevHospitalFinderHarnessRoute() {
-  if (!import.meta.env.DEV || !LazyDevHospitalFinderHarness) {
-    return null;
-  }
-  return (
-    <RouteBoundary title="Loading Hospital Finder Test Harness…">
-      <LazyDevHospitalFinderHarness />
-    </RouteBoundary>
-  );
-}
-
-export function DevPreferredHospitalsHarnessRoute() {
-  if (!import.meta.env.DEV || !LazyDevPreferredHospitalsHarness) {
-    return null;
-  }
-  return (
-    <RouteBoundary title="Loading Preferred Hospitals Test Harness…">
-      <LazyDevPreferredHospitalsHarness />
     </RouteBoundary>
   );
 }

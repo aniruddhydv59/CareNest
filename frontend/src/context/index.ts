@@ -31,7 +31,3 @@ export { LanguageProvider } from './LanguageContext';
 export type { LanguageProviderProps } from './LanguageContext';
 export { useLanguage } from './useLanguage';
 export type { LanguageContextValue, SupportedLanguage } from './useLanguage';
-
-export { SimulationProvider } from './SimulationContext';
-export type { SimulationProviderProps } from './SimulationContext';
-export { useSimulation } from './useSimulation';

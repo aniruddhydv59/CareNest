@@ -1,5 +1,6 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
+import { superAdminApi, type PlatformMetrics } from '@/services/api';
 import {
   Activity,
   CheckCircle2,
@@ -103,11 +104,65 @@ export function SuperAdminDashboardPage({
 
   useDocumentTitle(copy.dashboardPageTitle);
 
-  const computed = useMemo(
-    () =>
-      computeSuperAdminDashboardData(admins, statusOverrides, applications, activityEvents),
-    [admins, statusOverrides, applications, activityEvents],
-  );
+  const [liveDashboard, setLiveDashboard] = useState<PlatformMetrics | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    superAdminApi
+      .getDashboard()
+      .then((res) => {
+        if (active && res && res.data) {
+          setLiveDashboard(res.data.platformMetrics);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const computed = useMemo(() => {
+    const base = computeSuperAdminDashboardData(
+      admins,
+      statusOverrides,
+      applications,
+      activityEvents,
+    );
+    if (!liveDashboard) return base;
+    const totalApps = liveDashboard.totalApplications ?? base.totalApplications;
+    const awaiting =
+      (liveDashboard.statusCounts?.submitted ?? 0) +
+      (liveDashboard.statusCounts?.underReview ?? 0);
+    const addDocs = liveDashboard.statusCounts?.additionalDocsRequired ?? 0;
+    const approved = liveDashboard.statusCounts?.approved ?? 0;
+    const rejected = liveDashboard.statusCounts?.rejected ?? 0;
+
+    const calcPct = (cnt: number) => (totalApps > 0 ? Math.round((cnt / totalApps) * 100) : 0);
+
+    return {
+      ...base,
+      totalAdmins: liveDashboard.totalAdmins ?? base.totalAdmins,
+      activeAdmins: liveDashboard.activeAdmins ?? base.activeAdmins,
+      inactiveAdmins:
+        (liveDashboard.totalAdmins ?? base.totalAdmins) -
+        (liveDashboard.activeAdmins ?? base.activeAdmins),
+      totalApplications: totalApps,
+      awaitingReviewApplications: awaiting,
+      additionalDocumentsApplications: addDocs,
+      approvedDemoApplications: approved,
+      rejectedDemoApplications: rejected,
+      applicationBreakdown: [
+        { key: 'awaiting_review' as const, count: awaiting, percentage: calcPct(awaiting) },
+        {
+          key: 'additional_documents_required' as const,
+          count: addDocs,
+          percentage: calcPct(addDocs),
+        },
+        { key: 'approved' as const, count: approved, percentage: calcPct(approved) },
+        { key: 'rejected' as const, count: rejected, percentage: calcPct(rejected) },
+      ],
+    };
+  }, [admins, statusOverrides, applications, activityEvents, liveDashboard]);
 
   const chartData = useMemo(
     () =>

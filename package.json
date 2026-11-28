@@ -1,0 +1,17 @@
+{
+  "name": "carenest-platform",
+  "version": "1.0.0",
+  "description": "CareNest - Independent Public Health Assistance Platform (Monorepo)",
+  "private": true,
+  "scripts": {
+    "start:backend": "npm --prefix backend run start:dev",
+    "start:backend:prod": "npm --prefix backend run start:prod",
+    "start:frontend": "npm --prefix frontend run dev",
+    "build:backend": "npm --prefix backend run build",
+    "build:frontend": "npm --prefix frontend run build",
+    "test:backend": "npm --prefix backend run test",
+    "test:e2e": "npm --prefix backend run verify:e2e:live",
+    "seed:backend": "npm --prefix backend run seed",
+    "typecheck:backend": "npm --prefix backend run typecheck"
+  }
+}

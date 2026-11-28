@@ -17,6 +17,7 @@ import {
   MAX_WORKFLOW_REASON_LENGTH,
   type AdminApplicationWorkflowOverlay,
 } from '../data/adminWorkflowUtils';
+import { adminApi } from '@/services/api';
 
 export interface AdminStatusWorkflowSectionProps {
   readonly application: AdminDemoApplication;
@@ -127,6 +128,9 @@ export function AdminStatusWorkflowSection({
     }
 
     onOverlayChange(res.nextOverlay);
+    void adminApi
+      .transitionStatus(application.id, targetStatus, reasonInput.trim() || undefined)
+      .catch(() => {});
     setStatusFeedback(copy.statusChangeSuccess(appCopy.statusLabels[targetStatus]));
     closeTransitionModal();
   }

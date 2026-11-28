@@ -129,8 +129,8 @@ export interface HospitalLocaleCopy {
 export const HOSPITAL_COPY: Record<SupportedLanguage, HospitalLocaleCopy> = {
   en: {
     moduleTitle: 'Hospital Finder',
-    demoBadge: 'Frontend Demonstration Data',
-    demoFixtureNotVerifiedLabel: 'Demo Fixture — Not a Verified Hospital',
+    demoBadge: 'Frontend Data',
+    demoFixtureNotVerifiedLabel: 'Fixture Not a Verified Hospital',
     disclosures: {
       independentPlatform:
         'CareNest is an independent healthcare and insurance assistance platform.',
@@ -141,7 +141,7 @@ export const HOSPITAL_COPY: Record<SupportedLanguage, HospitalLocaleCopy> = {
       preferredNoCoverageImplication:
         'Marking a hospital as preferred does not imply insurance coverage or claim approval.',
       demoDataNotice:
-        'Demonstration fixtures are strictly non-verified frontend placeholders and are never exposed as genuinely verified real-world hospitals.',
+        'fixtures are strictly non-verified frontend placeholders and are never exposed as genuinely verified real-world hospitals.',
     },
     verificationStatuses: {
       verified: 'Verified',
@@ -149,8 +149,8 @@ export const HOSPITAL_COPY: Record<SupportedLanguage, HospitalLocaleCopy> = {
       rejected: 'Rejected',
     },
     optionalFallbacks: {
-      phoneUnavailable: 'Phone number not provided in demonstration record',
-      coordinatesUnavailable: 'Map coordinates not provided in demonstration record',
+      phoneUnavailable: 'Phone number not provided in record',
+      coordinatesUnavailable: 'Map coordinates not provided in record',
       lastVerifiedUnavailable: 'Not verified',
     },
     validationMessages: {
@@ -196,7 +196,7 @@ export const HOSPITAL_COPY: Record<SupportedLanguage, HospitalLocaleCopy> = {
         `Showing ${shown} of ${total} verified hospital${total === 1 ? '' : 's'}`,
       emptyVerifiedTitle: 'Verified Hospital Listings Not Currently Available',
       emptyVerifiedDescription:
-        'No genuinely verified real-world hospital records are published in this frontend-only phase. CareNest never displays fictional demonstration fixtures as verified hospitals.',
+        'No genuinely verified real-world hospital records are published in this phase. CareNest never displays fictional fixtures as verified hospitals.',
       noMatchesTitle: 'No Verified Hospitals Match Your Filters',
       noMatchesDescription:
         'Try broadening your hospital name, changing State or District, or clearing all filters.',
@@ -243,27 +243,27 @@ export const HOSPITAL_COPY: Record<SupportedLanguage, HospitalLocaleCopy> = {
     },
     preferred: {
       pageTitle: 'My Preferred Hospitals',
-      eyebrow: 'Citizen Preferences · Frontend Demo',
+      eyebrow: 'Citizen Preferences Frontend',
       heading: 'My Preferred Hospitals',
       subtitle:
-        'Manage your saved verified hospitals for quick reference during this frontend demonstration session.',
+        'Manage your saved verified hospitals for quick reference during this frontend session.',
       breadcrumbPreferred: 'My Preferred Hospitals',
       viewPreferredLink: (count) => `My Preferred Hospitals (${count})`,
       savedCountLabel: (count) =>
-        `${count} verified hospital${count === 1 ? '' : 's'} saved in this demo session`,
+        `${count} verified hospital${count === 1 ? '' : 's'} saved in this session`,
       saveButton: 'Save as Preferred',
       savedButton: 'Saved as Preferred',
       removeButton: 'Remove',
       saveAriaLabel: (name) => `Save ${name} to My Preferred Hospitals`,
       removeAriaLabel: (name) => `Remove ${name} from My Preferred Hospitals`,
-      demoDisclosureTitle: 'Local Frontend Demo Preference Only',
+      demoDisclosureTitle: 'Local Frontend Preference Only',
       demoDisclosureBody:
-        'Preferred hospitals are stored only as hospital IDs in this browser tab’s demo session (cleared on logout or session expiry) and do not sync across devices. Saving a preferred hospital does NOT imply insurer-network approval, cashless treatment availability, or insurance coverage.',
+        'Preferred hospitals are stored only as hospital IDs in this browser tab’s session (cleared on logout or session expiry) and do not sync across devices. Saving a preferred hospital does NOT imply insurer-network approval, cashless treatment availability, or insurance coverage.',
       emptyTitle: 'No Preferred Hospitals Saved Yet',
       emptyDescription:
         'You have no verified hospitals saved in your preferred list. Browse the Hospital Finder to save eligible verified hospitals.',
       browseHospitalsButton: 'Browse Hospital Finder',
-      feedbackSaved: 'Hospital saved to My Preferred Hospitals for this demo session.',
+      feedbackSaved: 'Hospital saved to My Preferred Hospitals for this session.',
       feedbackRemoved: 'Hospital removed from My Preferred Hospitals.',
       feedbackIneligible: 'Only genuinely verified public hospitals can be saved as preferred.',
       storageUnavailableError:
@@ -275,7 +275,7 @@ export const HOSPITAL_COPY: Record<SupportedLanguage, HospitalLocaleCopy> = {
   hi: {
     moduleTitle: 'अस्पताल खोजक',
     demoBadge: 'फ्रंटएंड प्रदर्शन डेटा',
-    demoFixtureNotVerifiedLabel: 'डेमो फ़िक्स्चर — सत्यापित अस्पताल नहीं',
+    demoFixtureNotVerifiedLabel: 'फ़िक्स्चर सत्यापित अस्पताल नहीं',
     disclosures: {
       independentPlatform:
         'CareNest एक स्वतंत्र स्वास्थ्य और बीमा सहायता प्लेटफ़ॉर्म है।',
@@ -341,7 +341,7 @@ export const HOSPITAL_COPY: Record<SupportedLanguage, HospitalLocaleCopy> = {
         `कुल ${total} में से ${shown} सत्यापित अस्पताल दिखाए जा रहे हैं`,
       emptyVerifiedTitle: 'सत्यापित अस्पताल सूचियाँ अभी उपलब्ध नहीं हैं',
       emptyVerifiedDescription:
-        'इस केवल-फ्रंटएंड चरण में कोई वास्तविक सत्यापित अस्पताल रिकॉर्ड प्रकाशित नहीं हैं। CareNest कभी भी काल्पनिक डेमो फ़िक्स्चर को सत्यापित अस्पताल के रूप में नहीं दिखाता।',
+        'इस केवल-फ्रंटएंड चरण में कोई वास्तविक सत्यापित अस्पताल रिकॉर्ड प्रकाशित नहीं हैं। CareNest कभी भी काल्पनिक फ़िक्स्चर को सत्यापित अस्पताल के रूप में नहीं दिखाता।',
       noMatchesTitle: 'आपके फ़िल्टर से कोई सत्यापित अस्पताल मेल नहीं खाता',
       noMatchesDescription:
         'अस्पताल का नाम बदलकर, राज्य/जिला समायोजित करके या सभी फ़िल्टर साफ़ करके पुनः प्रयास करें।',
@@ -388,27 +388,27 @@ export const HOSPITAL_COPY: Record<SupportedLanguage, HospitalLocaleCopy> = {
     },
     preferred: {
       pageTitle: 'मेरे पसंदीदा अस्पताल',
-      eyebrow: 'नागरिक प्राथमिकताएँ · फ्रंटएंड डेमो',
+      eyebrow: 'नागरिक प्राथमिकताएँ फ्रंटएंड',
       heading: 'मेरे पसंदीदा अस्पताल',
       subtitle:
         'इस फ्रंटएंड प्रदर्शन सत्र के दौरान त्वरित संदर्भ के लिए अपने सहेजे गए सत्यापित अस्पतालों को प्रबंधित करें।',
       breadcrumbPreferred: 'मेरे पसंदीदा अस्पताल',
       viewPreferredLink: (count) => `मेरे पसंदीदा अस्पताल (${count})`,
       savedCountLabel: (count) =>
-        `इस डेमो सत्र में ${count} सत्यापित अस्पताल सहेजे गए हैं`,
+        `इस सत्र में ${count} सत्यापित अस्पताल सहेजे गए हैं`,
       saveButton: 'पसंदीदा के रूप में सहेजें',
       savedButton: 'पसंदीदा में सहेजा गया',
       removeButton: 'हटाएँ',
       saveAriaLabel: (name) => `${name} को मेरे पसंदीदा अस्पतालों में सहेजें`,
       removeAriaLabel: (name) => `${name} को मेरे पसंदीदा अस्पतालों से हटाएँ`,
-      demoDisclosureTitle: 'केवल स्थानीय फ्रंटएंड डेमो प्राथमिकता',
+      demoDisclosureTitle: 'केवल स्थानीय फ्रंटएंड प्राथमिकता',
       demoDisclosureBody:
-        'पसंदीदा अस्पताल केवल इस ब्राउज़र टैब के डेमो सत्र में अस्पताल आईडी के रूप में रखे जाते हैं (लॉगआउट या सत्र समाप्ति पर साफ़ हो जाते हैं) और उपकरणों के बीच सिंक नहीं होते। किसी अस्पताल को पसंदीदा चुनने का अर्थ बीमाकर्ता-नेटवर्क स्वीकृति, कैशलेस उपचार या बीमा कवरेज नहीं है।',
+        'पसंदीदा अस्पताल केवल इस ब्राउज़र टैब के सत्र में अस्पताल आईडी के रूप में रखे जाते हैं (लॉगआउट या सत्र समाप्ति पर साफ़ हो जाते हैं) और उपकरणों के बीच सिंक नहीं होते। किसी अस्पताल को पसंदीदा चुनने का अर्थ बीमाकर्ता-नेटवर्क स्वीकृति, कैशलेस उपचार या बीमा कवरेज नहीं है।',
       emptyTitle: 'अभी कोई पसंदीदा अस्पताल सहेजा नहीं गया',
       emptyDescription:
         'आपकी पसंदीदा सूची में कोई सत्यापित अस्पताल सहेजा नहीं गया है। योग्य सत्यापित अस्पताल सहेजने के लिए अस्पताल खोजक देखें।',
       browseHospitalsButton: 'अस्पताल खोजक देखें',
-      feedbackSaved: 'इस डेमो सत्र के लिए अस्पताल मेरे पसंदीदा अस्पतालों में सहेजा गया।',
+      feedbackSaved: 'इस सत्र के लिए अस्पताल मेरे पसंदीदा अस्पतालों में सहेजा गया।',
       feedbackRemoved: 'अस्पताल मेरे पसंदीदा अस्पतालों से हटाया गया।',
       feedbackIneligible: 'केवल वास्तविक सत्यापित सार्वजनिक अस्पताल ही पसंदीदा के रूप में सहेजे जा सकते हैं।',
       storageUnavailableError:

@@ -15,7 +15,7 @@ export const authenticationFeatureManifest: FeatureModuleManifest = {
     'Registration Success / Welcome',
   ],
   complianceNotes: [
-    'All mobile entry and OTP interactions are strictly frontend simulations.',
+    'All mobile entry and OTP interactions are strictly frontend .',
     'OTP communication is one of the three permitted essential communication workflows (OTP, payment, security).',
     PLATFORM_DISCLOSURES.independentPlatform,
   ],

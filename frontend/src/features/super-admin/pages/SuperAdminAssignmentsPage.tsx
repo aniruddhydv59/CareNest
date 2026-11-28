@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
+import { superAdminApi } from '@/services/api';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -58,16 +59,49 @@ export function SuperAdminAssignmentsPage({
 
   useDocumentTitle(copy.pageTitle);
 
+  const [liveAdmins, setLiveAdmins] = useState<readonly DemoAdminDirectoryRecord[] | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    superAdminApi
+      .getAdmins()
+      .then((res) => {
+        if (active && res.success && res.data && Array.isArray(res.data.items) && res.data.items.length > 0) {
+          const mapped: DemoAdminDirectoryRecord[] = res.data.items.map((item) => ({
+            id: item._id || item.adminCode || 'ADM-01',
+            adminCode: item.adminCode || 'ADM-01',
+            displayName: item.displayName || 'Administrator',
+            demoEmail: item.email || `${item.adminCode}@carenest.invalid`,
+            demoContactNumber: '+91 90000 00000',
+            status: item.status === 'active' ? 'active' : 'inactive',
+            createdAt: item.createdAt || new Date().toISOString(),
+            assignedState: 'Delhi',
+            assignedDistrict: (Array.isArray(item.assignedDistricts) ? item.assignedDistricts[0] : typeof item.assignedDistricts === 'string' ? item.assignedDistricts.split(' ')[0] : null) || 'Central Delhi',
+            assignedSchemeIds: Array.isArray(item.assignedSchemes) ? item.assignedSchemes : typeof item.assignedSchemes === 'string' && item.assignedSchemes ? item.assignedSchemes.split(' ') : [],
+            assignedSchemeLabels: {},
+            isDemoRecord: true as const,
+          }));
+          setLiveAdmins(mapped);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const effectiveAdmins = liveAdmins ?? admins;
+
   const overview = useMemo(
-    () => computePlatformAssignmentOverview(admins, statusOverrides, assignmentOverrides),
-    [admins, statusOverrides, assignmentOverrides],
+    () => computePlatformAssignmentOverview(effectiveAdmins, statusOverrides, assignmentOverrides),
+    [effectiveAdmins, statusOverrides, assignmentOverrides],
   );
 
   const [filterQuery, setFilterQuery] = useState<AssignmentOverviewFilterQuery>(
     DEFAULT_ASSIGNMENT_OVERVIEW_FILTER,
   );
   const [selectedQuickAdminId, setSelectedQuickAdminId] = useState<string>(
-    admins[0]?.id ?? '',
+    effectiveAdmins[0]?.id ?? '',
   );
 
   const filteredMatrix = useMemo(
@@ -680,7 +714,7 @@ export function SuperAdminAssignmentsPage({
               </div>
 
               {selectedQuickAdminId && (
-                <AdminAssignmentManager adminId={selectedQuickAdminId} admins={admins} />
+                <AdminAssignmentManager adminId={selectedQuickAdminId} admins={effectiveAdmins} />
               )}
             </div>
           </Section>

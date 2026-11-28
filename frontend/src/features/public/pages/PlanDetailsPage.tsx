@@ -9,7 +9,6 @@ import {
   ErrorState,
   Grid,
   Section,
-  SimulationBanner,
   Tab,
   TabList,
   TabPanel,
@@ -134,7 +133,6 @@ export function PlanDetailsPage() {
         </div>
       </Section>
 
-      <SimulationBanner />
 
       <Tabs defaultValue="overview">
         <TabList ariaLabel={plan.name}>

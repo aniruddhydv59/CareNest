@@ -40,7 +40,7 @@ export const MOCK_FAQS: readonly FaqItem[] = [
     categoryLabel: 'Platform & Independence',
     question: 'Are the plans, schemes, and forms currently connected to live insurers or payment gateways?',
     answer:
-      'No. This frontend application operates in Frontend-Only Simulation Mode using illustrative demonstration data. No real authentication, OTP delivery, payment processing, insurance underwriting, or backend data storage takes place here.',
+      'No. This frontend application operates in Mode using illustrative data. No real authentication, OTP delivery, payment processing, insurance underwriting, or backend data storage takes place here.',
   },
   {
     id: 'faq-verification-fee-50',

@@ -14,7 +14,7 @@ import {
   MOCK_ADMIN_APPLICATIONS,
 } from './mockAdminApplications';
 
-const DEMO_ACTOR = 'Admin Demo (ADM-DL-01)';
+const DEMO_ACTOR = 'Admin (ADM-DL-01)';
 
 describe('Phase 5.4 — Document Review & Application Workflow Utilities', () => {
   describe('Document Review Actions', () => {
@@ -272,7 +272,7 @@ describe('Phase 5.4 — Document Review & Application Workflow Utilities', () =>
         DEMO_ADMIN_ASSIGNMENT_SCOPE,
         'app-demo-003',
         'rejected',
-        'Demo rejection: supporting record incomplete after review.',
+        'rejection: supporting record incomplete after review.',
         DEMO_ACTOR,
         '2026-03-24T13:30:00.000Z',
       );

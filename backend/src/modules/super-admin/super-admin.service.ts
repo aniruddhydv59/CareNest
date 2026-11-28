@@ -1,0 +1,469 @@
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+  ConflictException,
+  Logger,
+} from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model, Types } from 'mongoose';
+import { User, UserDocument } from '@/modules/auth/schemas/user.schema';
+import {
+  AdminAssignment,
+  AdminAssignmentDocument,
+} from './schemas/admin-assignment.schema';
+import {
+  PlatformSettings,
+  PlatformSettingsDocument,
+} from './schemas/platform-settings.schema';
+import {
+  Application,
+  ApplicationDocument,
+} from '@/modules/applications/schemas/application.schema';
+import { AuditService } from '@/modules/audit/audit.service';
+import { AuthenticatedUser } from '@/common/decorators/current-user.decorator';
+import { QueryAdminsDto } from './dto/query-admins.dto';
+import { AssignAdminDto } from './dto/assign-admin.dto';
+import { UpdatePlatformSettingsDto } from './dto/update-platform-settings.dto';
+import { UpdateSuperAdminProfileDto } from './dto/update-super-admin-profile.dto';
+import { QueryAuditLogsDto } from './dto/query-audit-logs.dto';
+
+export interface PaginatedAdminsResult {
+  items: Array<Record<string, any>>;
+  pagination: {
+    page: number;
+    pageSize: number;
+    total: number;
+    totalPages: number;
+  };
+}
+
+@Injectable()
+export class SuperAdminService {
+  private readonly logger = new Logger(SuperAdminService.name);
+
+  constructor(
+    @InjectModel(User.name)
+    private readonly userModel: Model<UserDocument>,
+    @InjectModel(AdminAssignment.name)
+    private readonly assignmentModel: Model<AdminAssignmentDocument>,
+    @InjectModel(PlatformSettings.name)
+    private readonly settingsModel: Model<PlatformSettingsDocument>,
+    @InjectModel(Application.name)
+    private readonly applicationModel: Model<ApplicationDocument>,
+    private readonly auditService: AuditService,
+  ) {}
+
+  /**
+   * Retrieves platform-wide governance counts, user metrics, and application volume
+   */
+  async getDashboard() {
+    const [
+      totalCitizens,
+      totalAdmins,
+      activeAdmins,
+      inactiveAdmins,
+      totalApplications,
+      recentAuditLogs,
+    ] = await Promise.all([
+      this.userModel.countDocuments({ role: 'citizen' }).exec(),
+      this.userModel.countDocuments({ role: 'admin' }).exec(),
+      this.userModel.countDocuments({ role: 'admin', status: 'active' }).exec(),
+      this.userModel.countDocuments({ role: 'admin', status: 'inactive' }).exec(),
+      this.applicationModel.countDocuments().exec(),
+      this.auditService.queryLogs({ pageSize: 5, sortDir: 'desc' }),
+    ]);
+
+    return {
+      platformMetrics: {
+        totalCitizens,
+        totalAdmins,
+        activeAdmins,
+        inactiveAdmins,
+        totalApplications,
+        totalAuditLogs: recentAuditLogs.pagination.totalCount,
+      },
+      recentActivity: recentAuditLogs.items,
+    };
+  }
+
+  /**
+   * Lists administrators with pagination, status filtering, and effective district/scheme scopes
+   */
+  async getAdmins(query: QueryAdminsDto): Promise<PaginatedAdminsResult> {
+    const filter: Record<string, any> = { role: 'admin' };
+
+    if (query.status) {
+      filter.status = query.status;
+    }
+
+    if (query.search) {
+      const searchRegex = new RegExp(query.search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+      filter.$or = [{ displayName: searchRegex }, { email: searchRegex }];
+    }
+
+    if (query.district) {
+      const matchingAssignments = await this.assignmentModel
+        .find({ districtCodes: query.district })
+        .select('adminUserId')
+        .lean()
+        .exec();
+      const adminIds = matchingAssignments.map((a) => a.adminUserId);
+      filter._id = { $in: adminIds };
+    }
+
+    const page = Math.max(1, query.page || 1);
+    const pageSize = Math.min(100, Math.max(1, query.pageSize || 20));
+    const skip = (page - 1) * pageSize;
+
+    const [admins, total] = await Promise.all([
+      this.userModel
+        .find(filter)
+        .select('-passwordHash')
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(pageSize)
+        .lean()
+        .exec(),
+      this.userModel.countDocuments(filter).exec(),
+    ]);
+
+    const adminIds = admins.map((a) => a._id);
+    const assignments = await this.assignmentModel
+      .find({ adminUserId: { $in: adminIds } })
+      .lean()
+      .exec();
+
+    const assignmentsMap = new Map<string, AdminAssignmentDocument>();
+    for (const assign of assignments) {
+      assignmentsMap.set(assign.adminUserId.toString(), assign as any);
+    }
+
+    const enrichedAdmins = admins.map((admin) => {
+      const assignment = assignmentsMap.get(admin._id.toString());
+      return {
+        ...admin,
+        assignedDistricts: assignment?.districtCodes || [],
+        assignedSchemes: assignment?.schemeIds || [],
+      };
+    });
+
+    return {
+      items: enrichedAdmins,
+      pagination: {
+        page,
+        pageSize,
+        total,
+        totalPages: Math.ceil(total / pageSize),
+      },
+    };
+  }
+
+  /**
+   * Retrieves single administrator details and effective district/scheme assignments
+   */
+  async getAdminById(adminId: string): Promise<Record<string, any>> {
+    if (!Types.ObjectId.isValid(adminId)) {
+      throw new NotFoundException(`Admin with ID '${adminId}' not found.`);
+    }
+
+    const admin = await this.userModel
+      .findOne({ _id: new Types.ObjectId(adminId), role: 'admin' })
+      .select('-passwordHash')
+      .lean()
+      .exec();
+
+    if (!admin) {
+      throw new NotFoundException(`Admin with ID '${adminId}' not found.`);
+    }
+
+    const assignment = await this.assignmentModel
+      .findOne({ adminUserId: admin._id })
+      .lean()
+      .exec();
+
+    return {
+      ...admin,
+      assignedDistricts: assignment?.districtCodes || [],
+      assignedSchemes: assignment?.schemeIds || [],
+    };
+  }
+
+  /**
+   * Toggles administrator active/inactive status and immediately writes immutable audit log
+   */
+  async updateAdminStatus(
+    adminId: string,
+    status: 'active' | 'inactive',
+    superAdmin: AuthenticatedUser,
+  ) {
+    if (!Types.ObjectId.isValid(adminId)) {
+      throw new NotFoundException(`Admin with ID '${adminId}' not found.`);
+    }
+
+    const admin = await this.userModel.findOne({
+      _id: new Types.ObjectId(adminId),
+      role: 'admin',
+    });
+
+    if (!admin) {
+      throw new NotFoundException(`Admin with ID '${adminId}' not found.`);
+    }
+
+    const previousStatus = admin.status;
+    admin.status = status;
+    await admin.save();
+
+    await this.auditService.record({
+      category: 'admin_status',
+      eventTypeEn: `Admin Status Changed: ${previousStatus} -> ${status}`,
+      eventTypeHi: `व्यवस्थापक स्थिति बदली: ${previousStatus} -> ${status}`,
+      actorUserId: superAdmin.userId,
+      actorRole: superAdmin.role,
+      actorLabel: superAdmin.email || 'Super Admin',
+      affectedEntity: 'User',
+      affectedEntityId: admin._id.toString(),
+      status: 'completed',
+      descriptionEn: `Super Admin toggled administrator '${admin.email || admin.displayName}' status to '${status}'.`,
+      descriptionHi: `सुपर एडमिन ने व्यवस्थापक '${admin.email || admin.displayName}' की स्थिति को '${status}' में बदल दिया।`,
+      detailsEn: `Status transition: ${previousStatus} -> ${status}`,
+      detailsHi: `स्थिति परिवर्तन: ${previousStatus} -> ${status}`,
+    });
+
+    this.logger.log(
+      `[SUPER_ADMIN] Updated admin ${adminId} status to '${status}' by super_admin ${superAdmin.userId}`,
+    );
+
+    return {
+      adminId: admin._id.toString(),
+      email: admin.email,
+      displayName: admin.displayName,
+      status: admin.status,
+    };
+  }
+
+  /**
+   * Assigns District and Scheme authority with active validation & conflict overlap detection
+   */
+  async assignAdmin(adminId: string, dto: AssignAdminDto, superAdmin: AuthenticatedUser) {
+    if (!Types.ObjectId.isValid(adminId)) {
+      throw new NotFoundException(`Admin with ID '${adminId}' not found.`);
+    }
+
+    const adminObjectId = new Types.ObjectId(adminId);
+    const admin = await this.userModel.findOne({ _id: adminObjectId, role: 'admin' });
+    if (!admin) {
+      throw new NotFoundException(`Admin with ID '${adminId}' not found.`);
+    }
+
+    if (admin.status !== 'active') {
+      throw new BadRequestException(
+        'Cannot assign districts or schemes to an inactive administrator. Please activate the administrator account first.',
+      );
+    }
+
+    // Overlap detection: find active admins with intersecting districts & schemes
+    const activeAdmins = await this.userModel
+      .find({ role: 'admin', status: 'active', _id: { $ne: adminObjectId } })
+      .select('_id displayName email')
+      .lean()
+      .exec();
+
+    const activeAdminIds = activeAdmins.map((a) => a._id);
+    const otherAssignments = await this.assignmentModel
+      .find({ adminUserId: { $in: activeAdminIds } })
+      .lean()
+      .exec();
+
+    const adminMap = new Map(activeAdmins.map((a) => [a._id.toString(), a]));
+    const conflicts: any[] = [];
+
+    for (const otherAssign of otherAssignments) {
+      const overlappingDistricts = otherAssign.districtCodes.filter((d) =>
+        dto.districtCodes.includes(d),
+      );
+      const overlappingSchemes = otherAssign.schemeIds.filter((s) =>
+        dto.schemeIds.includes(s),
+      );
+
+      if (overlappingDistricts.length > 0 && overlappingSchemes.length > 0) {
+        const otherAdminUser = adminMap.get(otherAssign.adminUserId.toString());
+        conflicts.push({
+          conflictingAdminId: otherAssign.adminUserId.toString(),
+          adminName: otherAdminUser?.displayName || otherAdminUser?.email || 'Admin',
+          overlappingDistricts,
+          overlappingSchemes,
+        });
+      }
+    }
+
+    if (conflicts.length > 0 && !dto.confirmOverlap) {
+      throw new ConflictException({
+        statusCode: 409,
+        error: 'Conflict',
+        code: 'CONFLICT_REQUIRES_CONFIRMATION',
+        message:
+          'One or more assigned districts and schemes overlap with existing active administrators. Explicit confirmOverlap flag is required to proceed.',
+        conflicts,
+      });
+    }
+
+    const assignment = await this.assignmentModel.findOneAndUpdate(
+      { adminUserId: adminObjectId },
+      {
+        districtCodes: dto.districtCodes,
+        schemeIds: dto.schemeIds,
+        updatedBySuperAdminId: new Types.ObjectId(superAdmin.userId),
+      },
+      { upsert: true, new: true },
+    );
+
+    await this.auditService.record({
+      category: 'assignment',
+      eventTypeEn: 'Administrator District/Scheme Assigned',
+      eventTypeHi: 'व्यवस्थापक जिला/योजना प्राधिकार सौंपा गया',
+      actorUserId: superAdmin.userId,
+      actorRole: superAdmin.role,
+      actorLabel: superAdmin.email || 'Super Admin',
+      affectedEntity: 'AdminAssignment',
+      affectedEntityId: assignment._id.toString(),
+      status: conflicts.length > 0 ? 'conflict_confirmed' : 'completed',
+      descriptionEn: `Assigned ${dto.districtCodes.length} district(s) and ${dto.schemeIds.length} scheme(s) to admin '${admin.email || admin.displayName}'.`,
+      descriptionHi: `व्यवस्थापक '${admin.email || admin.displayName}' को ${dto.districtCodes.length} जिला और ${dto.schemeIds.length} योजना सौंपी गई।`,
+      detailsEn: `Districts: [${dto.districtCodes.join(', ')}], Schemes: [${dto.schemeIds.join(', ')}]${conflicts.length > 0 ? ' (Overlap confirmed)' : ''}`,
+      detailsHi: `जिले: [${dto.districtCodes.join(', ')}], योजनाएँ: [${dto.schemeIds.join(', ')}]`,
+    });
+
+    return assignment;
+  }
+
+  /**
+   * Queries immutable audit logs with multi-parameter filtering
+   */
+  async queryAuditLogs(query: QueryAuditLogsDto) {
+    return this.auditService.queryLogs(query);
+  }
+
+  /**
+   * Retrieves singleton platform settings (creates defaults if not yet initialized)
+   */
+  async getPlatformSettings() {
+    let settings = await this.settingsModel.findOne({ key: 'default' });
+    if (!settings) {
+      settings = await this.settingsModel.create({
+        key: 'default',
+        platformDisplayName: 'CareNest',
+        platformTagline: 'Independent Public Health Assistance Platform',
+        defaultLanguage: 'en',
+        supportedLanguages: ['en', 'hi'],
+        sessionTimeoutMinutesInfo: 15,
+        supportContactEmail: 'support@carenest.org',
+        supportContactPhone: '+91 1800 123 4567',
+      });
+    }
+    return settings;
+  }
+
+  /**
+   * Updates platform display and operational settings while rejecting illegal authority claims
+   */
+  async updatePlatformSettings(
+    dto: UpdatePlatformSettingsDto,
+    superAdmin: AuthenticatedUser,
+  ) {
+    // CareNest Non-Negotiable Rule 1: Never represent government/insurer authority
+    const forbiddenClaims =
+      /\b(official government|ministry of health|government portal|ayushman card issuer|official insurer|cashless guarantee|guaranteed cashless|claim settled)\b/i;
+
+    if (
+      (dto.platformDisplayName && forbiddenClaims.test(dto.platformDisplayName)) ||
+      (dto.platformTagline && forbiddenClaims.test(dto.platformTagline))
+    ) {
+      throw new BadRequestException(
+        'Platform display settings cannot claim government authority, card issuance authority, or guaranteed cashless settlement.',
+      );
+    }
+
+    const settings = await this.settingsModel.findOneAndUpdate(
+      { key: 'default' },
+      {
+        ...dto,
+        updatedBySuperAdminId: new Types.ObjectId(superAdmin.userId),
+      },
+      { upsert: true, new: true },
+    );
+
+    await this.auditService.record({
+      category: 'settings',
+      eventTypeEn: 'Platform Settings Updated',
+      eventTypeHi: 'प्लेटफ़ॉर्म सेटिंग्स अपडेट की गईं',
+      actorUserId: superAdmin.userId,
+      actorRole: superAdmin.role,
+      actorLabel: superAdmin.email || 'Super Admin',
+      affectedEntity: 'PlatformSettings',
+      affectedEntityId: settings._id.toString(),
+      status: 'completed',
+      descriptionEn: 'Platform configuration settings updated by Super Admin.',
+      descriptionHi: 'सुपर एडमिन द्वारा प्लेटफ़ॉर्म कॉन्फ़िगरेशन सेटिंग्स अपडेट की गईं।',
+    });
+
+    return settings;
+  }
+
+  /**
+   * Retrieves Super Admin's own profile
+   */
+  async getProfile(userId: string) {
+    const user = await this.userModel
+      .findById(new Types.ObjectId(userId))
+      .select('-passwordHash')
+      .lean()
+      .exec();
+
+    if (!user) {
+      throw new NotFoundException('Super Admin profile not found.');
+    }
+
+    return user;
+  }
+
+  /**
+   * Updates safe Super Admin profile fields
+   */
+  async updateProfile(
+    userId: string,
+    dto: UpdateSuperAdminProfileDto,
+    superAdmin: AuthenticatedUser,
+  ) {
+    const user = await this.userModel.findById(new Types.ObjectId(userId));
+    if (!user) {
+      throw new NotFoundException('Super Admin profile not found.');
+    }
+
+    if (dto.displayName) {
+      user.displayName = dto.displayName;
+    }
+    await user.save();
+
+    await this.auditService.record({
+      category: 'profile',
+      eventTypeEn: 'Super Admin Profile Updated',
+      eventTypeHi: 'सुपर एडमिन प्रोफ़ाइल अपडेट की गई',
+      actorUserId: superAdmin.userId,
+      actorRole: superAdmin.role,
+      actorLabel: superAdmin.email || 'Super Admin',
+      affectedEntity: 'User',
+      affectedEntityId: user._id.toString(),
+      status: 'completed',
+      descriptionEn: `Super Admin updated profile displayName to '${user.displayName}'.`,
+      descriptionHi: `सुपर एडमिन ने प्रोफ़ाइल का नाम बदलकर '${user.displayName}' कर दिया।`,
+    });
+
+    return {
+      userId: user._id.toString(),
+      displayName: user.displayName,
+      email: user.email,
+      role: user.role,
+    };
+  }
+}

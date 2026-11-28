@@ -9,7 +9,6 @@ import {
   ErrorState,
   Grid,
   Section,
-  SimulationBanner,
 } from '@/components';
 import { useLanguage } from '@/context';
 import { PUBLIC_SITE_COPY, getOwnerApprovedSchemeById, localizeScheme } from '@/data';
@@ -117,7 +116,6 @@ export function SchemeDetailsPage() {
         </div>
       </Section>
 
-      <SimulationBanner />
 
       <Grid cols={1} lgCols={2} gap="md">
         <Card padding="md" className="space-y-3">

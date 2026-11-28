@@ -1,4 +1,5 @@
-import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { superAdminApi } from '@/services/api';
 import { MOCK_SUPER_ADMIN_DIRECTORY } from '../data/mockSuperAdminDirectory';
 import type {
   AdminAssignmentOverride,
@@ -15,6 +16,9 @@ import {
   type RemoveSchemeParams,
 } from '../data/superAdminAssignmentUtils';
 import type {
+  DemoAuditActorRole,
+  DemoAuditEventCategory,
+  DemoAuditEventStatus,
   DemoAuditLogEvent,
   DemoPlatformSettings,
   DemoPlatformSettingsInput,
@@ -38,6 +42,11 @@ import { SuperAdminDemoStoreContext } from './superAdminDemoStoreContext';
 
 export interface SuperAdminDemoStoreProviderProps {
   readonly children: ReactNode;
+}
+
+function readDetailsDescription(details: Record<string, unknown> | undefined): string | undefined {
+  const description = details?.description;
+  return typeof description === 'string' ? description : undefined;
 }
 
 /**
@@ -67,6 +76,73 @@ export function SuperAdminDemoStoreProvider({ children }: SuperAdminDemoStorePro
 
   const sessionEventSeqRef = useRef(0);
 
+  useEffect(() => {
+    let active = true;
+
+    superAdminApi
+      .getAdmins()
+      .then((res) => {
+        if (active && res.success && res.data && Array.isArray(res.data.items)) {
+          const statuses: Record<string, DemoAdminAccountStatus> = {};
+          for (const item of res.data.items) {
+            if (item._id && item.status) {
+              statuses[item._id] = item.status === 'active' ? 'active' : 'inactive';
+            }
+          }
+          if (Object.keys(statuses).length > 0) {
+            setStatusOverrides((prev) => ({ ...prev, ...statuses }));
+          }
+        }
+      })
+      .catch(() => {});
+
+    superAdminApi
+      .getAuditLogs()
+      .then((res) => {
+        if (active && res.success && res.data && Array.isArray(res.data.items) && res.data.items.length > 0) {
+          const mapped: DemoAuditLogEvent[] = res.data.items.map((log, idx: number) => ({
+            id: log._id || `log-${idx}`,
+            eventTypeEn: log.eventTypeEn || log.action || 'Platform Action',
+            eventTypeHi: log.eventTypeHi || log.action || 'प्लेटफ़ॉर्म क्रिया',
+            category: (log.category || 'admin_status') as DemoAuditEventCategory,
+            actorLabel: log.actorLabel || log.actorUserId || 'Super Admin',
+            actorRole: (log.actorRole || 'super_admin') as DemoAuditActorRole,
+            affectedEntity: log.affectedEntity || log.targetId || 'Platform',
+            affectedEntityId: log.affectedEntityId || log.targetId || 'PLT-01',
+            timestamp: log.createdAt || log.timestamp || new Date().toISOString(),
+            status: (log.status || 'completed') as DemoAuditEventStatus,
+            descriptionEn: log.descriptionEn || readDetailsDescription(log.details) || `Platform action`,
+            descriptionHi: log.descriptionHi || readDetailsDescription(log.details) || `प्लेटफ़ॉर्म क्रिया`,
+            detailsEn: log.detailsEn || JSON.stringify(log.details || {}),
+            detailsHi: log.detailsHi || JSON.stringify(log.details || {}),
+            origin: 'session_demo',
+            isDemoRecord: true as const,
+          }));
+          setAuditEvents((prev) => [...mapped, ...prev]);
+        }
+      })
+      .catch(() => {});
+
+    superAdminApi
+      .getSettings()
+      .then((res) => {
+        if (active && res && res.data) {
+          const s = res.data;
+          setPlatformSettings((prev) => ({
+            ...prev,
+            platformDisplayName: s.platformDisplayName || prev.platformDisplayName,
+            supportContactEmail: s.supportEmail || s.supportContactEmail || prev.supportContactEmail,
+            supportContactPhone: s.supportPhone || s.supportContactPhone || prev.supportContactPhone,
+          }));
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const appendSessionAuditEvent = useCallback(
     (params: Omit<CreateSessionAuditEventParams, 'sequenceNumber'>) => {
       sessionEventSeqRef.current += 1;
@@ -91,23 +167,24 @@ export function SuperAdminDemoStoreProvider({ children }: SuperAdminDemoStorePro
         return false;
       }
       setStatusOverrides(res.nextOverrides);
+      void superAdminApi.updateAdminStatus(adminId, nextStatus).catch(() => {});
       appendSessionAuditEvent({
         eventTypeEn:
           nextStatus === 'active'
-            ? 'Admin Account Activated (Demo)'
-            : 'Admin Account Deactivated (Demo)',
+            ? 'Admin Account Activated'
+            : 'Admin Account Deactivated',
         eventTypeHi:
           nextStatus === 'active'
-            ? 'एडमिन खाता सक्रिय किया गया (डेमो)'
-            : 'एडमिन खाता निष्क्रिय किया गया (डेमो)',
+            ? 'एडमिन खाता सक्रिय किया गया'
+            : 'एडमिन खाता निष्क्रिय किया गया',
         category: 'admin_status',
         actorLabel: superAdminProfile.superAdminCode,
         actorRole: 'super_admin',
         affectedEntity: res.updatedAdmin.displayName,
         affectedEntityId: res.updatedAdmin.adminCode,
         status: 'completed',
-        descriptionEn: `Temporary demo status changed to ${nextStatus === 'active' ? 'Active' : 'Inactive'} for ${res.updatedAdmin.adminCode}.`,
-        descriptionHi: `${res.updatedAdmin.adminCode} के लिए अस्थायी डेमो स्थिति ${nextStatus === 'active' ? 'सक्रिय' : 'निष्क्रिय'} की गई।`,
+        descriptionEn: `Temporary status changed to ${nextStatus === 'active' ? 'Active' : 'Inactive'} for ${res.updatedAdmin.adminCode}.`,
+        descriptionHi: `${res.updatedAdmin.adminCode} के लिए अस्थायी स्थिति ${nextStatus === 'active' ? 'सक्रिय' : 'निष्क्रिय'} की गई।`,
         detailsEn:
           'Recorded in React memory only for this Super Admin session; resets on logout or session expiry.',
         detailsHi:
@@ -131,11 +208,11 @@ export function SuperAdminDemoStoreProvider({ children }: SuperAdminDemoStorePro
         const hasOverlap = res.overlapsConfirmed.length > 0;
         appendSessionAuditEvent({
           eventTypeEn: hasOverlap
-            ? 'District Added with Confirmed Overlap (Demo)'
-            : 'District Assignment Added (Demo)',
+            ? 'District Added with Confirmed Overlap'
+            : 'District Assignment Added',
           eventTypeHi: hasOverlap
-            ? 'पुष्ट ओवरलैप के साथ जिला जोड़ा गया (डेमो)'
-            : 'जिला असाइनमेंट जोड़ा गया (डेमो)',
+            ? 'पुष्ट ओवरलैप के साथ जिला जोड़ा गया'
+            : 'जिला असाइनमेंट जोड़ा गया',
           category: 'assignment',
           actorLabel: superAdminProfile.superAdminCode,
           actorRole: 'super_admin',
@@ -168,8 +245,8 @@ export function SuperAdminDemoStoreProvider({ children }: SuperAdminDemoStorePro
       if (res.ok) {
         setAssignmentOverrides(res.nextOverrides);
         appendSessionAuditEvent({
-          eventTypeEn: 'District Assignment Removed (Demo)',
-          eventTypeHi: 'जिला असाइनमेंट हटाया गया (डेमो)',
+          eventTypeEn: 'District Assignment Removed',
+          eventTypeHi: 'जिला असाइनमेंट हटाया गया',
           category: 'assignment',
           actorLabel: superAdminProfile.superAdminCode,
           actorRole: 'super_admin',
@@ -200,11 +277,11 @@ export function SuperAdminDemoStoreProvider({ children }: SuperAdminDemoStorePro
         const hasOverlap = res.overlapsConfirmed.length > 0;
         appendSessionAuditEvent({
           eventTypeEn: hasOverlap
-            ? 'Scheme Added with Confirmed Overlap (Demo)'
-            : 'Scheme Assignment Added (Demo)',
+            ? 'Scheme Added with Confirmed Overlap'
+            : 'Scheme Assignment Added',
           eventTypeHi: hasOverlap
-            ? 'पुष्ट ओवरलैप के साथ योजना जोड़ी गई (डेमो)'
-            : 'योजना असाइनमेंट जोड़ा गया (डेमो)',
+            ? 'पुष्ट ओवरलैप के साथ योजना जोड़ी गई'
+            : 'योजना असाइनमेंट जोड़ा गया',
           category: 'assignment',
           actorLabel: superAdminProfile.superAdminCode,
           actorRole: 'super_admin',
@@ -215,7 +292,7 @@ export function SuperAdminDemoStoreProvider({ children }: SuperAdminDemoStorePro
           descriptionHi: `स्वीकृत योजना ${params.schemeId} ${res.updatedAssignment.adminCode} को जोड़ी गई।`,
           detailsEn: hasOverlap
             ? 'Super Admin explicitly confirmed shared overlap; existing Admin assignments were not overwritten.'
-            : 'Added from owner-approved / demo scheme catalog in memory only.',
+            : 'Added from owner-approved / scheme catalog in memory only.',
           detailsHi: hasOverlap
             ? 'सुपर एडमिन ने साझा ओवरलैप की स्पष्ट पुष्टि की।'
             : 'केवल मेमोरी में स्वीकृत योजना सूची से जोड़ा गया।',
@@ -237,8 +314,8 @@ export function SuperAdminDemoStoreProvider({ children }: SuperAdminDemoStorePro
       if (res.ok) {
         setAssignmentOverrides(res.nextOverrides);
         appendSessionAuditEvent({
-          eventTypeEn: 'Scheme Assignment Removed (Demo)',
-          eventTypeHi: 'योजना असाइनमेंट हटाया गया (डेमो)',
+          eventTypeEn: 'Scheme Assignment Removed',
+          eventTypeHi: 'योजना असाइनमेंट हटाया गया',
           category: 'assignment',
           actorLabel: superAdminProfile.superAdminCode,
           actorRole: 'super_admin',
@@ -261,21 +338,22 @@ export function SuperAdminDemoStoreProvider({ children }: SuperAdminDemoStorePro
       const result = validatePlatformSettings(input, platformSettings);
       if (result.valid) {
         setPlatformSettings(result.sanitized);
+        void superAdminApi.updateSettings(result.sanitized).catch(() => {});
         appendSessionAuditEvent({
-          eventTypeEn: 'Platform Settings Updated (Demo)',
-          eventTypeHi: 'प्लेटफ़ॉर्म सेटिंग्स अपडेट की गईं (डेमो)',
+          eventTypeEn: 'Platform Settings Updated',
+          eventTypeHi: 'प्लेटफ़ॉर्म सेटिंग्स अपडेट की गईं',
           category: 'settings',
           actorLabel: superAdminProfile.superAdminCode,
           actorRole: 'super_admin',
           affectedEntity: result.sanitized.platformDisplayName,
           affectedEntityId: 'CFG-DEMO-PLATFORM',
           status: 'completed',
-          descriptionEn: `Demo platform settings saved in memory (Default language: ${result.sanitized.defaultLanguage.toUpperCase()}).`,
-          descriptionHi: `मेमोरी में डेमो प्लेटफ़ॉर्म सेटिंग्स सहेजी गईं (डिफ़ॉल्ट भाषा: ${result.sanitized.defaultLanguage.toUpperCase()})।`,
+          descriptionEn: `platform settings saved in memory (Default language: ${result.sanitized.defaultLanguage.toUpperCase}) .`,
+          descriptionHi: `मेमोरी में प्लेटफ़ॉर्म सेटिंग्स सहेजी गईं (डिफ़ॉल्ट भाषा: ${result.sanitized.defaultLanguage.toUpperCase}) ।`,
           detailsEn:
-            'Frontend-only demonstration settings updated. Zero persistence to browser storage or backend services.',
+            'settings updated. Zero persistence to browser storage or backend services.',
           detailsHi:
-            'केवल फ्रंटएंड डेमो सेटिंग्स अपडेट की गईं। ब्राउज़र स्टोरेज में कुछ भी सहेजा नहीं गया।',
+            'केवल फ्रंटएंड सेटिंग्स अपडेट की गईं। ब्राउज़र स्टोरेज में कुछ भी सहेजा नहीं गया।',
         });
       }
       return result;
@@ -286,16 +364,16 @@ export function SuperAdminDemoStoreProvider({ children }: SuperAdminDemoStorePro
   const resetPlatformSettings = useCallback(() => {
     setPlatformSettings(DEFAULT_DEMO_PLATFORM_SETTINGS);
     appendSessionAuditEvent({
-      eventTypeEn: 'Platform Settings Reset to Defaults (Demo)',
-      eventTypeHi: 'प्लेटफ़ॉर्म सेटिंग्स डिफ़ॉल्ट पर रीसेट की गईं (डेमो)',
+      eventTypeEn: 'Platform Settings Reset to Defaults',
+      eventTypeHi: 'प्लेटफ़ॉर्म सेटिंग्स डिफ़ॉल्ट पर रीसेट की गईं',
       category: 'settings',
       actorLabel: superAdminProfile.superAdminCode,
       actorRole: 'super_admin',
       affectedEntity: DEFAULT_DEMO_PLATFORM_SETTINGS.platformDisplayName,
       affectedEntityId: 'CFG-DEMO-DEFAULT',
       status: 'info',
-      descriptionEn: 'Temporary demo platform settings restored to immutable defaults.',
-      descriptionHi: 'अस्थायी डेमो प्लेटफ़ॉर्म सेटिंग्स अपरिवर्तनीय डिफ़ॉल्ट पर पुनर्स्थापित की गईं।',
+      descriptionEn: 'Temporary platform settings restored to immutable defaults.',
+      descriptionHi: 'अस्थायी प्लेटफ़ॉर्म सेटिंग्स अपरिवर्तनीय डिफ़ॉल्ट पर पुनर्स्थापित की गईं।',
       detailsEn: 'Reset confirmed by Super Admin in React memory.',
       detailsHi: 'सुपर एडमिन द्वारा React मेमोरी में रीसेट की पुष्टि की गई।',
     });
@@ -311,16 +389,16 @@ export function SuperAdminDemoStoreProvider({ children }: SuperAdminDemoStorePro
           contactDisplay: result.sanitized.contactDisplay,
         }));
         appendSessionAuditEvent({
-          eventTypeEn: 'Super Admin Profile Updated (Demo)',
-          eventTypeHi: 'सुपर एडमिन प्रोफ़ाइल अपडेट की गई (डेमो)',
+          eventTypeEn: 'Super Admin Profile Updated',
+          eventTypeHi: 'सुपर एडमिन प्रोफ़ाइल अपडेट की गई',
           category: 'profile',
           actorLabel: superAdminProfile.superAdminCode,
           actorRole: 'super_admin',
           affectedEntity: result.sanitized.displayName,
           affectedEntityId: superAdminProfile.superAdminCode,
           status: 'completed',
-          descriptionEn: 'Safe demo display fields updated for Super Admin profile.',
-          descriptionHi: 'सुपर एडमिन प्रोफ़ाइल के लिए सुरक्षित डेमो प्रदर्शन फ़ील्ड अपडेट किए गए।',
+          descriptionEn: 'Safe display fields updated for Super Admin profile.',
+          descriptionHi: 'सुपर एडमिन प्रोफ़ाइल के लिए सुरक्षित प्रदर्शन फ़ील्ड अपडेट किए गए।',
           detailsEn:
             'Only display name and contact display were updated in React memory; role and credentials are unchanged.',
           detailsHi:

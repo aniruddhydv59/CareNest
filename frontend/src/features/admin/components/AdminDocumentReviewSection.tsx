@@ -36,6 +36,7 @@ import {
   type AdminDocumentReviewDecision,
   type AdminDocumentReviewStatus,
 } from '../data/adminWorkflowUtils';
+import { adminApi } from '@/services/api';
 
 export interface AdminDocumentReviewSectionProps {
   readonly application: AdminDemoApplication;
@@ -158,6 +159,10 @@ export function AdminDocumentReviewSection({
     }
 
     onOverlayChange(res.nextOverlay);
+    const backendDecision = pendingAction.decision === 'accepted_demo' ? 'accepted' : 'correction_required';
+    void adminApi
+      .reviewDocument(application.id, pendingAction.doc.id, backendDecision, correctionReason)
+      .catch(() => {});
     setDocFeedback({
       variant: 'success',
       message:
@@ -212,6 +217,9 @@ export function AdminDocumentReviewSection({
     }
 
     onOverlayChange(res.nextOverlay);
+    void adminApi
+      .requestAdditionalDoc(application.id, reqDocName.trim(), reqInstruction.trim())
+      .catch(() => {});
     setReqDocName('');
     setReqInstruction('');
     setReqFeedback(copy.addDocReqSuccess(res.request.documentName));

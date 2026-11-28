@@ -1,0 +1,116 @@
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Param,
+  Query,
+  Req,
+  HttpStatus,
+} from '@nestjs/common';
+import { ApiOperation, ApiResponse, ApiTags, ApiParam } from '@nestjs/swagger';
+import { Request } from 'express';
+import { CatalogService } from './catalog.service';
+import { QueryPlansDto } from './dto/query-plans.dto';
+import { QuerySchemesDto } from './dto/query-schemes.dto';
+import { CreateContactInquiryDto } from './dto/create-contact-inquiry.dto';
+
+@ApiTags('Public Catalog')
+@Controller('catalog')
+export class CatalogController {
+  constructor(private readonly catalogService: CatalogService) {}
+
+  @Get('plans')
+  @ApiOperation({
+    summary: 'Browse informational insurance plans',
+    description: 'Returns active informational insurance plans with optional category and sum-insured filters.',
+  })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Plans list retrieved' })
+  async getPlans(@Query() query: QueryPlansDto) {
+    const plans = await this.catalogService.findPlans(query);
+    return {
+      success: true,
+      count: plans.length,
+      data: plans,
+      disclaimer: 'CareNest provides informational plan details only and does not issue policies or guarantee underwriting approval.',
+    };
+  }
+
+  @Get('plans/:id')
+  @ApiOperation({
+    summary: 'Get insurance plan details',
+    description: 'Returns comprehensive coverage, exclusions, and underwriting disclosures for a single plan.',
+  })
+  @ApiParam({ name: 'id', description: 'Plan slug or code (e.g. family-shield-5l)' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Plan details retrieved' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Plan not found' })
+  async getPlanById(@Param('id') id: string) {
+    const plan = await this.catalogService.findPlanById(id);
+    return {
+      success: true,
+      data: plan,
+      disclaimer: 'Insurance card and policy issuance are strictly conditional on insurer medical underwriting and active policy activation.',
+    };
+  }
+
+  @Get('schemes')
+  @ApiOperation({
+    summary: 'Browse verified & owner-approved health schemes',
+    description: 'Returns only verified and owner-approved schemes. Draft/pending schemes are strictly excluded.',
+  })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Schemes list retrieved' })
+  async getSchemes(@Query() query: QuerySchemesDto) {
+    const schemes = await this.catalogService.findSchemes(query);
+    return {
+      success: true,
+      count: schemes.length,
+      data: schemes,
+      disclaimer: 'CareNest is an independent assistance platform. Submitting an application does not guarantee scheme benefit approval.',
+    };
+  }
+
+  @Get('schemes/:id')
+  @ApiOperation({
+    summary: 'Get health scheme details',
+    description: 'Returns criteria, required documents, and assistance scope for an owner-approved scheme.',
+  })
+  @ApiParam({ name: 'id', description: 'Scheme slug or code (e.g. care-preventive-family)' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Scheme details retrieved' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Scheme not found or unapproved' })
+  async getSchemeById(@Param('id') id: string) {
+    const scheme = await this.catalogService.findSchemeById(id);
+    return {
+      success: true,
+      data: scheme,
+      disclaimer: 'Scheme assistance is facilitated independently and is not an official government agency decision.',
+    };
+  }
+}
+
+@ApiTags('Public Catalog')
+@Controller('contact')
+export class ContactController {
+  constructor(private readonly catalogService: CatalogService) {}
+
+  @Post()
+  @ApiOperation({
+    summary: 'Submit contact or support inquiry',
+    description: 'Submits a citizen inquiry with client-side validated topic and message.',
+  })
+  @ApiResponse({ status: HttpStatus.CREATED, description: 'Inquiry received successfully' })
+  async submitContact(
+    @Body() dto: CreateContactInquiryDto,
+    @Req() req: Request,
+  ) {
+    const result = await this.catalogService.createContactInquiry(dto, {
+      ipAddress: req.ip,
+      userAgent: req.headers['user-agent'],
+    });
+
+    return {
+      success: true,
+      message: 'Thank you for reaching out to CareNest. Your inquiry has been received.',
+      data: result,
+    };
+  }
+}

@@ -7,7 +7,7 @@ import type {
 } from './citizenDocuments';
 import type {
   CitizenVerificationState,
-  DemoPaymentOutcomeMode,
+  PaymentOutcomeMode,
 } from './citizenVerification';
 
 export type FamilyMemberRelationship = 'spouse' | 'child' | 'parent';
@@ -54,14 +54,14 @@ export interface CitizenDemoStoreContext {
   readonly removeDocument: (id: string) => void;
   readonly getDocumentById: (id: string) => CitizenDocument | undefined;
   readonly verification: CitizenVerificationState;
-  readonly applyDemoPaymentOutcome: (mode: DemoPaymentOutcomeMode) => void;
+  readonly applyPaymentOutcome: (mode: PaymentOutcomeMode) => void;
   readonly resolvePendingPayment: (resolution: 'success' | 'failed') => void;
   readonly requestLogoutModal: () => void;
   readonly simulateSessionExpiry: () => void;
 }
 
 export const FALLBACK_CITIZEN_PROFILE: CitizenDemoProfile = {
-  fullName: 'Demo Citizen',
+  fullName: 'Citizen',
   mobileNumber: '9876543210',
   maskedMobile: '+91 ••••••3210',
   email: '',

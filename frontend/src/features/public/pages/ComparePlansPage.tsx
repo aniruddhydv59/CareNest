@@ -10,7 +10,6 @@ import {
   Card,
   Section,
   Select,
-  SimulationBanner,
 } from '@/components';
 import { useLanguage } from '@/context';
 import {
@@ -206,7 +205,6 @@ export function ComparePlansPage() {
         </div>
       </Section>
 
-      <SimulationBanner />
 
       {/* Mobile Cards (< md) */}
       <div className="space-y-4 md:hidden">

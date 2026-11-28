@@ -19,7 +19,6 @@ import {
   CardTitle,
   Grid,
   Section,
-  SimulationBanner,
 } from '@/components';
 import { useLanguage } from '@/context';
 import { PUBLIC_SITE_COPY } from '@/data';
@@ -64,7 +63,6 @@ export function HowItWorksPage() {
         </div>
       </Section>
 
-      <SimulationBanner />
 
       <Section title={copy.stepsTitle} description={copy.stepsDesc} spacing="none">
         <ol className="space-y-4">

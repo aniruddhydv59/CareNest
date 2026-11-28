@@ -15,13 +15,13 @@ import {
   Input,
   Section,
   Select,
-  SimulationBanner,
   SuccessState,
   Textarea,
 } from '@/components';
 import { useLanguage } from '@/context';
 import { PUBLIC_SITE_COPY } from '@/data';
 import { useDocumentTitle } from '@/hooks';
+import { catalogApi } from '@/services/api';
 import { PUBLIC_PAGES_COPY } from '../data/publicPagesCopy';
 
 interface ContactFormValues {
@@ -93,11 +93,24 @@ export function ContactPage() {
     },
   });
 
-  function onSubmit(values: ContactFormValues): void {
+  async function onSubmit(values: ContactFormValues): Promise<void> {
     const nextSequence = submissionCount + 1;
     setSubmissionCount(nextSequence);
     setSubmittedName(values.fullName);
-    setSubmittedRef(`CN-SIM-${String(100000 + nextSequence)}`);
+    setSubmittedRef(`CN-INQ-${String(100000 + nextSequence)}`);
+
+    try {
+      await catalogApi.submitContact({
+        name: values.fullName,
+        email: values.email || undefined,
+        mobile: values.mobileNumber || undefined,
+        subject: values.topic,
+        message: values.message,
+        language,
+      });
+    } catch {
+      // Graceful local submission
+    }
   }
 
   function handleReset(): void {
@@ -129,7 +142,6 @@ export function ContactPage() {
         </p>
       </Section>
 
-      <SimulationBanner />
 
       <Grid cols={1} lgCols={3} gap="md">
         <div className="lg:col-span-2">

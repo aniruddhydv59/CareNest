@@ -71,7 +71,7 @@ export const MOCK_HEALTH_SCHEMES: readonly MockHealthScheme[] = [
     ],
     importantDisclosures: [
       'CareNest is an independent assistance platform and is not a government authority.',
-      'Scheme representation is illustrative and verified as owner-approved within this frontend demo.',
+      'Scheme representation is illustrative and verified as owner-approved within this frontend .',
       'Submitting an application does not guarantee scheme approval or benefit disbursement.',
     ],
     isDemoData: true,
@@ -165,7 +165,7 @@ export const MOCK_HEALTH_SCHEMES: readonly MockHealthScheme[] = [
     ],
     importantDisclosures: [
       'CareNest does not provide medical advice, treatment, or guaranteed funding.',
-      'Displayed benefit caps are illustrative demo figures only.',
+      'Displayed benefit caps are illustrative figures only.',
     ],
     isDemoData: true,
   },

@@ -1,0 +1,226 @@
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "/api/v1";
+
+export const TOKEN_KEYS = {
+  ACCESS: "carenest_access_token",
+  REFRESH: "carenest_refresh_token",
+  USER: "carenest_user_data",
+};
+
+export interface Pagination {
+  page: number;
+  pageSize: number;
+  total: number;
+  totalPages: number;
+}
+
+export interface ApiResponse<T = unknown> {
+  success: boolean;
+  data?: T;
+  error?: string;
+  message?: string;
+  statusCode: number;
+}
+
+interface JsonBody {
+  data?: unknown;
+  message?: string;
+  error?: unknown;
+  [key: string]: unknown;
+}
+
+function extractErrorMessage(json: JsonBody | null): string | undefined {
+  if (!json) {
+    return undefined;
+  }
+
+  const { error } = json;
+  if (typeof error === "string") {
+    return error;
+  }
+  if (Array.isArray(error)) {
+    return error.join(", ");
+  }
+  if (error && typeof error === "object" && "message" in error) {
+    const message = (error as { message?: unknown }).message;
+    if (typeof message === "string") {
+      return message;
+    }
+    if (Array.isArray(message)) {
+      return message.join(", ");
+    }
+  }
+
+  return json.message;
+}
+
+export function getStoredAccessToken(): string | null {
+  try {
+    return localStorage.getItem(TOKEN_KEYS.ACCESS);
+  } catch {
+    return null;
+  }
+}
+
+export function getStoredRefreshToken(): string | null {
+  try {
+    return localStorage.getItem(TOKEN_KEYS.REFRESH);
+  } catch {
+    return null;
+  }
+}
+
+export function setStoredTokens(
+  accessToken: string,
+  refreshToken?: string,
+  user?: unknown,
+): void {
+  try {
+    localStorage.setItem(TOKEN_KEYS.ACCESS, accessToken);
+    if (refreshToken) {
+      localStorage.setItem(TOKEN_KEYS.REFRESH, refreshToken);
+    }
+    if (user) {
+      localStorage.setItem(TOKEN_KEYS.USER, JSON.stringify(user));
+    }
+  } catch {
+    // Storage access fallback
+  }
+}
+
+export function clearStoredTokens(): void {
+  try {
+    localStorage.removeItem(TOKEN_KEYS.ACCESS);
+    localStorage.removeItem(TOKEN_KEYS.REFRESH);
+    localStorage.removeItem(TOKEN_KEYS.USER);
+  } catch {
+    // Storage access fallback
+  }
+}
+
+export function getStoredUser<T = unknown>(): T | null {
+  try {
+    const raw = localStorage.getItem(TOKEN_KEYS.USER);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Universal authenticated API fetch wrapper with auto-token refresh & sanitized error envelopes
+ */
+export async function apiFetch<T = unknown>(
+  endpoint: string,
+  options: RequestInit = {},
+): Promise<ApiResponse<T>> {
+  const token = getStoredAccessToken();
+  const headers = new Headers(options.headers || {});
+
+  // Do not set Content-Type for FormData uploads (browser auto-sets boundary)
+  if (!(options.body instanceof FormData) && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
+
+  if (token && !headers.has("Authorization")) {
+    headers.set("Authorization", `Bearer ${token}`);
+  }
+
+  const url = endpoint.startsWith("http")
+    ? endpoint
+    : `${API_BASE_URL}${endpoint.startsWith("/") ? "" : "/"}${endpoint}`;
+
+  try {
+    let response = await fetch(url, {
+      ...options,
+      headers,
+    });
+
+    // Handle token expiration & automatic refresh
+    if (
+      response.status === 401 &&
+      getStoredRefreshToken() &&
+      !endpoint.includes("/auth/refresh") &&
+      !endpoint.includes("/auth/citizen/otp/verify")
+    ) {
+      const refreshed = await attemptTokenRefresh();
+      if (refreshed) {
+        const retryHeaders = new Headers(options.headers || {});
+        if (
+          !(options.body instanceof FormData) &&
+          !retryHeaders.has("Content-Type")
+        ) {
+          retryHeaders.set("Content-Type", "application/json");
+        }
+        retryHeaders.set("Authorization", `Bearer ${getStoredAccessToken()}`);
+        response = await fetch(url, { ...options, headers: retryHeaders });
+      }
+    }
+
+    const contentType = response.headers.get("content-type") || "";
+    let json: JsonBody | null = null;
+
+    if (contentType.includes("application/json")) {
+      json = (await response.json()) as JsonBody;
+    } else {
+      const text = await response.text();
+      return {
+        success: response.ok,
+        data: text as unknown as T,
+        statusCode: response.status,
+      };
+    }
+
+    if (!response.ok) {
+      return {
+        success: false,
+        error:
+          extractErrorMessage(json) ||
+          `Request failed with status ${response.status}`,
+        statusCode: response.status,
+      };
+    }
+
+    return {
+      success: true,
+      data: (json?.data !== undefined ? json.data : json) as T,
+      message: json?.message,
+      statusCode: response.status,
+    };
+  } catch (err) {
+    return {
+      success: false,
+      error:
+        (err instanceof Error && err.message) ||
+        "Network connectivity error. Is the backend server running?",
+      statusCode: 0,
+    };
+  }
+}
+
+async function attemptTokenRefresh(): Promise<boolean> {
+  const refreshToken = getStoredRefreshToken();
+  if (!refreshToken) return false;
+
+  try {
+    const res = await fetch(`${API_BASE_URL}/auth/refresh`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ refreshToken }),
+    });
+
+    if (res.ok) {
+      const json = await res.json();
+      const accessToken = json.data?.accessToken;
+      const newRefreshToken = json.data?.refreshToken;
+      if (accessToken) {
+        setStoredTokens(accessToken, newRefreshToken);
+        return true;
+      }
+    }
+  } catch {
+    // Refresh failed
+  }
+
+  clearStoredTokens();
+  return false;
+}

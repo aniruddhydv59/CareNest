@@ -1,0 +1,182 @@
+import { apiFetch } from './client';
+
+export interface CitizenProfileData {
+  userId?: string;
+  fullName: string;
+  mobileNumber?: string;
+  email?: string;
+  dateOfBirth?: string;
+  gender?: string;
+  stateCode?: string;
+  stateLabel?: string;
+  districtCode?: string;
+  districtLabel?: string;
+  fullAddress?: string;
+  readiness?: {
+    isReady: boolean;
+    completedCount: number;
+    totalRequired: number;
+    missingFields: string[];
+  };
+}
+
+export interface FamilyMemberItem {
+  id?: string;
+  _id?: string;
+  fullName: string;
+  relationship: 'spouse' | 'child' | 'parent';
+  dateOfBirth: string;
+  gender: string;
+  mobileNumber?: string;
+  email?: string;
+}
+
+export interface DocumentItem {
+  id?: string;
+  _id?: string;
+  documentId?: string;
+  name?: string;
+  documentName?: string;
+  category: string;
+  mimeType: string;
+  fileSizeBytes: number;
+  uploadedAt: string;
+  associatedPersonId?: string;
+  description?: string;
+}
+
+export const citizenApi = {
+  async getProfile() {
+    return apiFetch<{ profile: CitizenProfileData; readiness: CitizenProfileData['readiness'] }>(
+      '/citizen/profile',
+    );
+  },
+
+  async updateProfile(data: Partial<CitizenProfileData>) {
+    return apiFetch<{ profile: CitizenProfileData; readiness: CitizenProfileData['readiness'] }>(
+      '/citizen/profile',
+      {
+        method: 'PUT',
+        body: JSON.stringify(data),
+      },
+    );
+  },
+
+  async getFamilyMembers() {
+    return apiFetch<FamilyMemberItem[]>('/citizen/family');
+  },
+
+  async getFamilyMember(id: string) {
+    return apiFetch<FamilyMemberItem>(`/citizen/family/${encodeURIComponent(id)}`);
+  },
+
+  async addFamilyMember(data: Omit<FamilyMemberItem, 'id' | '_id'>) {
+    return apiFetch<FamilyMemberItem>('/citizen/family', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  },
+
+  async updateFamilyMember(id: string, data: Partial<FamilyMemberItem>) {
+    return apiFetch<FamilyMemberItem>(`/citizen/family/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    });
+  },
+
+  async deleteFamilyMember(id: string) {
+    return apiFetch(`/citizen/family/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    });
+  },
+
+  async getDocuments() {
+    return apiFetch<DocumentItem[]>('/citizen/documents');
+  },
+
+  async getDocument(id: string) {
+    return apiFetch<DocumentItem>(`/citizen/documents/${encodeURIComponent(id)}`);
+  },
+
+  async uploadDocument(formData: FormData) {
+    return apiFetch<DocumentItem>('/citizen/documents', {
+      method: 'POST',
+      body: formData,
+    });
+  },
+
+  async deleteDocument(id: string) {
+    return apiFetch(`/citizen/documents/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    });
+  },
+
+  async getVerificationStatus() {
+    return apiFetch<{
+      status: string;
+      paymentStatus: string;
+      paidAt?: string;
+      deadlineAt?: string;
+      remainingDays?: number;
+      receiptReference?: string;
+      attemptCount?: number;
+      fixedFeeInr: number;
+    }>('/citizen/verification');
+  },
+
+  async createPaymentOrder(idempotencyKey?: string) {
+    return apiFetch<{
+      orderId: string;
+      gatewayOrderId: string;
+      amountInr: number;
+      currency: string;
+      status: string;
+    }>('/citizen/verification/payment-orders', {
+      method: 'POST',
+      body: JSON.stringify({
+        idempotencyKey:
+          idempotencyKey ||
+          `idem_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
+      }),
+    });
+  },
+
+  async getReceipt() {
+    return apiFetch<{
+      receiptNumber: string;
+      transactionDate: string;
+      amountInr: number;
+      currency: string;
+      feePurpose: string;
+      verificationDeadlineAt: string;
+      payerDetails: { fullName: string; mobileNumber?: string; state?: string; district?: string };
+      disclosures: string[];
+    }>('/citizen/verification/receipt');
+  },
+
+  async getPreferredHospitals() {
+    return apiFetch<
+      {
+        id: string;
+        name: string;
+        address: string;
+        state: string;
+        district: string;
+        pinCode: string;
+        phone?: string;
+      }[]
+    >('/citizen/hospitals/preferred');
+  },
+
+  async addPreferredHospital(hospitalId: string) {
+    return apiFetch(`/citizen/hospitals/preferred/${encodeURIComponent(hospitalId)}`, {
+      method: 'POST',
+    });
+  },
+
+  async removePreferredHospital(hospitalId: string) {
+    return apiFetch(`/citizen/hospitals/preferred/${encodeURIComponent(hospitalId)}`, {
+      method: 'DELETE',
+    });
+  },
+};

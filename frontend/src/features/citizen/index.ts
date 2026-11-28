@@ -76,7 +76,7 @@ export {
 export type {
   CitizenVerificationPaymentStatus,
   CitizenVerificationState,
-  DemoPaymentOutcomeMode,
+  PaymentOutcomeMode,
   ProfileReadinessResult,
   RequiredProfileFieldKey,
 } from './data/citizenVerification';

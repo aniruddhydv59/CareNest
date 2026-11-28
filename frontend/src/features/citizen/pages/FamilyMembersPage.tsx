@@ -40,8 +40,8 @@ export function FamilyMembersPage() {
 
   const selfDisplayName = profile.isFallbackSession
     ? language === 'hi'
-      ? 'डेमो नागरिक'
-      : 'Demo Citizen'
+      ? 'नागरिक'
+      : 'Citizen'
     : profile.fullName;
 
   return (

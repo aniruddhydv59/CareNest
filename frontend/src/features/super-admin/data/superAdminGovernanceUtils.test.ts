@@ -92,16 +92,16 @@ describe('Phase 5.7 — Audit Logs, Platform Settings & Role Profiles', () => {
 
       const sessionEvent = createSessionAuditEvent({
         sequenceNumber: 1,
-        eventTypeEn: 'Platform Settings Updated (Demo)',
-        eventTypeHi: 'प्लेटफ़ॉर्म सेटिंग्स अपडेट की गईं (डेमो)',
+        eventTypeEn: 'Platform Settings Updated',
+        eventTypeHi: 'प्लेटफ़ॉर्म सेटिंग्स अपडेट की गईं',
         category: 'settings',
         actorLabel: 'SUP-GOV-01',
         actorRole: 'super_admin',
         affectedEntity: 'CareNest',
         affectedEntityId: 'CFG-DEMO-DEFAULT',
         status: 'completed',
-        descriptionEn: 'Demo display name updated in memory.',
-        descriptionHi: 'मेमोरी में डेमो प्रदर्शन नाम अपडेट किया गया।',
+        descriptionEn: 'display name updated in memory.',
+        descriptionHi: 'मेमोरी में प्रदर्शन नाम अपडेट किया गया।',
         detailsEn: 'In-memory only; resets on logout.',
         detailsHi: 'केवल इन-मेमोरी; लॉग आउट पर रीसेट होता है।',
       });
@@ -116,11 +116,11 @@ describe('Phase 5.7 — Audit Logs, Platform Settings & Role Profiles', () => {
 
       const valid = validatePlatformSettings({
         platformDisplayName: 'CareNest Assist',
-        platformTagline: 'Updated frontend demonstration tagline',
+        platformTagline: 'Updated frontend tagline',
         defaultLanguage: 'hi',
         sessionTimeoutMinutesInfo: 45,
         supportContactEmail: 'helpdesk@demo.carenest.invalid',
-        supportContactPhone: '+91 1800-111-2222 (Demo)',
+        supportContactPhone: '+91 1800-111-2222',
       });
       assert.equal(valid.valid, true);
       if (valid.valid) {
@@ -172,7 +172,7 @@ describe('Phase 5.7 — Audit Logs, Platform Settings & Role Profiles', () => {
 
       const res = applyAdminProfileEdit(DEFAULT_DEMO_ADMIN_PROFILE, {
         displayName: 'New Delhi Operations Desk (Updated)',
-        contactDisplay: '+91 90000 00111 (Demo)',
+        contactDisplay: '+91 90000 00111',
       });
       assert.equal(res.ok, true);
       if (res.ok) {
@@ -199,8 +199,8 @@ describe('Phase 5.7 — Audit Logs, Platform Settings & Role Profiles', () => {
     it('validates Super Admin safe profile edits and enforces strict cross-role route guards', () => {
       assert.equal(DEFAULT_DEMO_SUPER_ADMIN_PROFILE.role, 'super_admin');
       const okEdit = validateSafeProfileEdit({
-        displayName: 'Governance Lead (Demo)',
-        contactDisplay: '+91 90000 00088 (Demo)',
+        displayName: 'Governance Lead',
+        contactDisplay: '+91 90000 00088',
       });
       assert.equal(okEdit.valid, true);
 

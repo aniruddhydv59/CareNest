@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Activity,
   CheckCircle2,
@@ -27,6 +27,7 @@ import { useLanguage } from '@/context';
 import type { SupportedLanguage } from '@/context';
 import { useDocumentTitle } from '@/hooks';
 import { ADMIN_DASHBOARD_COPY } from '../data/adminDashboardCopy';
+import { adminApi, type ApplicationItem } from '@/services/api';
 import {
   computeAdminDashboardData,
   type AdminDashboardStatusBucketKey,
@@ -118,9 +119,40 @@ export function AdminDashboardPage({
 
   useDocumentTitle(copy.pageTitle);
 
+  const [liveApplications, setLiveApplications] = useState<AdminDemoApplication[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    adminApi.getApplications({ pageSize: 100 }).then((res) => {
+      if (!cancelled && res.success && res.data?.items?.length) {
+        const mapped: AdminDemoApplication[] = res.data.items.map((app: ApplicationItem) => ({
+          id: app._id || app.referenceId,
+          referenceId: app.referenceId,
+          applicantAlias: app.citizenName || 'Applicant',
+          state: app.state,
+          district: app.district,
+          schemeId: app.schemeId,
+          schemeNameEn: app.schemeName,
+          schemeNameHi: app.schemeName,
+          status: app.status,
+          submittedAt: app.submittedAt,
+          lastUpdatedAt: app.submittedAt,
+          isDemoRecord: true as const,
+        }));
+        setLiveApplications(mapped);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const effectiveApplications = liveApplications.length > 0 ? liveApplications : applications;
+
   const computed = useMemo(
-    () => computeAdminDashboardData(applications, activityEvents, scope),
-    [applications, activityEvents, scope],
+    () => computeAdminDashboardData(effectiveApplications, activityEvents, scope),
+    [effectiveApplications, activityEvents, scope],
   );
 
   const chartData = useMemo(

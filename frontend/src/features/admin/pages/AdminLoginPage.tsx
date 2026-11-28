@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -16,6 +17,7 @@ import {
   ADMIN_PORTAL_COPY,
   type AdminLoginErrorKey,
 } from '@/data/adminPortalCopy';
+import { authApi } from '@/services/api';
 
 const adminLoginSchema = z.object({
   staffId: z.string().trim().min(1, 'staffIdRequired').min(3, 'staffIdMin'),
@@ -59,6 +61,9 @@ export function AdminLoginPage() {
         ? 'expired'
         : undefined;
 
+  const [serverError, setServerError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   const {
     register,
     handleSubmit,
@@ -73,10 +78,29 @@ export function AdminLoginPage() {
     },
   });
 
-  function onSubmit(): void {
-    loginAsAdminDemo();
-    const target = resolveSafeAdminRedirect(navState.from, 'admin');
-    void navigate(target, { replace: true });
+  async function onSubmit(values: AdminLoginFormValues): Promise<void> {
+    setServerError(null);
+    setIsSubmitting(true);
+    try {
+      const res = await authApi.loginAdmin({
+        staffId: values.staffId,
+        passcode: values.passcode,
+      });
+
+      if (!res.success) {
+        setServerError(res.error || 'Authentication failed. Please check credentials or contact Super Admin.');
+        setIsSubmitting(false);
+        return;
+      }
+
+      loginAsAdminDemo();
+      const target = resolveSafeAdminRedirect(navState.from, 'admin');
+      void navigate(target, { replace: true });
+    } catch (e) {
+      setServerError(e instanceof Error ? e.message : 'Network connectivity error.');
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -177,6 +201,12 @@ export function AdminLoginPage() {
               </Alert>
             )}
 
+            {serverError && (
+              <Alert variant="danger" role="alert" title="Authentication Error">
+                {serverError}
+              </Alert>
+            )}
+
             <Alert variant="info" title={l.demoAlertTitle}>
               {l.demoAlertBody}
             </Alert>
@@ -210,6 +240,7 @@ export function AdminLoginPage() {
                 variant="primary"
                 size="lg"
                 fullWidth
+                isLoading={isSubmitting}
                 rightIcon={<ArrowRight className="h-4 w-4" />}
               >
                 {l.adminSubmitButton}

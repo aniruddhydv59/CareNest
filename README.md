@@ -109,13 +109,16 @@ Open **`http://localhost:5173`** in your browser. (Vite automatically proxies `/
 
 | Portal | URL Path | Identifier / Email | Password / Access |
 | :--- | :--- | :--- | :--- |
-| **Citizen Portal** | `/login` or `/auth/register` | Mobile Number (e.g. `9876543210`) | Real MSG91 4-digit SMS OTP |
-| **District Admin** | `/admin/login` | `ADM-DL-01` | `AdminPassword2026!` |
-| **Super Admin** | `/super-admin/login` | `superadmin@carenest.invalid` | `SuperAdminPass2026!` |
+| **Citizen Portal** | `/login` or `/auth/register` | Mobile Number (10-digit) | Live MSG91 4-digit SMS OTP |
+| **District Admin** | `/admin/login` | `ADM-DL-01` | *Configured during seed script* |
+| **Super Admin** | `/super-admin/login` | `superadmin@carenest.invalid` | *Configured during seed script* |
 
 ---
 
 ## ⚙️ Environment Variables Reference
+
+> [!IMPORTANT]
+> Never commit production secrets, private keys, or API tokens to version control. Set these values in your local `.env` or cloud deployment dashboard (Render / Vercel Environment Variables).
 
 ### Backend (`backend/.env`)
 ```env
@@ -125,35 +128,39 @@ PORT=4000
 API_PREFIX=api/v1
 
 # MongoDB Atlas Database
-MONGODB_URI=mongodb+srv://<username>:<password>@cluster1.vks5ap2.mongodb.net/carenest?retryWrites=true&w=majority
+MONGODB_URI=mongodb+srv://<db_user>:<db_password>@<cluster-host>/carenest?retryWrites=true&w=majority
 MONGODB_MAX_POOL_SIZE=10
 MONGODB_SERVER_SELECTION_TIMEOUT_MS=5000
 
 # CORS Allowed Origins
-CORS_ORIGIN=https://carenest-teal.vercel.app,http://localhost:5173,http://localhost:3000
+CORS_ORIGIN=https://carenest-teal.vercel.app,http://localhost:5173
 
-# JWT Secrets
-JWT_ACCESS_SECRET=9f82d1c5a7e34b901f4682c9e782a1d0f5e3b2c1a8d7e6f5a4b3c2d1e0f9a8b7
-JWT_ACCESS_TTL=365d
-JWT_REFRESH_SECRET=e7b4a1d0f5c2b3e8a9d6c7b4e1f0a2d3c5e8b9a1d4f7c2e0b5a8d9e6f3b2c1a0
-JWT_REFRESH_TTL=365d
+# JWT Secrets (Generate using: openssl rand -hex 32)
+JWT_ACCESS_SECRET=your_secure_jwt_access_secret_min_32_chars
+JWT_ACCESS_TTL=15m
+JWT_REFRESH_SECRET=your_secure_jwt_refresh_secret_min_32_chars
+JWT_REFRESH_TTL=30d
 
-# Integrations
+# Storage
 STORAGE_PROVIDER=local
 STORAGE_LOCAL_DIR=./uploads
-MSG91_AUTH_KEY=594469AcqTOg2fLmsy6b0aac94P1
-MSG91_OTP_TEMPLATE_ID=366b426a6e41373330303433
-RAZORPAY_KEY_ID=rzp_test_U5RkFSJw4iKDtI
-RAZORPAY_KEY_SECRET=lFkZrKsltwrwLnirJHutw3nl
-RAZORPAY_WEBHOOK_SECRET=carenest_secure_webhook_secret_2026
+
+# MSG91 SMS Gateway
+MSG91_AUTH_KEY=your_msg91_auth_key
+MSG91_OTP_TEMPLATE_ID=your_msg91_otp_widget_id
+
+# Razorpay Payments & Webhook
+RAZORPAY_KEY_ID=your_razorpay_key_id
+RAZORPAY_KEY_SECRET=your_razorpay_key_secret
+RAZORPAY_WEBHOOK_SECRET=your_razorpay_webhook_secret
 ```
 
 ### Frontend (`frontend/.env`)
 ```env
 # In development, leave empty or /api/v1 to use Vite proxy.
-# In production on Vercel, set to:
+# In production on Vercel, set to your live backend URL:
 VITE_API_BASE_URL=https://carenest-backend-gh8f.onrender.com/api/v1
-VITE_RAZORPAY_KEY_ID=rzp_test_U5RkFSJw4iKDtI
+VITE_RAZORPAY_KEY_ID=your_razorpay_key_id
 ```
 
 ---

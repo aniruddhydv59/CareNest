@@ -12,7 +12,7 @@ import {
 } from '@/components';
 import { useCitizenSession, useLanguage } from '@/context';
 import { useDocumentTitle } from '@/hooks';
-import { authApi, citizenApi } from '@/services/api';
+import { authApi, citizenApi, verifyMsg91WidgetOtp, retryMsg91WidgetOtp } from '@/services/api';
 import { OtpDigitInput } from '../components/OtpDigitInput';
 import { AUTH_COPY } from '../data/authCopy';
 import type { AuthWelcomeNavigationState } from '../data/authSimulation';
@@ -133,9 +133,19 @@ export function OtpVerificationPage() {
     setIsVerifying(true);
 
     try {
+      let codeToVerify = otpValue;
+      try {
+        const msg91Res = await verifyMsg91WidgetOtp(otpValue);
+        if (msg91Res.success && msg91Res.token) {
+          codeToVerify = msg91Res.token;
+        }
+      } catch (err) {
+        console.warn('[CareNest MSG91] verifyMsg91WidgetOtp error:', err);
+      }
+
       const res = await authApi.verifyCitizenOtp({
         challengeId: currentChallengeId,
-        otpCode: otpValue,
+        otpCode: codeToVerify,
       });
 
       if (res.success) {
@@ -195,6 +205,7 @@ export function OtpVerificationPage() {
     setResendAnnouncement(false);
 
     try {
+      void retryMsg91WidgetOtp();
       const res = await authApi.requestCitizenOtp({
         mobileNumber,
         purpose: source || 'login',

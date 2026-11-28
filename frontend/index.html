@@ -12,6 +12,54 @@
   </head>
   <body>
     <div id="root"></div>
+
+    <script type="text/javascript">
+      window.__msg91_widget_loaded__ = false;
+      var configuration = {
+        widgetId: "366b426a6e41373330303433",
+        tokenAuth: "594469TIeXnzLSEn6b0aa99cP1",
+        exposeMethods: true,
+        success: function(data) {
+          console.log('[MSG91] Success response:', data);
+          if (typeof data === 'string') {
+            window.__msg91_last_verified_token__ = data;
+          } else if (data && typeof data === 'object') {
+            window.__msg91_last_verified_token__ =
+              data['access-token'] || data.token || data.jwt || JSON.stringify(data);
+          }
+        },
+        failure: function(error) {
+          console.log('[MSG91] Failure reason:', error);
+        }
+      };
+
+      (function loadOtpScript(urls) {
+        var i = 0;
+        function attempt() {
+          var s = document.createElement('script');
+          s.src = urls[i];
+          s.async = true;
+          s.onload = function() {
+            if (typeof window.initSendOTP === 'function') {
+              window.initSendOTP(configuration);
+              window.__msg91_widget_loaded__ = true;
+            }
+          };
+          s.onerror = function() {
+            i++;
+            if (i < urls.length) {
+              attempt();
+            }
+          };
+          document.head.appendChild(s);
+        }
+        attempt();
+      })([
+        'https://verify.msg91.com/otp-provider.js',
+        'https://verify.phone91.com/otp-provider.js'
+      ]);
+    </script>
+
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

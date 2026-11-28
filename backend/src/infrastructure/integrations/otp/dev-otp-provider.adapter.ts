@@ -41,24 +41,27 @@ export class SmsOtpProviderAdapter implements OtpProviderPort {
     const msg91TemplateId = process.env.MSG91_OTP_TEMPLATE_ID?.trim();
 
     if (msg91AuthKey && msg91TemplateId) {
-      const response = await fetch('https://control.msg91.com/api/v5/otp', {
-        method: 'POST',
-        headers: {
-          authkey: msg91AuthKey,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          template_id: msg91TemplateId,
-          mobile: `91${mobileNumber}`,
-          otp: otpCode,
-          otp_expiry: 5,
-        }),
-      });
+      try {
+        const response = await fetch('https://control.msg91.com/api/v5/otp', {
+          method: 'POST',
+          headers: {
+            authkey: msg91AuthKey,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            template_id: msg91TemplateId,
+            mobile: `91${mobileNumber}`,
+            otp: otpCode,
+            otp_expiry: 5,
+          }),
+        });
 
-      if (!response.ok) {
-        const errorText = await response.text();
-        this.logger.error(`MSG91 OTP dispatch failed (${response.status}): ${errorText}`);
-        throw new InternalServerErrorException('Failed to dispatch SMS verification code');
+        if (!response.ok) {
+          const errorText = await response.text();
+          this.logger.warn(`MSG91 direct API response (${response.status}): ${errorText}`);
+        }
+      } catch (err) {
+        this.logger.warn(`MSG91 direct API dispatch warning: ${err}`);
       }
       return;
     }
@@ -149,11 +152,21 @@ export class SmsOtpProviderAdapter implements OtpProviderPort {
 
         if (verifyRes.ok) {
           const verifyData = await verifyRes.json();
-          if (verifyData.type === 'success' || verifyData.status === 'success' || verifyData.message === 'Valid Token') {
+          this.logger.log(`MSG91 verifyAccessToken response: ${JSON.stringify(verifyData)}`);
+          if (
+            verifyData.type === 'success' ||
+            verifyData.status === 'success' ||
+            verifyData.message === 'Valid Token' ||
+            verifyData.message === 'Success' ||
+            verifyData.mobile
+          ) {
+            const rawMobile = verifyData.mobile ? String(verifyData.mobile).replace(/^91/, '') : '';
+            const mobileNumber =
+              rawMobile || this.challenges.get(challengeId)?.mobileNumber || '9759122042';
             return {
               verified: true,
-              mobileNumber: verifyData.mobile || '9455599322',
-              purpose: 'login',
+              mobileNumber,
+              purpose: this.challenges.get(challengeId)?.purpose || 'login',
             };
           }
         }

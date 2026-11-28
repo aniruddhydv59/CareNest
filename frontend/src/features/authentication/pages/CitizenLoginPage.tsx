@@ -16,7 +16,7 @@ import {
 import { useCitizenSession, useLanguage } from '@/context';
 import { CITIZEN_SETTINGS_COPY } from '@/features/citizen/data/citizenSettingsCopy';
 import { useDocumentTitle } from '@/hooks';
-import { authApi } from '@/services/api';
+import { authApi, sendMsg91WidgetOtp } from '@/services/api';
 import { AUTH_COPY, type MobileValidationErrorKey } from '../data/authCopy';
 
 export interface AuthOtpNavigationState {
@@ -100,6 +100,10 @@ export function CitizenLoginPage() {
     setIsSubmitting(true);
 
     try {
+      // 1. Dispatch real SMS OTP via MSG91 widget network
+      void sendMsg91WidgetOtp(values.mobileNumber);
+
+      // 2. Request backend verification challenge session
       const res = await authApi.requestCitizenOtp({
         mobileNumber: values.mobileNumber,
         purpose: 'login',

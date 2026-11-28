@@ -24,7 +24,7 @@ export class SmsOtpProviderAdapter implements OtpProviderPort {
   private readonly challenges = new Map<string, StoredOtpChallenge>();
 
   private generateSecureOtp(): string {
-    return crypto.randomInt(100000, 1000000).toString();
+    return crypto.randomInt(1000, 10000).toString();
   }
 
   private pruneExpiredChallenges(): void {

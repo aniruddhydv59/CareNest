@@ -17,7 +17,7 @@ import { OtpDigitInput } from '../components/OtpDigitInput';
 import { AUTH_COPY } from '../data/authCopy';
 import type { AuthWelcomeNavigationState } from '../data/authSimulation';
 
-const OTP_LENGTH = 6;
+const OTP_LENGTH = 4;
 const OTP_RESEND_COOLDOWN_SECONDS = 30;
 const MAX_OTP_ATTEMPTS = 3;
 

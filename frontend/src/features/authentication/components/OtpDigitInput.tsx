@@ -138,7 +138,7 @@ export function OtpDigitInput({
         role="group"
         aria-label={label}
         aria-describedby={describedBy}
-        className="flex items-center justify-center gap-2.5 sm:gap-3.5 my-3"
+        className="flex items-center justify-center gap-2 sm:gap-3 my-3"
       >
         {digits.map((digit, index) => (
           <input
@@ -161,7 +161,7 @@ export function OtpDigitInput({
             onKeyDown={(event) => handleKeyDown(index, event)}
             onPaste={handlePaste}
             className={cn(
-              'h-14 w-14 sm:h-16 sm:w-16 rounded-xl border bg-surface-card text-center font-mono text-2xl font-bold text-ink-primary tabular-nums transition-all duration-150 shadow-sm focus:border-brand-700 focus:ring-2 focus:ring-brand-700/20 focus:outline-none',
+              'h-12 w-11 sm:h-14 sm:w-14 rounded-xl border bg-surface-card text-center font-mono text-xl sm:text-2xl font-bold text-ink-primary tabular-nums transition-all duration-150 shadow-sm focus:border-brand-700 focus:ring-2 focus:ring-brand-700/20 focus:outline-none',
               hasError
                 ? 'border-status-danger-accent focus-visible:outline-focus-ring-danger'
                 : 'border-border-control hover:border-brand-700',

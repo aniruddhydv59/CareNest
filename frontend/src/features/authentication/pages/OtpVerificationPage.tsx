@@ -24,9 +24,11 @@ import {
 } from '@/services/api';
 import { OtpDigitInput } from '../components/OtpDigitInput';
 import { AUTH_COPY } from '../data/authCopy';
-import type { AuthWelcomeNavigationState } from '../data/authSimulation';
+import {
+  OTP_LENGTH,
+  type AuthWelcomeNavigationState,
+} from '../data/authSimulation';
 
-const OTP_LENGTH = 4;
 const OTP_RESEND_COOLDOWN_SECONDS = 30;
 const MAX_OTP_ATTEMPTS = 3;
 
@@ -73,7 +75,7 @@ function readOtpNavState(rawState: unknown): AuthOtpNavigationState {
 
 /**
  * Module B3 — OTP Verification Page ("/auth/verify-otp").
- * Verifies the 4-digit SMS OTP via MSG91 + authApi and establishes a real citizen session.
+ * Verifies the 6-digit SMS OTP via MSG91 + authApi and establishes a real citizen session.
  */
 export function OtpVerificationPage() {
   const { language } = useLanguage();

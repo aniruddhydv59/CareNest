@@ -261,19 +261,19 @@ export const AUTH_COPY: Record<SupportedLanguage, AuthLocaleCopy> = {
       pageTitle: 'OTP Verification',
       eyebrow: 'Citizen Portal OTP',
       heading: 'Verify OTP',
-      subtitlePrefix: 'Enter the 4-digit code for mobile number',
+      subtitlePrefix: 'Enter the 6-digit code for mobile number',
       alertTitle: 'OTP Verification No Real SMS Sent',
       alertBody:
-        'This screen shows accessible 4-digit OTP entry, countdown resend, and error handling purely in your browser. It does not perform real mobile or identity verification.',
+        'This screen shows accessible 6-digit OTP entry, countdown resend, and error handling purely in your browser. It does not perform real mobile or identity verification.',
       missingMobileNotice:
         'No mobile number was passed from Login. You can enter a mobile number first or continue previewing with a masked placeholder.',
       enterMobileButton: 'Enter Mobile Number',
       changeMobileLink: 'Change mobile number',
-      otpLabel: '4-Digit Code',
-      otpHint: 'Type or paste 4 digits. Use Arrow keys or Backspace to move between boxes.',
+      otpLabel: '6-Digit Code',
+      otpHint: 'Type or paste 6 digits. Use Arrow keys or Backspace to move between boxes.',
       scenariosTitle: 'Frontend Test Scenarios',
       scenariosBody:
-        'Test inputs : 1234 = valid 0000 = expired any other 4 digits = invalid (3 failed attempts triggers temporary block) .',
+        'Test inputs : 123456 = valid 000000 = expired any other 6 digits = invalid (3 failed attempts triggers temporary block) .',
       digitAriaLabel: (index, total) => `OTP digit ${index} of ${total}`,
       verifyButton: 'Verify OTP',
       verifyingLabel: 'Checking OTP…',
@@ -282,7 +282,7 @@ export const AUTH_COPY: Record<SupportedLanguage, AuthLocaleCopy> = {
       resendCountdown: (seconds) => `Resend available in ${seconds}s`,
       resendConfirmed:
         'OTP timer restarted. No real SMS was sent; enter a test code to continue.',
-      incompleteError: 'Please enter all 4 digits to run the OTP check.',
+      incompleteError: 'Please enter all 6 digits to run the OTP check.',
       invalidError: (remaining) =>
         `Invalid OTP code. ${remaining} ${remaining === 1 ? 'attempt' : 'attempts'} remaining before temporary block.`,
       expiredTitle: 'OTP Expired',
@@ -477,19 +477,19 @@ export const AUTH_COPY: Record<SupportedLanguage, AuthLocaleCopy> = {
       pageTitle: 'OTP सत्यापन',
       eyebrow: 'नागरिक पोर्टल OTP',
       heading: 'OTP सत्यापित करें',
-      subtitlePrefix: 'इस मोबाइल नंबर के लिए 4-अंकीय कोड दर्ज करें:',
+      subtitlePrefix: 'इस मोबाइल नंबर के लिए 6-अंकीय कोड दर्ज करें:',
       alertTitle: 'OTP सत्यापन कोई वास्तविक SMS नहीं भेजा गया',
       alertBody:
-        'यह स्क्रीन केवल ब्राउज़र में 4-अंकीय OTP इनपुट, काउंटडाउन और त्रुटि स्थितियों को दर्शाती है। यह वास्तविक मोबाइल या पहचान सत्यापन नहीं करती।',
+        'यह स्क्रीन केवल ब्राउज़र में 6-अंकीय OTP इनपुट, काउंटडाउन और त्रुटि स्थितियों को दर्शाती है। यह वास्तविक मोबाइल या पहचान सत्यापन नहीं करती।',
       missingMobileNotice:
         'लॉगिन से कोई मोबाइल नंबर प्राप्त नहीं हुआ। आप पहले मोबाइल नंबर दर्ज कर सकते हैं या प्लेसहोल्डर के साथ परीक्षण जारी रख सकते हैं।',
       enterMobileButton: 'मोबाइल नंबर दर्ज करें',
       changeMobileLink: 'मोबाइल नंबर बदलें',
-      otpLabel: '4-अंकीय कोड',
-      otpHint: '4 अंक टाइप या पेस्ट करें। बॉक्स बदलने के लिए Arrow कुंजियाँ या Backspace उपयोग करें।',
+      otpLabel: '6-अंकीय कोड',
+      otpHint: '6 अंक टाइप या पेस्ट करें। बॉक्स बदलने के लिए Arrow कुंजियाँ या Backspace उपयोग करें।',
       scenariosTitle: 'फ्रंटएंड परीक्षण स्थितियाँ',
       scenariosBody:
-        'परीक्षण इनपुट (केवल फ्रंटएंड) : 1234 = मान्य 0000 = समय-समाप्त कोई अन्य 4 अंक = अमान्य (3 गलत प्रयासों पर अस्थायी लॉक) ।',
+        'परीक्षण इनपुट (केवल फ्रंटएंड) : 123456 = मान्य 000000 = समय-समाप्त कोई अन्य 6 अंक = अमान्य (3 गलत प्रयासों पर अस्थायी लॉक) ।',
       digitAriaLabel: (index, total) => `OTP अंक ${index} / ${total}`,
       verifyButton: 'OTP सत्यापित करें',
       verifyingLabel: 'OTP जाँचा जा रहा है…',
@@ -498,7 +498,7 @@ export const AUTH_COPY: Record<SupportedLanguage, AuthLocaleCopy> = {
       resendCountdown: (seconds) => `${seconds} सेकंड में पुनः भेजें`,
       resendConfirmed:
         'OTP टाइमर पुनः शुरू हो गया है। कोई वास्तविक SMS नहीं भेजा गया।',
-      incompleteError: 'OTP जाँचने के लिए कृपया सभी 4 अंक दर्ज करें।',
+      incompleteError: 'OTP जाँचने के लिए कृपया सभी 6 अंक दर्ज करें।',
       invalidError: (remaining) =>
         `अमान्य OTP कोड। अस्थायी लॉक से पहले ${remaining} प्रयास शेष हैं।`,
       expiredTitle: 'OTP समय-समाप्त',

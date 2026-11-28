@@ -52,7 +52,7 @@ describe('SmsOtpProviderAdapter', () => {
     await expect(adapter.requestOtp('9876543210', 'login')).rejects.toThrow(BadRequestException);
   });
 
-  it('supports Postman server-side widget sendOtp and 4-digit OTP verification when Captcha is off', async () => {
+  it('supports Postman server-side widget sendOtp and 6-digit OTP verification when Captcha is off', async () => {
     process.env.MSG91_AUTH_KEY = 'authkey_test';
     process.env.MSG91_WIDGET_ID = '366b426a6e41373330303433';
 
@@ -70,7 +70,7 @@ describe('SmsOtpProviderAdapter', () => {
       }) as unknown as typeof fetch;
 
     const { challengeId } = await adapter.requestOtp('9876543210', 'login');
-    const verified = await adapter.verifyOtp(challengeId, '4321');
+    const verified = await adapter.verifyOtp(challengeId, '654321');
 
     expect(verified).toEqual({
       verified: true,

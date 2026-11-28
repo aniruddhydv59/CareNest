@@ -28,7 +28,7 @@ export class VerifyOtpDto {
   @IsNotEmpty()
   challengeId: string;
 
-  @ApiProperty({ example: '1234', description: '4 or 6-digit OTP code or verification access token' })
+  @ApiProperty({ example: '123456', description: '6-digit OTP code or verification access token' })
   @IsString()
   @IsNotEmpty()
   otpCode: string;

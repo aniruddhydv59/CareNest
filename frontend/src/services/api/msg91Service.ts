@@ -225,7 +225,7 @@ export async function sendMsg91WidgetOtp(
 }
 
 /**
- * Verifies a 4-digit OTP code using the MSG91 widget and returns the JWT access token.
+ * Verifies a 6-digit OTP code using the MSG91 widget and returns the JWT access token.
  */
 export async function verifyMsg91WidgetOtp(
   otpCode: string,

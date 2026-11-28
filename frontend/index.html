@@ -33,8 +33,9 @@
           }
         },
         failure: function(error) {
+          // Transient send/verify or hCaptcha failures must NOT permanently mark the
+          // widget as failed-init; only script-load/init errors set __msg91_init_error__.
           console.warn('[MSG91] Failure reason:', error);
-          window.__msg91_init_error__ = error;
         }
       };
 

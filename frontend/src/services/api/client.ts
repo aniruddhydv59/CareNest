@@ -1,5 +1,5 @@
 const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL ||
+  import.meta.env?.VITE_API_BASE_URL ||
   (typeof window !== 'undefined' && window.location.hostname.includes('vercel.app')
     ? 'https://carenest-backend-gh8f.onrender.com/api/v1'
     : '/api/v1');
@@ -201,7 +201,29 @@ export async function apiFetch<T = unknown>(
   }
 }
 
-async function attemptTokenRefresh(): Promise<boolean> {
+/**
+ * Single in-flight token refresh shared by all concurrent 401 callers.
+ *
+ * The backend rotates refresh tokens and treats replay of an already-rotated
+ * token as a reuse attack (revoking every session). Without coalescing, N
+ * parallel requests that all hit a 401 would fire N parallel /auth/refresh
+ * calls with the SAME refresh token; the first rotates it and the rest get
+ * logged out. Sharing one promise means exactly one refresh per token.
+ */
+let refreshInFlight: Promise<boolean> | null = null;
+
+function attemptTokenRefresh(): Promise<boolean> {
+  if (refreshInFlight) {
+    return refreshInFlight;
+  }
+  const promise = performTokenRefresh().finally(() => {
+    refreshInFlight = null;
+  });
+  refreshInFlight = promise;
+  return promise;
+}
+
+async function performTokenRefresh(): Promise<boolean> {
   const refreshToken = getStoredRefreshToken();
   if (!refreshToken) return false;
 
@@ -217,14 +239,29 @@ async function attemptTokenRefresh(): Promise<boolean> {
       const accessToken = json.data?.accessToken;
       const newRefreshToken = json.data?.refreshToken;
       if (accessToken) {
-        setStoredTokens(accessToken, newRefreshToken);
+        // Keep the rotated refresh token; fall back to the current one if the
+        // server did not issue a replacement.
+        setStoredTokens(accessToken, newRefreshToken ?? refreshToken);
         return true;
       }
+      // Unexpected success payload: don't destroy an otherwise valid session.
+      return false;
     }
-  } catch {
-    // Refresh failed
-  }
 
-  clearStoredTokens();
-  return false;
+    // Only wipe credentials on a DEFINITIVE auth rejection from /auth/refresh
+    // (invalid / expired / revoked refresh token). Transient server errors and
+    // network failures must NOT log the user out.
+    if (res.status === 401 || res.status === 403) {
+      // Don't clear credentials if a concurrent refresh already stored a newer token.
+      if (getStoredRefreshToken() === refreshToken) {
+        clearStoredTokens();
+      }
+      return false;
+    }
+
+    return false;
+  } catch {
+    // Network/connectivity error: keep the session intact.
+    return false;
+  }
 }

@@ -94,26 +94,6 @@ export class VerificationController {
     return { success: true, message: 'Payment verified successfully', data: status };
   }
 
-  @Public()
-  @Post('webhook')
-  @HttpCode(HttpStatus.OK)
-  @ApiOperation({
-    summary: 'Razorpay payment webhook endpoint (/citizen/verification/webhook)',
-    description: 'Receives Razorpay webhook events using raw HTTP payload HMAC-SHA256 verification.',
-  })
-  async handleCitizenVerificationWebhook(
-    @Req() req: RawBodyRequest<Request>,
-    @Body() body: unknown,
-    @Headers('x-razorpay-signature') signature?: string,
-  ) {
-    const rawBody = req.rawBody
-      ? req.rawBody.toString('utf8')
-      : typeof body === 'string'
-        ? body
-        : JSON.stringify(body);
-    return this.verificationService.handlePaymentWebhook(rawBody, signature ?? '');
-  }
-
   @Get('receipt')
   @ApiOperation({
     summary: 'Get printable ₹50 verification payment receipt',
@@ -128,12 +108,20 @@ export class VerificationController {
 }
 
 @ApiTags('Payment Webhooks')
-@Controller('webhooks/payment')
+@Controller()
 export class PaymentWebhookController {
   constructor(private readonly verificationService: VerificationService) {}
 
+  private extractRawBody(req: RawBodyRequest<Request>, body: unknown): string {
+    return req.rawBody
+      ? req.rawBody.toString('utf8')
+      : typeof body === 'string'
+        ? body
+        : JSON.stringify(body);
+  }
+
   @Public()
-  @Post()
+  @Post('webhooks/payment')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Ingest cryptographically signed Razorpay payment webhook',
@@ -148,13 +136,27 @@ export class PaymentWebhookController {
     @Body() body: unknown,
     @Headers('x-razorpay-signature') signature?: string,
   ) {
-    const rawBody = req.rawBody
-      ? req.rawBody.toString('utf8')
-      : typeof body === 'string'
-        ? body
-        : JSON.stringify(body);
     return this.verificationService.handlePaymentWebhook(
-      rawBody,
+      this.extractRawBody(req, body),
+      signature ?? '',
+    );
+  }
+
+  @Public()
+  @Post('citizen/verification/webhook')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Razorpay payment webhook endpoint (/citizen/verification/webhook)',
+    description:
+      'Receives Razorpay webhook events using raw HTTP payload HMAC-SHA256 verification.',
+  })
+  async handleCitizenVerificationWebhook(
+    @Req() req: RawBodyRequest<Request>,
+    @Body() body: unknown,
+    @Headers('x-razorpay-signature') signature?: string,
+  ) {
+    return this.verificationService.handlePaymentWebhook(
+      this.extractRawBody(req, body),
       signature ?? '',
     );
   }

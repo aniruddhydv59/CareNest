@@ -29,7 +29,7 @@ import { SmsOtpProviderAdapter } from '../../infrastructure/integrations/otp/dev
       useFactory: (config: ConfigService) => ({
         secret: config.get<string>('JWT_ACCESS_SECRET'),
         signOptions: {
-          expiresIn: (config.get<string>('JWT_ACCESS_TTL') || '15m') as any,
+          expiresIn: (config.get<string>('JWT_ACCESS_TTL') || '365d') as any,
         },
       }),
     }),

@@ -55,7 +55,7 @@ describe('AuthService', () => {
   const mockConfigService = {
     get: jest.fn().mockImplementation((key, defaultVal) => {
       if (key === 'JWT_ACCESS_SECRET') return 'test_secret_with_minimum_32_characters_123';
-      if (key === 'JWT_ACCESS_TTL') return '15m';
+      if (key === 'JWT_ACCESS_TTL') return '365d';
       return defaultVal;
     }),
   };

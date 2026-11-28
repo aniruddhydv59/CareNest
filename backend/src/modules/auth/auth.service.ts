@@ -62,7 +62,12 @@ export class AuthService {
     const rawRefreshToken = `ref_${Date.now()}_${crypto.randomBytes(32).toString('hex')}`;
     const refreshTokenHash = this.hashToken(rawRefreshToken);
 
-    const ttlDays = user.role === 'citizen' ? 7 : user.role === 'admin' ? 1 : 0.5;
+    const refreshTtlRaw = this.configService.get<string>('JWT_REFRESH_TTL', '365d');
+    const parsedRefreshDays = /^(\d+)d$/i.test(refreshTtlRaw)
+      ? Number(refreshTtlRaw.slice(0, -1))
+      : 365;
+    const ttlDays =
+      user.role === 'citizen' ? parsedRefreshDays : user.role === 'admin' ? 1 : 0.5;
     const expiresAt = new Date(Date.now() + ttlDays * 24 * 60 * 60 * 1000);
 
     // Save session in DB
@@ -88,7 +93,7 @@ export class AuthService {
       },
       {
         secret: this.configService.get<string>('JWT_ACCESS_SECRET'),
-        expiresIn: (this.configService.get<string>('JWT_ACCESS_TTL') || '15m') as any,
+        expiresIn: (this.configService.get<string>('JWT_ACCESS_TTL') || '365d') as any,
       },
     );
 
@@ -96,7 +101,7 @@ export class AuthService {
       accessToken,
       refreshToken: rawRefreshToken,
       tokenType: 'Bearer',
-      expiresIn: this.configService.get<string>('JWT_ACCESS_TTL', '15m'),
+      expiresIn: this.configService.get<string>('JWT_ACCESS_TTL', '365d'),
       user: {
         id: user._id.toString(),
         role: user.role,

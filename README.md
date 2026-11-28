@@ -11,6 +11,20 @@ CareNest is a full-stack, bilingual (English / हिन्दी) healthcare as
 
 ---
 
+## 🚀 Live Deployment
+
+| Component | Platform | Live URL |
+| :--- | :--- | :--- |
+| **Frontend Web App** | **Vercel** | [https://carenest-teal.vercel.app](https://carenest-teal.vercel.app) |
+| **Backend REST API** | **Render** | [https://carenest-backend-gh8f.onrender.com](https://carenest-backend-gh8f.onrender.com) |
+| **API Base URL** | **Render** | `https://carenest-backend-gh8f.onrender.com/api/v1` |
+| **OpenAPI / Swagger** | **Render** | [https://carenest-backend-gh8f.onrender.com/api/docs](https://carenest-backend-gh8f.onrender.com/api/docs) |
+| **Health Probe** | **Render** | [https://carenest-backend-gh8f.onrender.com/api/v1/health](https://carenest-backend-gh8f.onrender.com/api/v1/health) |
+
+> Frontend (Vercel) calls the backend (Render) — set `VITE_API_BASE_URL=https://carenest-backend-gh8f.onrender.com/api/v1` in Vercel project environment variables, and `CORS_ORIGIN=https://carenest-teal.vercel.app` on Render.
+
+---
+
 ## 🌐 Local Development Endpoints
 
 | Component | Platform | URL |
@@ -135,9 +149,9 @@ CORS_ORIGIN=http://localhost:5173
 
 # JWT Secrets (Generate using: openssl rand -hex 32)
 JWT_ACCESS_SECRET=your_secure_jwt_access_secret_min_32_chars
-JWT_ACCESS_TTL=15m
+JWT_ACCESS_TTL=365d
 JWT_REFRESH_SECRET=your_secure_jwt_refresh_secret_min_32_chars
-JWT_REFRESH_TTL=30d
+JWT_REFRESH_TTL=365d
 
 # Storage
 STORAGE_PROVIDER=local
@@ -157,7 +171,7 @@ RAZORPAY_WEBHOOK_SECRET=your_razorpay_webhook_secret
 ```env
 # In development, leave empty or /api/v1 to use Vite proxy.
 # In production, set to your backend API URL:
-VITE_API_BASE_URL=https://api.example.com/api/v1
+VITE_API_BASE_URL=https://carenest-backend-gh8f.onrender.com/api/v1
 VITE_RAZORPAY_KEY_ID=your_razorpay_key_id
 ```
 

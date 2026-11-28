@@ -36,11 +36,11 @@ services:
 
       # --- non-secret production values (edit to your domains) ---
       - key: CORS_ORIGIN
-        value: https://YOUR-FRONTEND.vercel.app
+        value: https://carenest-teal.vercel.app
       - key: JWT_ACCESS_TTL
-        value: 15m
+        value: 365d
       - key: JWT_REFRESH_TTL
-        value: 7d
+        value: 365d
       - key: MONGODB_MAX_POOL_SIZE
         value: "10"
       - key: MONGODB_SERVER_SELECTION_TIMEOUT_MS

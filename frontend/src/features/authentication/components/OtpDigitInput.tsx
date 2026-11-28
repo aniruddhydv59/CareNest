@@ -138,7 +138,7 @@ export function OtpDigitInput({
         role="group"
         aria-label={label}
         aria-describedby={describedBy}
-        className="grid grid-cols-6 gap-1.5 sm:gap-2.5"
+        className="flex items-center justify-center gap-2.5 sm:gap-3.5 my-3"
       >
         {digits.map((digit, index) => (
           <input
@@ -161,7 +161,7 @@ export function OtpDigitInput({
             onKeyDown={(event) => handleKeyDown(index, event)}
             onPaste={handlePaste}
             className={cn(
-              'min-h-12 w-full min-w-0 rounded-lg border bg-surface-card text-center font-mono text-lg font-semibold text-ink-primary tabular-nums transition-colors duration-150',
+              'h-14 w-14 sm:h-16 sm:w-16 rounded-xl border bg-surface-card text-center font-mono text-2xl font-bold text-ink-primary tabular-nums transition-all duration-150 shadow-sm focus:border-brand-700 focus:ring-2 focus:ring-brand-700/20 focus:outline-none',
               hasError
                 ? 'border-status-danger-accent focus-visible:outline-focus-ring-danger'
                 : 'border-border-control hover:border-brand-700',
@@ -172,7 +172,7 @@ export function OtpDigitInput({
       </div>
 
       {hint && (
-        <p id={`${id}-hint`} className="text-xs leading-relaxed text-ink-muted">
+        <p id={`${id}-hint`} className="text-center text-xs leading-relaxed text-ink-muted">
           {hint}
         </p>
       )}
@@ -181,7 +181,7 @@ export function OtpDigitInput({
         <p
           id={`${id}-error`}
           role="alert"
-          className="flex items-start gap-1.5 text-xs font-medium text-status-danger-text"
+          className="flex items-center justify-center gap-1.5 text-xs font-medium text-status-danger-text text-center"
         >
           <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span>{error}</span>

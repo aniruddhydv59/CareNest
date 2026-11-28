@@ -4,6 +4,7 @@
   "description": "CareNest - Independent Public Health Assistance Platform (Monorepo)",
   "private": true,
   "scripts": {
+    "build": "npm --prefix frontend run build",
     "start:backend": "npm --prefix backend run start:dev",
     "start:backend:prod": "npm --prefix backend run start:prod",
     "start:frontend": "npm --prefix frontend run dev",

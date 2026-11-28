@@ -2,7 +2,7 @@
 
 CareNest is an independent healthcare and insurance assistance platform frontend built with React, TypeScript, Vite, and Tailwind CSS. Fully integrated with live NestJS modular monolith REST API, MongoDB Atlas persistence, MSG91 real OTP dispatch, and Razorpay Member Verification workflows.
 
-> **Production Integration Status:** This frontend connects dynamically with the live Render backend API (`https://carenest-backend-gh8f.onrender.com/api/v1`) in production and Vite proxy (`http://localhost:4000/api/v1`) during local development. All citizen registrations, OTP logins, profile edits, document management, and admin workflows persist in real-time to MongoDB.
+> **Integration Status:** This frontend connects dynamically with the backend REST API configured via `VITE_API_BASE_URL` (or the Vite proxy at `http://localhost:4000/api/v1` during local development). All citizen registrations, OTP logins, profile edits, document management, and admin workflows persist in real-time to MongoDB.
 
 ## Technology Stack
 

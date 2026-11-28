@@ -1,8 +1,6 @@
 # CareNest — Independent Healthcare & Insurance Assistance Platform
 
-[![Frontend Deployed on Vercel](https://img.shields.io/badge/Frontend-Vercel-black?style=flat&logo=vercel)](https://carenest-teal.vercel.app/)
-[![Backend Deployed on Render](https://img.shields.io/badge/Backend-Render-46E3B7?style=flat&logo=render)](https://carenest-backend-gh8f.onrender.com)
-[![Database MongoDB Atlas](https://img.shields.io/badge/Database-MongoDB%20Atlas-47A248?style=flat&logo=mongodb)](https://www.mongodb.com/cloud/atlas)
+![Database MongoDB Atlas](https://img.shields.io/badge/Database-MongoDB%20Atlas-47A248?style=flat&logo=mongodb)
 [![SMS Gateway MSG91](https://img.shields.io/badge/SMS-MSG91-blue?style=flat)](https://msg91.com)
 [![Payments Razorpay](https://img.shields.io/badge/Payments-Razorpay-02042B?style=flat&logo=razorpay)](https://razorpay.com)
 [![NestJS](https://img.shields.io/badge/Backend-NestJS%2011-E0234E?style=flat&logo=nestjs)](https://nestjs.com/)
@@ -13,14 +11,14 @@ CareNest is a full-stack, bilingual (English / हिन्दी) healthcare as
 
 ---
 
-## 🌐 Live Production Deployments
+## 🌐 Local Development Endpoints
 
-| Component | Platform | Live URL | Status |
-| :--- | :--- | :--- | :--- |
-| **Frontend Web App** | **Vercel** | [https://carenest-teal.vercel.app](https://carenest-teal.vercel.app) | `Live (200 OK)` |
-| **Backend REST API** | **Render** | [https://carenest-backend-gh8f.onrender.com](https://carenest-backend-gh8f.onrender.com) | `Healthy` |
-| **OpenAPI / Swagger** | **Render** | [https://carenest-backend-gh8f.onrender.com/api/docs](https://carenest-backend-gh8f.onrender.com/api/docs) | `Interactive` |
-| **Database Cluster** | **MongoDB Atlas** | `Cluster1 (carenest)` | `Connected` |
+| Component | Platform | URL |
+| :--- | :--- | :--- |
+| **Frontend Web App** | **Vite Dev Server** | `http://localhost:5173` |
+| **Backend REST API** | **NestJS** | `http://localhost:4000/api/v1` |
+| **OpenAPI / Swagger** | **Swagger UI** | `http://localhost:4000/api/docs` |
+| **Database Cluster** | **MongoDB** | Configured via `MONGODB_URI` |
 
 ---
 
@@ -133,7 +131,7 @@ MONGODB_MAX_POOL_SIZE=10
 MONGODB_SERVER_SELECTION_TIMEOUT_MS=5000
 
 # CORS Allowed Origins
-CORS_ORIGIN=https://carenest-teal.vercel.app,http://localhost:5173
+CORS_ORIGIN=http://localhost:5173
 
 # JWT Secrets (Generate using: openssl rand -hex 32)
 JWT_ACCESS_SECRET=your_secure_jwt_access_secret_min_32_chars
@@ -158,8 +156,8 @@ RAZORPAY_WEBHOOK_SECRET=your_razorpay_webhook_secret
 ### Frontend (`frontend/.env`)
 ```env
 # In development, leave empty or /api/v1 to use Vite proxy.
-# In production on Vercel, set to your live backend URL:
-VITE_API_BASE_URL=https://carenest-backend-gh8f.onrender.com/api/v1
+# In production, set to your backend API URL:
+VITE_API_BASE_URL=https://api.example.com/api/v1
 VITE_RAZORPAY_KEY_ID=your_razorpay_key_id
 ```
 

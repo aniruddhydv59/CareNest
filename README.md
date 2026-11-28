@@ -10,8 +10,8 @@ CareNest/
 ├── backend/             # NestJS 11 modular monolith API (TypeScript, Mongoose/MongoDB)
 ├── backend-planning/    # Backend planning artifacts
 ├── documentation/       # Docs
+├── vercel.json          # Root SPA rewrites configuration for Vercel deployment
 ├── render.yaml          # Render Blueprint for backend deployment
-├── docker-compose.yml   # Local MongoDB + backend
 └── package.json         # Monorepo root scripts (npm --prefix ...)
 ```
 
@@ -21,20 +21,17 @@ CareNest/
 ## Prerequisites
 
 - Node.js **22** (or LTS ≥ 20); npm. `node -v`.
-- **MongoDB 7**. Local: `docker compose up -d mongodb`, or use **MongoDB Atlas**.
+- **MongoDB 7** (MongoDB Atlas cloud URI or local MongoDB daemon).
 - Install per package: `npm ci` in `frontend/` and `backend/` (or root `npm install` where supported).
 
 ## Local development
 
 ```bash
-# 1. infra (optional local MongoDB + backend)
-docker compose up -d mongodb
-
-# 2. backend
+# 1. backend
 cp backend/.env.example backend/.env      # then fill real values; .env is git-ignored
 npm --prefix backend run start:dev        # http://localhost:4000  (api/v1; docs /api/docs; health /api/v1/health)
 
-# 3. frontend (separate terminal)
+# 2. frontend (separate terminal)
 npm --prefix frontend run dev             # http://localhost:5173  (proxies /api -> backend:4000)
 ```
 
@@ -87,4 +84,4 @@ Base `http(s)://host/api/v1`. Success envelope `{ success: true, data, message? 
 ## Deploy
 
 **Frontend → Vercel:** project root `frontend/`, framework Vite, build `npm run build`, output `dist`. `frontend/vercel.json` adds SPA rewrite `/(.*) → /index.html`. Env `VITE_API_BASE_URL=https://<backend>.onrender.com/api/v1`, `VITE_RAZORPAY_KEY_ID`. **Build-time** typecheck must pass.
-**Backend → Render:** Blueprint `render.yaml` (`rootDir: backend`, `npm ci && npm run build`, `npm run start:prod`, health `/api/v1/health`, `NODE_ENV=production`, `PORT` injected). **MongoDB Atlas** `MONGODB_URI`. Set `CORS_ORIGIN=https://<frontend>.vercel.app`, `JWT_*`, `RAZORPAY_*`, `MSG91_*`, `STORAGE_PROVIDER=gridfs` (or `s3`). Add Razorpay webhook `https://<backend>.onrender.com/api/v1/webhooks/payment`. Update backend `CORS_ORIGIN` with the Vercel URL, redeploy. `backend/Dockerfile` available for container deploys; `docker-compose.yml` for local.
+**Backend → Render:** Blueprint `render.yaml` (`rootDir: backend`, `npm install --production=false && npm run build`, `npm run start:prod`, health `/api/v1/health`, `NODE_ENV=production`, `PORT` injected). **MongoDB Atlas** `MONGODB_URI`. Set `CORS_ORIGIN=https://<frontend>.vercel.app`, `JWT_*`, `RAZORPAY_*`, `MSG91_*`, `STORAGE_PROVIDER=local` (or `s3`/`gridfs`). Add Razorpay webhook `https://<backend>.onrender.com/api/v1/citizen/verification/webhook`. Update backend `CORS_ORIGIN` with the Vercel URL, redeploy. Node.js native runtime.

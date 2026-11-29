@@ -1,7 +1,7 @@
 const API_BASE_URL =
   import.meta.env?.VITE_API_BASE_URL ||
   (typeof window !== 'undefined' && window.location.hostname.includes('vercel.app')
-    ? 'https://carenest-backend-gh8f.onrender.com/api/v1'
+    ? 'https://carenest-08bu.onrender.com/api/v1'
     : '/api/v1');
 
 export const TOKEN_KEYS = {

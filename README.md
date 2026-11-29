@@ -16,12 +16,12 @@ CareNest is a full-stack, bilingual (English / हिन्दी) healthcare as
 | Component | Platform | Live URL |
 | :--- | :--- | :--- |
 | **Frontend Web App** | **Vercel** | [https://carenest-teal.vercel.app](https://carenest-teal.vercel.app) |
-| **Backend REST API** | **Render** | [https://carenest-backend-gh8f.onrender.com](https://carenest-backend-gh8f.onrender.com) |
-| **API Base URL** | **Render** | `https://carenest-backend-gh8f.onrender.com/api/v1` |
-| **OpenAPI / Swagger** | **Render** | [https://carenest-backend-gh8f.onrender.com/api/docs](https://carenest-backend-gh8f.onrender.com/api/docs) |
-| **Health Probe** | **Render** | [https://carenest-backend-gh8f.onrender.com/api/v1/health](https://carenest-backend-gh8f.onrender.com/api/v1/health) |
+| **Backend REST API** | **Render** | [https://carenest-08bu.onrender.com](https://carenest-08bu.onrender.com) |
+| **API Base URL** | **Render** | `https://carenest-08bu.onrender.com/api/v1` |
+| **OpenAPI / Swagger** | **Render** | [https://carenest-08bu.onrender.com/api/docs](https://carenest-08bu.onrender.com/api/docs) |
+| **Health Probe** | **Render** | [https://carenest-08bu.onrender.com/api/v1/health](https://carenest-08bu.onrender.com/api/v1/health) |
 
-> Frontend (Vercel) calls the backend (Render) — set `VITE_API_BASE_URL=https://carenest-backend-gh8f.onrender.com/api/v1` in Vercel project environment variables, and `CORS_ORIGIN=https://carenest-teal.vercel.app` on Render.
+> Frontend (Vercel) calls the backend (Render) — set `VITE_API_BASE_URL=https://carenest-08bu.onrender.com/api/v1` in Vercel project environment variables, and `CORS_ORIGIN=https://carenest-teal.vercel.app` on Render.
 
 ---
 
@@ -171,7 +171,7 @@ RAZORPAY_WEBHOOK_SECRET=your_razorpay_webhook_secret
 ```env
 # In development, leave empty or /api/v1 to use Vite proxy.
 # In production, set to your backend API URL:
-VITE_API_BASE_URL=https://carenest-backend-gh8f.onrender.com/api/v1
+VITE_API_BASE_URL=https://carenest-08bu.onrender.com/api/v1
 VITE_RAZORPAY_KEY_ID=your_razorpay_key_id
 ```
 

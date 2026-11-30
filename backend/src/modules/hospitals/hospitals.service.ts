@@ -72,10 +72,10 @@ export class HospitalsService {
       filter.pinCode = query.pinCode;
     }
 
-    if (query.search) {
-      const trimmed = query.search.trim().toLowerCase();
+    const searchQuery = (query.search || query.q)?.trim().toLowerCase();
+    if (searchQuery) {
       // Safe bounded regex match on normalized nameLower
-      filter.nameLower = new RegExp(trimmed.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+      filter.nameLower = new RegExp(searchQuery.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
     }
 
     const page = query.page && query.page > 0 ? query.page : 1;

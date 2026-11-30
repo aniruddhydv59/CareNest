@@ -57,26 +57,23 @@ export function HospitalFinderPage({
   useDocumentTitle(sc.pageTitle);
 
   const [liveHospitals, setLiveHospitals] = useState<any[]>([]);
+  const [liveLocations, setLiveLocations] = useState<HospitalLocationReference[]>([]);
+  const [isSearching, setIsSearching] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
-    catalogApi.getHospitals({ limit: 100 }).then((res) => {
-      const rawRecords = Array.isArray(res.data)
-        ? res.data
-        : (res.data as any)?.records ?? [];
-      if (!cancelled && res.success && rawRecords.length) {
-        const formatted = rawRecords.map((item: any) => ({
-          ...item,
-          latitude: item.latitude ?? item.coordinates?.latitude,
-          longitude: item.longitude ?? item.coordinates?.longitude,
-          lastVerifiedAt:
-            typeof item.lastVerifiedAt === 'string'
-              ? item.lastVerifiedAt
-              : item.verifiedDetails?.lastVerifiedAt
-                ? new Date(item.verifiedDetails.lastVerifiedAt).toISOString()
-                : undefined,
+    catalogApi.getHospitalLocations().then((res) => {
+      if (!cancelled && res.success && Array.isArray(res.data)) {
+        const mapped = res.data.map((item: any) => ({
+          state: item.state,
+          stateHi: item.state,
+          districts: (item.districts || []).map((d: any) => ({
+            district: d.district,
+            districtHi: d.district,
+            pinCodes: d.pinCodes || [],
+          })),
         }));
-        setLiveHospitals(formatted);
+        setLiveLocations(mapped);
       }
     });
     return () => {
@@ -84,34 +81,59 @@ export function HospitalFinderPage({
     };
   }, []);
 
+  const [filters, setFilters] = useState<HospitalSearchFilters>(INITIAL_HOSPITAL_SEARCH_FILTERS);
+
+  useEffect(() => {
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      setIsSearching(true);
+      catalogApi
+        .getHospitals({
+          q: filters.query.trim() || undefined,
+          state: filters.state || undefined,
+          district: filters.district || undefined,
+          pinCode: filters.pinCode.trim() || undefined,
+          limit: 100,
+        })
+        .then((res) => {
+          if (cancelled) return;
+          setIsSearching(false);
+          const rawRecords = Array.isArray(res.data)
+            ? res.data
+            : (res.data as any)?.records ?? [];
+          if (res.success && rawRecords.length > 0) {
+            const formatted = rawRecords.map((item: any) => ({
+              ...item,
+              latitude: item.latitude ?? item.coordinates?.latitude,
+              longitude: item.longitude ?? item.coordinates?.longitude,
+              lastVerifiedAt:
+                typeof item.lastVerifiedAt === 'string'
+                  ? item.lastVerifiedAt
+                  : item.verifiedDetails?.lastVerifiedAt
+                    ? new Date(item.verifiedDetails.lastVerifiedAt).toISOString()
+                    : undefined,
+            }));
+            setLiveHospitals(formatted);
+          } else if (res.success && rawRecords.length === 0) {
+            setLiveHospitals([]);
+          }
+        })
+        .catch(() => {
+          if (!cancelled) setIsSearching(false);
+        });
+    }, 250);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [filters.query, filters.state, filters.district, filters.pinCode]);
+
   const effectiveSource = liveHospitals.length > 0 ? liveHospitals : recordsSource;
 
   const dynamicReference = useMemo(() => {
-    if (!liveHospitals.length) return HOSPITAL_LOCATIONS;
-    const stateMap = new Map<string, Map<string, Set<string>>>();
-    for (const h of liveHospitals) {
-      if (!h.state || !h.district || !h.pinCode) continue;
-      if (!stateMap.has(h.state)) stateMap.set(h.state, new Map());
-      const distMap = stateMap.get(h.state)!;
-      if (!distMap.has(h.district)) distMap.set(h.district, new Set());
-      distMap.get(h.district)!.add(h.pinCode);
-    }
-    const derived: HospitalLocationReference[] = [];
-    for (const [st, dists] of stateMap.entries()) {
-      derived.push({
-        state: st,
-        stateHi: st,
-        districts: Array.from(dists.entries()).map(([dist, pins]) => ({
-          district: dist,
-          districtHi: dist,
-          pinCodes: Array.from(pins),
-        })),
-      });
-    }
-    return [...HOSPITAL_LOCATIONS, ...derived];
-  }, [liveHospitals]);
-
-  const [filters, setFilters] = useState<HospitalSearchFilters>(INITIAL_HOSPITAL_SEARCH_FILTERS);
+    return [...HOSPITAL_LOCATIONS, ...liveLocations];
+  }, [liveLocations]);
   const {
     canManagePreferred,
     savedIds,
@@ -346,9 +368,16 @@ export function HospitalFinderPage({
 
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p role="status" aria-live="polite" className="text-sm font-medium text-ink-secondary">
-            {sc.resultsCountLabel(
-              searchResult.hospitals.length,
-              searchResult.totalVerifiedAvailable,
+            {isSearching ? (
+              <span className="inline-flex items-center gap-2 text-brand-700">
+                <span className="inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-brand-600 border-t-transparent" />
+                <span>{language === 'hi' ? 'सत्यापित अस्पतालों में खोज जारी है...' : 'Searching verified hospitals...'}</span>
+              </span>
+            ) : (
+              sc.resultsCountLabel(
+                searchResult.hospitals.length,
+                searchResult.totalVerifiedAvailable,
+              )
             )}
           </p>
         </div>

@@ -76,7 +76,10 @@ export const catalogApi = {
     if (params.state) sp.set('state', params.state);
     if (params.district) sp.set('district', params.district);
     if (params.pinCode) sp.set('pinCode', params.pinCode);
-    if (params.q) sp.set('q', params.q);
+    if (params.q) {
+      sp.set('q', params.q);
+      sp.set('search', params.q);
+    }
     if (params.page) sp.set('page', String(params.page));
     if (params.limit) sp.set('limit', String(params.limit));
 

@@ -29,6 +29,11 @@ export class QueryHospitalsDto {
   @IsString()
   search?: string;
 
+  @ApiPropertyOptional({ description: 'Search query for hospital name, state or district', example: 'Apollo' })
+  @IsOptional()
+  @IsString()
+  q?: string;
+
   @ApiPropertyOptional({ description: 'Page number', default: 1 })
   @IsOptional()
   @Type(() => Number)

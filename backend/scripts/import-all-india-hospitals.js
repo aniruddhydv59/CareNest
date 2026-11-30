@@ -125,9 +125,8 @@ async function run() {
   console.log(`Prepared ${operations.length} hospital upsert operations.`);
 
   const BATCH_SIZE = 1000;
-  // Let's seed the first 5,000 top empanelled hospitals across India to keep database fast & responsive
-  const targetOps = operations.slice(0, 5000);
-  console.log(`Executing bulkWrite for ${targetOps.length} hospitals in batches of ${BATCH_SIZE}...`);
+  const targetOps = operations;
+  console.log(`Executing bulkWrite for all ${targetOps.length} hospitals in batches of ${BATCH_SIZE}...`);
 
   for (let i = 0; i < targetOps.length; i += BATCH_SIZE) {
     const batch = targetOps.slice(i, i + BATCH_SIZE);

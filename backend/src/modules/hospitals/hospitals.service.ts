@@ -102,11 +102,14 @@ export class HospitalsService {
       district: h.district,
       pinCode: h.pinCode,
       phone: h.phone || undefined,
+      latitude: h.latitude ?? undefined,
+      longitude: h.longitude ?? undefined,
       coordinates:
         h.latitude && h.longitude
           ? { latitude: h.latitude, longitude: h.longitude }
           : undefined,
       verificationStatus: h.verificationStatus,
+      lastVerifiedAt: h.lastVerifiedAt ? h.lastVerifiedAt.toISOString() : undefined,
       verifiedDetails: {
         recordKind: h.recordKind,
         isDemoRecord: false,
@@ -155,11 +158,14 @@ export class HospitalsService {
       district: hospital.district,
       pinCode: hospital.pinCode,
       phone: hospital.phone || undefined,
+      latitude: hospital.latitude ?? undefined,
+      longitude: hospital.longitude ?? undefined,
       coordinates:
         hospital.latitude && hospital.longitude
           ? { latitude: hospital.latitude, longitude: hospital.longitude }
           : undefined,
       verificationStatus: hospital.verificationStatus,
+      lastVerifiedAt: hospital.lastVerifiedAt ? hospital.lastVerifiedAt.toISOString() : undefined,
       verifiedDetails: {
         recordKind: hospital.recordKind,
         isDemoRecord: false,

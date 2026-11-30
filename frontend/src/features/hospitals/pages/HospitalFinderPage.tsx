@@ -19,7 +19,8 @@ import { useDocumentTitle } from '@/hooks';
 import { cn } from '@/utils';
 import { HospitalCard } from '../components/HospitalCard';
 import { HOSPITAL_COPY } from '../data/hospitalCopy';
-import { PUBLIC_VERIFIED_HOSPITALS_SOURCE } from '../data/mockHospitals';
+import { HOSPITAL_LOCATIONS, PUBLIC_VERIFIED_HOSPITALS_SOURCE } from '../data/mockHospitals';
+import type { HospitalLocationReference } from '../data/hospitalModel';
 import {
   INITIAL_HOSPITAL_SEARCH_FILTERS,
   applyHospitalStateFilterChange,
@@ -30,7 +31,7 @@ import {
   type HospitalSearchFilters,
 } from '../data/hospitalSearch';
 import { usePreferredHospitals } from '../data/usePreferredHospitals';
-import { catalogApi, type HospitalItem } from '@/services/api';
+import { catalogApi } from '@/services/api';
 
 export interface HospitalFinderPageProps {
   readonly recordsSource?: readonly unknown[];
@@ -55,13 +56,27 @@ export function HospitalFinderPage({
 
   useDocumentTitle(sc.pageTitle);
 
-  const [liveHospitals, setLiveHospitals] = useState<HospitalItem[]>([]);
+  const [liveHospitals, setLiveHospitals] = useState<any[]>([]);
 
   useEffect(() => {
     let cancelled = false;
     catalogApi.getHospitals({ limit: 100 }).then((res) => {
-      if (!cancelled && res.success && res.data?.records?.length) {
-        setLiveHospitals(res.data.records);
+      const rawRecords = Array.isArray(res.data)
+        ? res.data
+        : (res.data as any)?.records ?? [];
+      if (!cancelled && res.success && rawRecords.length) {
+        const formatted = rawRecords.map((item: any) => ({
+          ...item,
+          latitude: item.latitude ?? item.coordinates?.latitude,
+          longitude: item.longitude ?? item.coordinates?.longitude,
+          lastVerifiedAt:
+            typeof item.lastVerifiedAt === 'string'
+              ? item.lastVerifiedAt
+              : item.verifiedDetails?.lastVerifiedAt
+                ? new Date(item.verifiedDetails.lastVerifiedAt).toISOString()
+                : undefined,
+        }));
+        setLiveHospitals(formatted);
       }
     });
     return () => {
@@ -70,6 +85,31 @@ export function HospitalFinderPage({
   }, []);
 
   const effectiveSource = liveHospitals.length > 0 ? liveHospitals : recordsSource;
+
+  const dynamicReference = useMemo(() => {
+    if (!liveHospitals.length) return HOSPITAL_LOCATIONS;
+    const stateMap = new Map<string, Map<string, Set<string>>>();
+    for (const h of liveHospitals) {
+      if (!h.state || !h.district || !h.pinCode) continue;
+      if (!stateMap.has(h.state)) stateMap.set(h.state, new Map());
+      const distMap = stateMap.get(h.state)!;
+      if (!distMap.has(h.district)) distMap.set(h.district, new Set());
+      distMap.get(h.district)!.add(h.pinCode);
+    }
+    const derived: HospitalLocationReference[] = [];
+    for (const [st, dists] of stateMap.entries()) {
+      derived.push({
+        state: st,
+        stateHi: st,
+        districts: Array.from(dists.entries()).map(([dist, pins]) => ({
+          district: dist,
+          districtHi: dist,
+          pinCodes: Array.from(pins),
+        })),
+      });
+    }
+    return [...HOSPITAL_LOCATIONS, ...derived];
+  }, [liveHospitals]);
 
   const [filters, setFilters] = useState<HospitalSearchFilters>(INITIAL_HOSPITAL_SEARCH_FILTERS);
   const {
@@ -81,17 +121,17 @@ export function HospitalFinderPage({
   } = usePreferredHospitals(effectiveSource);
 
   const availableStates = useMemo(
-    () => getAvailableHospitalStates(effectiveSource),
-    [effectiveSource],
+    () => getAvailableHospitalStates(effectiveSource, dynamicReference),
+    [effectiveSource, dynamicReference],
   );
   const availableDistricts = useMemo(
-    () => getDistrictsForHospitalState(filters.state, effectiveSource),
-    [filters.state, effectiveSource],
+    () => getDistrictsForHospitalState(filters.state, effectiveSource, dynamicReference),
+    [filters.state, effectiveSource, dynamicReference],
   );
 
   const searchResult = useMemo(
-    () => searchPublicHospitals(filters, effectiveSource),
-    [filters, effectiveSource],
+    () => searchPublicHospitals(filters, effectiveSource, dynamicReference),
+    [filters, effectiveSource, dynamicReference],
   );
 
   const stateOptions = useMemo(
@@ -117,7 +157,7 @@ export function HospitalFinderPage({
     : undefined;
 
   function handleStateChange(nextState: string): void {
-    setFilters((prev) => applyHospitalStateFilterChange(prev, nextState, recordsSource));
+    setFilters((prev) => applyHospitalStateFilterChange(prev, nextState, effectiveSource, dynamicReference));
   }
 
   function handleClearAllFilters(): void {

@@ -13,7 +13,7 @@ export const HOSPITAL_LOCATIONS: readonly HospitalLocationReference[] = [
       {
         district: 'Central Delhi',
         districtHi: 'मध्य दिल्ली',
-        pinCodes: ['110002', '110005'],
+        pinCodes: ['110001', '110002', '110005'],
       },
       {
         district: 'New Delhi',
@@ -23,7 +23,7 @@ export const HOSPITAL_LOCATIONS: readonly HospitalLocationReference[] = [
       {
         district: 'South Delhi',
         districtHi: 'दक्षिणी दिल्ली',
-        pinCodes: ['110017', '110024'],
+        pinCodes: ['110017', '110024', '110029'],
       },
     ],
   },
@@ -34,7 +34,7 @@ export const HOSPITAL_LOCATIONS: readonly HospitalLocationReference[] = [
       {
         district: 'Bengaluru Urban',
         districtHi: 'बेंगलुरु शहरी',
-        pinCodes: ['560001', '560034'],
+        pinCodes: ['560001', '560002', '560029', '560034'],
       },
       {
         district: 'Mysuru',
@@ -47,6 +47,11 @@ export const HOSPITAL_LOCATIONS: readonly HospitalLocationReference[] = [
     state: 'Maharashtra',
     stateHi: 'महाराष्ट्र',
     districts: [
+      {
+        district: 'Mumbai',
+        districtHi: 'मुंबई',
+        pinCodes: ['400012'],
+      },
       {
         district: 'Mumbai Suburban',
         districtHi: 'मुंबई उपनगर',
@@ -66,7 +71,7 @@ export const HOSPITAL_LOCATIONS: readonly HospitalLocationReference[] = [
       {
         district: 'Jaipur',
         districtHi: 'जयपुर',
-        pinCodes: ['302001', '302015'],
+        pinCodes: ['302001', '302004', '302015'],
       },
     ],
   },
@@ -77,7 +82,7 @@ export const HOSPITAL_LOCATIONS: readonly HospitalLocationReference[] = [
       {
         district: 'Chennai',
         districtHi: 'चेन्नई',
-        pinCodes: ['600001', '600020'],
+        pinCodes: ['600001', '600003', '600020'],
       },
     ],
   },
@@ -88,7 +93,7 @@ export const HOSPITAL_LOCATIONS: readonly HospitalLocationReference[] = [
       {
         district: 'Lucknow',
         districtHi: 'लखनऊ',
-        pinCodes: ['226001', '226010'],
+        pinCodes: ['226001', '226003', '226010', '226014'],
       },
     ],
   },

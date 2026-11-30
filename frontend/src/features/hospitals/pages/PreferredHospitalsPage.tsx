@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Link, Navigate } from 'react-router';
 import { ArrowLeft, Globe, Heart, Search } from 'lucide-react';
 import { ROUTES } from '@/app/config/routes';
@@ -13,6 +14,7 @@ import {
 import { useCitizenSession, useLanguage } from '@/context';
 import { useDocumentTitle } from '@/hooks';
 import { cn } from '@/utils';
+import { catalogApi } from '@/services/api';
 import { HospitalCard } from '../components/HospitalCard';
 import { HOSPITAL_COPY } from '../data/hospitalCopy';
 import { PUBLIC_VERIFIED_HOSPITALS_SOURCE } from '../data/mockHospitals';
@@ -41,12 +43,42 @@ export function PreferredHospitalsPage({
 
   useDocumentTitle(pref.pageTitle);
 
+  const [liveHospitals, setLiveHospitals] = useState<any[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    catalogApi.getHospitals({ limit: 100 }).then((res) => {
+      const rawRecords = Array.isArray(res.data)
+        ? res.data
+        : (res.data as any)?.records ?? [];
+      if (!cancelled && res.success && rawRecords.length) {
+        const formatted = rawRecords.map((item: any) => ({
+          ...item,
+          latitude: item.latitude ?? item.coordinates?.latitude,
+          longitude: item.longitude ?? item.coordinates?.longitude,
+          lastVerifiedAt:
+            typeof item.lastVerifiedAt === 'string'
+              ? item.lastVerifiedAt
+              : item.verifiedDetails?.lastVerifiedAt
+                ? new Date(item.verifiedDetails.lastVerifiedAt).toISOString()
+                : undefined,
+        }));
+        setLiveHospitals(formatted);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const effectiveSource = liveHospitals.length > 0 ? liveHospitals : recordsSource;
+
   const {
     hospitals,
     storageError,
     feedback,
     removeHospital,
-  } = usePreferredHospitals(recordsSource);
+  } = usePreferredHospitals(effectiveSource);
 
   // Reuse existing CitizenSessionContext protected-route guards.
   if (sessionStatus === 'expired') {

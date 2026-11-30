@@ -3,8 +3,9 @@ import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { ConfigService } from '@nestjs/config';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import { User, UserDocument } from '@/modules/auth/schemas/user.schema';
+import { Session, SessionDocument } from '@/modules/auth/schemas/session.schema';
 import { AuthenticatedUser } from '@/common/decorators/current-user.decorator';
 import { extractAccessTokenFromCookie } from '@/modules/auth/auth-cookies.util';
 
@@ -20,6 +21,8 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     configService: ConfigService,
     @InjectModel(User.name)
     private readonly userModel: Model<UserDocument>,
+    @InjectModel(Session.name)
+    private readonly sessionModel: Model<SessionDocument>,
   ) {
     super({
       jwtFromRequest: ExtractJwt.fromExtractors([
@@ -32,6 +35,19 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   }
 
   async validate(payload: JwtPayload): Promise<AuthenticatedUser> {
+    if (payload.sessionId && Types.ObjectId.isValid(payload.sessionId)) {
+      const session = await this.sessionModel.findById(payload.sessionId).lean();
+      if (!session) {
+        throw new UnauthorizedException('Session not found or has expired');
+      }
+      if (session.revokedAt) {
+        throw new UnauthorizedException('Session has been revoked');
+      }
+      if (session.expiresAt && new Date(session.expiresAt).getTime() < Date.now()) {
+        throw new UnauthorizedException('Session has expired');
+      }
+    }
+
     const user = await this.userModel.findById(payload.sub).select('+status').lean();
 
     if (!user) {

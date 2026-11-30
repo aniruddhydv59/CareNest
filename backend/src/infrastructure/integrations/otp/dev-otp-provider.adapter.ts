@@ -156,16 +156,27 @@ export class SmsOtpProviderAdapter implements OtpProviderPort {
     }
 
     if (authKey && widgetId) {
+      const tokenAuth = process.env.MSG91_TOKEN_AUTH?.trim() || undefined;
+      const headers: Record<string, string> = {
+        authkey: authKey,
+        'Content-Type': 'application/json',
+      };
+      if (tokenAuth) {
+        headers.tokenAuth = tokenAuth;
+      }
+
+      const requestPayload: Record<string, unknown> = {
+        widgetId,
+        identifier: `91${mobileNumber}`,
+      };
+      if (tokenAuth) {
+        requestPayload.tokenAuth = tokenAuth;
+      }
+
       const response = await fetch('https://control.msg91.com/api/v5/widget/sendOtp', {
         method: 'POST',
-        headers: {
-          authkey: authKey,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          widgetId,
-          identifier: `91${mobileNumber}`,
-        }),
+        headers,
+        body: JSON.stringify(requestPayload),
       });
 
       const bodyText = await response.text();
@@ -188,6 +199,13 @@ export class SmsOtpProviderAdapter implements OtpProviderPort {
 
       const reason = String(parsed?.message || bodyText || response.status);
       this.logger.warn(`MSG91 Widget sendOtp rejected (${response.status}): ${reason}`);
+
+      if (reason.toLowerCase().includes('ipblocked') || parsed?.code === '408') {
+        throw new BadRequestException(
+          'MSG91 SMS gateway has temporarily rate-limited your network IP (IPBlocked). Please switch to a different network (e.g. mobile hotspot) or unblock the IP in your MSG91 dashboard.',
+        );
+      }
+
       throw new BadRequestException(
         `MSG91 did not send OTP (${reason}). When Captcha validation is enabled on MSG91 Widget (${widgetId}), OTPs must be requested from the browser UI or Captcha validation must be turned off in the MSG91 Widget dashboard for Postman/server API calls.`,
       );

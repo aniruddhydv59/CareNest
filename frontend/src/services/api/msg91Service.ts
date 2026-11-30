@@ -368,10 +368,20 @@ export async function requestCitizenOtpWithWidget(
     };
   }
 
+  const combinedError = widgetRes.error
+    ? `${widgetRes.error}${backendRes.error ? ` — ${backendRes.error}` : ''}`
+    : backendRes.error || 'Failed to dispatch verification code.';
+
+  if (combinedError.toLowerCase().includes('ipblocked') || combinedError.includes('408')) {
+    return {
+      success: false,
+      error:
+        'Network IP temporarily rate-limited by SMS Gateway (IPBlocked). Please switch to mobile hotspot/data or unblock this IP in the MSG91 dashboard.',
+    };
+  }
+
   return {
     success: false,
-    error: widgetRes.error
-      ? `${widgetRes.error}${backendRes.error ? ` — ${backendRes.error}` : ''}`
-      : backendRes.error || 'Failed to dispatch verification code.',
+    error: combinedError,
   };
 }

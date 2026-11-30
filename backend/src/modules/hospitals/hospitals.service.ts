@@ -59,12 +59,12 @@ export class HospitalsService {
     };
 
     if (query.state && query.state !== 'all') {
-      const cleanState = query.state.replace(/_/g, ' ').trim();
+      const cleanState = query.state.replace(/_/g, ' ').trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       filter.state = new RegExp(`^${cleanState}$`, 'i');
     }
 
     if (query.district && query.district !== 'all') {
-      const cleanDistrict = query.district.replace(/_/g, ' ').trim();
+      const cleanDistrict = query.district.replace(/_/g, ' ').trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       filter.district = new RegExp(`^${cleanDistrict}$`, 'i');
     }
 

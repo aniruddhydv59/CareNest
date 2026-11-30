@@ -33,8 +33,10 @@ async function runSeed() {
 
     // 0. Seed Users (Citizen, Active Admin, Inactive Admin, Super Admin)
     console.log('👤 Seeding System Users with Argon2id credentials...');
-    const adminPasswordHash = await argon2.hash('AdminPassword2026!', { type: argon2.argon2id });
-    const superAdminPasswordHash = await argon2.hash('SuperAdminPass2026!', { type: argon2.argon2id });
+    const adminPassword = process.env.ADMIN_SEED_PASSWORD || 'AdminPassword2026!';
+    const superAdminPassword = process.env.SUPER_ADMIN_SEED_PASSWORD || 'SuperAdminPass2026!';
+    const adminPasswordHash = await argon2.hash(adminPassword, { type: argon2.argon2id });
+    const superAdminPasswordHash = await argon2.hash(superAdminPassword, { type: argon2.argon2id });
 
     // Active Admin
     const activeAdmin = await userModel.findOneAndUpdate(

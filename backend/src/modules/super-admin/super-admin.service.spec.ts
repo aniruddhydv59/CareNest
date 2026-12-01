@@ -272,4 +272,31 @@ describe('SuperAdminService', () => {
       );
     });
   });
+
+  describe('updateProfile', () => {
+    it('should persist displayName and contactDisplay on Super Admin profile', async () => {
+      const superUser = {
+        _id: new Types.ObjectId(mockSuperAdmin.userId),
+        role: 'super_admin',
+        email: 'superadmin@carenest.org',
+        displayName: 'Old Name',
+        contactDisplay: '',
+        save: jest.fn().mockResolvedValue(true),
+      };
+      mockUserModel.findById.mockResolvedValue(superUser);
+
+      const updated = await service.updateProfile(
+        mockSuperAdmin.userId,
+        {
+          displayName: 'New Governance Lead',
+          contactDisplay: 'Operations Desk',
+        },
+        mockSuperAdmin,
+      );
+
+      expect(updated.displayName).toBe('New Governance Lead');
+      expect(updated.contactDisplay).toBe('Operations Desk');
+      expect(superUser.save).toHaveBeenCalled();
+    });
+  });
 });

@@ -16,6 +16,7 @@ import {
 import { QueryPlansDto } from './dto/query-plans.dto';
 import { QuerySchemesDto } from './dto/query-schemes.dto';
 import { CreateContactInquiryDto } from './dto/create-contact-inquiry.dto';
+import { escapeRegex } from '@/common/utils/regex.util';
 
 @Injectable()
 export class CatalogService {
@@ -49,7 +50,7 @@ export class CatalogService {
     }
 
     if (query.search) {
-      const regex = new RegExp(query.search.trim(), 'i');
+      const regex = new RegExp(escapeRegex(query.search.trim()), 'i');
       filter.$or = [{ name: regex }, { summary: regex }, { code: regex }];
     }
 
@@ -97,11 +98,11 @@ export class CatalogService {
     }
 
     if (query.region && query.region !== 'all') {
-      filter.regionScope = new RegExp(query.region.trim(), 'i');
+      filter.regionScope = new RegExp(escapeRegex(query.region.trim()), 'i');
     }
 
     if (query.search) {
-      const regex = new RegExp(query.search.trim(), 'i');
+      const regex = new RegExp(escapeRegex(query.search.trim()), 'i');
       filter.$or = [{ name: regex }, { summary: regex }, { code: regex }];
     }
 

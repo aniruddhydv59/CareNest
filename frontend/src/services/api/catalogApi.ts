@@ -1,48 +1,110 @@
 import { apiFetch } from './client';
 
 export interface PlanItem {
+  _id?: string;
   id?: string;
   slug: string;
+  code?: string;
   name: string;
   nameHi?: string;
   category: string;
-  sumInsuredRange: string;
-  entryAgeMin: number;
-  entryAgeMax: number;
-  waitingPeriodGeneralMonths: number;
-  waitingPeriodPreExistingMonths: number;
-  roomRentLimitEn: string;
-  maternityCovered: boolean;
-  dayCareProceduresCount: number;
-  indicativeAnnualPremiumStartingInr: number;
+  categoryLabel?: string;
+  providerLabel?: string;
+  sumInsuredInr?: number;
+  sumInsuredRange?: string;
+  entryAgeMin?: number;
+  entryAgeMax?: number;
+  waitingPeriodMonths?: number;
+  waitingPeriodGeneralMonths?: number;
+  waitingPeriodPreExistingMonths?: number;
+  roomRentRule?: string;
+  roomRentLimitEn?: string;
+  preHospitalizationDays?: number;
+  postHospitalizationDays?: number;
+  dayCareCovered?: boolean;
+  maternityCovered?: boolean;
+  annualCheckupIncluded?: boolean;
+  copayPercent?: number;
+  dayCareProceduresCount?: number;
+  indicativeAnnualPremiumInr?: number;
+  indicativeAnnualPremiumStartingInr?: number;
+  summary?: string;
+  eligibilitySummary?: string;
+  keyHighlights?: string[];
+  exclusions?: string[];
+  underwritingNotes?: string[];
+  isDemoData?: boolean;
 }
 
 export interface SchemeItem {
+  _id?: string;
   id?: string;
   slug: string;
+  code?: string;
   name: string;
   nameHi?: string;
   category: string;
-  coverageAmount: number;
-  beneficiaryType: string;
+  categoryLabel?: string;
+  coverageScope?: string;
+  coverageAmount?: number;
+  indicativeBenefitCapInr?: number;
+  beneficiaryType?: string;
+  targetBeneficiaries?: string;
+  regionScope?: string;
+  assistanceType?: string;
+  ownerApprovedAt?: string | null;
   approvalStatus: 'owner_approved' | 'draft';
-  featuresEn: string[];
-  featuresHi: string[];
+  summary?: string;
+  eligibilityCriteria?: string[];
+  requiredDocuments?: string[];
+  importantDisclosures?: string[];
+  featuresEn?: string[];
+  featuresHi?: string[];
   officialPortalUrl?: string;
+}
+
+export interface HospitalVerifiedDetailsItem {
+  recordKind: 'real_verified' | 'demo_fixture';
+  isDemoRecord: boolean;
+  verificationEvidenceRef?: string;
+  verificationSummary: string;
+  verificationSummaryHi: string;
+  insurerNetworkClaimed: false;
+  cashlessClaimed: false;
+  lastVerifiedAt?: string | Date;
 }
 
 export interface HospitalItem {
   _id?: string;
-  slug: string;
+  id?: string;
+  slug?: string;
   name: string;
   address: string;
   state: string;
   district: string;
   pinCode: string;
   phone?: string;
-  verificationStatus: 'verified' | 'unverified';
-  recordKind: 'real_verified' | 'demo_fixture';
+  latitude?: number;
+  longitude?: number;
+  coordinates?: {
+    latitude: number;
+    longitude: number;
+  };
+  verificationStatus: 'verified' | 'pending' | 'rejected';
+  recordKind?: 'real_verified' | 'demo_fixture';
   verificationEvidenceRef?: string;
+  lastVerifiedAt?: string;
+  verifiedDetails?: HospitalVerifiedDetailsItem;
+}
+
+export interface HospitalLocationDistrictApiItem {
+  district: string;
+  pinCodes: string[];
+}
+
+export interface HospitalLocationApiEntry {
+  state: string;
+  districts: HospitalLocationDistrictApiItem[];
 }
 
 export const catalogApi = {
@@ -94,9 +156,7 @@ export const catalogApi = {
   },
 
   async getHospitalLocations() {
-    return apiFetch<Record<string, { label: string; districts: Record<string, { label: string; pinCodes: string[] }> }>>(
-      '/hospitals/locations',
-    );
+    return apiFetch<HospitalLocationApiEntry[]>('/hospitals/locations');
   },
 
   async submitContact(data: {

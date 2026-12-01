@@ -103,7 +103,9 @@ export function EditProfilePage() {
 
   useDocumentTitle(editCopy.pageTitle);
 
-  const [selectedStateCode, setSelectedStateCode] = useState(profile.stateCode);
+  const [draftStateCode, setDraftStateCode] = useState<string | null>(null);
+  const selectedStateCode = draftStateCode ?? profile.stateCode;
+  const setSelectedStateCode = setDraftStateCode;
   const [isSaving, setIsSaving] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const [errorActive, setDemoErrorActive] = useState(false);
@@ -134,7 +136,6 @@ export function EditProfilePage() {
     if (isDirty || profile.isFallbackSession) {
       return;
     }
-    setSelectedStateCode(profile.stateCode);
     reset({
       fullName: profile.fullName === 'Citizen' ? '' : profile.fullName,
       mobileNumber: profile.mobileNumber,

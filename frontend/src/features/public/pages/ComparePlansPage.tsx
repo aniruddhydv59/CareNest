@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { ArrowRight, Plus, Trash2 } from 'lucide-react';
 import { ROUTES } from '@/app/config/routes';
@@ -21,25 +21,30 @@ import {
 import { useDocumentTitle } from '@/hooks';
 import { formatInrCurrency } from '@/utils';
 import { PUBLIC_PAGES_COPY } from '../data/publicPagesCopy';
+import { mapLivePlanToUi } from '../data/catalogAdapters';
+import { catalogApi, type PlanItem } from '@/services/api';
 
 const DEFAULT_COMPARE_IDS = ['family-shield-5l', 'family-comprehensive-10l'];
 const MAX_COMPARE_COUNT = 3;
 
-function parseInitialIds(param: string | null): string[] {
+function parseInitialIds(
+  param: string | null,
+  availableIds: readonly string[],
+): string[] {
   if (!param) {
-    return DEFAULT_COMPARE_IDS;
+    return DEFAULT_COMPARE_IDS.filter((id) => availableIds.includes(id));
   }
   const validIds = param
     .split(',')
     .map((id) => id.trim())
-    .filter((id) => MOCK_INSURANCE_PLANS.some((plan) => plan.id === id));
+    .filter((id) => availableIds.includes(id));
 
   const uniqueValid = Array.from(new Set(validIds)).slice(0, MAX_COMPARE_COUNT);
   if (uniqueValid.length >= 2) {
     return uniqueValid;
   }
   if (uniqueValid.length === 1) {
-    const fallback = MOCK_INSURANCE_PLANS.find((plan) => plan.id !== uniqueValid[0])?.id;
+    const fallback = availableIds.find((id) => id !== uniqueValid[0]);
     return fallback ? [uniqueValid[0]!, fallback] : uniqueValid;
   }
   return DEFAULT_COMPARE_IDS;
@@ -58,15 +63,43 @@ export function ComparePlansPage() {
 
   useDocumentTitle(copy.pageTitle);
 
-  const [selectedIds, setSelectedIds] = useState<string[]>(() =>
-    parseInitialIds(searchParams.get('ids')),
+  const [livePlans, setLivePlans] = useState<PlanItem[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    catalogApi.getPlans().then((res) => {
+      if (!cancelled && res.success && Array.isArray(res.data) && res.data.length > 0) {
+        setLivePlans(res.data);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const localizedCatalog = useMemo(() => {
+    const byId = new Map<string, MockInsurancePlan>();
+    for (const p of livePlans) {
+      const mapped = mapLivePlanToUi(p, language);
+      byId.set(mapped.id, mapped);
+    }
+    for (const p of MOCK_INSURANCE_PLANS) {
+      if (!byId.has(p.id)) {
+        byId.set(p.id, localizePlan(p, language));
+      }
+    }
+    return Array.from(byId.values());
+  }, [livePlans, language]);
+
+  const catalogIds = useMemo(() => localizedCatalog.map((p) => p.id), [localizedCatalog]);
+  const idsParam = searchParams.get('ids');
+
+  const [userSelectedIds, setUserSelectedIds] = useState<string[] | null>(null);
+  const selectedIds = useMemo(
+    () => userSelectedIds ?? parseInitialIds(idsParam, catalogIds),
+    [userSelectedIds, idsParam, catalogIds],
   );
   const [planToAdd, setPlanToAdd] = useState('');
-
-  const localizedCatalog = useMemo(
-    () => MOCK_INSURANCE_PLANS.map((p) => localizePlan(p, language)),
-    [language],
-  );
 
   const selectedPlans = useMemo(
     () =>
@@ -133,7 +166,7 @@ export function ComparePlansPage() {
     if (!planToAdd || selectedIds.length >= MAX_COMPARE_COUNT || selectedIds.includes(planToAdd)) {
       return;
     }
-    setSelectedIds((current) => [...current, planToAdd]);
+    setUserSelectedIds([...selectedIds, planToAdd]);
     setPlanToAdd('');
   }
 
@@ -141,7 +174,7 @@ export function ComparePlansPage() {
     if (selectedIds.length <= 2) {
       return;
     }
-    setSelectedIds((current) => current.filter((id) => id !== planId));
+    setUserSelectedIds(selectedIds.filter((id) => id !== planId));
   }
 
   return (

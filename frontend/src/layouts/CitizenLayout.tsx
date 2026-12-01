@@ -32,7 +32,6 @@ import {
   INITIAL_VERIFICATION_STATE,
   computeVerificationDeadlineIso,
   type CitizenVerificationState,
-  type PaymentOutcomeMode,
 } from '@/features/citizen/data/citizenVerification';
 import {
   FALLBACK_CITIZEN_PROFILE,
@@ -43,7 +42,7 @@ import {
   type CitizenFamilyMemberInput,
   type CitizenGender,
 } from '@/features/citizen/data/citizenDemoState';
-import { citizenApi } from '@/services/api';
+import { API_BASE_URL, citizenApi } from '@/services/api';
 import { useEscapeKey, useFocusTrap } from '@/hooks';
 import { cn } from '@/utils';
 
@@ -169,21 +168,26 @@ export function CitizenLayout() {
 
     citizenApi.getDocuments().then((res) => {
       if (!cancelled && res.success && res.data) {
-        const mapped: CitizenDocument[] = res.data.map((d) => ({
-          id: d._id || d.id || d.documentId || '',
-          name: d.name || d.documentName || 'Document',
-          category: d.category as DocumentCategory,
-          associatedPersonId: d.associatedPersonId || 'self',
-          associatedPersonLabel: 'Self',
-          description: d.description || '',
-          fileName: d.name || 'document.pdf',
-          fileSizeBytes: d.fileSizeBytes || 1024,
-          mimeType: d.mimeType || 'application/pdf',
-          fileKind: d.mimeType?.includes('pdf') ? 'pdf' : 'image',
-          objectUrl: `/api/v1/citizen/documents/${d._id || d.id}/stream`,
-          uploadedAt: d.uploadedAt ? d.uploadedAt.slice(0, 10) : new Date().toISOString().slice(0, 10),
-          status: 'added_demo',
-        }));
+        const mapped: CitizenDocument[] = res.data.map((d) => {
+          const docId = d._id || d.id || d.documentId || '';
+          const mimeType = d.mimeType || 'application/pdf';
+          const uploadedIso = d.createdAt || d.uploadedAt;
+          return {
+            id: docId,
+            name: d.name || d.documentName || 'Document',
+            category: d.category as DocumentCategory,
+            associatedPersonId: d.associatedPersonId || 'self',
+            associatedPersonLabel: d.associatedPersonType === 'family_member' ? 'Family Member' : 'Self',
+            description: d.description || '',
+            fileName: d.fileName || d.name || 'document.pdf',
+            fileSizeBytes: d.fileSizeBytes || 1024,
+            mimeType,
+            fileKind: mimeType.includes('pdf') ? 'pdf' : 'image',
+            objectUrl: docId ? `${API_BASE_URL}/citizen/documents/${encodeURIComponent(docId)}/stream` : null,
+            uploadedAt: uploadedIso ? uploadedIso.slice(0, 10) : new Date().toISOString().slice(0, 10),
+            status: 'added_demo',
+          };
+        });
         setDocuments(mapped);
       }
     });
@@ -200,15 +204,15 @@ export function CitizenLayout() {
   const updateProfile = useCallback(async (nextProfile: CitizenDemoProfile) => {
     const res = await citizenApi.updateProfile({
       fullName: nextProfile.fullName,
-      mobileNumber: nextProfile.mobileNumber,
-      email: nextProfile.email,
-      dateOfBirth: nextProfile.dateOfBirth,
+      mobileNumber: nextProfile.mobileNumber?.trim() || undefined,
+      email: nextProfile.email?.trim() || undefined,
+      dateOfBirth: nextProfile.dateOfBirth?.trim() || undefined,
       gender: nextProfile.gender,
       stateCode: nextProfile.stateCode,
       stateLabel: nextProfile.stateLabel,
       districtCode: nextProfile.districtCode,
       districtLabel: nextProfile.districtLabel,
-      fullAddress: nextProfile.fullAddress,
+      fullAddress: nextProfile.fullAddress?.trim() || undefined,
     });
 
     if (res.success) {
@@ -328,11 +332,16 @@ export function CitizenLayout() {
       setNextDocSeq((prev) => prev + 1);
       setDocuments((prev) => [created, ...prev]);
 
+      const isFamilyMember =
+        Boolean(input.associatedPersonId) && input.associatedPersonId !== 'self';
       const formData = new FormData();
       formData.append('file', input.file);
       formData.append('name', input.name);
       formData.append('category', input.category);
-      if (input.associatedPersonId) formData.append('associatedPersonId', input.associatedPersonId);
+      formData.append('associatedPersonType', isFamilyMember ? 'family_member' : 'self');
+      if (isFamilyMember && input.associatedPersonId) {
+        formData.append('associatedPersonId', input.associatedPersonId);
+      }
       if (input.description) formData.append('description', input.description);
 
       void citizenApi.uploadDocument(formData).then((res) => {
@@ -419,7 +428,7 @@ export function CitizenLayout() {
   );
 
   const applyPaymentOutcome = useCallback(
-    (_mode: PaymentOutcomeMode) => {
+    () => {
       void syncVerificationStatus();
     },
     [syncVerificationStatus],

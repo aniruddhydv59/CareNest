@@ -1,5 +1,23 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsArray, IsNotEmpty, IsOptional, IsString, ValidateNested } from 'class-validator';
+
+export class AttachedApplicationDocumentDto {
+  @ApiProperty({ example: 'doc_123', description: 'Document identifier' })
+  @IsString()
+  @IsNotEmpty()
+  documentId!: string;
+
+  @ApiProperty({ example: 'Aadhaar Card', description: 'Document display name' })
+  @IsString()
+  @IsNotEmpty()
+  documentName!: string;
+
+  @ApiPropertyOptional({ example: 'identity_proof', description: 'Document category' })
+  @IsOptional()
+  @IsString()
+  category?: string;
+}
 
 export class SubmitCitizenApplicationDto {
   @ApiProperty({ example: 'pm-jay-ayushman-bharat', description: 'Scheme identifier' })
@@ -27,7 +45,10 @@ export class SubmitCitizenApplicationDto {
   @IsString()
   district?: string;
 
-  @ApiPropertyOptional({ description: 'Attached document identifiers' })
+  @ApiPropertyOptional({ description: 'Attached document identifiers', type: [AttachedApplicationDocumentDto] })
   @IsOptional()
-  documents?: { documentId: string; documentName: string; category?: string }[];
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => AttachedApplicationDocumentDto)
+  documents?: AttachedApplicationDocumentDto[];
 }

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import {
   ArrowDownWideNarrow,
   ArrowUpNarrowWide,
@@ -44,6 +44,10 @@ import {
   ADMIN_ASSIGNMENT_SCOPE,
   MOCK_ADMIN_APPLICATIONS,
 } from '../data/mockAdminApplications';
+import {
+  buildEffectiveLiveScope,
+  mapApiApplicationToDemo,
+} from '../data/adminLiveMapper';
 import { adminApi } from '@/services/api';
 
 export interface AdminApplicationsPageProps {
@@ -83,51 +87,44 @@ export function AdminApplicationsPage({
   applications = MOCK_ADMIN_APPLICATIONS,
 }: AdminApplicationsPageProps) {
   const { language } = useLanguage();
+  const location = useLocation();
   const copy = ADMIN_APPLICATIONS_COPY[language];
+  const detailsBasePath = location.pathname.startsWith('/super-admin')
+    ? '/super-admin/applications'
+    : '/admin/applications';
 
   useDocumentTitle(copy.listPageTitle);
 
   const [query, setQuery] = useState<AdminApplicationsQuery>(DEFAULT_ADMIN_APPLICATIONS_QUERY);
   const [liveApplications, setLiveApplications] = useState<readonly AdminDemoApplication[] | null>(null);
+  const [liveProfileScope, setLiveProfileScope] = useState<AdminAssignmentScope | null>(null);
 
   useEffect(() => {
     let active = true;
     adminApi
+      .getProfile()
+      .then((res) => {
+        if (active && res.success && res.data && res.data.id) {
+          const d = res.data;
+          const districts = d.assignedDistricts?.length ? d.assignedDistricts.join(', ') : '';
+          if (districts || d.assignedSchemes?.length) {
+            setLiveProfileScope({
+              adminId: d.adminCode || d.id,
+              assignedState: 'India',
+              assignedDistrict: districts || '*',
+              assignedSchemeIds: d.assignedSchemes || ['*'],
+              assignedSchemeLabels: {},
+            });
+          }
+        }
+      })
+      .catch(() => {});
+
+    adminApi
       .getApplications()
       .then((res) => {
-        if (active && res.success && res.data && Array.isArray(res.data.items) && res.data.items.length > 0) {
-          const mapped: AdminDemoApplication[] = res.data.items.map((item) => ({
-            id: item._id || item.referenceId,
-            referenceId: item.referenceId,
-            applicantAlias: item.citizenName || 'Applicant',
-            state: item.state,
-            district: item.district,
-            schemeId: item.schemeId,
-            schemeNameEn: item.schemeName,
-            schemeNameHi: item.schemeName,
-            status: item.status,
-            submittedAt: item.submittedAt || new Date().toISOString(),
-            lastUpdatedAt: item.submittedAt || new Date().toISOString(),
-            applicantAgeGroup: '25-45',
-            familyMemberCount: 1,
-            submissionChannelEn: 'CareNest Web Portal',
-            submissionChannelHi: 'केयरनेस्ट वेब पोर्टल',
-            submittedSummaryEn: `Application submitted under ${item.schemeName}`,
-            submittedSummaryHi: `${item.schemeName} के तहत आवेदन प्रस्तुत किया गया`,
-            isDemoRecord: true as const,
-            documents: (item.documentReviews || []).map((doc, idx: number) => ({
-              id: doc.documentId || `doc-${idx}`,
-              categoryEn: doc.category || 'Identity Document',
-              categoryHi: doc.category || 'पहचान दस्तावेज़',
-              fileName: doc.documentName || 'document.pdf',
-              mimeType: 'application/pdf',
-              uploadedAt: item.submittedAt || new Date().toISOString(),
-              statusLabelEn: doc.status,
-              statusLabelHi: doc.status,
-              isDemoRecord: true as const,
-            })),
-          }));
-          setLiveApplications(mapped);
+        if (active && res.success && res.data && Array.isArray(res.data.items)) {
+          setLiveApplications(res.data.items.map(mapApiApplicationToDemo));
         }
       })
       .catch(() => {
@@ -138,12 +135,23 @@ export function AdminApplicationsPage({
     };
   }, []);
 
-  const effectiveApplications = liveApplications ?? applications;
-  const assignedSchemeOptions = useMemo(() => getAssignedSchemeOptions(scope), [scope]);
+  const hasLiveData = liveApplications !== null && liveApplications.length > 0;
+  const effectiveApplications = hasLiveData ? liveApplications : applications;
+  const effectiveScope = useMemo(() => {
+    if (hasLiveData) {
+      return buildEffectiveLiveScope(liveApplications, liveProfileScope, scope);
+    }
+    return liveProfileScope ?? scope;
+  }, [hasLiveData, liveApplications, liveProfileScope, scope]);
+
+  const assignedSchemeOptions = useMemo(
+    () => getAssignedSchemeOptions(effectiveScope),
+    [effectiveScope],
+  );
 
   const result = useMemo(
-    () => queryScopedAdminApplications(effectiveApplications, scope, query),
-    [effectiveApplications, scope, query],
+    () => queryScopedAdminApplications(effectiveApplications, effectiveScope, query),
+    [effectiveApplications, effectiveScope, query],
   );
 
   const statusSelectOptions: readonly SelectOption[] = useMemo(
@@ -217,17 +225,17 @@ export function AdminApplicationsPage({
         surface="card"
         spacing="lg"
       >
-        {scope && result.isScopeValid && (
+        {effectiveScope && result.isScopeValid && (
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border-strong border-l-4 border-l-brand-700 bg-surface-subtle px-4 py-3">
             <div className="flex flex-wrap items-center gap-2 text-xs text-ink-secondary">
               <span className="font-semibold uppercase tracking-wide">
                 {copy.scopeSummaryPrefix}:
               </span>
-              <span className="font-mono font-semibold text-ink-primary">{scope.adminId}</span>
+              <span className="font-mono font-semibold text-ink-primary">{effectiveScope.adminId}</span>
               <span aria-hidden="true">·</span>
               <span className="inline-flex items-center gap-1 font-medium text-ink-primary">
                 <MapPin className="h-3.5 w-3.5 text-brand-700" aria-hidden="true" />
-                {scope.assignedDistrict}, {scope.assignedState}
+                {effectiveScope.assignedDistrict}, {effectiveScope.assignedState}
               </span>
             </div>
             <Badge variant="neutral" size="sm" icon={<Lock className="h-3 w-3" />}>
@@ -480,7 +488,7 @@ export function AdminApplicationsPage({
 
                           <div className="pt-1">
                             <Link
-                              to={`/admin/applications/${app.id}`}
+                              to={`${detailsBasePath}/${app.id}`}
                               className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-brand-700 bg-brand-50 px-3 py-2 text-sm font-semibold text-brand-800 transition-colors hover:bg-brand-100"
                             >
                               <Eye className="h-4 w-4" aria-hidden="true" />
@@ -552,7 +560,7 @@ export function AdminApplicationsPage({
                               </td>
                               <td className="px-4 py-3 text-right whitespace-nowrap">
                                 <Link
-                                  to={`/admin/applications/${app.id}`}
+                                  to={`${detailsBasePath}/${app.id}`}
                                   className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-border-strong bg-surface-card px-3 py-1.5 text-xs font-semibold text-brand-800 transition-colors hover:bg-brand-50"
                                 >
                                   <Eye className="h-3.5 w-3.5" aria-hidden="true" />

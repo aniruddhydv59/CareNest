@@ -16,6 +16,8 @@ import { useDocumentTitle } from '@/hooks';
 import { cn } from '@/utils';
 import { catalogApi } from '@/services/api';
 import { HospitalCard } from '../components/HospitalCard';
+import { extractHospitalRecords, normalizeHospitalApiRecord } from '../data/hospitalApiAdapter';
+import type { Hospital } from '../data/hospitalModel';
 import { HOSPITAL_COPY } from '../data/hospitalCopy';
 import { PUBLIC_VERIFIED_HOSPITALS_SOURCE } from '../data/mockHospitals';
 import { usePreferredHospitals } from '../data/usePreferredHospitals';
@@ -43,27 +45,14 @@ export function PreferredHospitalsPage({
 
   useDocumentTitle(pref.pageTitle);
 
-  const [liveHospitals, setLiveHospitals] = useState<any[]>([]);
+  const [liveHospitals, setLiveHospitals] = useState<Hospital[]>([]);
 
   useEffect(() => {
     let cancelled = false;
-    catalogApi.getHospitals({ limit: 100 }).then((res) => {
-      const rawRecords = Array.isArray(res.data)
-        ? res.data
-        : (res.data as any)?.records ?? [];
+    catalogApi.getHospitals({ limit: 50 }).then((res) => {
+      const rawRecords = extractHospitalRecords(res.data);
       if (!cancelled && res.success && rawRecords.length) {
-        const formatted = rawRecords.map((item: any) => ({
-          ...item,
-          latitude: item.latitude ?? item.coordinates?.latitude,
-          longitude: item.longitude ?? item.coordinates?.longitude,
-          lastVerifiedAt:
-            typeof item.lastVerifiedAt === 'string'
-              ? item.lastVerifiedAt
-              : item.verifiedDetails?.lastVerifiedAt
-                ? new Date(item.verifiedDetails.lastVerifiedAt).toISOString()
-                : undefined,
-        }));
-        setLiveHospitals(formatted);
+        setLiveHospitals(rawRecords.map(normalizeHospitalApiRecord));
       }
     });
     return () => {

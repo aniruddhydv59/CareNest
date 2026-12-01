@@ -166,8 +166,6 @@ export class CitizensService {
       }
       if (!user?.mobileNumber && normalizedMobile) {
         userUpdates.mobileNumber = normalizedMobile;
-      } else if (user?.mobileNumber && normalizedMobile && user.mobileNumber !== normalizedMobile) {
-        userUpdates.mobileNumber = normalizedMobile;
       }
       if (Object.keys(userUpdates).length > 0) {
         await this.userModel.findByIdAndUpdate(userObjectId, { $set: userUpdates });
@@ -297,7 +295,20 @@ export class CitizensService {
       { new: true },
     );
 
-    return updated;
+    if (!updated) {
+      throw new NotFoundException('Family member not found');
+    }
+
+    return {
+      id: updated._id.toString(),
+      fullName: updated.fullName,
+      relationship: updated.relationship,
+      dateOfBirth: updated.dateOfBirth,
+      gender: updated.gender,
+      mobileNumber: updated.mobileNumber || undefined,
+      email: updated.email || undefined,
+      createdAt: updated.createdAt,
+    };
   }
 
   /**
@@ -399,10 +410,13 @@ export class CitizensService {
       id: doc._id.toString(),
       name: doc.name,
       category: doc.category,
+      associatedPersonType: doc.associatedPersonType,
+      associatedPersonId: doc.associatedPersonId?.toString() || null,
       fileName: doc.fileName,
       mimeType: doc.mimeType,
       fileSizeBytes: doc.fileSizeBytes,
       status: doc.status,
+      sha256: doc.sha256,
       createdAt: doc.createdAt,
     };
   }

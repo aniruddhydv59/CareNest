@@ -1,3 +1,4 @@
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { ArrowLeft, CheckCircle2, Scale, ShieldAlert } from 'lucide-react';
 import { ROUTES } from '@/app/config/routes';
@@ -19,6 +20,8 @@ import { PUBLIC_SITE_COPY, getPlanById, localizePlan } from '@/data';
 import { useDocumentTitle } from '@/hooks';
 import { formatInrCurrency } from '@/utils';
 import { PUBLIC_PAGES_COPY } from '../data/publicPagesCopy';
+import { mapLivePlanToUi } from '../data/catalogAdapters';
+import { catalogApi, type PlanItem } from '@/services/api';
 
 /**
  * Module A5 — Plan Details Page ("/plans/:planId").
@@ -31,9 +34,63 @@ export function PlanDetailsPage() {
   const disclosures = PUBLIC_SITE_COPY[language].disclosures;
 
   const rawPlan = getPlanById(planId);
-  const plan = rawPlan ? localizePlan(rawPlan, language) : undefined;
+  const [livePlan, setLivePlan] = useState<PlanItem | null>(null);
+  const [resolvedSlug, setResolvedSlug] = useState<string | null>(null);
+  const isLoadingLive = Boolean(planId) && !rawPlan && resolvedSlug !== planId;
+
+  useEffect(() => {
+    if (!planId) {
+      return;
+    }
+    let cancelled = false;
+    catalogApi
+      .getPlanBySlug(planId)
+      .then((res) => {
+        if (!cancelled) {
+          if (res.success && res.data) {
+            setLivePlan(res.data);
+          }
+          setResolvedSlug(planId);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setResolvedSlug(planId);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [planId]);
+
+  const plan = useMemo(() => {
+    if (livePlan && livePlan.slug === planId) {
+      return mapLivePlanToUi(livePlan, language);
+    }
+    return rawPlan ? localizePlan(rawPlan, language) : undefined;
+  }, [livePlan, planId, rawPlan, language]);
 
   useDocumentTitle(plan ? plan.name : copy.notFoundPageTitle);
+
+  if (!plan && isLoadingLive) {
+    return (
+      <div className="space-y-6">
+        <Breadcrumb
+          items={[
+            { label: common.home, to: ROUTES.public.home },
+            { label: copy.breadcrumb, to: ROUTES.public.insurancePlans },
+            { label: planId },
+          ]}
+        />
+        <Card padding="lg" className="text-center">
+          <p className="text-sm font-medium text-ink-secondary">
+            {language === 'hi' ? 'बीमा प्लान विवरण लोड हो रहा है...' : 'Loading plan details...'}
+          </p>
+        </Card>
+      </div>
+    );
+  }
 
   if (!plan) {
     return (

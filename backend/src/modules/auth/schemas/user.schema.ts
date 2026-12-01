@@ -68,6 +68,13 @@ export class User {
   displayName: string;
 
   @Prop({
+    type: String,
+    trim: true,
+    default: null,
+  })
+  contactDisplay?: string | null;
+
+  @Prop({
     type: Date,
     default: null,
   })

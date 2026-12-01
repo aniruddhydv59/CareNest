@@ -4,7 +4,7 @@ import { SmsOtpProviderAdapter } from './dev-otp-provider.adapter';
 describe('SmsOtpProviderAdapter', () => {
   let adapter: SmsOtpProviderAdapter;
   const originalEnv = process.env;
-  const originalFetch = global.fetch;
+  const originalFetch = globalThis.fetch;
 
   beforeEach(() => {
     process.env = { ...originalEnv };
@@ -20,7 +20,7 @@ describe('SmsOtpProviderAdapter', () => {
 
   afterEach(() => {
     process.env = originalEnv;
-    global.fetch = originalFetch;
+    globalThis.fetch = originalFetch;
     jest.restoreAllMocks();
   });
 
@@ -28,7 +28,7 @@ describe('SmsOtpProviderAdapter', () => {
     process.env.MSG91_AUTH_KEY = 'authkey_test';
     process.env.MSG91_WIDGET_ID = 'widget_test_123';
     const fetchMock = jest.fn();
-    global.fetch = fetchMock as unknown as typeof fetch;
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
 
     const result = await adapter.requestOtp('9876543210', 'login', {
       widgetRequestId: '366b_req_123',
@@ -42,7 +42,7 @@ describe('SmsOtpProviderAdapter', () => {
     process.env.MSG91_AUTH_KEY = 'authkey_test';
     process.env.MSG91_WIDGET_ID = '366b426a6e41373330303433';
 
-    global.fetch = jest.fn().mockResolvedValue({
+    globalThis.fetch = jest.fn().mockResolvedValue({
       ok: true,
       status: 200,
       text: async () =>
@@ -56,7 +56,7 @@ describe('SmsOtpProviderAdapter', () => {
     process.env.MSG91_AUTH_KEY = 'authkey_test';
     process.env.MSG91_WIDGET_ID = '366b426a6e41373330303433';
 
-    global.fetch = jest
+    globalThis.fetch = jest
       .fn()
       .mockResolvedValueOnce({
         ok: true,
@@ -87,7 +87,7 @@ describe('SmsOtpProviderAdapter', () => {
       widgetRequestId: 'widget_dispatched',
     });
 
-    global.fetch = jest.fn().mockResolvedValue({
+    globalThis.fetch = jest.fn().mockResolvedValue({
       ok: true,
       status: 200,
       json: async () => ({ type: 'success', message: '919876543210' }),
@@ -109,7 +109,7 @@ describe('SmsOtpProviderAdapter', () => {
     process.env.MSG91_AUTH_KEY = 'authkey_test';
     process.env.MSG91_OTP_TEMPLATE_ID = 'real_dlt_template_id';
 
-    global.fetch = jest
+    globalThis.fetch = jest
       .fn()
       // First call probes getWidgetProcess -> not a widget ID
       .mockResolvedValueOnce({

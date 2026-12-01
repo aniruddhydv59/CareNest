@@ -182,4 +182,13 @@ describe('CatalogService', () => {
       expect(result.fullName).toBe('Aarav Patel');
     });
   });
+
+  describe('search & region regex safety', () => {
+    it('should escape special regex characters in plan and scheme queries without throwing', async () => {
+      await expect(service.findPlans({ search: 'c++ (shield[5l' })).resolves.toBeDefined();
+      await expect(
+        service.findSchemes({ region: 'delhi[central', search: 'care*(test' }),
+      ).resolves.toBeDefined();
+    });
+  });
 });

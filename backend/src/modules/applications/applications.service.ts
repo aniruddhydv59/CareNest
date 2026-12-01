@@ -8,6 +8,8 @@ import {
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
+import * as crypto from 'crypto';
+import { buildIsoDateRangeFilter, escapeRegex } from '@/common/utils/regex.util';
 import {
   Application,
   ApplicationDocument,
@@ -155,7 +157,7 @@ export class ApplicationsService {
     }
 
     if (query.search) {
-      const searchRegex = new RegExp(query.search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+      const searchRegex = new RegExp(escapeRegex(query.search.trim()), 'i');
       filter.$or = [
         { referenceId: searchRegex },
         { citizenName: searchRegex },
@@ -163,14 +165,9 @@ export class ApplicationsService {
       ];
     }
 
-    if (query.dateFrom || query.dateTo) {
-      filter.submittedAt = {};
-      if (query.dateFrom) {
-        filter.submittedAt.$gte = new Date(query.dateFrom);
-      }
-      if (query.dateTo) {
-        filter.submittedAt.$lte = new Date(query.dateTo);
-      }
+    const dateRange = buildIsoDateRangeFilter(query.dateFrom, query.dateTo);
+    if (dateRange) {
+      filter.submittedAt = dateRange;
     }
 
     const page = Math.max(1, query.page || 1);
@@ -397,6 +394,7 @@ export class ApplicationsService {
 
     return {
       id: user._id.toString(),
+      adminCode: user.adminCode,
       displayName: user.displayName,
       email: user.email,
       role: user.role,
@@ -436,7 +434,7 @@ export class ApplicationsService {
     },
     user: AuthenticatedUser,
   ) {
-    const randomSuffix = Math.floor(1000 + Math.random() * 9000);
+    const randomSuffix = crypto.randomInt(100000, 1000000);
     const referenceId = `CN-APP-${new Date().getFullYear()}-${randomSuffix}`;
     const state = (dto.state || 'delhi').toLowerCase().replace(/\s+/g, '_');
     const district = (dto.district || 'south_delhi').toLowerCase().replace(/\s+/g, '_');
@@ -461,7 +459,7 @@ export class ApplicationsService {
       additionalDocRequests: [],
       statusHistory: [
         {
-          fromStatus: undefined,
+          fromStatus: null,
           toStatus: 'submitted',
           reason: 'Application submitted online by citizen',
           actorUserId: new Types.ObjectId(user.userId),

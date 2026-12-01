@@ -39,8 +39,12 @@ export function AdminProfilePage() {
 
   useDocumentTitle(copy.pageTitle);
 
-  const [displayName, setDisplayName] = useState(profile.displayName);
-  const [contactDisplay, setContactDisplay] = useState(profile.contactDisplay);
+  const [draftDisplayName, setDraftDisplayName] = useState<string | null>(null);
+  const [draftContactDisplay, setDraftContactDisplay] = useState<string | null>(null);
+  const displayName = draftDisplayName ?? profile.displayName;
+  const contactDisplay = draftContactDisplay ?? profile.contactDisplay;
+  const setDisplayName = setDraftDisplayName;
+  const setContactDisplay = setDraftContactDisplay;
   const [errors, setErrors] = useState<readonly AdminProfileValidationError[]>([]);
   const [feedback, setFeedback] = useState<string | null>(null);
 

@@ -1,4 +1,4 @@
-import { IsEnum, IsInt, IsOptional, IsString, Min } from 'class-validator';
+import { IsEnum, IsIn, IsInt, IsOptional, IsString, Min } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { ApplicationStatus } from '../schemas/application.schema';
@@ -45,9 +45,14 @@ export class QueryApplicationsDto {
   @IsString()
   dateTo?: string;
 
-  @ApiPropertyOptional({ description: 'Sort field', default: 'submittedAt' })
+  @ApiPropertyOptional({
+    description: 'Sort field',
+    enum: ['submittedAt', 'referenceId', 'citizenName', 'status', 'createdAt', 'updatedAt'],
+    default: 'submittedAt',
+  })
   @IsOptional()
   @IsString()
+  @IsIn(['submittedAt', 'referenceId', 'citizenName', 'status', 'createdAt', 'updatedAt'])
   sortBy?: string = 'submittedAt';
 
   @ApiPropertyOptional({ enum: ['asc', 'desc'], default: 'desc' })

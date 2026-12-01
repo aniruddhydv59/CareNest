@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { Link, useParams } from 'react-router';
-import { adminApi } from '@/services/api';
+import { Link, useLocation, useParams } from 'react-router';
+import { adminApi, type ApplicationItem } from '@/services/api';
 import {
   Activity,
   ArrowLeft,
@@ -48,6 +48,11 @@ import {
   MOCK_ADMIN_APPLICATIONS,
   MOCK_ADMIN_INTERNAL_NOTES,
 } from '../data/mockAdminApplications';
+import {
+  buildEffectiveLiveScope,
+  buildLiveWorkflowOverlay,
+  mapApiApplicationToDemo,
+} from '../data/adminLiveMapper';
 
 export interface AdminApplicationDetailsPageProps {
   readonly scope?: AdminAssignmentScope | null;
@@ -100,11 +105,15 @@ export function AdminApplicationDetailsPage({
   initialNotes = MOCK_ADMIN_INTERNAL_NOTES,
 }: AdminApplicationDetailsPageProps) {
   const { applicationId } = useParams<{ applicationId: string }>();
+  const location = useLocation();
   const { language } = useLanguage();
   const copy = ADMIN_APPLICATIONS_COPY[language];
   const dashboardCopy = ADMIN_DASHBOARD_COPY[language];
+  const listBasePath = location.pathname.startsWith('/super-admin')
+    ? '/super-admin/applications'
+    : '/admin/applications';
 
-  const [liveApp, setLiveApp] = useState<AdminDemoApplication | null>(null);
+  const [liveAppRaw, setLiveAppRaw] = useState<ApplicationItem | null>(null);
 
   useEffect(() => {
     if (!applicationId) return;
@@ -114,37 +123,7 @@ export function AdminApplicationDetailsPage({
       .then((res) => {
         const item = res.data;
         if (active && item && item.referenceId) {
-          setLiveApp({
-            id: item._id || item.referenceId,
-            referenceId: item.referenceId,
-            applicantAlias: item.citizenName || 'Applicant',
-            state: item.state,
-            district: item.district,
-            schemeId: item.schemeId,
-            schemeNameEn: item.schemeName,
-            schemeNameHi: item.schemeName,
-            status: item.status,
-            submittedAt: item.submittedAt || new Date().toISOString(),
-            lastUpdatedAt: item.submittedAt || new Date().toISOString(),
-            applicantAgeGroup: '25-45',
-            familyMemberCount: 1,
-            submissionChannelEn: 'CareNest Web Portal',
-            submissionChannelHi: 'केयरनेस्ट वेब पोर्टल',
-            submittedSummaryEn: `Application submitted under ${item.schemeName}`,
-            submittedSummaryHi: `${item.schemeName} के तहत आवेदन प्रस्तुत किया गया`,
-            isDemoRecord: true as const,
-            documents: (item.documentReviews || []).map((doc, idx: number) => ({
-              id: doc.documentId || `doc-${idx}`,
-              categoryEn: doc.category || 'Identity Document',
-              categoryHi: doc.category || 'पहचान दस्तावेज़',
-              fileName: doc.documentName || 'document.pdf',
-              mimeType: 'application/pdf',
-              uploadedAt: item.submittedAt || new Date().toISOString(),
-              statusLabelEn: doc.status,
-              statusLabelHi: doc.status,
-              isDemoRecord: true as const,
-            })),
-          });
+          setLiveAppRaw(item);
         }
       })
       .catch(() => {});
@@ -152,6 +131,11 @@ export function AdminApplicationDetailsPage({
       active = false;
     };
   }, [applicationId]);
+
+  const liveApp = useMemo(
+    () => (liveAppRaw ? mapApiApplicationToDemo(liveAppRaw) : null),
+    [liveAppRaw],
+  );
 
   const effectiveApplications = useMemo(() => {
     if (liveApp) {
@@ -165,17 +149,35 @@ export function AdminApplicationDetailsPage({
     return applications;
   }, [liveApp, applications]);
 
+  const effectiveScope = useMemo(() => {
+    if (liveApp) {
+      return buildEffectiveLiveScope([liveApp], null, scope);
+    }
+    return scope;
+  }, [liveApp, scope]);
+
   const resolved = useMemo(
     () =>
       resolveScopedAdminApplicationById(
         effectiveApplications,
         activityEvents,
         initialNotes,
-        scope,
+        effectiveScope,
         applicationId,
       ),
-    [effectiveApplications, activityEvents, initialNotes, scope, applicationId],
+    [effectiveApplications, activityEvents, initialNotes, effectiveScope, applicationId],
   );
+
+  const initialOverlay = useMemo(() => {
+    if (!resolved.found) {
+      return EMPTY_WORKFLOW_OVERLAY;
+    }
+    const app = resolved.application;
+    return liveAppRaw &&
+      (liveAppRaw._id === app.id || liveAppRaw.referenceId === app.referenceId)
+      ? buildLiveWorkflowOverlay(liveAppRaw)
+      : EMPTY_WORKFLOW_OVERLAY;
+  }, [resolved, liveAppRaw]);
 
   useDocumentTitle(
     resolved.found ? `${resolved.application.referenceId} — ${copy.detailPageTitle}` : copy.detailNotFoundTitle,
@@ -197,7 +199,7 @@ export function AdminApplicationDetailsPage({
       <div className="space-y-6">
         <div>
           <Link
-            to="/admin/applications"
+            to={listBasePath}
             className="inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-medium text-brand-700 hover:text-brand-800"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -212,7 +214,7 @@ export function AdminApplicationDetailsPage({
           description={copy.detailNotFoundDescription}
           action={
             <Link
-              to="/admin/applications"
+              to={listBasePath}
               className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-ink-inverse hover:bg-brand-800"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -225,14 +227,14 @@ export function AdminApplicationDetailsPage({
   }
 
   const { application, timeline, initialNotes: scopedInitialNotes } = resolved;
-  const workflowOverlay = workflowByAppId[application.id] ?? EMPTY_WORKFLOW_OVERLAY;
+  const workflowOverlay = workflowByAppId[application.id] ?? initialOverlay;
   const effectiveStatus = workflowOverlay.currentStatus ?? application.status;
   const mergedTimeline = [...workflowOverlay.addedTimelineEvents, ...timeline].sort(
     (a, b) => Date.parse(b.timestamp) - Date.parse(a.timestamp),
   );
   const localAddedNotes = addedNotesByAppId[application.id] ?? [];
   const allNotes = [...localAddedNotes, ...scopedInitialNotes];
-  const adminAuthorLabel = scope ? `Admin (${scope.adminId})` : 'Admin';
+  const adminAuthorLabel = effectiveScope ? `Admin (${effectiveScope.adminId})` : 'Admin';
 
   function handleOverlayChange(nextOverlay: AdminApplicationWorkflowOverlay): void {
     setWorkflowByAppId((prev) => ({
@@ -276,7 +278,7 @@ export function AdminApplicationDetailsPage({
     <div className="space-y-6">
       <div>
         <Link
-          to="/admin/applications"
+          to={listBasePath}
           className="inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-medium text-brand-700 hover:text-brand-800"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -383,8 +385,8 @@ export function AdminApplicationDetailsPage({
       {/* Phase 5.4: Document Review & Additional Document Requests */}
       <AdminDocumentReviewSection
         application={application}
-        allApplications={applications}
-        scope={scope}
+        allApplications={effectiveApplications}
+        scope={effectiveScope}
         overlay={workflowOverlay}
         actorLabel={adminAuthorLabel}
         onOverlayChange={handleOverlayChange}
@@ -393,8 +395,8 @@ export function AdminApplicationDetailsPage({
       {/* Phase 5.4: Controlled Application Status Workflow */}
       <AdminStatusWorkflowSection
         application={application}
-        allApplications={applications}
-        scope={scope}
+        allApplications={effectiveApplications}
+        scope={effectiveScope}
         overlay={workflowOverlay}
         actorLabel={adminAuthorLabel}
         onOverlayChange={handleOverlayChange}

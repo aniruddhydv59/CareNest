@@ -71,8 +71,8 @@ export class AdditionalDocRequestItem {
 
 @Schema({ _id: false })
 export class StatusHistoryItem {
-  @Prop({ type: String, required: true })
-  fromStatus: string;
+  @Prop({ type: String, default: null })
+  fromStatus?: string | null;
 
   @Prop({ type: String, required: true })
   toStatus: string;

@@ -68,15 +68,23 @@ export function filterScopedAdminApplications(
   if (!isValidAdminScope(scope) || !scope) {
     return [];
   }
-  const targetDistrict = scope.assignedDistrict.trim().toLowerCase();
+  const rawDistrict = scope.assignedDistrict.trim().toLowerCase();
+  const isWildcardDistrict = rawDistrict === '*';
+  const allowedDistricts = new Set(
+    rawDistrict
+      .split(',')
+      .map((d) => d.trim())
+      .filter(Boolean),
+  );
   const allowedSchemes = new Set(
     scope.assignedSchemeIds.map((id) => id.trim().toLowerCase()).filter(Boolean),
   );
+  const isWildcardScheme = allowedSchemes.has('*');
 
   return applications.filter(
     (app) =>
-      app.district.trim().toLowerCase() === targetDistrict &&
-      allowedSchemes.has(app.schemeId.trim().toLowerCase()),
+      (isWildcardDistrict || allowedDistricts.has(app.district.trim().toLowerCase())) &&
+      (isWildcardScheme || allowedSchemes.has(app.schemeId.trim().toLowerCase())),
   );
 }
 

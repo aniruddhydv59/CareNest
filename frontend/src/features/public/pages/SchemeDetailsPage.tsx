@@ -12,16 +12,11 @@ import {
   Section,
 } from '@/components';
 import { useCitizenSession, useLanguage } from '@/context';
-import {
-  PUBLIC_SITE_COPY,
-  getOwnerApprovedSchemeById,
-  localizeScheme,
-  type HealthSchemeCategory,
-  type MockHealthScheme,
-} from '@/data';
+import { PUBLIC_SITE_COPY, getOwnerApprovedSchemeById, localizeScheme, type MockHealthScheme } from '@/data';
 import { useDocumentTitle } from '@/hooks';
 import { formatInrCurrency } from '@/utils';
 import { PUBLIC_PAGES_COPY } from '../data/publicPagesCopy';
+import { mapLiveSchemeToUi } from '../data/catalogAdapters';
 import { catalogApi, type SchemeItem } from '@/services/api';
 
 /**
@@ -38,15 +33,29 @@ export function SchemeDetailsPage() {
 
   const rawScheme = getOwnerApprovedSchemeById(schemeId);
   const [liveScheme, setLiveScheme] = useState<SchemeItem | null>(null);
+  const [resolvedSlug, setResolvedSlug] = useState<string | null>(null);
+  const isLoadingLive = Boolean(schemeId) && !rawScheme && resolvedSlug !== schemeId;
 
   useEffect(() => {
-    if (!schemeId || rawScheme) return;
+    if (!schemeId || rawScheme) {
+      return;
+    }
     let cancelled = false;
-    catalogApi.getSchemeBySlug(schemeId).then((res) => {
-      if (!cancelled && res.success && res.data) {
-        setLiveScheme(res.data);
-      }
-    });
+    catalogApi
+      .getSchemeBySlug(schemeId)
+      .then((res) => {
+        if (!cancelled) {
+          if (res.success && res.data) {
+            setLiveScheme(res.data);
+          }
+          setResolvedSlug(schemeId);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setResolvedSlug(schemeId);
+        }
+      });
     return () => {
       cancelled = true;
     };
@@ -57,33 +66,31 @@ export function SchemeDetailsPage() {
       return localizeScheme(rawScheme, language);
     }
     if (liveScheme) {
-      return {
-        id: liveScheme.slug,
-        code: liveScheme.slug.toUpperCase(),
-        name: language === 'hi' && liveScheme.nameHi ? liveScheme.nameHi : liveScheme.name,
-        category: liveScheme.category as HealthSchemeCategory,
-        categoryLabel: liveScheme.category,
-        approvalStatus: 'owner_approved',
-        ownerApprovedAt: '2026-01-01T00:00:00.000Z',
-        coverageScope: 'Assistance Consultation',
-        targetBeneficiaries: liveScheme.beneficiaryType,
-        regionScope: 'All India',
-        indicativeBenefitCapInr: liveScheme.coverageAmount,
-        assistanceType: 'Guidance and Facilitation',
-        summary:
-          language === 'hi' && liveScheme.featuresHi?.length
-            ? liveScheme.featuresHi.join('. ')
-            : liveScheme.featuresEn?.join('. ') || '',
-        eligibilityCriteria: liveScheme.featuresEn || [],
-        requiredDocuments: ['Aadhaar', 'Income Certificate'],
-        importantDisclosures: ['CareNest is an independent non-governmental facilitator.'],
-        isDemoData: true,
-      };
+      return mapLiveSchemeToUi(liveScheme, language);
     }
     return undefined;
   }, [rawScheme, liveScheme, language]);
 
   useDocumentTitle(scheme ? scheme.name : copy.notFoundPageTitle);
+
+  if (!scheme && isLoadingLive) {
+    return (
+      <div className="space-y-6">
+        <Breadcrumb
+          items={[
+            { label: common.home, to: ROUTES.public.home },
+            { label: copy.breadcrumb, to: ROUTES.public.healthSchemes },
+            { label: schemeId },
+          ]}
+        />
+        <Card padding="lg" className="text-center">
+          <p className="text-sm font-medium text-ink-secondary">
+            {language === 'hi' ? 'योजना विवरण लोड हो रहा है...' : 'Loading scheme details...'}
+          </p>
+        </Card>
+      </div>
+    );
+  }
 
   if (!scheme) {
     return (

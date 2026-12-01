@@ -26,14 +26,25 @@ export function SuperAdminSettingsPage() {
 
   useDocumentTitle(copy.pageTitle);
 
-  const [formState, setFormState] = useState<DemoPlatformSettingsInput>({
+  const [draftFormState, setDraftFormState] = useState<DemoPlatformSettingsInput | null>(null);
+  const baseFormState: DemoPlatformSettingsInput = {
     platformDisplayName: platformSettings.platformDisplayName,
     platformTagline: platformSettings.platformTagline,
     defaultLanguage: platformSettings.defaultLanguage,
     sessionTimeoutMinutesInfo: platformSettings.sessionTimeoutMinutesInfo,
     supportContactEmail: platformSettings.supportContactEmail,
     supportContactPhone: platformSettings.supportContactPhone,
-  });
+  };
+  const formState: DemoPlatformSettingsInput = draftFormState ?? baseFormState;
+  function setFormState(
+    next:
+      | DemoPlatformSettingsInput
+      | ((prev: DemoPlatformSettingsInput) => DemoPlatformSettingsInput),
+  ): void {
+    setDraftFormState((prev) =>
+      typeof next === 'function' ? next(prev ?? baseFormState) : next,
+    );
+  }
 
   const [errors, setErrors] = useState<readonly PlatformSettingsFieldError[]>([]);
   const [feedback, setFeedback] = useState<string | null>(null);

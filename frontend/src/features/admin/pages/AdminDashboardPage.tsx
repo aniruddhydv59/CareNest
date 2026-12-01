@@ -27,7 +27,11 @@ import { useLanguage } from '@/context';
 import type { SupportedLanguage } from '@/context';
 import { useDocumentTitle } from '@/hooks';
 import { ADMIN_DASHBOARD_COPY } from '../data/adminDashboardCopy';
-import { adminApi, type ApplicationItem } from '@/services/api';
+import { adminApi } from '@/services/api';
+import {
+  buildEffectiveLiveScope,
+  mapApiApplicationToDemo,
+} from '../data/adminLiveMapper';
 import {
   computeAdminDashboardData,
   type AdminDashboardStatusBucketKey,
@@ -119,40 +123,50 @@ export function AdminDashboardPage({
 
   useDocumentTitle(copy.pageTitle);
 
-  const [liveApplications, setLiveApplications] = useState<AdminDemoApplication[]>([]);
+  const [liveApplications, setLiveApplications] = useState<AdminDemoApplication[] | null>(null);
+  const [liveProfileScope, setLiveProfileScope] = useState<AdminAssignmentScope | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    adminApi.getApplications({ pageSize: 100 }).then((res) => {
-      if (!cancelled && res.success && res.data?.items?.length) {
-        const mapped: AdminDemoApplication[] = res.data.items.map((app: ApplicationItem) => ({
-          id: app._id || app.referenceId,
-          referenceId: app.referenceId,
-          applicantAlias: app.citizenName || 'Applicant',
-          state: app.state,
-          district: app.district,
-          schemeId: app.schemeId,
-          schemeNameEn: app.schemeName,
-          schemeNameHi: app.schemeName,
-          status: app.status,
-          submittedAt: app.submittedAt,
-          lastUpdatedAt: app.submittedAt,
-          isDemoRecord: true as const,
-        }));
-        setLiveApplications(mapped);
+    adminApi.getProfile().then((res) => {
+      if (!cancelled && res.success && res.data && res.data.id) {
+        const d = res.data;
+        const districts = d.assignedDistricts?.length ? d.assignedDistricts.join(', ') : '';
+        if (districts || d.assignedSchemes?.length) {
+          setLiveProfileScope({
+            adminId: d.adminCode || d.id,
+            assignedState: 'India',
+            assignedDistrict: districts || '*',
+            assignedSchemeIds: d.assignedSchemes || ['*'],
+            assignedSchemeLabels: {},
+          });
+        }
       }
-    });
+    }).catch(() => {});
+
+    adminApi.getApplications({ pageSize: 100 }).then((res) => {
+      if (!cancelled && res.success && res.data?.items) {
+        setLiveApplications(res.data.items.map(mapApiApplicationToDemo));
+      }
+    }).catch(() => {});
 
     return () => {
       cancelled = true;
     };
   }, []);
 
-  const effectiveApplications = liveApplications.length > 0 ? liveApplications : applications;
+  const hasLiveData = liveApplications !== null && liveApplications.length > 0;
+  const effectiveApplications = hasLiveData ? liveApplications : applications;
+  const effectiveScope = useMemo(() => {
+    if (hasLiveData) {
+      return buildEffectiveLiveScope(liveApplications, liveProfileScope, scope);
+    }
+    return liveProfileScope ?? scope;
+  }, [hasLiveData, liveApplications, liveProfileScope, scope]);
 
   const computed = useMemo(
-    () => computeAdminDashboardData(effectiveApplications, activityEvents, scope),
-    [effectiveApplications, activityEvents, scope],
+    () => computeAdminDashboardData(effectiveApplications, activityEvents, effectiveScope),
+    [effectiveApplications, activityEvents, effectiveScope],
   );
 
   const chartData = useMemo(
@@ -168,17 +182,17 @@ export function AdminDashboardPage({
   );
 
   const assignedSchemeNames = useMemo(() => {
-    if (!scope) {
+    if (!effectiveScope) {
       return [];
     }
-    return scope.assignedSchemeIds.map((schemeId) => {
-      const label = scope.assignedSchemeLabels[schemeId];
+    return effectiveScope.assignedSchemeIds.map((schemeId) => {
+      const label = effectiveScope.assignedSchemeLabels[schemeId];
       if (!label) {
         return schemeId;
       }
       return language === 'hi' ? label.hi : label.en;
     });
-  }, [language, scope]);
+  }, [language, effectiveScope]);
 
   return (
     <div className="space-y-6">
@@ -191,11 +205,11 @@ export function AdminDashboardPage({
         surface="card"
         spacing="lg"
       >
-        {scope && computed.isScopeValid && (
+        {effectiveScope && computed.isScopeValid && (
           <div className="rounded-lg border border-border-strong border-l-4 border-l-brand-700 bg-surface-subtle p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-xs font-semibold uppercase tracking-wide text-ink-secondary">
-                {copy.scopeLabel} · <span className="font-mono text-ink-primary">{scope.adminId}</span>
+                {copy.scopeLabel} · <span className="font-mono text-ink-primary">{effectiveScope.adminId}</span>
               </p>
               <Badge variant="neutral" size="sm" icon={<Lock className="h-3 w-3" />}>
                 {copy.readOnlyScopeBadge}
@@ -207,7 +221,7 @@ export function AdminDashboardPage({
                 <p className="mt-0.5 flex items-center gap-1.5 text-sm font-semibold text-ink-primary">
                   <MapPin className="h-4 w-4 shrink-0 text-brand-700" aria-hidden="true" />
                   <span className="truncate">
-                    {scope.assignedDistrict}, {scope.assignedState}
+                    {effectiveScope.assignedDistrict}, {effectiveScope.assignedState}
                   </span>
                 </p>
               </div>

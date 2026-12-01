@@ -229,7 +229,7 @@ export function SuperAdminAdminDetailsPage({
       </Section>
 
       {/* Phase 5.6 District & Scheme Assignment Management */}
-      <AdminAssignmentManager adminId={admin.id} admins={admins} showOverviewLink />
+      <AdminAssignmentManager adminId={admin.id} admins={effectiveAdmins} showOverviewLink />
 
       {/* Temporary Active/Inactive Demo Status Management */}
       <Section

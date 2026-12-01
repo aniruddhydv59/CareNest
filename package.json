@@ -10,9 +10,17 @@
     "start:frontend": "npm --prefix frontend run dev",
     "build:backend": "npm --prefix backend run build",
     "build:frontend": "npm --prefix frontend run build",
+    "lint:backend": "npm --prefix backend run lint",
+    "lint:frontend": "npm --prefix frontend run lint",
     "test:backend": "npm --prefix backend run test",
+    "test:frontend": "npm --prefix frontend run test",
+    "test": "npm run test:frontend && npm run test:backend",
     "test:e2e": "npm --prefix backend run verify:e2e:live",
     "seed:backend": "npm --prefix backend run seed",
-    "typecheck:backend": "npm --prefix backend run typecheck"
+    "typecheck:backend": "npm --prefix backend run typecheck",
+    "typecheck:frontend": "npm --prefix frontend run typecheck",
+    "verify:backend": "npm --prefix backend run typecheck && npm --prefix backend run lint && npm --prefix backend run test && npm --prefix backend run build",
+    "verify:frontend": "npm --prefix frontend run verify && npm --prefix frontend run test",
+    "verify": "npm run verify:frontend && npm run verify:backend"
   }
 }

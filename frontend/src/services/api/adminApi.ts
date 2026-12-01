@@ -62,6 +62,7 @@ export const adminApi = {
   async getProfile() {
     return apiFetch<{
       id: string;
+      adminCode?: string;
       email?: string;
       displayName: string;
       role: string;

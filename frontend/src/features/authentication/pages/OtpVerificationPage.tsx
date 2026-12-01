@@ -196,15 +196,15 @@ export function OtpVerificationPage() {
           const w = welcome ?? {};
           await citizenApi
             .updateProfile({
-              fullName: w.fullName ?? '',
-              email: w.email ?? '',
-              dateOfBirth: w.dateOfBirth ?? '',
-              gender: w.gender ?? '',
-              stateCode: w.stateCode ?? '',
-              stateLabel: w.stateLabel ?? '',
-              districtCode: w.districtCode ?? '',
-              districtLabel: w.districtLabel ?? '',
-              fullAddress: w.fullAddress ?? '',
+              fullName: w.fullName?.trim() || undefined,
+              email: w.email?.trim() || undefined,
+              dateOfBirth: w.dateOfBirth?.trim() || undefined,
+              gender: w.gender || '',
+              stateCode: w.stateCode || undefined,
+              stateLabel: w.stateLabel || undefined,
+              districtCode: w.districtCode || undefined,
+              districtLabel: w.districtLabel || undefined,
+              fullAddress: w.fullAddress?.trim() || undefined,
             })
             .catch(() => undefined);
           void navigate(ROUTES.auth.welcome, { replace: true, state: welcome ?? {} });

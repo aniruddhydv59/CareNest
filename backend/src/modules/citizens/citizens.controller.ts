@@ -144,7 +144,11 @@ export class CitizensController {
   }
 
   @Post('documents')
-  @UseInterceptors(FileInterceptor('file'))
+  @UseInterceptors(
+    FileInterceptor('file', {
+      limits: { fileSize: 5 * 1024 * 1024 },
+    }),
+  )
   @ApiConsumes('multipart/form-data')
   @ApiOperation({
     summary: 'Upload document with server-side magic-byte inspection',
@@ -221,8 +225,9 @@ export class CitizensController {
       documentId,
     );
 
+    const safeFileName = (fileName || 'document').replace(/["\r\n\\]/g, '_');
     res.setHeader('Content-Type', mimeType);
-    res.setHeader('Content-Disposition', `attachment; filename="${fileName}"`);
+    res.setHeader('Content-Disposition', `attachment; filename="${safeFileName}"`);
     res.setHeader('X-Content-Type-Options', 'nosniff');
 
     res.sendFile(filePath);

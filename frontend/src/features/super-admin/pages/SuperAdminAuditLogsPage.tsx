@@ -312,8 +312,8 @@ export function SuperAdminAuditLogsPage() {
                         {language === 'hi' ? event.eventTypeHi : event.eventTypeEn}
                       </p>
                     </div>
-                    <Badge variant={STATUS_BADGE_VARIANTS[event.status]} size="sm">
-                      {copy.statusLabels[event.status]}
+                    <Badge variant={STATUS_BADGE_VARIANTS[event.status] ?? 'neutral'} size="sm">
+                      {copy.statusLabels[event.status] ?? event.status}
                     </Badge>
                   </div>
 
@@ -325,7 +325,7 @@ export function SuperAdminAuditLogsPage() {
                     <div className="flex justify-between gap-2">
                       <dt className="text-ink-muted">{copy.columns.actor}:</dt>
                       <dd className="text-right font-medium text-ink-primary">
-                        {event.actorLabel} ({copy.roleLabels[event.actorRole]})
+                        {event.actorLabel} ({copy.roleLabels[event.actorRole] ?? event.actorRole})
                       </dd>
                     </div>
                     <div className="flex justify-between gap-2">
@@ -406,7 +406,9 @@ export function SuperAdminAuditLogsPage() {
                         <div className="font-mono font-semibold text-ink-primary">
                           {event.actorLabel}
                         </div>
-                        <div className="text-ink-muted">{copy.roleLabels[event.actorRole]}</div>
+                        <div className="text-ink-muted">
+                          {copy.roleLabels[event.actorRole] ?? event.actorRole}
+                        </div>
                       </td>
                       <td className="px-4 py-3 text-xs text-ink-secondary">
                         <div className="font-medium text-ink-primary">{event.affectedEntity}</div>
@@ -416,8 +418,8 @@ export function SuperAdminAuditLogsPage() {
                         {formatDateTime(event.timestamp, language)}
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap">
-                        <Badge variant={STATUS_BADGE_VARIANTS[event.status]} size="sm">
-                          {copy.statusLabels[event.status]}
+                        <Badge variant={STATUS_BADGE_VARIANTS[event.status] ?? 'neutral'} size="sm">
+                          {copy.statusLabels[event.status] ?? event.status}
                         </Badge>
                       </td>
                       <td className="px-4 py-3 text-right whitespace-nowrap">
@@ -485,7 +487,7 @@ export function SuperAdminAuditLogsPage() {
               <div className="rounded-lg border border-border-default bg-surface-subtle p-3">
                 <dt className="text-xs font-medium text-ink-muted">{copy.detailFields.actor}</dt>
                 <dd className="mt-1 text-xs font-semibold text-ink-primary">
-                  {selectedEvent.actorLabel} ({copy.roleLabels[selectedEvent.actorRole]})
+                  {selectedEvent.actorLabel} ({copy.roleLabels[selectedEvent.actorRole] ?? selectedEvent.actorRole})
                 </dd>
               </div>
               <div className="rounded-lg border border-border-default bg-surface-subtle p-3">
@@ -493,7 +495,7 @@ export function SuperAdminAuditLogsPage() {
                   {copy.detailFields.category}
                 </dt>
                 <dd className="mt-1 text-xs font-semibold text-ink-primary">
-                  {copy.categoryLabels[selectedEvent.category]}
+                  {copy.categoryLabels[selectedEvent.category] ?? selectedEvent.category}
                 </dd>
               </div>
               <div className="rounded-lg border border-border-default bg-surface-subtle p-3">

@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router';
-import { citizenApi } from '@/services/api';
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { Link, useLocation } from 'react-router';
+import { catalogApi, citizenApi } from '@/services/api';
 import {
   AlertCircle,
   ArrowRight,
@@ -10,20 +10,26 @@ import {
   ExternalLink,
   FileText,
   Plus,
+  Send,
   ShieldCheck,
 } from 'lucide-react';
 import {
   Alert,
   Badge,
+  Button,
   Card,
   CardDescription,
   CardFooter,
   CardHeader,
   CardTitle,
   Grid,
+  Input,
+  Modal,
   Section,
+  Select,
 } from '@/components';
 import { useLanguage } from '@/context';
+import { getOwnerApprovedSchemes } from '@/data';
 import { useDocumentTitle } from '@/hooks';
 import { useCitizenDemoStore } from '../data/citizenDemoState';
 
@@ -39,27 +45,58 @@ interface CitizenApplicationItem {
   readonly district: string;
   readonly state: string;
   readonly submittedAtIso: string;
-  readonly status: 'under_review' | 'additional_documents_required' | 'approved' | 'submitted';
+  readonly status:
+    | 'under_review'
+    | 'additional_documents_required'
+    | 'documents_resubmitted'
+    | 'approved'
+    | 'rejected'
+    | 'submitted';
   readonly officerRemark: string;
   readonly officerRemarkHi: string;
 }
 
+interface SchemeOptionItem {
+  readonly slug: string;
+  readonly name: string;
+}
+
 export function CitizenApplicationsPage() {
   const { language } = useLanguage();
-  const { profile } = useCitizenDemoStore();
+  const { profile, familyMembers, documents } = useCitizenDemoStore();
+  const location = useLocation();
   const isHi = language === 'hi';
 
   useDocumentTitle(isHi ? 'मेरे आवेदन — CareNest नागरिक पोर्टल' : 'My Applications — CareNest Citizen Portal');
 
-  const [activeFilter, setActiveFilter] = useState<'all' | 'under_review' | 'approved'>('all');
-  const [liveApplications, setLiveApplications] = useState<CitizenApplicationItem[]>([]);
+  const navState =
+    location.state && typeof location.state === 'object'
+      ? (location.state as { schemeId?: string; schemeName?: string })
+      : {};
 
-  useEffect(() => {
-    let active = true;
-    citizenApi
+  const [activeFilter, setActiveFilter] = useState<'all' | 'submitted' | 'under_review' | 'approved'>('all');
+  const [liveApplications, setLiveApplications] = useState<CitizenApplicationItem[]>([]);
+  const [schemeOptions, setSchemeOptions] = useState<SchemeOptionItem[]>(() =>
+    getOwnerApprovedSchemes().map((s) => ({ slug: s.id, name: s.name })),
+  );
+
+  // New Application Modal state
+  const [applyModalOpen, setApplyModalOpen] = useState(() => Boolean(navState.schemeId));
+  const [selectedSchemeId, setSelectedSchemeId] = useState(() => navState.schemeId || '');
+  const [draftBeneficiaryName, setDraftBeneficiaryName] = useState<string | null>(null);
+  const beneficiaryName =
+    draftBeneficiaryName ?? (profile.isFallbackSession ? '' : profile.fullName);
+  const setBeneficiaryName = setDraftBeneficiaryName;
+  const [selectedDocIds, setSelectedDocIds] = useState<string[]>([]);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submitSuccessRef, setSubmitSuccessRef] = useState<string | null>(null);
+
+  const loadApplications = useCallback(() => {
+    return citizenApi
       .getApplications()
       .then((res) => {
-        if (active && res.success && Array.isArray(res.data) && res.data.length > 0) {
+        if (res.success && Array.isArray(res.data)) {
           const mapped: CitizenApplicationItem[] = res.data.map((app) => ({
             id: app._id || app.referenceId,
             referenceId: app.referenceId,
@@ -78,22 +115,39 @@ export function CitizenApplicationsPage() {
                 ? 'Application verified and approved by District Officer.'
                 : app.status === 'additional_documents_required'
                   ? 'Additional documents requested by District Officer. Please check My Documents.'
-                  : 'Application under review by District Health Administration.',
+                  : app.status === 'rejected'
+                    ? 'Application rejected by District Officer. Please verify eligibility criteria.'
+                    : 'Application under review by District Health Administration.',
             officerRemarkHi:
               app.status === 'approved'
                 ? 'जिला अधिकारी द्वारा आवेदन सत्यापित और स्वीकृत किया गया।'
                 : app.status === 'additional_documents_required'
                   ? 'जिला अधिकारी द्वारा अतिरिक्त दस्तावेज़ आवश्यक हैं। कृपया मेरे दस्तावेज़ देखें।'
-                  : 'जिला स्वास्थ्य प्रशासन द्वारा आवेदन की समीक्षा जारी है।',
+                  : app.status === 'rejected'
+                    ? 'जिला अधिकारी द्वारा आवेदन अस्वीकृत किया गया। कृपया पात्रता नियम जांचें।'
+                    : 'जिला स्वास्थ्य प्रशासन द्वारा आवेदन की समीक्षा जारी है।',
           }));
           setLiveApplications(mapped);
         }
       })
       .catch(() => {});
-    return () => {
-      active = false;
-    };
   }, []);
+
+  useEffect(() => {
+    void loadApplications();
+    catalogApi.getSchemes().then((res) => {
+      if (res.success && Array.isArray(res.data) && res.data.length > 0) {
+        const liveOpts = res.data.map((s) => ({
+          slug: s.slug,
+          name: isHi && s.nameHi ? s.nameHi : s.name,
+        }));
+        setSchemeOptions(liveOpts);
+        if (!selectedSchemeId && liveOpts[0]) {
+          setSelectedSchemeId(liveOpts[0].slug);
+        }
+      }
+    });
+  }, [loadApplications, isHi, selectedSchemeId]);
 
   const defaultApplications: readonly CitizenApplicationItem[] = useMemo(() => {
     const applicant = profile.isFallbackSession ? (isHi ? 'नागरिक' : 'Citizen') : profile.fullName;
@@ -101,9 +155,9 @@ export function CitizenApplicationsPage() {
       {
         id: 'app_1',
         referenceId: 'CN-2026-DL-8821',
-        schemeId: 'pmjay',
-        schemeName: 'Ayushman Bharat PM-JAY (Pradhan Mantri Jan Arogya Yojana)',
-        schemeNameHi: 'आयुष्मान भारत प्रधानमंत्री जन आरोग्य योजना (PM-JAY)',
+        schemeId: 'care-preventive-family',
+        schemeName: 'Community Preventive Screening Assistance (Illustrative)',
+        schemeNameHi: 'सामुदायिक निवारक जांच सहायता योजना',
         beneficiaryName: applicant,
         relationship: 'Self',
         relationshipHi: 'स्वयं',
@@ -112,16 +166,16 @@ export function CitizenApplicationsPage() {
         submittedAtIso: '2026-11-20T10:30:00Z',
         status: 'under_review',
         officerRemark:
-          'Application received and forwarded to District Health Officer for demographic and family unit eligibility check.',
+          'Sample preview: Application received and forwarded to District Officer for demographic and family unit verification.',
         officerRemarkHi:
-          'आवेदन प्राप्त हुआ और पात्रता सत्यापन हेतु जिला स्वास्थ्य अधिकारी को अग्रेषित किया गया।',
+          'उदाहरण: आवेदन प्राप्त हुआ और पात्रता सत्यापन हेतु जिला अधिकारी को अग्रेषित किया गया।',
       },
       {
         id: 'app_2',
         referenceId: 'CN-2026-DL-9410',
-        schemeId: 'senior-care',
-        schemeName: 'National Senior Citizen Healthcare Assistance Scheme',
-        schemeNameHi: 'राष्ट्रीय वरिष्ठ नागरिक स्वास्थ्य सहायता योजना',
+        schemeId: 'maternal-wellness-support',
+        schemeName: 'Maternal & Early Childhood Wellness Aid (Illustrative)',
+        schemeNameHi: 'मातृ एवं प्रारंभिक बाल स्वास्थ्य सहायता',
         beneficiaryName: `${applicant} (Family Unit)`,
         relationship: 'Family Member',
         relationshipHi: 'परिवार के सदस्य',
@@ -130,9 +184,9 @@ export function CitizenApplicationsPage() {
         submittedAtIso: '2026-11-15T14:15:00Z',
         status: 'approved',
         officerRemark:
-          'Initial assistance verified and approved. Cashless coverage active at verified network hospitals.',
+          'Sample preview: Initial assistance checklist verified and approved by District Officer.',
         officerRemarkHi:
-          'प्रारंभिक सहायता सत्यापित और स्वीकृत। सूचीबद्ध अस्पतालों में कैशलेस सहायता सक्रिय है।',
+          'उदाहरण: प्रारंभिक सहायता सूची जिला अधिकारी द्वारा सत्यापित और स्वीकृत।',
       },
     ];
   }, [profile, isHi]);
@@ -143,6 +197,54 @@ export function CitizenApplicationsPage() {
     if (activeFilter === 'all') return effectiveApplications;
     return effectiveApplications.filter((a) => a.status === activeFilter);
   }, [effectiveApplications, activeFilter]);
+
+  async function handleSubmitApplication(event: FormEvent<HTMLFormElement>): Promise<void> {
+    event.preventDefault();
+    setSubmitError(null);
+    const chosenScheme = schemeOptions.find((s) => s.slug === selectedSchemeId) || {
+      slug: selectedSchemeId,
+      name: navState.schemeName || selectedSchemeId,
+    };
+
+    if (!chosenScheme.slug) {
+      setSubmitError(isHi ? 'कृपया एक योजना चुनें।' : 'Please select a health scheme.');
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const attachedDocs = documents
+        .filter((d) => selectedDocIds.includes(d.id))
+        .map((d) => ({
+          documentId: d.id,
+          documentName: d.name,
+          category: d.category,
+        }));
+
+      const res = await citizenApi.submitApplication({
+        schemeId: chosenScheme.slug,
+        schemeName: chosenScheme.name,
+        beneficiaryName: beneficiaryName.trim() || profile.fullName || 'Citizen',
+        state: profile.stateCode || profile.stateLabel || 'delhi',
+        district: profile.districtCode || profile.districtLabel || 'south_delhi',
+        documents: attachedDocs.length > 0 ? attachedDocs : undefined,
+      });
+
+      if (!res.success) {
+        setSubmitError(res.error || (isHi ? 'आवेदन जमा नहीं हो सका।' : 'Unable to submit application.'));
+        return;
+      }
+
+      setSubmitSuccessRef(res.data?.referenceId || 'CN-APP');
+      setApplyModalOpen(false);
+      setSelectedDocIds([]);
+      await loadApplications();
+    } catch (err) {
+      setSubmitError(err instanceof Error ? err.message : 'Network error submitting application.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
 
   const getStatusBadge = (status: CitizenApplicationItem['status']) => {
     switch (status) {
@@ -165,6 +267,13 @@ export function CitizenApplicationsPage() {
           <Badge variant="danger" className="gap-1">
             <AlertCircle className="h-3.5 w-3.5" />
             {isHi ? 'दस्तावेज़ आवश्यक' : 'Action Required'}
+          </Badge>
+        );
+      case 'rejected':
+        return (
+          <Badge variant="danger" className="gap-1">
+            <AlertCircle className="h-3.5 w-3.5" />
+            {isHi ? 'अस्वीकृत' : 'Rejected'}
           </Badge>
         );
       default:
@@ -193,13 +302,17 @@ export function CitizenApplicationsPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <Link
-            to="/schemes"
-            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-ink-inverse shadow-sm hover:bg-brand-800 transition-colors"
+          <Button
+            type="button"
+            variant="primary"
+            leftIcon={<Plus className="h-4 w-4" />}
+            onClick={() => {
+              setSubmitError(null);
+              setApplyModalOpen(true);
+            }}
           >
-            <Plus className="h-4 w-4" />
             {isHi ? 'नई योजना के लिए आवेदन करें' : 'Apply for New Scheme'}
-          </Link>
+          </Button>
           <Link
             to="/hospitals"
             className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-border-default bg-surface-primary px-4 py-2 text-sm font-semibold text-ink-primary shadow-sm hover:bg-surface-subtle transition-colors"
@@ -210,6 +323,18 @@ export function CitizenApplicationsPage() {
         </div>
       </div>
 
+      {submitSuccessRef && (
+        <Alert
+          variant="success"
+          role="status"
+          title={isHi ? 'आवेदन सफलतापूर्वक जमा हुआ' : 'Application Submitted Successfully'}
+        >
+          {isHi
+            ? `आपका आवेदन रेफरेंस ID ${submitSuccessRef} के साथ जिला समीक्षा के लिए दर्ज हो गया है।`
+            : `Your application (${submitSuccessRef}) has been submitted and recorded for District review.`}
+        </Alert>
+      )}
+
       {/* Disclosures Alert */}
       <Alert variant="info" role="status" title={isHi ? 'पारदर्शी समीक्षा प्रणाली' : 'Transparent Administrative Review'}>
         {isHi
@@ -218,7 +343,7 @@ export function CitizenApplicationsPage() {
       </Alert>
 
       {/* Filter Tabs */}
-      <div className="flex items-center gap-2 border-b border-border-subtle pb-3">
+      <div className="flex flex-wrap items-center gap-2 border-b border-border-subtle pb-3">
         <button
           type="button"
           onClick={() => setActiveFilter('all')}
@@ -228,7 +353,19 @@ export function CitizenApplicationsPage() {
               : 'bg-surface-subtle text-ink-secondary hover:text-ink-primary'
           }`}
         >
-          {isHi ? 'सभी आवेदन' : 'All Applications'} ({defaultApplications.length})
+          {isHi ? 'सभी आवेदन' : 'All Applications'} ({effectiveApplications.length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveFilter('submitted')}
+          className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+            activeFilter === 'submitted'
+              ? 'bg-brand-700 text-ink-inverse'
+              : 'bg-surface-subtle text-ink-secondary hover:text-ink-primary'
+          }`}
+        >
+          {isHi ? 'जमा किए गए' : 'Submitted'} (
+          {effectiveApplications.filter((a) => a.status === 'submitted').length})
         </button>
         <button
           type="button"
@@ -240,7 +377,7 @@ export function CitizenApplicationsPage() {
           }`}
         >
           {isHi ? 'जांच जारी' : 'Under Review'} (
-          {defaultApplications.filter((a) => a.status === 'under_review').length})
+          {effectiveApplications.filter((a) => a.status === 'under_review').length})
         </button>
         <button
           type="button"
@@ -252,7 +389,7 @@ export function CitizenApplicationsPage() {
           }`}
         >
           {isHi ? 'स्वीकृत' : 'Approved'} (
-          {defaultApplications.filter((a) => a.status === 'approved').length})
+          {effectiveApplications.filter((a) => a.status === 'approved').length})
         </button>
       </div>
 
@@ -390,6 +527,104 @@ export function CitizenApplicationsPage() {
           </Link>
         </Grid>
       </Section>
+
+      {/* Submit Scheme Application Modal */}
+      <Modal
+        isOpen={applyModalOpen}
+        onClose={() => !isSubmitting && setApplyModalOpen(false)}
+        title={isHi ? 'योजना सहायता आवेदन जमा करें' : 'Submit Health Scheme Application'}
+        size="md"
+      >
+        <form onSubmit={(e) => void handleSubmitApplication(e)} className="space-y-4">
+          {submitError && (
+            <Alert variant="danger" role="alert">
+              {submitError}
+            </Alert>
+          )}
+
+          <Select
+            id="citizen-apply-scheme"
+            label={isHi ? 'स्वास्थ्य योजना चुनें' : 'Select Approved Health Scheme'}
+            value={selectedSchemeId}
+            onChange={(e) => setSelectedSchemeId(e.target.value)}
+            options={schemeOptions.map((s) => ({
+              value: s.slug,
+              label: s.name,
+            }))}
+          />
+
+          <Input
+            id="citizen-apply-beneficiary"
+            label={isHi ? 'लाभार्थी का नाम' : 'Beneficiary Name'}
+            value={beneficiaryName}
+            onChange={(e) => setBeneficiaryName(e.target.value)}
+            placeholder={
+              familyMembers.length > 0
+                ? `${profile.fullName} / ${familyMembers[0]?.fullName}`
+                : isHi
+                  ? 'पूरा नाम दर्ज करें'
+                  : 'Enter full beneficiary name'
+            }
+          />
+
+          {documents.length > 0 && (
+            <div className="space-y-2">
+              <p className="text-xs font-medium text-ink-primary">
+                {isHi ? 'संलग्न दस्तावेज़ चुनें (वैकल्पिक)' : 'Attach Uploaded Documents (Optional)'}
+              </p>
+              <div className="max-h-36 space-y-1.5 overflow-y-auto rounded-lg border border-border-subtle bg-surface-subtle p-2.5">
+                {documents.map((doc) => {
+                  const checked = selectedDocIds.includes(doc.id);
+                  return (
+                    <label
+                      key={doc.id}
+                      className="flex cursor-pointer items-center gap-2 text-xs text-ink-primary"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() =>
+                          setSelectedDocIds((prev) =>
+                            checked ? prev.filter((id) => id !== doc.id) : [...prev, doc.id],
+                          )
+                        }
+                        className="h-4 w-4 rounded border-border-strong text-brand-700"
+                      />
+                      <span className="truncate font-medium">{doc.name}</span>
+                      <span className="text-ink-muted">({doc.fileName})</span>
+                    </label>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center justify-end gap-2 pt-2">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={isSubmitting}
+              onClick={() => setApplyModalOpen(false)}
+            >
+              {isHi ? 'रद्द करें' : 'Cancel'}
+            </Button>
+            <Button
+              type="submit"
+              variant="primary"
+              disabled={isSubmitting}
+              leftIcon={<Send className="h-4 w-4" />}
+            >
+              {isSubmitting
+                ? isHi
+                  ? 'जमा हो रहा है...'
+                  : 'Submitting...'
+                : isHi
+                  ? 'आवेदन जमा करें'
+                  : 'Submit Application'}
+            </Button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 }

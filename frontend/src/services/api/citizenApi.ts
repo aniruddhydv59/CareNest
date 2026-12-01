@@ -37,11 +37,14 @@ export interface DocumentItem {
   documentId?: string;
   name?: string;
   documentName?: string;
+  fileName?: string;
   category: string;
   mimeType: string;
   fileSizeBytes: number;
-  uploadedAt: string;
-  associatedPersonId?: string;
+  uploadedAt?: string;
+  createdAt?: string;
+  associatedPersonType?: 'self' | 'family_member';
+  associatedPersonId?: string | null;
   description?: string;
 }
 

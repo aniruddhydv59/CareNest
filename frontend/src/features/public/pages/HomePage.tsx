@@ -1,3 +1,4 @@
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import {
   ArrowRight,
@@ -39,6 +40,8 @@ import {
 import { useDocumentTitle } from '@/hooks';
 import { formatInrCurrency } from '@/utils';
 import { PUBLIC_PAGES_COPY } from '../data/publicPagesCopy';
+import { mapLivePlanToUi, mapLiveSchemeToUi } from '../data/catalogAdapters';
+import { catalogApi, type PlanItem, type SchemeItem } from '@/services/api';
 
 const STEP_ICONS = [FileSearch, ClipboardCheck, Users] as const;
 
@@ -54,10 +57,43 @@ export function HomePage() {
 
   useDocumentTitle(copy.pageTitle);
 
-  const featuredPlans = MOCK_INSURANCE_PLANS.slice(0, 3).map((p) => localizePlan(p, language));
-  const featuredSchemes = getOwnerApprovedSchemes()
-    .slice(0, 4)
-    .map((s) => localizeScheme(s, language));
+  const [livePlans, setLivePlans] = useState<PlanItem[]>([]);
+  const [liveSchemes, setLiveSchemes] = useState<SchemeItem[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    catalogApi.getPlans().then((res) => {
+      if (!cancelled && res.success && Array.isArray(res.data) && res.data.length > 0) {
+        setLivePlans(res.data);
+      }
+    });
+    catalogApi.getSchemes().then((res) => {
+      if (!cancelled && res.success && Array.isArray(res.data) && res.data.length > 0) {
+        setLiveSchemes(res.data);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const totalPlansCount = livePlans.length > 0 ? livePlans.length : MOCK_INSURANCE_PLANS.length;
+
+  const featuredPlans = useMemo(() => {
+    if (livePlans.length > 0) {
+      return livePlans.slice(0, 3).map((p) => mapLivePlanToUi(p, language));
+    }
+    return MOCK_INSURANCE_PLANS.slice(0, 3).map((p) => localizePlan(p, language));
+  }, [livePlans, language]);
+
+  const featuredSchemes = useMemo(() => {
+    if (liveSchemes.length > 0) {
+      return liveSchemes.slice(0, 4).map((s) => mapLiveSchemeToUi(s, language));
+    }
+    return getOwnerApprovedSchemes()
+      .slice(0, 4)
+      .map((s) => localizeScheme(s, language));
+  }, [liveSchemes, language]);
 
   const heroPhotoAlt =
     language === 'hi'
@@ -371,7 +407,7 @@ export function HomePage() {
             to={ROUTES.public.insurancePlans}
             className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border-strong bg-surface-card px-4 text-sm font-medium text-ink-primary hover:bg-surface-subtle"
           >
-            <span>{copy.viewAllPlans(MOCK_INSURANCE_PLANS.length)}</span>
+            <span>{copy.viewAllPlans(totalPlansCount)}</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         }

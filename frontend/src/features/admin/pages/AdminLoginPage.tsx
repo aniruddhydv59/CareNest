@@ -82,8 +82,11 @@ export function AdminLoginPage() {
     setServerError(null);
     setIsSubmitting(true);
     try {
+      const trimmedStaffId = values.staffId.trim();
       const res = await authApi.loginAdmin({
-        staffId: values.staffId,
+        ...(trimmedStaffId.includes('@')
+          ? { email: trimmedStaffId }
+          : { staffId: trimmedStaffId }),
         passcode: values.passcode,
       });
 

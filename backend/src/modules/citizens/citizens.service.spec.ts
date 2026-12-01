@@ -295,5 +295,24 @@ describe('CitizensService', () => {
       expect(res.profile.email).toBe('ajit@example.com');
       expect(res.readiness.isReady).toBe(true);
     });
+
+    it('should not overwrite an existing verified mobileNumber during updateProfile', async () => {
+      mockProfileModel.findOneAndUpdate.mockResolvedValue({
+        _id: 'prof_1',
+        userId: new Types.ObjectId(userAId),
+        fullName: 'Ramesh Sharma',
+        preferredHospitalIds: [],
+      });
+
+      await service.updateProfile(userAId, {
+        fullName: 'Ramesh Sharma',
+        mobileNumber: '9999999999',
+      });
+
+      expect(mockUserModel.findByIdAndUpdate).toHaveBeenCalledWith(
+        expect.anything(),
+        { $set: { displayName: 'Ramesh Sharma' } },
+      );
+    });
   });
 });

@@ -27,6 +27,8 @@ import { useLanguage } from '@/context';
 import { useDocumentTitle } from '@/hooks';
 import { cn } from '@/utils';
 import { catalogApi } from '@/services/api';
+import { normalizeHospitalApiRecord } from '../data/hospitalApiAdapter';
+import type { Hospital } from '../data/hospitalModel';
 import { HOSPITAL_COPY } from '../data/hospitalCopy';
 import { resolvePublicHospitalDetails } from '../data/hospitalDetails';
 import { PUBLIC_VERIFIED_HOSPITALS_SOURCE } from '../data/mockHospitals';
@@ -73,25 +75,14 @@ export function HospitalDetailsPage({
   const det = copy.details;
   const pref = copy.preferred;
 
-  const [liveHospital, setLiveHospital] = useState<any | null>(null);
+  const [liveHospital, setLiveHospital] = useState<Hospital | null>(null);
 
   useEffect(() => {
     if (!hospitalId) return;
     let cancelled = false;
     catalogApi.getHospitalById(hospitalId).then((res) => {
       if (!cancelled && res.success && res.data) {
-        const item = res.data as any;
-        setLiveHospital({
-          ...item,
-          latitude: item.latitude ?? item.coordinates?.latitude,
-          longitude: item.longitude ?? item.coordinates?.longitude,
-          lastVerifiedAt:
-            typeof item.lastVerifiedAt === 'string'
-              ? item.lastVerifiedAt
-              : item.verifiedDetails?.lastVerifiedAt
-                ? new Date(item.verifiedDetails.lastVerifiedAt).toISOString()
-                : undefined,
-        });
+        setLiveHospital(normalizeHospitalApiRecord(res.data));
       }
     });
     return () => {

@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types, FilterQuery } from 'mongoose';
+import { buildIsoDateRangeFilter, escapeRegex } from '@/common/utils/regex.util';
 import {
   AuditLog,
   AuditLogDocument,
@@ -102,18 +103,13 @@ export class AuditService {
       filter.status = query.status;
     }
 
-    if (query.dateFrom || query.dateTo) {
-      filter.createdAt = {};
-      if (query.dateFrom) {
-        filter.createdAt.$gte = new Date(query.dateFrom);
-      }
-      if (query.dateTo) {
-        filter.createdAt.$lte = new Date(query.dateTo);
-      }
+    const dateRange = buildIsoDateRangeFilter(query.dateFrom, query.dateTo);
+    if (dateRange) {
+      filter.createdAt = dateRange;
     }
 
     if (query.search) {
-      const regex = new RegExp(query.search.trim(), 'i');
+      const regex = new RegExp(escapeRegex(query.search.trim()), 'i');
       filter.$or = [
         { eventTypeEn: regex },
         { descriptionEn: regex },

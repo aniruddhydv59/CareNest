@@ -26,11 +26,11 @@ import {
   PUBLIC_SITE_COPY,
   localizePlan,
   type InsurancePlanCategory,
-  type MockInsurancePlan,
 } from '@/data';
 import { useDocumentTitle } from '@/hooks';
 import { formatInrCurrency } from '@/utils';
 import { PUBLIC_PAGES_COPY } from '../data/publicPagesCopy';
+import { mapLivePlanToUi } from '../data/catalogAdapters';
 import { catalogApi, type PlanItem } from '@/services/api';
 
 type SortOption = 'premium_asc' | 'premium_desc' | 'sum_desc';
@@ -68,29 +68,7 @@ export function InsurancePlansPage() {
 
   const localizedPlans = useMemo(() => {
     if (livePlans.length > 0) {
-      return livePlans.map((p): MockInsurancePlan => ({
-        id: p.slug,
-        code: p.slug.toUpperCase(),
-        name: language === 'hi' && p.nameHi ? p.nameHi : p.name,
-        category: p.category as InsurancePlanCategory,
-        categoryLabel: p.category,
-        providerLabel: 'Network Insurer',
-        sumInsuredInr: 500000,
-        indicativeAnnualPremiumInr: p.indicativeAnnualPremiumStartingInr || 5000,
-        waitingPeriodMonths: p.waitingPeriodPreExistingMonths || 24,
-        roomRentRule: p.roomRentLimitEn || 'Standard Room',
-        preHospitalizationDays: 30,
-        postHospitalizationDays: 60,
-        dayCareCovered: (p.dayCareProceduresCount || 0) > 0,
-        annualCheckupIncluded: true,
-        copayPercent: 0,
-        summary: `Entry age ${p.entryAgeMin}-${p.entryAgeMax} yrs. Waiting period ${p.waitingPeriodPreExistingMonths} months for pre-existing conditions.`,
-        eligibilitySummary: `Entry age: ${p.entryAgeMin} - ${p.entryAgeMax} years`,
-        keyHighlights: [p.sumInsuredRange, p.roomRentLimitEn],
-        exclusions: ['Self-inflicted injuries', 'Cosmetic surgeries'],
-        underwritingNotes: ['Subject to standard underwriting.'],
-        isDemoData: true,
-      }));
+      return livePlans.map((p) => mapLivePlanToUi(p, language));
     }
     return MOCK_INSURANCE_PLANS.map((p) => localizePlan(p, language));
   }, [livePlans, language]);

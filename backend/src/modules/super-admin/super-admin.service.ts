@@ -27,6 +27,7 @@ import { AssignAdminDto } from './dto/assign-admin.dto';
 import { UpdatePlatformSettingsDto } from './dto/update-platform-settings.dto';
 import { UpdateSuperAdminProfileDto } from './dto/update-super-admin-profile.dto';
 import { QueryAuditLogsDto } from './dto/query-audit-logs.dto';
+import { escapeRegex } from '@/common/utils/regex.util';
 
 export interface PaginatedAdminsResult {
   items: Array<Record<string, any>>;
@@ -64,6 +65,11 @@ export class SuperAdminService {
       activeAdmins,
       inactiveAdmins,
       totalApplications,
+      submittedCount,
+      underReviewCount,
+      additionalDocsCount,
+      approvedCount,
+      rejectedCount,
       recentAuditLogs,
     ] = await Promise.all([
       this.userModel.countDocuments({ role: 'citizen' }).exec(),
@@ -71,6 +77,13 @@ export class SuperAdminService {
       this.userModel.countDocuments({ role: 'admin', status: 'active' }).exec(),
       this.userModel.countDocuments({ role: 'admin', status: 'inactive' }).exec(),
       this.applicationModel.countDocuments().exec(),
+      this.applicationModel
+        .countDocuments({ status: { $in: ['submitted', 'documents_resubmitted'] } })
+        .exec(),
+      this.applicationModel.countDocuments({ status: 'under_review' }).exec(),
+      this.applicationModel.countDocuments({ status: 'additional_documents_required' }).exec(),
+      this.applicationModel.countDocuments({ status: 'approved' }).exec(),
+      this.applicationModel.countDocuments({ status: 'rejected' }).exec(),
       this.auditService.queryLogs({ pageSize: 5, sortDir: 'desc' }),
     ]);
 
@@ -82,6 +95,13 @@ export class SuperAdminService {
         inactiveAdmins,
         totalApplications,
         totalAuditLogs: recentAuditLogs.pagination.totalCount,
+        statusCounts: {
+          submitted: submittedCount,
+          underReview: underReviewCount,
+          additionalDocsRequired: additionalDocsCount,
+          approved: approvedCount,
+          rejected: rejectedCount,
+        },
       },
       recentActivity: recentAuditLogs.items,
     };
@@ -98,7 +118,7 @@ export class SuperAdminService {
     }
 
     if (query.search) {
-      const searchRegex = new RegExp(query.search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+      const searchRegex = new RegExp(escapeRegex(query.search.trim()), 'i');
       filter.$or = [{ displayName: searchRegex }, { email: searchRegex }];
     }
 
@@ -441,7 +461,10 @@ export class SuperAdminService {
     }
 
     if (dto.displayName) {
-      user.displayName = dto.displayName;
+      user.displayName = dto.displayName.trim();
+    }
+    if (dto.contactDisplay !== undefined) {
+      user.contactDisplay = dto.contactDisplay.trim();
     }
     await user.save();
 
@@ -462,6 +485,7 @@ export class SuperAdminService {
     return {
       userId: user._id.toString(),
       displayName: user.displayName,
+      contactDisplay: user.contactDisplay || undefined,
       email: user.email,
       role: user.role,
     };

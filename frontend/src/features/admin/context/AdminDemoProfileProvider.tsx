@@ -30,9 +30,12 @@ export function AdminDemoProfileProvider({ children }: AdminDemoProfileProviderP
           setProfile((prev) => ({
             ...prev,
             id: d.id,
-            adminCode: d.id,
+            adminCode: d.adminCode || d.id,
+            email: d.email || prev.email,
             displayName: d.displayName || prev.displayName,
-            assignedDistrict: d.assignedDistricts?.[0] || prev.assignedDistrict,
+            assignedDistrict: d.assignedDistricts?.length
+              ? d.assignedDistricts.join(', ')
+              : prev.assignedDistrict,
             assignedSchemeIds: d.assignedSchemes || prev.assignedSchemeIds,
           }));
         }

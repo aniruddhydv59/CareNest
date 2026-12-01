@@ -503,6 +503,10 @@ export const appRouter = createBrowserRouter([
         element: <AdminApplicationsRoute />,
       },
       {
+        path: 'applications/:applicationId',
+        element: <AdminApplicationDetailsRoute />,
+      },
+      {
         path: 'audit-logs',
         element: <SuperAdminAuditLogsRoute />,
       },

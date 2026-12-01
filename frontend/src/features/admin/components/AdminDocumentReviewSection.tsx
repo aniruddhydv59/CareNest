@@ -161,7 +161,12 @@ export function AdminDocumentReviewSection({
     onOverlayChange(res.nextOverlay);
     const backendDecision = pendingAction.decision === 'accepted_demo' ? 'accepted' : 'correction_required';
     void adminApi
-      .reviewDocument(application.id, pendingAction.doc.id, backendDecision, correctionReason)
+      .reviewDocument(
+        application.id,
+        pendingAction.doc.id,
+        backendDecision,
+        correctionReason.trim() || undefined,
+      )
       .catch(() => {});
     setDocFeedback({
       variant: 'success',

@@ -3,6 +3,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { Hospital, HospitalDocument } from './schemas/hospital.schema';
 import { QueryHospitalsDto } from './dto/query-hospitals.dto';
+import { escapeRegex } from '@/common/utils/regex.util';
 
 @Injectable()
 export class HospitalsService {
@@ -66,12 +67,12 @@ export class HospitalsService {
     };
 
     if (query.state && query.state !== 'all') {
-      const cleanState = query.state.replace(/_/g, ' ').trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const cleanState = escapeRegex(query.state.replace(/_/g, ' ').trim());
       filter.state = new RegExp(`^${cleanState}$`, 'i');
     }
 
     if (query.district && query.district !== 'all') {
-      const cleanDistrict = query.district.replace(/_/g, ' ').trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const cleanDistrict = escapeRegex(query.district.replace(/_/g, ' ').trim());
       filter.district = new RegExp(`^${cleanDistrict}$`, 'i');
     }
 
@@ -82,7 +83,7 @@ export class HospitalsService {
     const searchQuery = (query.search || query.q)?.trim().toLowerCase();
     if (searchQuery) {
       // Safe bounded regex match on normalized nameLower
-      filter.nameLower = new RegExp(searchQuery.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+      filter.nameLower = new RegExp(escapeRegex(searchQuery), 'i');
     }
 
     const page = query.page && query.page > 0 ? query.page : 1;

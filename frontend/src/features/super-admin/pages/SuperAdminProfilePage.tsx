@@ -37,8 +37,12 @@ export function SuperAdminProfilePage() {
 
   useDocumentTitle(copy.pageTitle);
 
-  const [displayName, setDisplayName] = useState(superAdminProfile.displayName);
-  const [contactDisplay, setContactDisplay] = useState(superAdminProfile.contactDisplay);
+  const [draftDisplayName, setDraftDisplayName] = useState<string | null>(null);
+  const [draftContactDisplay, setDraftContactDisplay] = useState<string | null>(null);
+  const displayName = draftDisplayName ?? superAdminProfile.displayName;
+  const contactDisplay = draftContactDisplay ?? superAdminProfile.contactDisplay;
+  const setDisplayName = setDraftDisplayName;
+  const setContactDisplay = setDraftContactDisplay;
   const [errors, setErrors] = useState<readonly SafeProfileValidationError[]>([]);
   const [feedback, setFeedback] = useState<string | null>(null);
 

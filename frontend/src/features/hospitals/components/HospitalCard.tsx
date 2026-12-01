@@ -3,7 +3,7 @@ import { ArrowRight, Heart, MapPin, Phone, ShieldCheck, Trash2 } from 'lucide-re
 import { Badge, Button, Card, CardFooter, CardHeader, CardTitle } from '@/components';
 import { useLanguage } from '@/context';
 import { HOSPITAL_COPY } from '../data/hospitalCopy';
-import type { Hospital } from '../data/hospitalModel';
+import type { Hospital, HospitalLocationReference } from '../data/hospitalModel';
 import { isVerifiedHospital } from '../data/hospitalValidation';
 
 export interface HospitalCardProps {
@@ -12,6 +12,7 @@ export interface HospitalCardProps {
   readonly onTogglePreferred?: (hospitalId: string) => void;
   readonly preferredActionMode?: 'toggle' | 'remove';
   readonly detailsPathPrefix?: string;
+  readonly locationReference?: readonly HospitalLocationReference[];
 }
 
 /**
@@ -26,11 +27,12 @@ export function HospitalCard({
   onTogglePreferred,
   preferredActionMode = 'toggle',
   detailsPathPrefix = '/hospitals',
+  locationReference,
 }: HospitalCardProps) {
   const { language } = useLanguage();
   const copy = HOSPITAL_COPY[language];
   const pref = copy.preferred;
-  const genuinelyVerified = isVerifiedHospital(hospital);
+  const genuinelyVerified = isVerifiedHospital(hospital, locationReference);
   const contactPhone = hospital.phone?.trim();
 
   return (

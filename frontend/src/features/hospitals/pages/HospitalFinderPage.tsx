@@ -62,8 +62,12 @@ export function HospitalFinderPage({
   const [liveHospitals, setLiveHospitals] = useState<any[]>([]);
   const [liveLocations, setLiveLocations] = useState<HospitalLocationReference[]>([]);
   const [totalCount, setTotalCount] = useState<number | null>(null);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
   const [hasSearched, setHasSearched] = useState(false);
   const [isSearching, setIsSearching] = useState(false);
+  const [fetchError, setFetchError] = useState<string | null>(null);
+  const [retrySeq, setRetrySeq] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -89,27 +93,43 @@ export function HospitalFinderPage({
   const [filters, setFilters] = useState<HospitalSearchFilters>(INITIAL_HOSPITAL_SEARCH_FILTERS);
 
   useEffect(() => {
+    const trimmedPin = filters.pinCode.trim();
+    if (trimmedPin && !validateHospitalPinFilter(trimmedPin).isValid) {
+      setIsSearching(false);
+      return;
+    }
+
     let cancelled = false;
     const timer = setTimeout(() => {
       setIsSearching(true);
+      setFetchError(null);
       catalogApi
         .getHospitals({
           q: filters.query.trim() || undefined,
           state: filters.state || undefined,
           district: filters.district || undefined,
-          pinCode: filters.pinCode.trim() || undefined,
-          limit: 100,
+          pinCode: trimmedPin || undefined,
+          page,
+          limit: 50,
         })
         .then((res) => {
           if (cancelled) return;
           setIsSearching(false);
+          if (!res.success) {
+            setFetchError(res.error || 'Unable to load hospitals.');
+            return;
+          }
+
           setHasSearched(true);
           const rawRecords = Array.isArray(res.data)
             ? res.data
             : (res.data as any)?.records ?? [];
           const totalFromMeta =
-            (res as any)?.meta?.total ?? ((res.data as any)?.total ?? rawRecords.length);
-          if (res.success && rawRecords.length > 0) {
+            res.meta?.total ?? ((res.data as any)?.total ?? rawRecords.length);
+          const totalPagesFromMeta =
+            res.meta?.totalPages ?? (Math.ceil(totalFromMeta / 50) || 1);
+
+          if (rawRecords.length > 0) {
             const formatted = rawRecords.map((item: any) => ({
               ...item,
               latitude: item.latitude ?? item.coordinates?.latitude,
@@ -123,13 +143,18 @@ export function HospitalFinderPage({
             }));
             setLiveHospitals(formatted);
             setTotalCount(totalFromMeta);
-          } else if (res.success && rawRecords.length === 0) {
+            setTotalPages(totalPagesFromMeta);
+          } else {
             setLiveHospitals([]);
             setTotalCount(0);
+            setTotalPages(1);
           }
         })
         .catch(() => {
-          if (!cancelled) setIsSearching(false);
+          if (!cancelled) {
+            setIsSearching(false);
+            setFetchError('Network error while loading verified hospitals.');
+          }
         });
     }, 250);
 
@@ -137,7 +162,7 @@ export function HospitalFinderPage({
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [filters.query, filters.state, filters.district, filters.pinCode]);
+  }, [filters.query, filters.state, filters.district, filters.pinCode, page, retrySeq]);
 
   const effectiveSource = liveHospitals.length > 0 ? liveHospitals : recordsSource;
 
@@ -258,6 +283,7 @@ export function HospitalFinderPage({
     : undefined;
 
   function handleStateChange(nextState: string): void {
+    setPage(1);
     setFilters((prev) => ({
       ...prev,
       state: nextState,
@@ -266,6 +292,7 @@ export function HospitalFinderPage({
   }
 
   function handleClearAllFilters(): void {
+    setPage(1);
     setFilters(resetHospitalSearchFilters());
   }
 
@@ -393,9 +420,10 @@ export function HospitalFinderPage({
               label={sc.nameLabel}
               type="search"
               value={filters.query}
-              onChange={(event) =>
-                setFilters((prev) => ({ ...prev, query: event.target.value }))
-              }
+              onChange={(event) => {
+                setPage(1);
+                setFilters((prev) => ({ ...prev, query: event.target.value }));
+              }}
               placeholder={sc.namePlaceholder}
               leftIcon={<Search className="h-4 w-4" />}
             />
@@ -416,9 +444,10 @@ export function HospitalFinderPage({
               id="hospital-search-district"
               label={sc.districtLabel}
               value={filters.district}
-              onChange={(event) =>
-                setFilters((prev) => ({ ...prev, district: event.target.value }))
-              }
+              onChange={(event) => {
+                setPage(1);
+                setFilters((prev) => ({ ...prev, district: event.target.value }));
+              }}
               disabled={districtOptions.length === 0}
               placeholder={
                 stateOptions.length === 0
@@ -438,9 +467,10 @@ export function HospitalFinderPage({
               inputMode="numeric"
               maxLength={6}
               value={filters.pinCode}
-              onChange={(event) =>
-                setFilters((prev) => ({ ...prev, pinCode: event.target.value }))
-              }
+              onChange={(event) => {
+                setPage(1);
+                setFilters((prev) => ({ ...prev, pinCode: event.target.value }));
+              }}
               placeholder={sc.pinPlaceholder}
               hint={sc.pinHint}
               error={pinErrorMessage}
@@ -483,7 +513,7 @@ export function HospitalFinderPage({
           />
         )}
 
-        {searchResult.viewState === 'no_verified_hospitals' && (
+        {!fetchError && searchResult.viewState === 'no_verified_hospitals' && (
           <EmptyState
             icon={<Building2 className="h-6 w-6" />}
             title={sc.emptyVerifiedTitle}
@@ -521,18 +551,71 @@ export function HospitalFinderPage({
           />
         )}
 
+        {fetchError && (
+          <Alert variant="danger" role="alert">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <span>
+                {language === 'hi'
+                  ? `अस्पताल सूची लोड करने में समस्या आई: ${fetchError}`
+                  : `Unable to load verified hospitals: ${fetchError}`}
+              </span>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setRetrySeq((s) => s + 1)}
+              >
+                {language === 'hi' ? 'पुनः प्रयास करें' : 'Retry'}
+              </Button>
+            </div>
+          </Alert>
+        )}
+
         {searchResult.viewState === 'results' && (
-          <Grid cols={1} mdCols={2} lgCols={3} gap="md">
-            {searchResult.hospitals.map((hospital) => (
-              <HospitalCard
-                key={hospital.id}
-                hospital={hospital}
-                isSaved={isHospitalSaved(hospital.id)}
-                onTogglePreferred={canManagePreferred ? togglePreferredHospital : undefined}
-                detailsPathPrefix={detailsPathPrefix}
-              />
-            ))}
-          </Grid>
+          <div className="space-y-6">
+            <Grid cols={1} mdCols={2} lgCols={3} gap="md">
+              {searchResult.hospitals.map((hospital) => (
+                <HospitalCard
+                  key={hospital.id}
+                  hospital={hospital}
+                  isSaved={isHospitalSaved(hospital.id)}
+                  onTogglePreferred={canManagePreferred ? togglePreferredHospital : undefined}
+                  detailsPathPrefix={detailsPathPrefix}
+                  locationReference={dynamicReference}
+                />
+              ))}
+            </Grid>
+
+            {totalPages > 1 && (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border-subtle bg-surface-card px-4 py-3">
+                <p className="text-xs font-medium text-ink-secondary sm:text-sm">
+                  {language === 'hi'
+                    ? `पृष्ठ ${page} / ${totalPages}`
+                    : `Page ${page} of ${totalPages}`}
+                </p>
+                <div className="flex items-center gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={page <= 1 || isSearching}
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  >
+                    {language === 'hi' ? 'पिछला' : 'Previous'}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={page >= totalPages || isSearching}
+                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                  >
+                    {language === 'hi' ? 'अगला' : 'Next'}
+                  </Button>
+                </div>
+              </div>
+            )}
+          </div>
         )}
       </div>
     </Container>

@@ -20,6 +20,7 @@ export interface Pagination {
 export interface ApiResponse<T = unknown> {
   success: boolean;
   data?: T;
+  meta?: Pagination & Record<string, unknown>;
   error?: string;
   message?: string;
   statusCode: number;
@@ -196,6 +197,9 @@ export async function apiFetch<T = unknown>(
     return {
       success: true,
       data: (json?.data !== undefined ? json.data : json) as T,
+      ...(json?.meta !== undefined
+        ? { meta: json.meta as Pagination & Record<string, unknown> }
+        : {}),
       message: json?.message,
       statusCode: response.status,
     };

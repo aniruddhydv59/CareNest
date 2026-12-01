@@ -1,9 +1,6 @@
 import type { Hospital, HospitalLocationReference } from './hospitalModel';
-import {
-  HOSPITAL_LOCATIONS,
-  PUBLIC_VERIFIED_HOSPITALS_SOURCE,
-} from './mockHospitals';
-import { getPublicHospitalById } from './hospitalValidation';
+import { PUBLIC_VERIFIED_HOSPITALS_SOURCE } from './mockHospitals';
+import { ALL_HOSPITAL_LOCATIONS, getPublicHospitalById } from './hospitalValidation';
 
 export const PREFERRED_HOSPITALS_STORAGE_KEY = 'carenest_demo_preferred_hospitals';
 
@@ -148,7 +145,7 @@ export function clearPreferredHospitalIds(
 export function loadVerifiedPreferredHospitals(
   rawRecords: readonly unknown[] = PUBLIC_VERIFIED_HOSPITALS_SOURCE,
   storage: PreferredHospitalsStorageLike | null = resolveDefaultStorage(),
-  reference: readonly HospitalLocationReference[] = HOSPITAL_LOCATIONS,
+  reference: readonly HospitalLocationReference[] = ALL_HOSPITAL_LOCATIONS,
 ): PreferredHospitalsLoadResult {
   const { ids: rawIds, storageError } = readRawIds(storage);
 
@@ -185,7 +182,7 @@ export function savePreferredHospital(
   hospitalId: unknown,
   rawRecords: readonly unknown[] = PUBLIC_VERIFIED_HOSPITALS_SOURCE,
   storage: PreferredHospitalsStorageLike | null = resolveDefaultStorage(),
-  reference: readonly HospitalLocationReference[] = HOSPITAL_LOCATIONS,
+  reference: readonly HospitalLocationReference[] = ALL_HOSPITAL_LOCATIONS,
 ): PreferredHospitalsMutationResult {
   const current = loadVerifiedPreferredHospitals(rawRecords, storage, reference);
   const verified = getPublicHospitalById(hospitalId, rawRecords, reference);
@@ -234,7 +231,7 @@ export function removePreferredHospital(
   hospitalId: string,
   rawRecords: readonly unknown[] = PUBLIC_VERIFIED_HOSPITALS_SOURCE,
   storage: PreferredHospitalsStorageLike | null = resolveDefaultStorage(),
-  reference: readonly HospitalLocationReference[] = HOSPITAL_LOCATIONS,
+  reference: readonly HospitalLocationReference[] = ALL_HOSPITAL_LOCATIONS,
 ): PreferredHospitalsMutationResult {
   const current = loadVerifiedPreferredHospitals(rawRecords, storage, reference);
   const trimmed = hospitalId.trim();

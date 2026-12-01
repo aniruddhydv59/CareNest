@@ -33,6 +33,8 @@ export interface AdminPortalLocaleCopy {
     readonly nav: {
       readonly dashboard: string;
       readonly applications: string;
+      readonly schemes: string;
+      readonly hospitals: string;
       readonly profile: string;
     };
   };
@@ -47,6 +49,8 @@ export interface AdminPortalLocaleCopy {
       readonly admins: string;
       readonly assignments: string;
       readonly applications: string;
+      readonly schemes: string;
+      readonly hospitals: string;
       readonly auditLogs: string;
       readonly settings: string;
       readonly profile: string;
@@ -140,6 +144,8 @@ export const ADMIN_PORTAL_COPY: Record<SupportedLanguage, AdminPortalLocaleCopy>
       nav: {
         dashboard: 'Dashboard',
         applications: 'Applications',
+        schemes: 'Health Schemes',
+        hospitals: 'Hospital Directory',
         profile: 'Admin Profile',
       },
     },
@@ -155,6 +161,8 @@ export const ADMIN_PORTAL_COPY: Record<SupportedLanguage, AdminPortalLocaleCopy>
         admins: 'Admin Management',
         assignments: 'Assignments',
         applications: 'Application Oversight',
+        schemes: 'Health Schemes',
+        hospitals: 'Hospital Directory',
         auditLogs: 'Audit Logs',
         settings: 'Platform Settings',
         profile: 'Super Admin Profile',
@@ -256,6 +264,8 @@ export const ADMIN_PORTAL_COPY: Record<SupportedLanguage, AdminPortalLocaleCopy>
       nav: {
         dashboard: 'डैशबोर्ड',
         applications: 'आवेदन',
+        schemes: 'स्वास्थ्य योजनाएं',
+        hospitals: 'अस्पताल निर्देशिका',
         profile: 'एडमिन प्रोफ़ाइल',
       },
     },
@@ -271,6 +281,8 @@ export const ADMIN_PORTAL_COPY: Record<SupportedLanguage, AdminPortalLocaleCopy>
         admins: 'एडमिन प्रबंधन',
         assignments: 'असाइनमेंट',
         applications: 'आवेदन निगरानी',
+        schemes: 'स्वास्थ्य योजनाएं',
+        hospitals: 'अस्पताल निर्देशिका',
         auditLogs: 'ऑडिट लॉग्स',
         settings: 'प्लेटफ़ॉर्म सेटिंग्स',
         profile: 'सुपर एडमिन प्रोफ़ाइल',

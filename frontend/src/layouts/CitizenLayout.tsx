@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router';
 import {
+  Building2,
+  ClipboardList,
   FileText,
   Globe,
   Home,
@@ -9,6 +11,7 @@ import {
   LogOut,
   Menu,
   Settings,
+  ShieldAlert,
   ShieldCheck,
   User,
   Users,
@@ -564,6 +567,24 @@ export function CitizenLayout() {
       to: '/dashboard/documents',
       label: copy.navItems.documents,
       icon: FileText,
+    },
+    {
+      id: 'applications',
+      to: '/dashboard/applications',
+      label: copy.navItems.applications,
+      icon: ClipboardList,
+    },
+    {
+      id: 'schemes',
+      to: '/schemes',
+      label: copy.navItems.schemes,
+      icon: ShieldAlert,
+    },
+    {
+      id: 'hospitals',
+      to: '/hospitals',
+      label: copy.navItems.hospitals,
+      icon: Building2,
     },
     {
       id: 'verification',

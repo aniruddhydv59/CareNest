@@ -105,6 +105,7 @@ export {
   useCitizenDemoProfile,
   useCitizenDemoStore,
 } from './data/citizenDemoState';
+export { CitizenApplicationsPage } from './pages/CitizenApplicationsPage';
 export type {
   CitizenDemoProfile,
   CitizenDemoStoreContext,

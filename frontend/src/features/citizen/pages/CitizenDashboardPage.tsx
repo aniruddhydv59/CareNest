@@ -1,9 +1,12 @@
 import { Link } from 'react-router';
 import {
   ArrowRight,
+  Building2,
   Clock,
   CreditCard,
   FileText,
+  FolderClock,
+  HeartHandshake,
   Info,
   Settings,
   ShieldAlert,
@@ -248,6 +251,127 @@ export function CitizenDashboardPage() {
           </p>
         </Card>
       </Grid>
+
+      {/* Primary Healthcare Services */}
+      <Section
+        title={language === 'hi' ? 'नागरिक स्वास्थ्य सेवाएं' : 'Healthcare Services & Programs'}
+        description={
+          language === 'hi'
+            ? 'योजनाओं के लिए आवेदन करें, अस्पताल खोजें और अपनी आवेदन स्थिति ट्रैक करें।'
+            : 'Explore approved schemes, locate network hospitals, and track your applications.'
+        }
+        spacing="none"
+      >
+        <Grid cols={1} smCols={2} lgCols={3} gap="md">
+          <Card
+            as="article"
+            padding="md"
+            className="flex flex-col justify-between gap-4 border-brand-300 bg-brand-50/30 transition-all hover:border-brand-500 hover:shadow-sm"
+          >
+            <div className="space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-brand-200 bg-brand-100 text-brand-800">
+                  <FolderClock className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <Badge variant="brand" size="sm">
+                  {language === 'hi' ? 'आवेदन स्थिति' : 'Active Status'}
+                </Badge>
+              </div>
+              <CardHeader>
+                <CardTitle as="h3">
+                  {language === 'hi' ? 'मेरे आवेदन' : 'My Applications'}
+                </CardTitle>
+                <CardDescription>
+                  {language === 'hi'
+                    ? 'अपने स्वास्थ्य योजना आवेदनों की प्रगति, रेफरेंस ID और अधिकारी टिप्पणियां देखें।'
+                    : 'Track submitted scheme applications, review progress, and view administrative updates.'}
+                </CardDescription>
+              </CardHeader>
+            </div>
+            <CardFooter className="border-t border-brand-100 pt-3">
+              <Link
+                to="/dashboard/applications"
+                className="inline-flex min-h-11 w-full items-center justify-between rounded-lg bg-brand-700 px-3.5 text-sm font-semibold text-ink-inverse transition-colors duration-150 hover:bg-brand-800"
+              >
+                <span>{language === 'hi' ? 'आवेदन देखें' : 'View Applications'}</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </CardFooter>
+          </Card>
+
+          <Card
+            as="article"
+            padding="md"
+            className="flex flex-col justify-between gap-4 border-border-strong transition-all hover:border-brand-400 hover:shadow-sm"
+          >
+            <div className="space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border-strong bg-surface-subtle text-brand-700">
+                  <HeartHandshake className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <Badge variant="success" size="sm">
+                  {language === 'hi' ? 'सत्यापित योजनाएं' : 'Owner Approved'}
+                </Badge>
+              </div>
+              <CardHeader>
+                <CardTitle as="h3">
+                  {language === 'hi' ? 'स्वास्थ्य योजनाएं' : 'Health Schemes'}
+                </CardTitle>
+                <CardDescription>
+                  {language === 'hi'
+                    ? 'सरकारी स्वास्थ्य योजनाएं, पात्रता नियम और वित्तीय सहायता विवरण देखें।'
+                    : 'Explore government-approved health schemes, benefits caps, and eligibility criteria.'}
+                </CardDescription>
+              </CardHeader>
+            </div>
+            <CardFooter className="border-t border-border-subtle pt-3">
+              <Link
+                to="/dashboard/schemes"
+                className="inline-flex min-h-11 w-full items-center justify-between rounded-lg border border-border-strong bg-surface-card px-3.5 text-sm font-medium text-ink-primary transition-colors duration-150 hover:bg-surface-subtle"
+              >
+                <span>{language === 'hi' ? 'योजनाएं खोजें' : 'Explore Schemes'}</span>
+                <ArrowRight className="h-4 w-4 text-brand-700" aria-hidden="true" />
+              </Link>
+            </CardFooter>
+          </Card>
+
+          <Card
+            as="article"
+            padding="md"
+            className="flex flex-col justify-between gap-4 border-border-strong transition-all hover:border-brand-400 hover:shadow-sm sm:col-span-2 lg:col-span-1"
+          >
+            <div className="space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border-strong bg-surface-subtle text-brand-700">
+                  <Building2 className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <Badge variant="info" size="sm">
+                  35,700+
+                </Badge>
+              </div>
+              <CardHeader>
+                <CardTitle as="h3">
+                  {language === 'hi' ? 'अस्पताल खोजें' : 'Find Hospitals'}
+                </CardTitle>
+                <CardDescription>
+                  {language === 'hi'
+                    ? 'पूरे भारत में अपने जिले और पिन कोड के सत्यापित नेटवर्क अस्पताल खोजें।'
+                    : 'Locate genuine verified network hospitals nationwide by state, district, or PIN.'}
+                </CardDescription>
+              </CardHeader>
+            </div>
+            <CardFooter className="border-t border-border-subtle pt-3">
+              <Link
+                to="/dashboard/hospitals"
+                className="inline-flex min-h-11 w-full items-center justify-between rounded-lg border border-border-strong bg-surface-card px-3.5 text-sm font-medium text-ink-primary transition-colors duration-150 hover:bg-surface-subtle"
+              >
+                <span>{language === 'hi' ? 'अस्पताल खोजें' : 'Search Hospitals'}</span>
+                <ArrowRight className="h-4 w-4 text-brand-700" aria-hidden="true" />
+              </Link>
+            </CardFooter>
+          </Card>
+        </Grid>
+      </Section>
 
       {/* Quick Navigation to Citizen Modules */}
       <Section

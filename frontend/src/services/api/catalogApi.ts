@@ -100,16 +100,32 @@ export const catalogApi = {
   },
 
   async submitContact(data: {
-    name: string;
+    name?: string;
+    fullName?: string;
     email?: string;
     mobile?: string;
-    subject: string;
+    mobileNumber?: string;
+    subject?: string;
+    topic?: 'plans' | 'schemes' | 'verification' | 'security_compliance' | 'general';
     message: string;
     language?: 'en' | 'hi';
   }) {
+    const payload = {
+      fullName: data.fullName || data.name || '',
+      email: data.email || 'citizen@example.com',
+      mobileNumber: data.mobileNumber || data.mobile || undefined,
+      topic: (data.topic || data.subject || 'general') as
+        | 'plans'
+        | 'schemes'
+        | 'verification'
+        | 'security_compliance'
+        | 'general',
+      message: data.message,
+      language: data.language || 'en',
+    };
     return apiFetch('/contact', {
       method: 'POST',
-      body: JSON.stringify(data),
+      body: JSON.stringify(payload),
     });
   },
 };

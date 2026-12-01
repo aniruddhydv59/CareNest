@@ -11,11 +11,17 @@ export class HospitalsService {
     private readonly hospitalModel: Model<HospitalDocument>,
   ) {}
 
+  private cachedLocations: Array<{ state: string; districts: Array<{ district: string; pinCodes: string[] }> }> | null = null;
+
   /**
    * Returns geographic location hierarchy (State -> District -> PinCode)
    * derived STRICTLY from verified real hospitals.
    */
   async getLocations() {
+    if (this.cachedLocations) {
+      return this.cachedLocations;
+    }
+
     const verifiedHospitals = await this.hospitalModel
       .find({
         verificationStatus: 'verified',
@@ -45,6 +51,7 @@ export class HospitalsService {
       })),
     }));
 
+    this.cachedLocations = result;
     return result;
   }
 

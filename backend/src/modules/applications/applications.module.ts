@@ -8,6 +8,7 @@ import {
 import { User, UserSchema } from '@/modules/auth/schemas/user.schema';
 import { ApplicationsService } from './applications.service';
 import { ApplicationsController } from './applications.controller';
+import { CitizenApplicationsController } from './citizen-applications.controller';
 import { AdminScopeGuard } from './guards/admin-scope.guard';
 
 @Module({
@@ -18,7 +19,7 @@ import { AdminScopeGuard } from './guards/admin-scope.guard';
       { name: User.name, schema: UserSchema },
     ]),
   ],
-  controllers: [ApplicationsController],
+  controllers: [ApplicationsController, CitizenApplicationsController],
   providers: [ApplicationsService, AdminScopeGuard],
   exports: [ApplicationsService, AdminScopeGuard],
 })

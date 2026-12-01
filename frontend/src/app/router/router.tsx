@@ -19,7 +19,6 @@ import {
   SuperAdminLayout,
 } from '@/layouts';
 import { DesignSystemShowcaseRoute } from './DesignSystemShowcaseRoute';
-import { AdminReservedPageView } from '@/features/admin/components/AdminReservedPageView';
 import {
   AccountSettingsRoute,
   AddFamilyMemberRoute,
@@ -29,6 +28,7 @@ import {
   AdminLoginRoute,
   AdminProfileRoute,
   CitizenDashboardRoute,
+  CitizenApplicationsRoute,
   CitizenLoginRoute,
   CitizenRegistrationRoute,
   ContactRoute,
@@ -283,6 +283,18 @@ export const appRouter = createBrowserRouter([
         element: <EditDocumentRoute />,
       },
       {
+        path: 'applications',
+        element: <CitizenApplicationsRoute />,
+      },
+      {
+        path: 'schemes',
+        element: <HealthSchemesPage />,
+      },
+      {
+        path: 'hospitals',
+        element: <HospitalFinderRoute />,
+      },
+      {
         path: 'verification',
         element: <MemberVerificationRoute />,
       },
@@ -367,6 +379,18 @@ export const appRouter = createBrowserRouter([
       {
         path: 'documents/:documentId/edit',
         element: <EditDocumentRoute />,
+      },
+      {
+        path: 'applications',
+        element: <CitizenApplicationsRoute />,
+      },
+      {
+        path: 'schemes',
+        element: <HealthSchemesPage />,
+      },
+      {
+        path: 'hospitals',
+        element: <HospitalFinderRoute />,
       },
       {
         path: 'verification',
@@ -476,17 +500,7 @@ export const appRouter = createBrowserRouter([
       },
       {
         path: 'applications',
-        element: (
-          <AdminReservedPageView
-            titleEn="Platform Application Oversight"
-            titleHi="प्लेटफ़ॉर्म आवेदन निगरानी"
-            descriptionEn="Monitor platform-wide applications, processing delays, and administrative activity."
-            descriptionHi="प्लेटफ़ॉर्म-व्यापी आवेदन, प्रसंस्करण विलंब और प्रशासनिक गतिविधि की निगरानी करें।"
-            plannedPhase="Phase 5.6"
-            portalScopeEn="Super Admin Portal · Platform Governance"
-            portalScopeHi="सुपर एडमिन पोर्टल · प्लेटफ़ॉर्म गवर्नेंस"
-          />
-        ),
+        element: <AdminApplicationsRoute />,
       },
       {
         path: 'audit-logs',

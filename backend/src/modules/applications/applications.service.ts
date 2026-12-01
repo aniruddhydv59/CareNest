@@ -405,4 +405,89 @@ export class ApplicationsService {
       assignedSchemes: assignment?.schemeIds || [],
     };
   }
+
+  /**
+   * Retrieves applications submitted by an authenticated citizen
+   */
+  async getCitizenApplications(citizenUserId: string) {
+    if (!Types.ObjectId.isValid(citizenUserId)) {
+      return [];
+    }
+    const apps = await this.applicationModel
+      .find({ citizenUserId: new Types.ObjectId(citizenUserId) })
+      .sort({ createdAt: -1 })
+      .lean()
+      .exec();
+    return apps;
+  }
+
+  /**
+   * Creates a new citizen application for a health scheme
+   */
+  async createCitizenApplication(
+    citizenUserId: string,
+    dto: {
+      schemeId: string;
+      schemeName: string;
+      beneficiaryName?: string;
+      state?: string;
+      district?: string;
+      documents?: { documentId: string; documentName: string; category?: string }[];
+    },
+    user: AuthenticatedUser,
+  ) {
+    const randomSuffix = Math.floor(1000 + Math.random() * 9000);
+    const referenceId = `CN-APP-${new Date().getFullYear()}-${randomSuffix}`;
+    const state = (dto.state || 'delhi').toLowerCase().replace(/\s+/g, '_');
+    const district = (dto.district || 'south_delhi').toLowerCase().replace(/\s+/g, '_');
+    const actorLabel = user.mobileNumber || user.email || 'Citizen';
+
+    const newApp = await this.applicationModel.create({
+      referenceId,
+      citizenUserId: new Types.ObjectId(citizenUserId),
+      citizenName: dto.beneficiaryName || actorLabel,
+      citizenMobile: user.mobileNumber || '',
+      state,
+      district,
+      schemeId: dto.schemeId,
+      schemeName: dto.schemeName,
+      status: 'submitted',
+      documentReviews: (dto.documents || []).map((doc) => ({
+        documentId: doc.documentId,
+        documentName: doc.documentName,
+        category: doc.category || 'general',
+        status: 'pending_review',
+      })),
+      additionalDocRequests: [],
+      statusHistory: [
+        {
+          fromStatus: undefined,
+          toStatus: 'submitted',
+          reason: 'Application submitted online by citizen',
+          actorUserId: new Types.ObjectId(user.userId),
+          actorRole: 'citizen',
+          timestamp: new Date(),
+        },
+      ],
+      submittedAt: new Date(),
+    });
+
+    await this.auditService.logEvent({
+      category: 'application_workflow',
+      eventTypeEn: 'Application Submitted',
+      eventTypeHi: 'आवेदन प्रस्तुत',
+      actorRole: 'citizen',
+      actorUserId: user.userId,
+      actorLabel,
+      affectedEntity: 'applications',
+      affectedEntityId: newApp._id.toString(),
+      status: 'completed',
+      descriptionEn: `Citizen submitted application ${referenceId} for ${dto.schemeName}`,
+      descriptionHi: `नागरिक ने ${dto.schemeName} के लिए आवेदन ${referenceId} प्रस्तुत किया`,
+      detailsEn: `District: ${district}, State: ${state}`,
+      detailsHi: `जिला: ${district}, राज्य: ${state}`,
+    });
+
+    return newApp;
+  }
 }

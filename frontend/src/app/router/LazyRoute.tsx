@@ -153,6 +153,12 @@ const LazyMyDocumentsPage = lazyWithRetry(() =>
   })),
 );
 
+const LazyCitizenApplicationsPage = lazyWithRetry(() =>
+  import('@/features/citizen/pages/CitizenApplicationsPage').then((module) => ({
+    default: module.CitizenApplicationsPage,
+  })),
+);
+
 const LazyDocumentFormPage = lazyWithRetry(() =>
   import('@/features/citizen/pages/DocumentFormPage').then((module) => ({
     default: module.DocumentFormPage,
@@ -435,6 +441,14 @@ export function MyDocumentsRoute() {
   return (
     <RouteBoundary title="Loading My Documents…">
       <LazyMyDocumentsPage />
+    </RouteBoundary>
+  );
+}
+
+export function CitizenApplicationsRoute() {
+  return (
+    <RouteBoundary title="Loading My Applications…">
+      <LazyCitizenApplicationsPage />
     </RouteBoundary>
   );
 }

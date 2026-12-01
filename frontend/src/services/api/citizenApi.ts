@@ -205,4 +205,37 @@ export const citizenApi = {
       method: 'DELETE',
     });
   },
+
+  async getApplications() {
+    return apiFetch<
+      {
+        _id?: string;
+        referenceId: string;
+        schemeId: string;
+        schemeName: string;
+        citizenName: string;
+        state: string;
+        district: string;
+        status: 'submitted' | 'under_review' | 'additional_documents_required' | 'documents_resubmitted' | 'approved' | 'rejected';
+        submittedAt?: string;
+        createdAt?: string;
+        documentReviews?: { documentId: string; documentName: string; status: string; reason?: string }[];
+        additionalDocRequests?: { requestId: string; documentName: string; instruction: string }[];
+      }[]
+    >('/citizen/applications');
+  },
+
+  async submitApplication(data: {
+    schemeId: string;
+    schemeName: string;
+    beneficiaryName?: string;
+    state?: string;
+    district?: string;
+    documents?: { documentId: string; documentName: string; category?: string }[];
+  }) {
+    return apiFetch<{ _id: string; referenceId: string }>('/citizen/applications', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  },
 };

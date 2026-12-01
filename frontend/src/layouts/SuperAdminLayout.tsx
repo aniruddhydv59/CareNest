@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router';
 import {
+  Building2,
   ClipboardList,
   Clock,
   FileSearch,
@@ -12,6 +13,7 @@ import {
   Menu,
   ScrollText,
   Settings,
+  ShieldAlert,
   ShieldCheck,
   Users,
   X,
@@ -114,6 +116,18 @@ export function SuperAdminLayout() {
       to: '/super-admin/applications',
       label: copy.superAdminPortal.nav.applications,
       icon: FileSearch,
+    },
+    {
+      id: 'schemes',
+      to: '/schemes',
+      label: copy.superAdminPortal.nav.schemes,
+      icon: ShieldAlert,
+    },
+    {
+      id: 'hospitals',
+      to: '/hospitals',
+      label: copy.superAdminPortal.nav.hospitals,
+      icon: Building2,
     },
     {
       id: 'audit-logs',

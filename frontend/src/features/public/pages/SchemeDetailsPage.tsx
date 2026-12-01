@@ -1,3 +1,4 @@
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { ArrowLeft, CheckCircle2, FileText, ShieldCheck } from 'lucide-react';
 import { ROUTES } from '@/app/config/routes';
@@ -10,11 +11,18 @@ import {
   Grid,
   Section,
 } from '@/components';
-import { useLanguage } from '@/context';
-import { PUBLIC_SITE_COPY, getOwnerApprovedSchemeById, localizeScheme } from '@/data';
+import { useCitizenSession, useLanguage } from '@/context';
+import {
+  PUBLIC_SITE_COPY,
+  getOwnerApprovedSchemeById,
+  localizeScheme,
+  type HealthSchemeCategory,
+  type MockHealthScheme,
+} from '@/data';
 import { useDocumentTitle } from '@/hooks';
 import { formatInrCurrency } from '@/utils';
 import { PUBLIC_PAGES_COPY } from '../data/publicPagesCopy';
+import { catalogApi, type SchemeItem } from '@/services/api';
 
 /**
  * Module A8 — Scheme Details Page ("/schemes/:schemeId").
@@ -23,12 +31,57 @@ import { PUBLIC_PAGES_COPY } from '../data/publicPagesCopy';
 export function SchemeDetailsPage() {
   const { schemeId = '' } = useParams();
   const { language } = useLanguage();
+  const { sessionStatus } = useCitizenSession();
   const copy = PUBLIC_PAGES_COPY[language].schemes;
   const common = PUBLIC_PAGES_COPY[language].common;
   const disclosures = PUBLIC_SITE_COPY[language].disclosures;
 
   const rawScheme = getOwnerApprovedSchemeById(schemeId);
-  const scheme = rawScheme ? localizeScheme(rawScheme, language) : undefined;
+  const [liveScheme, setLiveScheme] = useState<SchemeItem | null>(null);
+
+  useEffect(() => {
+    if (!schemeId || rawScheme) return;
+    let cancelled = false;
+    catalogApi.getSchemeBySlug(schemeId).then((res) => {
+      if (!cancelled && res.success && res.data) {
+        setLiveScheme(res.data);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [schemeId, rawScheme]);
+
+  const scheme: MockHealthScheme | undefined = useMemo(() => {
+    if (rawScheme) {
+      return localizeScheme(rawScheme, language);
+    }
+    if (liveScheme) {
+      return {
+        id: liveScheme.slug,
+        code: liveScheme.slug.toUpperCase(),
+        name: language === 'hi' && liveScheme.nameHi ? liveScheme.nameHi : liveScheme.name,
+        category: liveScheme.category as HealthSchemeCategory,
+        categoryLabel: liveScheme.category,
+        approvalStatus: 'owner_approved',
+        ownerApprovedAt: '2026-01-01T00:00:00.000Z',
+        coverageScope: 'Assistance Consultation',
+        targetBeneficiaries: liveScheme.beneficiaryType,
+        regionScope: 'All India',
+        indicativeBenefitCapInr: liveScheme.coverageAmount,
+        assistanceType: 'Guidance and Facilitation',
+        summary:
+          language === 'hi' && liveScheme.featuresHi?.length
+            ? liveScheme.featuresHi.join('. ')
+            : liveScheme.featuresEn?.join('. ') || '',
+        eligibilityCriteria: liveScheme.featuresEn || [],
+        requiredDocuments: ['Aadhaar', 'Income Certificate'],
+        importantDisclosures: ['CareNest is an independent non-governmental facilitator.'],
+        isDemoData: true,
+      };
+    }
+    return undefined;
+  }, [rawScheme, liveScheme, language]);
 
   useDocumentTitle(scheme ? scheme.name : copy.notFoundPageTitle);
 
@@ -163,12 +216,22 @@ export function SchemeDetailsPage() {
           <p className="text-xs sm:text-sm">
             {copy.prepareDesc} {disclosures.noOutcomeGuarantee}
           </p>
-          <Link
-            to={ROUTES.auth.login}
-            className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg bg-brand-700 px-4 text-sm font-medium text-ink-inverse hover:bg-brand-800"
-          >
-            {copy.goToCitizenLogin}
-          </Link>
+          {sessionStatus === 'active' ? (
+            <Link
+              to="/dashboard/applications"
+              state={{ schemeId: scheme.id, schemeName: scheme.name }}
+              className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg bg-brand-700 px-4 text-sm font-medium text-ink-inverse hover:bg-brand-800"
+            >
+              {language === 'hi' ? 'आवेदन करें' : 'Apply for Scheme'}
+            </Link>
+          ) : (
+            <Link
+              to={ROUTES.auth.login}
+              className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg bg-brand-700 px-4 text-sm font-medium text-ink-inverse hover:bg-brand-800"
+            >
+              {copy.goToCitizenLogin}
+            </Link>
+          )}
         </div>
       </Alert>
     </div>

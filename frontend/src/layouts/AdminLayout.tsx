@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router';
 import {
+  Building2,
   Clock,
   FileStack,
   Globe,
@@ -9,6 +10,7 @@ import {
   Lock,
   LogOut,
   Menu,
+  ShieldAlert,
   UserCheck,
   X,
 } from 'lucide-react';
@@ -98,6 +100,18 @@ export function AdminLayout() {
       to: '/admin/applications',
       label: copy.adminPortal.nav.applications,
       icon: FileStack,
+    },
+    {
+      id: 'schemes',
+      to: '/schemes',
+      label: copy.adminPortal.nav.schemes,
+      icon: ShieldAlert,
+    },
+    {
+      id: 'hospitals',
+      to: '/hospitals',
+      label: copy.adminPortal.nav.hospitals,
+      icon: Building2,
     },
     {
       id: 'profile',

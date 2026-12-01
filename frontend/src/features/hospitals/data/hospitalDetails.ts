@@ -1,9 +1,7 @@
 import type { Hospital, HospitalLocationReference } from './hospitalModel';
+import { PUBLIC_VERIFIED_HOSPITALS_SOURCE } from './mockHospitals';
 import {
-  HOSPITAL_LOCATIONS,
-  PUBLIC_VERIFIED_HOSPITALS_SOURCE,
-} from './mockHospitals';
-import {
+  ALL_HOSPITAL_LOCATIONS,
   getPublicHospitalById,
   hasValidHospitalCoordinates,
 } from './hospitalValidation';
@@ -91,7 +89,7 @@ export function buildOpenStreetMapEmbedUrl(
 export function resolvePublicHospitalDetails(
   hospitalId: unknown,
   rawRecords: readonly unknown[] = PUBLIC_VERIFIED_HOSPITALS_SOURCE,
-  reference: readonly HospitalLocationReference[] = HOSPITAL_LOCATIONS,
+  reference: readonly HospitalLocationReference[] = ALL_HOSPITAL_LOCATIONS,
 ): HospitalDetailsResolution {
   const hospital = getPublicHospitalById(hospitalId, rawRecords, reference);
   if (!hospital) {

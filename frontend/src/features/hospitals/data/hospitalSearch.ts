@@ -1,9 +1,10 @@
 import type { Hospital, HospitalLocationReference } from './hospitalModel';
+import { PUBLIC_VERIFIED_HOSPITALS_SOURCE } from './mockHospitals';
 import {
-  HOSPITAL_LOCATIONS,
-  PUBLIC_VERIFIED_HOSPITALS_SOURCE,
-} from './mockHospitals';
-import { filterPublicVerifiedHospitals, isValidPinCode } from './hospitalValidation';
+  ALL_HOSPITAL_LOCATIONS,
+  filterPublicVerifiedHospitals,
+  isValidPinCode,
+} from './hospitalValidation';
 
 export interface HospitalSearchFilters {
   readonly query: string;
@@ -75,7 +76,7 @@ function resolveDistrictLabelHi(
  */
 export function getAvailableHospitalStates(
   rawRecords: readonly unknown[] = PUBLIC_VERIFIED_HOSPITALS_SOURCE,
-  reference: readonly HospitalLocationReference[] = HOSPITAL_LOCATIONS,
+  reference: readonly HospitalLocationReference[] = ALL_HOSPITAL_LOCATIONS,
 ): readonly HospitalFilterOption[] {
   const verified = filterPublicVerifiedHospitals(rawRecords, reference);
   const byKey = new Map<string, HospitalFilterOption>();
@@ -102,7 +103,7 @@ export function getAvailableHospitalStates(
 export function getDistrictsForHospitalState(
   state: string,
   rawRecords: readonly unknown[] = PUBLIC_VERIFIED_HOSPITALS_SOURCE,
-  reference: readonly HospitalLocationReference[] = HOSPITAL_LOCATIONS,
+  reference: readonly HospitalLocationReference[] = ALL_HOSPITAL_LOCATIONS,
 ): readonly HospitalFilterOption[] {
   const normalizedState = state.trim().toLowerCase();
   if (!normalizedState) {
@@ -138,7 +139,7 @@ export function applyHospitalStateFilterChange(
   current: HospitalSearchFilters,
   nextState: string,
   rawRecords: readonly unknown[] = PUBLIC_VERIFIED_HOSPITALS_SOURCE,
-  reference: readonly HospitalLocationReference[] = HOSPITAL_LOCATIONS,
+  reference: readonly HospitalLocationReference[] = ALL_HOSPITAL_LOCATIONS,
 ): HospitalSearchFilters {
   const validDistricts = getDistrictsForHospitalState(nextState, rawRecords, reference);
   const currentDistrictNormalized = current.district.trim().toLowerCase();
@@ -198,7 +199,7 @@ export function resetHospitalSearchFilters(): HospitalSearchFilters {
 export function searchPublicHospitals(
   filters: HospitalSearchFilters,
   rawRecords: readonly unknown[] = PUBLIC_VERIFIED_HOSPITALS_SOURCE,
-  reference: readonly HospitalLocationReference[] = HOSPITAL_LOCATIONS,
+  reference: readonly HospitalLocationReference[] = ALL_HOSPITAL_LOCATIONS,
 ): HospitalSearchResult {
   const verifiedPool = filterPublicVerifiedHospitals(rawRecords, reference);
   const activeFilters = hasActiveHospitalFilters(filters);

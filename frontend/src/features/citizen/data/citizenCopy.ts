@@ -33,6 +33,9 @@ export interface CitizenLocaleCopy {
     readonly profile: string;
     readonly family: string;
     readonly documents: string;
+    readonly applications: string;
+    readonly schemes: string;
+    readonly hospitals: string;
     readonly verification: string;
     readonly settings: string;
   };
@@ -109,6 +112,9 @@ export const CITIZEN_COPY: Record<SupportedLanguage, CitizenLocaleCopy> = {
       profile: 'My Profile',
       family: 'Family Members',
       documents: 'My Documents',
+      applications: 'My Applications',
+      schemes: 'Health Schemes',
+      hospitals: 'Find Hospitals',
       verification: 'Member Verification',
       settings: 'Account Settings',
     },
@@ -272,6 +278,9 @@ export const CITIZEN_COPY: Record<SupportedLanguage, CitizenLocaleCopy> = {
       profile: 'मेरी प्रोफ़ाइल',
       family: 'परिवार के सदस्य',
       documents: 'मेरे दस्तावेज़',
+      applications: 'मेरे आवेदन',
+      schemes: 'स्वास्थ्य योजनाएं',
+      hospitals: 'अस्पताल खोजें',
       verification: 'सदस्य सत्यापन',
       settings: 'खाता सेटिंग्स',
     },

@@ -796,8 +796,8 @@ export function VerificationPaymentPage() {
                     src="/images/razorpay-qr.jpg"
                     alt={
                       language === 'hi'
-                        ? 'Razorpay UPI QR कोड (SHIVAM KUMAR)'
-                        : 'Razorpay UPI QR Code (SHIVAM KUMAR)'
+                        ? 'Razorpay UPI QR कोड'
+                        : 'Razorpay UPI QR Code'
                     }
                     className="w-full max-w-[230px] rounded-lg border border-border-default bg-white shadow-sm"
                   />

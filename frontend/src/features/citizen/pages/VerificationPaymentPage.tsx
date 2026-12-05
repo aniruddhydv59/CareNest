@@ -424,11 +424,11 @@ export function VerificationPaymentPage() {
               <Alert variant="warning">{copy.common.notInsurancePremium}</Alert>
             </div>
 
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               <p className="text-sm font-medium text-ink-primary">
                 {language === 'hi'
-                  ? 'Step 1: नीचे दिए Razorpay लिंक पर क्लिक करके ₹50.00 का भुगतान करें:'
-                  : 'Step 1: Click the Razorpay link below to pay ₹50.00:'}
+                  ? 'Step 1: Razorpay लिंक पर अपना रजिस्टर्ड मोबाइल नंबर डालकर ₹50.00 का भुगतान करें:'
+                  : 'Step 1: Pay ₹50.00 on Razorpay using your registered mobile number:'}
               </p>
               <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
                 <a
@@ -444,7 +444,27 @@ export function VerificationPaymentPage() {
                       : 'Pay ₹50.00 via Razorpay'}
                   </span>
                 </a>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="lg"
+                  isLoading={isCheckingStatus}
+                  disabled={isBusy}
+                  loadingText={pay.checkingStatusLabel}
+                  leftIcon={<RefreshCw className="h-4 w-4" />}
+                  onClick={() => void handleCheckPaymentStatus()}
+                  className="w-full justify-center sm:w-auto"
+                >
+                  {language === 'hi'
+                    ? 'भुगतान हो गया? स्थिति जाँचें'
+                    : 'Already Paid? Check Status'}
+                </Button>
               </div>
+              <p className="text-xs text-ink-muted">
+                {language === 'hi'
+                  ? 'रजिस्टर्ड मोबाइल नंबर से भुगतान करने पर ऊपर "स्थिति जाँचें" दबाते ही रसीद अपने-आप खुल जाएगी (UTR भरने की ज़रूरत नहीं होगी)।'
+                  : 'If you paid using your registered mobile number, click "Already Paid? Check Status" above for instant automatic verification.'}
+              </p>
             </div>
 
             <form
@@ -453,8 +473,8 @@ export function VerificationPaymentPage() {
             >
               <p className="text-sm font-medium text-ink-primary">
                 {language === 'hi'
-                  ? 'Step 2: भुगतान के बाद मिला Razorpay Payment ID या UPI UTR नंबर यहाँ सबमिट करें:'
-                  : 'Step 2: Submit your Razorpay Payment ID or UPI UTR reference after payment:'}
+                  ? 'वैकल्पिक (यदि अलग मोबाइल नंबर से भुगतान किया हो): Razorpay Payment ID या UPI UTR सबमिट करें:'
+                  : 'Optional (if you paid with a different mobile number): Submit Payment ID or UPI UTR:'}
               </p>
 
               <Input

@@ -270,7 +270,7 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
         id: 'document-handling',
         heading: '3. Document Verification & Retention Hygiene',
         paragraphs: [
-          'Document upload interfaces validate file type and size (PDF, JPG, PNG up to 5 MB) before recording document metadata and verification status under your CareNest account.',
+          'Document upload interfaces validate file type and size (PDF, JPG, PNG up to 2 MB) before recording document metadata and verification status under your CareNest account.',
         ],
       },
       {

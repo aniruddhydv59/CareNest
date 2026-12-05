@@ -154,3 +154,4 @@ export class Application {
 export const ApplicationSchema = SchemaFactory.createForClass(Application);
 
 ApplicationSchema.index({ district: 1, schemeId: 1, status: 1, submittedAt: -1 });
+ApplicationSchema.index({ citizenUserId: 1, createdAt: -1 });

@@ -37,6 +37,7 @@ interface RazorpayPaymentEntity {
 export class RazorpayPaymentGatewayAdapter implements PaymentGatewayPort {
   private readonly logger = new Logger(RazorpayPaymentGatewayAdapter.name);
   private readonly apiBaseUrl = 'https://api.razorpay.com/v1';
+  private readonly fetchTimeoutMs = 8000;
 
   getPublicKeyId(): string | undefined {
     return process.env.RAZORPAY_KEY_ID?.trim() || undefined;
@@ -75,6 +76,7 @@ export class RazorpayPaymentGatewayAdapter implements PaymentGatewayPort {
         Authorization: this.buildBasicAuthHeader(keyId, keySecret),
         'Content-Type': 'application/json',
       },
+      signal: AbortSignal.timeout(this.fetchTimeoutMs),
       body: JSON.stringify({
         amount: amountInSubunits,
         currency: input.currency,
@@ -145,6 +147,7 @@ export class RazorpayPaymentGatewayAdapter implements PaymentGatewayPort {
           headers: {
             Authorization: this.buildBasicAuthHeader(keyId, keySecret),
           },
+          signal: AbortSignal.timeout(this.fetchTimeoutMs),
         },
       );
 
@@ -186,6 +189,7 @@ export class RazorpayPaymentGatewayAdapter implements PaymentGatewayPort {
           headers: {
             Authorization: this.buildBasicAuthHeader(keyId, keySecret),
           },
+          signal: AbortSignal.timeout(this.fetchTimeoutMs),
         },
       );
       if (!res.ok) {

@@ -6,10 +6,12 @@ import {
   Param,
   Body,
   Query,
+  Res,
   UseGuards,
   HttpStatus,
   HttpCode,
 } from '@nestjs/common';
+import { Response } from 'express';
 import {
   ApiTags,
   ApiOperation,
@@ -28,6 +30,7 @@ import { QueryApplicationsDto } from './dto/query-applications.dto';
 import { ReviewDocumentDto } from './dto/review-document.dto';
 import { AdditionalDocRequestDto } from './dto/additional-doc-request.dto';
 import { TransitionStatusDto } from './dto/transition-status.dto';
+import { sendDocumentDownloadResponse } from '@/infrastructure/storage/document-stream.util';
 
 @ApiTags('Admin Applications & Operations')
 @ApiBearerAuth()
@@ -88,6 +91,31 @@ export class ApplicationsController {
   ) {
     const data = await this.applicationsService.getApplicationById(id, scope);
     return { success: true, data };
+  }
+
+  @Get('applications/:id/documents/:docId/stream')
+  @ApiOperation({
+    summary: 'Stream/download an attached citizen document for Admin or Super Admin review',
+    description:
+      'Enforces District + Scheme AdminScope (or Super Admin oversight) and streams the file from GridFS or local storage.',
+  })
+  @ApiParam({ name: 'id', description: 'Application ObjectId or referenceId' })
+  @ApiParam({ name: 'docId', description: 'CitizenDocument ObjectId' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Document binary stream' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'ADMIN_SCOPE_FORBIDDEN' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Document or file not found' })
+  async streamApplicationDocument(
+    @Param('id') id: string,
+    @Param('docId') docId: string,
+    @CurrentAdminScope() scope: AdminScope,
+    @Res() res: Response,
+  ) {
+    const payload = await this.applicationsService.getApplicationDocumentDownloadPayload(
+      id,
+      docId,
+      scope,
+    );
+    sendDocumentDownloadResponse(res, payload);
   }
 
   @Post('applications/:id/documents/:docId/review')

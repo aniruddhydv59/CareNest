@@ -5,7 +5,7 @@ export const envSchema = z.object({
   PORT: z.coerce.number().default(4000),
   API_PREFIX: z.string().default('api/v1'),
   MONGODB_URI: z.string().min(1, 'MONGODB_URI is required'),
-  MONGODB_MAX_POOL_SIZE: z.coerce.number().default(10),
+  MONGODB_MAX_POOL_SIZE: z.coerce.number().default(50),
   MONGODB_SERVER_SELECTION_TIMEOUT_MS: z.coerce.number().default(5000),
   CORS_ORIGIN: z.string().default('http://localhost:5173,http://localhost:3000'),
   THROTTLE_TTL: z.coerce.number().default(60),

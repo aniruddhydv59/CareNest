@@ -42,7 +42,7 @@ services:
       - key: JWT_REFRESH_TTL
         value: 365d
       - key: MONGODB_MAX_POOL_SIZE
-        value: "10"
+        value: "50"
       - key: MONGODB_SERVER_SELECTION_TIMEOUT_MS
         value: "5000"
       - key: THROTTLE_TTL

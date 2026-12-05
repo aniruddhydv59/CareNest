@@ -202,7 +202,7 @@ export const CITIZEN_DOCUMENTS_COPY: Record<SupportedLanguage, CitizenDocumentsL
       uploadHeading: 'Upload Document (Local)',
       editHeading: 'Edit or Replace Document',
       uploadSubtitle:
-        'Validate a PDF, JPG/JPEG, or PNG file locally (max 5 MB). No file leaves your device.',
+        'Validate a PDF, JPG/JPEG, or PNG file locally (max 2 MB). No file leaves your device.',
       editSubtitle:
         'Update document metadata or optionally replace the local file for this browser session.',
       simulationNoticeTitle: 'Local Browser Only',
@@ -219,7 +219,7 @@ export const CITIZEN_DOCUMENTS_COPY: Record<SupportedLanguage, CitizenDocumentsL
       descriptionPlaceholder: 'Optional notes about this document…',
       fileLabel: 'Select Document File',
       replaceFileLabel: 'Replace Local File (Optional)',
-      fileFormatsHint: 'Supported formats: PDF, JPG, JPEG, PNG · Maximum size: 5 MB · Non-empty file.',
+      fileFormatsHint: 'Supported formats: PDF, JPG, JPEG, PNG · Maximum size: 2 MB · Non-empty file.',
       chooseFileButton: 'Choose File',
       replaceFileButton: 'Choose Replacement File',
       removeSelectedFileButton: 'Remove Selected File',
@@ -237,7 +237,7 @@ export const CITIZEN_DOCUMENTS_COPY: Record<SupportedLanguage, CitizenDocumentsL
       fileErrors: {
         fileRequired: 'Please select a PDF, JPG, or PNG file.',
         fileEmpty: 'The selected file is empty (0 bytes). Please choose a valid file.',
-        fileTooLarge: 'File exceeds the 5 MB limit. Please select a smaller file.',
+        fileTooLarge: 'File exceeds the 2 MB limit. Please select a smaller file.',
         fileUnsupportedType: 'Unsupported file format. Only PDF, JPG/JPEG, and PNG files are allowed.',
       },
       notFoundTitle: 'Document Not Found',
@@ -355,7 +355,7 @@ export const CITIZEN_DOCUMENTS_COPY: Record<SupportedLanguage, CitizenDocumentsL
       uploadHeading: 'दस्तावेज़ अपलोड करें (स्थानीय)',
       editHeading: 'दस्तावेज़ संपादित करें या बदलें',
       uploadSubtitle:
-        'PDF, JPG/JPEG या PNG फ़ाइल (अधिकतम 5 MB) स्थानीय रूप से जाँचें। कोई फ़ाइल आपके डिवाइस से बाहर नहीं जाती।',
+        'PDF, JPG/JPEG या PNG फ़ाइल (अधिकतम 2 MB) स्थानीय रूप से जाँचें। कोई फ़ाइल आपके डिवाइस से बाहर नहीं जाती।',
       editSubtitle:
         'दस्तावेज़ विवरण अपडेट करें या वैकल्पिक रूप से इस ब्राउज़र सत्र की स्थानीय फ़ाइल बदलें।',
       simulationNoticeTitle: 'केवल स्थानीय ब्राउज़र',
@@ -372,7 +372,7 @@ export const CITIZEN_DOCUMENTS_COPY: Record<SupportedLanguage, CitizenDocumentsL
       descriptionPlaceholder: 'इस दस्तावेज़ के बारे में वैकल्पिक नोट्स…',
       fileLabel: 'दस्तावेज़ फ़ाइल चुनें',
       replaceFileLabel: 'स्थानीय फ़ाइल बदलें (वैकल्पिक)',
-      fileFormatsHint: 'समर्थित फ़ॉर्मेट: PDF, JPG, JPEG, PNG · अधिकतम आकार: 5 MB · गैर-रिक्त फ़ाइल।',
+      fileFormatsHint: 'समर्थित फ़ॉर्मेट: PDF, JPG, JPEG, PNG · अधिकतम आकार: 2 MB · गैर-रिक्त फ़ाइल।',
       chooseFileButton: 'फ़ाइल चुनें',
       replaceFileButton: 'नई फ़ाइल चुनें',
       removeSelectedFileButton: 'चयनित फ़ाइल हटाएँ',
@@ -390,7 +390,7 @@ export const CITIZEN_DOCUMENTS_COPY: Record<SupportedLanguage, CitizenDocumentsL
       fileErrors: {
         fileRequired: 'कृपया PDF, JPG या PNG फ़ाइल चुनें।',
         fileEmpty: 'चयनित फ़ाइल खाली (0 बाइट) है। कृपया मान्य फ़ाइल चुनें।',
-        fileTooLarge: 'फ़ाइल 5 MB की सीमा से बड़ी है। कृपया छोटी फ़ाइल चुनें।',
+        fileTooLarge: 'फ़ाइल 2 MB की सीमा से बड़ी है। कृपया छोटी फ़ाइल चुनें।',
         fileUnsupportedType: 'असमर्थित फ़ाइल फ़ॉर्मेट। केवल PDF, JPG/JPEG और PNG अनुमत हैं।',
       },
       notFoundTitle: 'दस्तावेज़ नहीं मिला',

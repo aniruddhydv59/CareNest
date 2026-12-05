@@ -33,6 +33,7 @@ import {
   UpdateFamilyMemberDto,
 } from './dto/family-member.dto';
 import { UploadDocumentMetadataDto } from './dto/upload-document.dto';
+import { sendDocumentDownloadResponse } from '@/infrastructure/storage/document-stream.util';
 
 @ApiTags('Citizen Portal')
 @ApiBearerAuth('JWT-auth')
@@ -146,13 +147,13 @@ export class CitizensController {
   @Post('documents')
   @UseInterceptors(
     FileInterceptor('file', {
-      limits: { fileSize: 5 * 1024 * 1024 },
+      limits: { fileSize: 2 * 1024 * 1024 },
     }),
   )
   @ApiConsumes('multipart/form-data')
   @ApiOperation({
     summary: 'Upload document with server-side magic-byte inspection',
-    description: 'Uploads <= 5 MB PDF/JPG/PNG file; verifies binary file header magic bytes.',
+    description: 'Uploads <= 2 MB PDF/JPG/PNG file; verifies binary file header magic bytes.',
   })
   @ApiBody({
     schema: {
@@ -220,17 +221,11 @@ export class CitizensController {
     @Param('documentId') documentId: string,
     @Res() res: Response,
   ) {
-    const { filePath, fileName, mimeType } = await this.citizensService.getLocalFilePath(
+    const payload = await this.citizensService.getDocumentDownloadPayload(
       user.userId,
       documentId,
     );
-
-    const safeFileName = (fileName || 'document').replace(/["\r\n\\]/g, '_');
-    res.setHeader('Content-Type', mimeType);
-    res.setHeader('Content-Disposition', `attachment; filename="${safeFileName}"`);
-    res.setHeader('X-Content-Type-Options', 'nosniff');
-
-    res.sendFile(filePath);
+    sendDocumentDownloadResponse(res, payload);
   }
 
   // -------------------------------------------------------------

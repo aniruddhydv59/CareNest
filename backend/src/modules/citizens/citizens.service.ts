@@ -31,7 +31,7 @@ import {
   UpdateFamilyMemberDto,
 } from './dto/family-member.dto';
 import { UploadDocumentMetadataDto } from './dto/upload-document.dto';
-import { LocalDocumentStorageAdapter } from '@/infrastructure/storage/local-document-storage.adapter';
+import { resolveStorageDownloadPayload } from '@/infrastructure/storage/document-stream.util';
 
 @Injectable()
 export class CitizensService {
@@ -366,7 +366,7 @@ export class CitizensService {
 
     if (!['application/pdf', 'image/jpeg', 'image/png'].includes(file.mimetype)) {
       throw new BadRequestException(
-        'Invalid file type. Only PDF, JPG, and PNG files under 5 MB are supported.',
+        'Invalid file type. Only PDF, JPG, and PNG files under 2 MB are supported.',
       );
     }
 
@@ -455,24 +455,31 @@ export class CitizensService {
   }
 
   /**
+   * Retrieves either a readable stream (GridFS) or local file path for secure authenticated streaming.
+   */
+  async getDocumentDownloadPayload(userId: string, docId: string) {
+    const doc = await this.getDocumentById(userId, docId);
+    return resolveStorageDownloadPayload(
+      this.storageAdapter,
+      doc.storageKey,
+      doc.fileName,
+      doc.mimeType,
+    );
+  }
+
+  /**
    * Retrieves local file path for secure authenticated streaming
    */
   async getLocalFilePath(userId: string, docId: string) {
-    const doc = await this.getDocumentById(userId, docId);
-
-    if (this.storageAdapter instanceof LocalDocumentStorageAdapter) {
-      const fullPath = this.storageAdapter.getFilePath(doc.storageKey);
-      if (!fullPath) {
-        throw new NotFoundException('Physical file not found in storage');
-      }
-      return {
-        filePath: fullPath,
-        fileName: doc.fileName,
-        mimeType: doc.mimeType,
-      };
+    const payload = await this.getDocumentDownloadPayload(userId, docId);
+    if (!payload.filePath) {
+      throw new BadRequestException('Direct filesystem path not available for stream-backed storage');
     }
-
-    throw new BadRequestException('Direct streaming not supported on external cloud storage');
+    return {
+      filePath: payload.filePath,
+      fileName: payload.fileName,
+      mimeType: payload.mimeType,
+    };
   }
 
   /**

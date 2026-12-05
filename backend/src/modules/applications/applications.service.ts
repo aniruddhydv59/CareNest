@@ -1,5 +1,7 @@
 import {
   Injectable,
+  Inject,
+  Optional,
   NotFoundException,
   ForbiddenException,
   ConflictException,
@@ -19,6 +21,15 @@ import {
   AdminAssignmentDocument,
 } from '@/modules/super-admin/schemas/admin-assignment.schema';
 import { User, UserDocument } from '@/modules/auth/schemas/user.schema';
+import {
+  CitizenDocument,
+  CitizenDocumentDocument,
+} from '@/modules/citizens/schemas/citizen-document.schema';
+import {
+  DOCUMENT_STORAGE_PORT,
+  DocumentStoragePort,
+} from '@/infrastructure/integrations/ports/document-storage.port';
+import { resolveStorageDownloadPayload } from '@/infrastructure/storage/document-stream.util';
 import { AuditService } from '@/modules/audit/audit.service';
 import { AdminScope } from './guards/admin-scope.guard';
 import { QueryApplicationsDto } from './dto/query-applications.dto';
@@ -51,6 +62,12 @@ export class ApplicationsService {
     @InjectModel(User.name)
     private readonly userModel: Model<UserDocument>,
     private readonly auditService: AuditService,
+    @Optional()
+    @InjectModel(CitizenDocument.name)
+    private readonly citizenDocumentModel?: Model<CitizenDocumentDocument>,
+    @Optional()
+    @Inject(DOCUMENT_STORAGE_PORT)
+    private readonly storageAdapter?: DocumentStoragePort,
   ) {}
 
   /**
@@ -213,6 +230,49 @@ export class ApplicationsService {
 
     this.checkScope(app, adminScope);
     return app;
+  }
+
+  /**
+   * Streams an application's attached citizen document from GridFS/local storage
+   * strictly within the admin's assigned District + Scheme scope (or Super Admin oversight).
+   */
+  async getApplicationDocumentDownloadPayload(
+    appId: string,
+    docId: string,
+    adminScope: AdminScope,
+  ) {
+    const app = await this.getApplicationById(appId, adminScope);
+    const attachedDoc = app.documentReviews.find((d) => d.documentId === docId);
+    if (!attachedDoc) {
+      throw new NotFoundException(
+        `Document "${docId}" is not attached to application "${app.referenceId}".`,
+      );
+    }
+
+    if (!this.citizenDocumentModel || !Types.ObjectId.isValid(docId)) {
+      throw new NotFoundException(`Document "${docId}" file record not found.`);
+    }
+
+    const doc = await this.citizenDocumentModel
+      .findOne({
+        _id: new Types.ObjectId(docId),
+        citizenUserId: app.citizenUserId,
+        deletedAt: null,
+      })
+      .select('+storageKey');
+
+    if (!doc) {
+      throw new NotFoundException(
+        `Uploaded file for document "${attachedDoc.documentName}" could not be found.`,
+      );
+    }
+
+    return resolveStorageDownloadPayload(
+      this.storageAdapter,
+      doc.storageKey,
+      doc.fileName,
+      doc.mimeType,
+    );
   }
 
   /**

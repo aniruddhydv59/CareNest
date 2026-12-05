@@ -66,8 +66,9 @@ async function bootstrap() {
       });
     });
 
-  // Global API Prefix
+  // Global API Prefix & Graceful Shutdown
   app.setGlobalPrefix(apiPrefix);
+  app.enableShutdownHooks();
 
   // Swagger OpenAPI Documentation
   const swaggerConfig = new DocumentBuilder()
@@ -107,7 +108,22 @@ async function bootstrap() {
     },
   });
 
-  await app.listen(port);
+  const server = await app.listen(port);
+  // Keep-alive timeouts > 60s prevent 502 Bad Gateway behind Render/Nginx load balancers
+  server.keepAliveTimeout = 65_000;
+  server.headersTimeout = 66_000;
+
+  process.on('unhandledRejection', (reason) => {
+    logger.error(
+      `Unhandled Promise Rejection: ${reason instanceof Error ? reason.message : String(reason)}`,
+      reason instanceof Error ? reason.stack : undefined,
+    );
+  });
+
+  process.on('uncaughtException', (err) => {
+    logger.error(`Uncaught Exception: ${err.message}`, err.stack);
+  });
+
   logger.log(
     `🚀 CareNest Backend successfully started on port ${port} [${process.env.NODE_ENV || 'development'}]`,
   );

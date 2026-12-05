@@ -12,48 +12,68 @@ export class HospitalsService {
     private readonly hospitalModel: Model<HospitalDocument>,
   ) {}
 
-  private cachedLocations: Array<{ state: string; districts: Array<{ district: string; pinCodes: string[] }> }> | null = null;
+  private static readonly LOCATIONS_CACHE_TTL_MS = 5 * 60 * 1000;
+  private cachedLocations: {
+    data: Array<{ state: string; districts: Array<{ district: string; pinCodes: string[] }> }>;
+    expiresAt: number;
+  } | null = null;
+  private locationsInFlight: Promise<
+    Array<{ state: string; districts: Array<{ district: string; pinCodes: string[] }> }>
+  > | null = null;
 
   /**
    * Returns geographic location hierarchy (State -> District -> PinCode)
    * derived STRICTLY from verified real hospitals.
    */
   async getLocations() {
-    if (this.cachedLocations) {
-      return this.cachedLocations;
+    if (this.cachedLocations && Date.now() < this.cachedLocations.expiresAt) {
+      return this.cachedLocations.data;
     }
 
-    const verifiedHospitals = await this.hospitalModel
+    if (this.locationsInFlight) {
+      return this.locationsInFlight;
+    }
+
+    this.locationsInFlight = this.hospitalModel
       .find({
         verificationStatus: 'verified',
         recordKind: 'real_verified',
       })
       .select('state district pinCode')
       .lean()
-      .exec();
+      .exec()
+      .then((verifiedHospitals) => {
+        const hierarchy: Record<string, Record<string, Set<string>>> = {};
 
-    const hierarchy: Record<string, Record<string, Set<string>>> = {};
+        for (const h of verifiedHospitals) {
+          if (!hierarchy[h.state]) {
+            hierarchy[h.state] = {};
+          }
+          if (!hierarchy[h.state][h.district]) {
+            hierarchy[h.state][h.district] = new Set<string>();
+          }
+          hierarchy[h.state][h.district].add(h.pinCode);
+        }
 
-    for (const h of verifiedHospitals) {
-      if (!hierarchy[h.state]) {
-        hierarchy[h.state] = {};
-      }
-      if (!hierarchy[h.state][h.district]) {
-        hierarchy[h.state][h.district] = new Set<string>();
-      }
-      hierarchy[h.state][h.district].add(h.pinCode);
-    }
+        const result = Object.entries(hierarchy).map(([state, districts]) => ({
+          state,
+          districts: Object.entries(districts).map(([district, pinCodes]) => ({
+            district,
+            pinCodes: Array.from(pinCodes).sort(),
+          })),
+        }));
 
-    const result = Object.entries(hierarchy).map(([state, districts]) => ({
-      state,
-      districts: Object.entries(districts).map(([district, pinCodes]) => ({
-        district,
-        pinCodes: Array.from(pinCodes).sort(),
-      })),
-    }));
+        this.cachedLocations = {
+          data: result,
+          expiresAt: Date.now() + HospitalsService.LOCATIONS_CACHE_TTL_MS,
+        };
+        return result;
+      })
+      .finally(() => {
+        this.locationsInFlight = null;
+      });
 
-    this.cachedLocations = result;
-    return result;
+    return this.locationsInFlight;
   }
 
   /**

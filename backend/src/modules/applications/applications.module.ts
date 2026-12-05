@@ -6,6 +6,11 @@ import {
   AdminAssignmentSchema,
 } from '@/modules/super-admin/schemas/admin-assignment.schema';
 import { User, UserSchema } from '@/modules/auth/schemas/user.schema';
+import {
+  CitizenDocument,
+  CitizenDocumentSchema,
+} from '@/modules/citizens/schemas/citizen-document.schema';
+import { CitizensModule } from '@/modules/citizens/citizens.module';
 import { ApplicationsService } from './applications.service';
 import { ApplicationsController } from './applications.controller';
 import { CitizenApplicationsController } from './citizen-applications.controller';
@@ -13,10 +18,12 @@ import { AdminScopeGuard } from './guards/admin-scope.guard';
 
 @Module({
   imports: [
+    CitizensModule,
     MongooseModule.forFeature([
       { name: Application.name, schema: ApplicationSchema },
       { name: AdminAssignment.name, schema: AdminAssignmentSchema },
       { name: User.name, schema: UserSchema },
+      { name: CitizenDocument.name, schema: CitizenDocumentSchema },
     ]),
   ],
   controllers: [ApplicationsController, CitizenApplicationsController],

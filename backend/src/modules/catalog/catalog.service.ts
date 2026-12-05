@@ -20,6 +20,12 @@ import { escapeRegex } from '@/common/utils/regex.util';
 
 @Injectable()
 export class CatalogService {
+  private static readonly CACHE_TTL_MS = 60_000;
+  private plansCache: { data: InsurancePlan[]; expiresAt: number } | null = null;
+  private schemesCache: { data: HealthScheme[]; expiresAt: number } | null = null;
+  private plansInFlight: Promise<InsurancePlan[]> | null = null;
+  private schemesInFlight: Promise<HealthScheme[]> | null = null;
+
   constructor(
     @InjectModel(InsurancePlan.name)
     private readonly planModel: Model<InsurancePlanDocument>,
@@ -33,6 +39,35 @@ export class CatalogService {
    * Returns list of insurance plans matching query filters.
    */
   async findPlans(query: QueryPlansDto) {
+    const isUnfiltered =
+      (!query.category || query.category === 'all') &&
+      query.minSumInsured === undefined &&
+      query.maxSumInsured === undefined &&
+      !query.search;
+
+    if (isUnfiltered && process.env.NODE_ENV !== 'test') {
+      if (this.plansCache && Date.now() < this.plansCache.expiresAt) {
+        return this.plansCache.data;
+      }
+      if (this.plansInFlight) {
+        return this.plansInFlight;
+      }
+      this.plansInFlight = this.planModel
+        .find({ isActive: true })
+        .select('-__v')
+        .sort({ sumInsuredInr: 1 })
+        .lean()
+        .exec()
+        .then((plans) => {
+          this.plansCache = { data: plans, expiresAt: Date.now() + CatalogService.CACHE_TTL_MS };
+          return plans;
+        })
+        .finally(() => {
+          this.plansInFlight = null;
+        });
+      return this.plansInFlight;
+    }
+
     const filter: Record<string, unknown> = { isActive: true };
 
     if (query.category && query.category !== 'all') {
@@ -89,6 +124,37 @@ export class CatalogService {
    * STRICT COMPLIANCE RULE: Public API returns ONLY owner_approved schemes.
    */
   async findSchemes(query: QuerySchemesDto) {
+    const isUnfiltered =
+      (!query.category || query.category === 'all') &&
+      (!query.region || query.region === 'all') &&
+      !query.search;
+
+    if (isUnfiltered && process.env.NODE_ENV !== 'test') {
+      if (this.schemesCache && Date.now() < this.schemesCache.expiresAt) {
+        return this.schemesCache.data;
+      }
+      if (this.schemesInFlight) {
+        return this.schemesInFlight;
+      }
+      this.schemesInFlight = this.schemeModel
+        .find({ approvalStatus: 'owner_approved' })
+        .select('-__v')
+        .sort({ name: 1 })
+        .lean()
+        .exec()
+        .then((schemes) => {
+          this.schemesCache = {
+            data: schemes,
+            expiresAt: Date.now() + CatalogService.CACHE_TTL_MS,
+          };
+          return schemes;
+        })
+        .finally(() => {
+          this.schemesInFlight = null;
+        });
+      return this.schemesInFlight;
+    }
+
     const filter: Record<string, unknown> = {
       approvalStatus: 'owner_approved',
     };

@@ -252,4 +252,30 @@ describe('ApplicationsService', () => {
       );
     });
   });
+
+  describe('getApplicationDocumentDownloadPayload', () => {
+    it('should enforce admin scope when downloading attached documents', async () => {
+      mockApplicationModel.findOne.mockResolvedValue(mockAppOutOfScope);
+
+      await expect(
+        service.getApplicationDocumentDownloadPayload(
+          mockAppOutOfScope._id.toString(),
+          'doc_1',
+          adminScope,
+        ),
+      ).rejects.toThrow(ForbiddenException);
+    });
+
+    it('should throw NotFoundException if document is not attached to the application', async () => {
+      mockApplicationModel.findOne.mockResolvedValue(mockAppInScope);
+
+      await expect(
+        service.getApplicationDocumentDownloadPayload(
+          mockAppInScope._id.toString(),
+          'unattached_doc',
+          adminScope,
+        ),
+      ).rejects.toThrow(NotFoundException);
+    });
+  });
 });

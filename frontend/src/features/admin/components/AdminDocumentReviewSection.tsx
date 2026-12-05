@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import {
   CheckCircle2,
+  Download,
   FilePlus2,
   FileText,
   FileWarning,
@@ -98,6 +99,7 @@ export function AdminDocumentReviewSection({
     readonly variant: 'success' | 'danger';
     readonly message: string;
   } | null>(null);
+  const [downloadingDocId, setDownloadingDocId] = useState<string | null>(null);
 
   // Additional Document Request Form State
   const [reqDocName, setReqDocName] = useState('');
@@ -107,6 +109,39 @@ export function AdminDocumentReviewSection({
   const [reqFeedback, setReqFeedback] = useState<string | null>(null);
 
   const documents = application.documents ?? [];
+
+  async function handleDownloadDocument(doc: AdminDemoDocumentMetadata): Promise<void> {
+    if (!/^[a-f0-9]{24}$/i.test(doc.id)) {
+      setDocFeedback({
+        variant: 'danger',
+        message:
+          language === 'hi'
+            ? 'यह डेमो दस्तावेज़ मेटाडेटा है; केवल अपलोड की गई वास्तविक फ़ाइल डाउनलोड की जा सकती है।'
+            : 'This is a demo metadata record; only uploaded live documents can be downloaded.',
+      });
+      return;
+    }
+
+    setDownloadingDocId(doc.id);
+    setDocFeedback(null);
+    const result = await adminApi.downloadApplicationDocument(
+      application.id,
+      doc.id,
+      doc.fileName,
+    );
+    setDownloadingDocId(null);
+
+    if (!result.success) {
+      setDocFeedback({
+        variant: 'danger',
+        message:
+          result.error ||
+          (language === 'hi'
+            ? 'दस्तावेज़ डाउनलोड करने में त्रुटि हुई।'
+            : 'Unable to download document.'),
+      });
+    }
+  }
 
   function openActionModal(doc: AdminDemoDocumentMetadata, decision: AdminDocumentReviewDecision) {
     setPendingAction({ doc, decision });
@@ -288,6 +323,26 @@ export function AdminDocumentReviewSection({
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
+                      {/^[a-f0-9]{24}$/i.test(doc.id) && (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          disabled={downloadingDocId === doc.id}
+                          onClick={() => {
+                            void handleDownloadDocument(doc);
+                          }}
+                          leftIcon={<Download className="h-4 w-4 text-brand-700" />}
+                        >
+                          {downloadingDocId === doc.id
+                            ? language === 'hi'
+                              ? 'डाउनलोड...'
+                              : 'Downloading...'
+                            : language === 'hi'
+                              ? 'डाउनलोड'
+                              : 'Download'}
+                        </Button>
+                      )}
                       <Button
                         type="button"
                         variant="outline"

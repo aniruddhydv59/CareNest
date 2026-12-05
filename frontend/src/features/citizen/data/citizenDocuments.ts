@@ -66,7 +66,7 @@ export const DOCUMENT_STATUS_KEYS: readonly CitizenDocumentStatus[] = [
   'not_uploaded',
 ] as const;
 
-export const MAX_DOCUMENT_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
+export const MAX_DOCUMENT_SIZE_BYTES = 2 * 1024 * 1024; // 2 MB
 
 export const ACCEPTED_DOCUMENT_ATTR = '.pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png';
 

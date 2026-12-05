@@ -20,6 +20,8 @@ interface StoredOtpChallenge extends OtpChallenge {
 
 const OTP_TTL_MS = 5 * 60 * 1000; // 5 minutes
 const MAX_OTP_ATTEMPTS = 3;
+const MAX_OTP_CHALLENGES = 50_000;
+const EXTERNAL_FETCH_TIMEOUT_MS = 8000;
 
 function extractIndianMobile(raw: unknown): string | undefined {
   if (typeof raw !== 'string' && typeof raw !== 'number') {
@@ -47,6 +49,11 @@ export class SmsOtpProviderAdapter implements OtpProviderPort {
         this.challenges.delete(id);
       }
     }
+    while (this.challenges.size >= MAX_OTP_CHALLENGES) {
+      const oldestKey = this.challenges.keys().next().value;
+      if (!oldestKey) break;
+      this.challenges.delete(oldestKey);
+    }
   }
 
   /**
@@ -65,7 +72,7 @@ export class SmsOtpProviderAdapter implements OtpProviderPort {
       }
       const res = await fetch(
         `https://control.msg91.com/api/v5/widget/getWidgetProcess?widgetId=${encodeURIComponent(candidateId)}`,
-        { method: 'GET', headers },
+        { method: 'GET', headers, signal: AbortSignal.timeout(EXTERNAL_FETCH_TIMEOUT_MS) },
       );
       if (res.ok) {
         const body = (await res.json()) as Record<string, unknown>;
@@ -130,6 +137,7 @@ export class SmsOtpProviderAdapter implements OtpProviderPort {
           authkey: authKey,
           'Content-Type': 'application/json',
         },
+        signal: AbortSignal.timeout(EXTERNAL_FETCH_TIMEOUT_MS),
         body: JSON.stringify({
           template_id: templateId,
           mobile: `91${mobileNumber}`,
@@ -176,6 +184,7 @@ export class SmsOtpProviderAdapter implements OtpProviderPort {
       const response = await fetch('https://control.msg91.com/api/v5/widget/sendOtp', {
         method: 'POST',
         headers,
+        signal: AbortSignal.timeout(EXTERNAL_FETCH_TIMEOUT_MS),
         body: JSON.stringify(requestPayload),
       });
 
@@ -231,6 +240,7 @@ export class SmsOtpProviderAdapter implements OtpProviderPort {
             Authorization: `Basic ${authHeader}`,
             'Content-Type': 'application/x-www-form-urlencoded',
           },
+          signal: AbortSignal.timeout(EXTERNAL_FETCH_TIMEOUT_MS),
           body: formBody.toString(),
         },
       );
@@ -301,6 +311,7 @@ export class SmsOtpProviderAdapter implements OtpProviderPort {
             'Content-Type': 'application/json',
             authkey: authKey,
           },
+          signal: AbortSignal.timeout(EXTERNAL_FETCH_TIMEOUT_MS),
           body: JSON.stringify({
             authkey: authKey,
             'access-token': trimmedCode,
@@ -379,6 +390,7 @@ export class SmsOtpProviderAdapter implements OtpProviderPort {
             'Content-Type': 'application/json',
             authkey: authKey,
           },
+          signal: AbortSignal.timeout(EXTERNAL_FETCH_TIMEOUT_MS),
           body: JSON.stringify({
             widgetId,
             reqId: record.widgetRequestId,

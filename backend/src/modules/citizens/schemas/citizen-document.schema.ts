@@ -51,7 +51,7 @@ export class CitizenDocument {
   @Prop({ required: true, enum: ['application/pdf', 'image/jpeg', 'image/png'] })
   mimeType: string;
 
-  @Prop({ required: true, min: 1, max: 5242880 })
+  @Prop({ required: true, min: 1, max: 2097152 })
   fileSizeBytes: number;
 
   @Prop({ required: true, select: false })

@@ -1,4 +1,4 @@
-import { apiFetch, type Pagination } from "./client";
+import { API_BASE_URL, TOKEN_KEYS, apiFetch, type Pagination } from "./client";
 
 export interface AdminDashboardData {
   metrics: {
@@ -143,5 +143,58 @@ export const adminApi = {
       method: "PATCH",
       body: JSON.stringify({ toStatus, reason }),
     });
+  },
+
+  async downloadApplicationDocument(
+    appId: string,
+    docId: string,
+    fallbackFileName = "document",
+  ): Promise<{ success: boolean; error?: string }> {
+    try {
+      const token =
+        typeof window !== "undefined"
+          ? window.sessionStorage.getItem(TOKEN_KEYS.ACCESS) ||
+            window.localStorage.getItem(TOKEN_KEYS.ACCESS)
+          : null;
+      const res = await fetch(
+        `${API_BASE_URL}/admin/applications/${encodeURIComponent(appId)}/documents/${encodeURIComponent(docId)}/stream`,
+        {
+          method: "GET",
+          credentials: "include",
+          headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+        },
+      );
+
+      if (!res.ok) {
+        let message = `Unable to download document (${res.status})`;
+        try {
+          const errJson = (await res.json()) as { message?: string };
+          if (errJson?.message) message = errJson.message;
+        } catch {
+          // ignore non-JSON error body
+        }
+        return { success: false, error: message };
+      }
+
+      const blob = await res.blob();
+      const disposition = res.headers.get("Content-Disposition") || "";
+      const match = disposition.match(/filename="?([^"]+)"?/i);
+      const fileName = match?.[1] || fallbackFileName;
+
+      const objectUrl = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = objectUrl;
+      anchor.download = fileName;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+      return { success: true };
+    } catch (err) {
+      return {
+        success: false,
+        error: err instanceof Error ? err.message : "Network error downloading document",
+      };
+    }
   },
 };

@@ -12,6 +12,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import { Request, Response } from 'express';
 import { AuthService } from './auth.service';
 import { CheckCitizenMobileDto, RequestOtpDto, VerifyOtpDto } from './dto/citizen-auth.dto';
@@ -37,6 +38,7 @@ export class CitizenAuthController {
   ) {}
 
   @Post('check-mobile')
+  @Throttle({ default: { limit: 20, ttl: 60000 } })
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Check whether a citizen mobile number is already registered',
@@ -49,6 +51,7 @@ export class CitizenAuthController {
   }
 
   @Post('otp/request')
+  @Throttle({ default: { limit: 15, ttl: 60000 } })
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Request citizen mobile OTP challenge',

@@ -1,4 +1,4 @@
-import { Link, useLocation } from 'react-router';
+import { Link, useLocation, useSearchParams } from 'react-router';
 import { ArrowRight, Edit3, Plus, ShieldAlert, User, Users } from 'lucide-react';
 import { ROUTES } from '@/app/config/routes';
 import {
@@ -28,6 +28,10 @@ export function FamilyMembersPage() {
   const famCopy = copy.family;
   const { profile, familyMembers } = useCitizenDemoStore();
   const location = useLocation();
+  const [searchParams] = useSearchParams();
+  const isOnboarding = searchParams.get('onboarding') === '1';
+  const totalMembersCount = 1 + familyMembers.length;
+  const totalFeeInr = totalMembersCount * 50;
 
   useDocumentTitle(famCopy.pageTitle);
 
@@ -60,7 +64,7 @@ export function FamilyMembersPage() {
         description={famCopy.subtitle}
         actions={
           <Link
-            to="/dashboard/family/add"
+            to={isOnboarding ? '/dashboard/family/add?onboarding=1' : '/dashboard/family/add'}
             className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-brand-700 px-4 text-sm font-medium text-ink-inverse transition-colors duration-150 hover:bg-brand-800"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
@@ -75,6 +79,52 @@ export function FamilyMembersPage() {
           <Badge variant="neutral">{famCopy.memberCountLabel(familyMembers.length)}</Badge>
         </div>
       </Section>
+
+      {isOnboarding && (
+        <Card padding="md" className="space-y-3 border-brand-700 border-t-4 bg-brand-50/40">
+          <div className="space-y-1">
+            <p className="text-xs font-semibold tracking-wide text-brand-800 uppercase">
+              {language === 'hi'
+                ? 'चरण 2 / 3 · परिवार के सदस्य (वैकल्पिक)'
+                : 'Step 2 of 3 · Family Members (Optional)'}
+            </p>
+            <h2 className="text-base font-bold text-ink-primary">
+              {language === 'hi'
+                ? 'परिवार के सदस्य जोड़ें या सीधे भुगतान पर जाएँ'
+                : 'Add Family Members or Skip to Payment'}
+            </h2>
+            <p className="text-sm text-ink-secondary">
+              {language === 'hi'
+                ? `स्वयं (₹50) + ${familyMembers.length} परिवार सदस्य = कुल ₹${totalFeeInr}.00 (${totalMembersCount} सदस्य)`
+                : `Self (₹50) + ${familyMembers.length} family member(s) = Total ₹${totalFeeInr}.00 (${totalMembersCount} member${totalMembersCount > 1 ? 's' : ''})`}
+            </p>
+          </div>
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
+            <Link
+              to="/dashboard/family/add?onboarding=1"
+              className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-brand-700 bg-surface-card px-4 text-sm font-semibold text-brand-800 hover:bg-brand-50 sm:w-auto"
+            >
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              <span>{famCopy.addButton}</span>
+            </Link>
+            <Link
+              to="/dashboard/verification/payment"
+              className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-brand-700 px-5 text-sm font-semibold text-ink-inverse hover:bg-brand-800 sm:w-auto"
+            >
+              <span>
+                {familyMembers.length === 0
+                  ? language === 'hi'
+                    ? 'स्किप करें और भुगतान पर जाएँ (₹50.00)'
+                    : 'Skip & Proceed to Payment (₹50.00)'
+                  : language === 'hi'
+                    ? `सभी ${totalMembersCount} सदस्यों का भुगतान करें (₹${totalFeeInr}.00)`
+                    : `Proceed to Payment for All ${totalMembersCount} Members (₹${totalFeeInr}.00)`}
+              </span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
+        </Card>
+      )}
 
       {wasSaved && (
         <Alert variant="success" role="status" title={famCopy.savedBannerTitle}>

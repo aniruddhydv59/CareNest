@@ -24,6 +24,8 @@ interface LiveReceiptState {
   transactionDate: string;
   verificationDeadlineAt: string;
   memberName: string;
+  amountInr: number;
+  totalMembersCount: number;
 }
 
 /**
@@ -55,6 +57,8 @@ export function VerificationReceiptPage() {
             memberName:
               res.data.payerDetails?.fullName ||
               (language === 'hi' ? 'नागरिक' : 'Citizen'),
+            amountInr: res.data.amountInr ?? 50,
+            totalMembersCount: res.data.totalMembersCount ?? 1,
           });
         }
       })
@@ -86,6 +90,8 @@ export function VerificationReceiptPage() {
           transactionDate: verification.paidAtIso,
           verificationDeadlineAt: verification.deadlineIso,
           memberName: fallbackMemberName,
+          amountInr: 50,
+          totalMembersCount: 1,
         }
       : null);
 
@@ -195,7 +201,13 @@ export function VerificationReceiptPage() {
               <div>
                 <dt className="text-xs text-ink-muted">{rec.amountLabel}</dt>
                 <dd className="mt-0.5 font-mono text-lg font-bold text-brand-800 tabular-nums">
-                  {copy.common.feeAmount}
+                  ₹{resolvedReceipt.amountInr}.00
+                  {resolvedReceipt.totalMembersCount > 1 && (
+                    <span className="ml-1.5 text-xs font-normal text-ink-muted">
+                      ({resolvedReceipt.totalMembersCount}{' '}
+                      {language === 'hi' ? 'सदस्य' : 'members'})
+                    </span>
+                  )}
                 </dd>
               </div>
               <div>

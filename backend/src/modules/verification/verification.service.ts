@@ -40,7 +40,36 @@ export class VerificationService {
     private readonly citizensService: CitizensService,
   ) {}
 
-  private computeVerificationSnapshot(verif: MemberVerificationDocument) {
+  private async getMemberFeeBreakdown(userId: string): Promise<{
+    familyMembersCount: number;
+    totalMembersCount: number;
+    perMemberFeeInr: number;
+    totalFeeInr: number;
+  }> {
+    const members =
+      typeof this.citizensService.getFamilyMembers === 'function'
+        ? await this.citizensService.getFamilyMembers(userId).catch(() => [])
+        : [];
+    const familyMembersCount = Array.isArray(members) ? members.length : 0;
+    const totalMembersCount = 1 + familyMembersCount;
+    const perMemberFeeInr = 50;
+    return {
+      familyMembersCount,
+      totalMembersCount,
+      perMemberFeeInr,
+      totalFeeInr: totalMembersCount * perMemberFeeInr,
+    };
+  }
+
+  private computeVerificationSnapshot(
+    verif: MemberVerificationDocument,
+    feeBreakdown?: {
+      familyMembersCount: number;
+      totalMembersCount: number;
+      perMemberFeeInr: number;
+      totalFeeInr: number;
+    },
+  ) {
     let remainingDays: number | null = null;
     let isExpired = false;
 
@@ -52,6 +81,13 @@ export class VerificationService {
         isExpired = true;
       }
     }
+
+    const fee = feeBreakdown ?? {
+      familyMembersCount: 0,
+      totalMembersCount: 1,
+      perMemberFeeInr: 50,
+      totalFeeInr: 50,
+    };
 
     return {
       status: isExpired ? 'expired' : verif.status,
@@ -65,7 +101,11 @@ export class VerificationService {
       utrSubmittedAt: verif.utrSubmittedAt ?? null,
       paymentMethod: verif.paymentMethod ?? null,
       rejectionReason: verif.rejectionReason ?? null,
-      fixedFeeInr: 50,
+      familyMembersCount: fee.familyMembersCount,
+      totalMembersCount: fee.totalMembersCount,
+      perMemberFeeInr: fee.perMemberFeeInr,
+      totalFeeInr: fee.totalFeeInr,
+      fixedFeeInr: fee.totalFeeInr,
       feePurpose: 'One-time Member Profile Verification',
     };
   }
@@ -170,6 +210,7 @@ export class VerificationService {
             gatewayPaymentId: lookup.gatewayPaymentId,
             verifiedVia: 'gateway_poll',
           });
+          const feeBreakdown = await this.getMemberFeeBreakdown(userId);
           return {
             status: 'under_review',
             paymentStatus: 'payment_successful',
@@ -178,7 +219,15 @@ export class VerificationService {
             remainingDays: 30,
             receiptReference: finalized?.receiptNumber,
             attemptCount: verif.attemptCount,
-            fixedFeeInr: 50,
+            manualUtrNumber: verif.manualUtrNumber ?? null,
+            utrSubmittedAt: verif.utrSubmittedAt ?? null,
+            paymentMethod: verif.paymentMethod ?? null,
+            rejectionReason: verif.rejectionReason ?? null,
+            familyMembersCount: feeBreakdown.familyMembersCount,
+            totalMembersCount: feeBreakdown.totalMembersCount,
+            perMemberFeeInr: feeBreakdown.perMemberFeeInr,
+            totalFeeInr: feeBreakdown.totalFeeInr,
+            fixedFeeInr: feeBreakdown.totalFeeInr,
             feePurpose: 'One-time Member Profile Verification',
           };
         }
@@ -206,8 +255,9 @@ export class VerificationService {
       }
     }
 
+    const feeBreakdown = await this.getMemberFeeBreakdown(userId);
     return {
-      ...this.computeVerificationSnapshot(verif),
+      ...this.computeVerificationSnapshot(verif, feeBreakdown),
       ...(activeOrderPayload ? { activeOrder: activeOrderPayload } : {}),
     };
   }
@@ -301,7 +351,8 @@ export class VerificationService {
       `[VERIFICATION_UTR] Citizen ${userId} submitted manual UPI UTR ${normalizedUtr} for ₹50 verification.`,
     );
 
-    return this.computeVerificationSnapshot(updated);
+    const feeBreakdown = await this.getMemberFeeBreakdown(userId);
+    return this.computeVerificationSnapshot(updated, feeBreakdown);
   }
 
   /**
@@ -407,10 +458,12 @@ export class VerificationService {
       }
     }
 
+    const feeBreakdown = await this.getMemberFeeBreakdown(userId);
+
     // 3. Create Gateway Order via PaymentGatewayPort
     const gatewayOrder = await this.paymentGateway.createOrder({
       userId,
-      amountInr: 50,
+      amountInr: feeBreakdown.totalFeeInr,
       currency: 'INR',
       idempotencyKey,
     });
@@ -419,7 +472,7 @@ export class VerificationService {
     const order = await this.orderModel.create({
       citizenUserId: userObjectId,
       purpose: 'member_profile_verification',
-      amountInr: 50,
+      amountInr: feeBreakdown.totalFeeInr,
       currency: 'INR',
       status: 'pending',
       idempotencyKey,
@@ -439,7 +492,10 @@ export class VerificationService {
       orderId: order._id.toString(),
       gatewayOrderId: gatewayOrder.gatewayOrderId,
       gatewayKeyId: gatewayOrder.gatewayKeyId ?? this.paymentGateway.getPublicKeyId?.(),
-      amountInr: 50,
+      amountInr: feeBreakdown.totalFeeInr,
+      perMemberFeeInr: feeBreakdown.perMemberFeeInr,
+      familyMembersCount: feeBreakdown.familyMembersCount,
+      totalMembersCount: feeBreakdown.totalMembersCount,
       currency: 'INR',
       status: 'pending',
       purpose: 'CareNest Member Profile Verification',
@@ -591,6 +647,14 @@ export class VerificationService {
         return { received: true, status: 'successful', autoVerified: true };
       }
 
+      const feeBreakdown = await this.getMemberFeeBreakdown(citizenUserId.toString());
+      if (Number(entity.amount || 0) < feeBreakdown.totalFeeInr * 100) {
+        this.logger.warn(
+          `[WEBHOOK_PAYMENT_PAGE] Underpaid amount (${entity.amount}) for User ${citizenUserId.toString()}; expected at least ${feeBreakdown.totalFeeInr * 100} paise.`,
+        );
+        return null;
+      }
+
       const now = new Date();
       const deadlineAt = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
       const receiptReference =
@@ -638,11 +702,15 @@ export class VerificationService {
 
     const user = await this.userModel.findById(userObjectId);
     const { profile } = await this.citizensService.getProfile(userId);
+    const feeBreakdown = await this.getMemberFeeBreakdown(userId);
 
     return {
       receiptNumber: verif.receiptReference,
       transactionDate: verif.paidAt,
-      amountInr: 50.0,
+      amountInr: feeBreakdown.totalFeeInr,
+      perMemberFeeInr: feeBreakdown.perMemberFeeInr,
+      familyMembersCount: feeBreakdown.familyMembersCount,
+      totalMembersCount: feeBreakdown.totalMembersCount,
       currency: 'INR',
       feePurpose: 'One-time Member Profile Verification',
       verificationDeadlineAt: verif.deadlineAt,

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -76,6 +76,8 @@ export function DocumentFormPage({ mode }: DocumentFormPageProps) {
   const { profile, familyMembers, getDocumentById, addDocument, updateDocument } =
     useCitizenDemoStore();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const isOnboarding = mode === 'upload' && searchParams.get('onboarding') === '1';
 
   const existingDoc = mode === 'edit' ? getDocumentById(documentId) : undefined;
   const isEditMissing = mode === 'edit' && !existingDoc;
@@ -220,7 +222,9 @@ export function DocumentFormPage({ mode }: DocumentFormPageProps) {
           file: selectedFile,
           fileKind: selectedFileKind,
         });
-        void navigate('/dashboard/documents', { state: { documentAdded: true } });
+        void navigate(isOnboarding ? '/dashboard/family?onboarding=1' : '/dashboard/documents', {
+          state: { documentAdded: true },
+        });
       }
     }, 450);
 
@@ -239,6 +243,7 @@ export function DocumentFormPage({ mode }: DocumentFormPageProps) {
     addDocument,
     updateDocument,
     navigate,
+    isOnboarding,
   ]);
 
   if (isEditMissing) {
@@ -279,6 +284,31 @@ export function DocumentFormPage({ mode }: DocumentFormPageProps) {
           { label: mode === 'edit' ? formCopy.editHeading : formCopy.uploadHeading },
         ]}
       />
+
+      {isOnboarding && (
+        <Card padding="md" className="space-y-2 border-brand-700 border-t-4 bg-brand-50/40">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="text-xs font-semibold tracking-wide text-brand-800 uppercase">
+                {language === 'hi'
+                  ? 'चरण 1 / 3 · दस्तावेज़ अपलोड करें'
+                  : 'Step 1 of 3 · Upload Document'}
+              </p>
+              <p className="text-sm text-ink-secondary">
+                {language === 'hi'
+                  ? 'अपना दस्तावेज़ अपलोड करें। इसके बाद आप परिवार के सदस्य जोड़ सकते हैं या सीधे भुगतान पर जा सकते हैं।'
+                  : 'Upload your document below. Next, you can add family members or proceed straight to payment.'}
+              </p>
+            </div>
+            <Link
+              to="/dashboard/family?onboarding=1"
+              className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-lg border border-brand-700 bg-surface-card px-3.5 text-xs font-semibold text-brand-800 hover:bg-brand-50"
+            >
+              {language === 'hi' ? 'आगे: परिवार के सदस्य →' : 'Next: Family Members →'}
+            </Link>
+          </div>
+        </Card>
+      )}
 
       <Section
         eyebrow={mode === 'edit' ? formCopy.editEyebrow : formCopy.uploadEyebrow}

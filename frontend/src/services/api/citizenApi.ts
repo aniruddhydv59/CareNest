@@ -127,6 +127,10 @@ export const citizenApi = {
       utrSubmittedAt?: string | null;
       paymentMethod?: 'razorpay_checkout' | 'upi_qr' | null;
       rejectionReason?: string | null;
+      familyMembersCount?: number;
+      totalMembersCount?: number;
+      perMemberFeeInr?: number;
+      totalFeeInr?: number;
       fixedFeeInr: number;
       activeOrder?: {
         orderId: string;
@@ -144,6 +148,9 @@ export const citizenApi = {
       gatewayOrderId: string;
       gatewayKeyId?: string;
       amountInr: number;
+      perMemberFeeInr?: number;
+      familyMembersCount?: number;
+      totalMembersCount?: number;
       currency: string;
       status: string;
     }>('/citizen/verification/payment-orders', {
@@ -192,6 +199,9 @@ export const citizenApi = {
       receiptNumber: string;
       transactionDate: string;
       amountInr: number;
+      perMemberFeeInr?: number;
+      familyMembersCount?: number;
+      totalMembersCount?: number;
       currency: string;
       feePurpose: string;
       verificationDeadlineAt: string;

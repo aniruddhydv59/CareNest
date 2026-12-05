@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -107,6 +107,8 @@ export function FamilyMemberFormPage({ mode }: FamilyMemberFormPageProps) {
   const formCopy = copy.familyForm;
   const { getFamilyMemberById, addFamilyMember, updateFamilyMember } = useCitizenDemoStore();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const isOnboarding = searchParams.get('onboarding') === '1';
 
   const existingMember = mode === 'edit' ? getFamilyMemberById(memberId) : undefined;
   const isEditMissing = mode === 'edit' && !existingMember;
@@ -186,7 +188,9 @@ export function FamilyMemberFormPage({ mode }: FamilyMemberFormPageProps) {
         setSaveError(res.error || 'Failed to save family member. Please try again.');
         return;
       }
-      void navigate('/dashboard/family', { state: { memberSaved: true } });
+      void navigate(isOnboarding ? '/dashboard/family?onboarding=1' : '/dashboard/family', {
+        state: { memberSaved: true },
+      });
     } finally {
       setIsSaving(false);
     }

@@ -102,7 +102,7 @@ export function RegistrationWelcomePage() {
 
       <div className="flex flex-wrap items-center gap-3">
         <Link
-          to={ROUTES.citizen.dashboard}
+          to="/dashboard/documents/upload?onboarding=1"
           state={hasSubmittedData ? welcomeState : undefined}
           className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-brand-700 px-5 text-sm font-medium text-ink-inverse transition-colors duration-150 hover:bg-brand-800"
         >

@@ -43,6 +43,7 @@ describe('VerificationService', () => {
 
   const mockCitizensService = {
     getProfile: jest.fn(),
+    getFamilyMembers: jest.fn().mockResolvedValue([]),
   };
 
   beforeEach(async () => {
@@ -127,6 +128,24 @@ describe('VerificationService', () => {
 
       expect(result.status).toBe('expired');
       expect(result.remainingDays).toBe(0);
+    });
+    it('should scale verification fee by total members (Self + Family Members)', async () => {
+      mockVerificationModel.findOne.mockResolvedValue({
+        citizenUserId: mockUserObjectId,
+        status: 'not_started',
+        paymentStatus: 'not_started',
+        attemptCount: 0,
+      });
+      mockCitizensService.getFamilyMembers.mockResolvedValueOnce([
+        { _id: 'fam1', fullName: 'Spouse' },
+        { _id: 'fam2', fullName: 'Child' },
+      ]);
+
+      const status = await service.getVerificationStatus(mockUserId);
+      expect(status.familyMembersCount).toBe(2);
+      expect(status.totalMembersCount).toBe(3);
+      expect(status.perMemberFeeInr).toBe(50);
+      expect(status.totalFeeInr).toBe(150);
     });
   });
 

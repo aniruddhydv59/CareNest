@@ -207,7 +207,10 @@ export function OtpVerificationPage() {
               fullAddress: w.fullAddress?.trim() || undefined,
             })
             .catch(() => undefined);
-          void navigate(ROUTES.auth.welcome, { replace: true, state: welcome ?? {} });
+          void navigate('/dashboard/documents/upload?onboarding=1', {
+            replace: true,
+            state: welcome ?? {},
+          });
         } else {
           void navigate(ROUTES.citizen.dashboard, { replace: true });
         }

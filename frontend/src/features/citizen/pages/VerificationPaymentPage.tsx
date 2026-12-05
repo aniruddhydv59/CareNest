@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   Clock,
   CreditCard,
+  ExternalLink,
   QrCode,
   RefreshCw,
   Receipt,
@@ -97,6 +98,7 @@ declare global {
 }
 
 const RAZORPAY_CHECKOUT_SRC = 'https://checkout.razorpay.com/v1/checkout.js';
+const RAZORPAY_PAYMENT_LINK = 'https://rzp.io/rzp/e8jvbNp5';
 
 function ensureRazorpayLoaded(timeoutMs = 10000): Promise<void> {
   if (typeof window !== 'undefined' && window.Razorpay) {
@@ -449,12 +451,12 @@ export function VerificationPaymentPage() {
       return;
     }
 
-    const cleaned = utrInput.trim().toUpperCase();
-    if (!/^[A-Z0-9]{12,24}$/.test(cleaned)) {
+    const cleaned = utrInput.trim();
+    if (!/^[A-Za-z0-9_-]{10,32}$/.test(cleaned)) {
       setActionError(
         language === 'hi'
-          ? 'कृपया 12 से 24 अक्षरों/अंकों का मान्य UPI UTR / ट्रांज़ैक्शन नंबर दर्ज करें।'
-          : 'Please enter a valid 12 to 24 character alphanumeric UPI UTR / Transaction ID.',
+          ? 'कृपया 10 से 32 अक्षरों/अंकों का मान्य UPI UTR या Razorpay Payment ID दर्ज करें।'
+          : 'Please enter a valid 10 to 32 character UPI UTR or Razorpay Payment ID.',
       );
       return;
     }
@@ -755,8 +757,21 @@ export function VerificationPaymentPage() {
               </div>
 
               <div className="flex flex-col gap-2.5 pt-1 sm:flex-row sm:flex-wrap sm:items-center">
+                <a
+                  href={RAZORPAY_PAYMENT_LINK}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-brand-700 px-5 text-base font-semibold text-ink-inverse transition-colors hover:bg-brand-800 sm:w-auto"
+                >
+                  <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>
+                    {language === 'hi'
+                      ? 'Razorpay लिंक से ₹50.00 भुगतान करें'
+                      : 'Pay ₹50.00 via Razorpay Link'}
+                  </span>
+                </a>
                 <Button
-                  variant="primary"
+                  variant="outline"
                   size="lg"
                   isLoading={isInitiatingOrder}
                   disabled={isBusy}
@@ -774,6 +789,12 @@ export function VerificationPaymentPage() {
                   <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                   <span>{pay.backToVerification}</span>
                 </Link>
+              </div>
+
+              <div className="rounded-lg border border-border-subtle bg-surface-subtle p-3.5 text-xs text-ink-secondary">
+                {language === 'hi'
+                  ? 'Razorpay लिंक से भुगतान करने के बाद, कृपया ऊपर "UPI QR स्कैन + UTR" विकल्प चुनकर अपना Payment ID / UTR नंबर सबमिट करें।'
+                  : 'After paying via the Razorpay link, select "UPI QR Scan + UTR" above to submit your Payment ID or UTR reference for verification.'}
               </div>
             </Card>
           ) : (

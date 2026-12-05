@@ -250,7 +250,7 @@ export class VerificationService {
    */
   async submitManualUtr(userId: string, utrNumber: string) {
     const userObjectId = new Types.ObjectId(userId);
-    const normalizedUtr = utrNumber.trim().toUpperCase();
+    const normalizedUtr = utrNumber.trim();
 
     const { readiness } = await this.citizensService.getProfile(userId);
     if (!readiness.isReady) {

@@ -30,10 +30,10 @@ export class ConfirmPaymentDto {
 }
 
 export class SubmitUtrDto {
-  @ApiProperty({ example: '434012345678', description: '12 to 24 character UPI UTR / Transaction ID' })
+  @ApiProperty({ example: '434012345678', description: '10 to 32 character UPI UTR or Razorpay Payment ID' })
   @IsString()
-  @Matches(/^[A-Za-z0-9]{12,24}$/, {
-    message: 'UTR / Transaction ID must be 12 to 24 alphanumeric characters',
+  @Matches(/^[A-Za-z0-9_-]{10,32}$/, {
+    message: 'UTR / Payment ID must be 10 to 32 valid characters (letters, numbers, _ or -)',
   })
   utrNumber: string;
 }

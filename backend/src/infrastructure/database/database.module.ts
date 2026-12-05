@@ -9,13 +9,13 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
         uri: configService.get<string>('database.uri'),
-        maxPoolSize: configService.get<number>('database.maxPoolSize', 50),
-        minPoolSize: configService.get<number>('database.minPoolSize', 5),
+        maxPoolSize: configService.get<number>('database.maxPoolSize', 100),
+        minPoolSize: configService.get<number>('database.minPoolSize', 10),
         serverSelectionTimeoutMS: configService.get<number>(
           'database.serverSelectionTimeoutMS',
-          5000,
+          10000,
         ),
-        socketTimeoutMS: configService.get<number>('database.socketTimeoutMS', 20000),
+        socketTimeoutMS: configService.get<number>('database.socketTimeoutMS', 30000),
         connectTimeoutMS: configService.get<number>('database.connectTimeoutMS', 5000),
         maxIdleTimeMS: configService.get<number>('database.maxIdleTimeMS', 60000),
         retryWrites: true,

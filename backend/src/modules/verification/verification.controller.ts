@@ -20,6 +20,7 @@ import {
   ApiHeader,
 } from '@nestjs/swagger';
 import { Request } from 'express';
+import { SkipThrottle } from '@nestjs/throttler';
 import { VerificationService } from './verification.service';
 import {
   ConfirmPaymentDto,
@@ -127,6 +128,7 @@ export class VerificationController {
   }
 }
 
+@SkipThrottle()
 @ApiTags('Payment Webhooks')
 @Controller()
 export class PaymentWebhookController {

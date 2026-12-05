@@ -38,7 +38,7 @@ export class CitizenAuthController {
   ) {}
 
   @Post('check-mobile')
-  @Throttle({ default: { limit: 20, ttl: 60000 } })
+  @Throttle({ default: { limit: 60, ttl: 60000 } })
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Check whether a citizen mobile number is already registered',
@@ -51,7 +51,7 @@ export class CitizenAuthController {
   }
 
   @Post('otp/request')
-  @Throttle({ default: { limit: 15, ttl: 60000 } })
+  @Throttle({ default: { limit: 45, ttl: 60000 } })
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Request citizen mobile OTP challenge',

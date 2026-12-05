@@ -37,7 +37,7 @@ import { StructuredLoggerService } from '@/infrastructure/logger/logger.service'
       useFactory: (config: ConfigService) => [
         {
           ttl: config.get<number>('app.throttleTtl', 60) * 1000,
-          limit: config.get<number>('app.throttleLimit', 100),
+          limit: config.get<number>('app.throttleLimit', 300),
         },
       ],
     }),

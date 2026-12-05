@@ -57,6 +57,7 @@ interface LiveVerificationState {
 
 interface LiveProfileSummary {
   fullName: string;
+  mobileNumber?: string;
   isReady: boolean;
   missingFields: string[];
 }
@@ -122,6 +123,7 @@ export function VerificationPaymentPage() {
         setLoadError(null);
         setProfileSummary({
           fullName: profileRes.data.profile.fullName || '',
+          mobileNumber: profileRes.data.profile.mobileNumber || undefined,
           isReady: Boolean(profileRes.data.readiness?.isReady),
           missingFields: profileRes.data.readiness?.missingFields ?? [],
         });
@@ -480,6 +482,21 @@ export function VerificationPaymentPage() {
               </div>
 
               <Alert variant="warning">{copy.common.notInsurancePremium}</Alert>
+
+              {profileSummary.mobileNumber && (
+                <Alert
+                  variant="info"
+                  title={
+                    language === 'hi'
+                      ? 'तुरंत ऑटो-सत्यापन के लिए निर्देश'
+                      : 'Important for Instant Auto-Verification'
+                  }
+                >
+                  {language === 'hi'
+                    ? `Razorpay पेज पर अपना पंजीकृत मोबाइल नंबर (+91 ${profileSummary.mobileNumber}) और सटीक राशि (₹${totalFeeInr}.00) ही दर्ज करें। भुगतान के बाद "भुगतान हो गया? स्थिति जाँचें" दबाते ही रसीद अपने-आप खुल जाएगी।`
+                    : `On the Razorpay page, enter your registered mobile number (+91 ${profileSummary.mobileNumber}) and exact amount (₹${totalFeeInr}.00). After paying, click "Already Paid? Check Status" to unlock your receipt automatically.`}
+                </Alert>
+              )}
             </div>
 
             <div className="space-y-2.5">

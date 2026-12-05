@@ -156,11 +156,11 @@ export const CITIZEN_DOCUMENTS_COPY: Record<SupportedLanguage, CitizenDocumentsL
       eyebrow: 'Citizen Portal · Local Document Manager',
       heading: 'My Documents',
       subtitle:
-        'Organize local documents for yourself and family members. Files remain strictly in your browser session.',
+        'Upload and organize documents for yourself and family members. Files are securely saved in your CareNest account.',
       uploadButton: 'Upload Document',
-      noticeTitle: 'Document (No Server Upload)',
+      noticeTitle: 'Document Upload & Storage',
       noticeBody:
-        'Documents added here are handled purely in local browser memory using temporary object URLs. No files are transmitted to CareNest servers, officially verified, or persisted across full page refreshes.',
+        'Uploaded PDF, JPG, and PNG documents (max 2 MB each) are securely stored in your CareNest account for application review.',
       summaryTotalLabel: 'Documents',
       summaryCategoriesLabel: 'Categories Used',
       summaryLocalFilesLabel: 'Local Previews Ready',
@@ -176,7 +176,7 @@ export const CITIZEN_DOCUMENTS_COPY: Record<SupportedLanguage, CitizenDocumentsL
       resultsCount: (shown, total) => `Showing ${shown} of ${total} documents`,
       emptyTitle: 'No documents added yet',
       emptyDescription:
-        'Add a local PDF, JPG, or PNG file to test CareNest’s client-side document organization and preview experience.',
+        'Upload a PDF, JPG, or PNG file (up to 2 MB) to attach it to your CareNest profile or applications.',
       emptyAction: 'Upload First Document',
       filteredEmptyTitle: 'No matching documents',
       filteredEmptyDescription:
@@ -187,22 +187,22 @@ export const CITIZEN_DOCUMENTS_COPY: Record<SupportedLanguage, CitizenDocumentsL
       viewDetailsButton: 'View & Preview',
       editButton: 'Edit',
       deleteButton: 'Delete',
-      addedBannerTitle: 'Document Added Locally',
+      addedBannerTitle: 'Document Uploaded',
       addedBannerBody:
-        'Your file was validated locally and added to this browser session only. It was not uploaded to any server.',
+        'Your document was validated and saved securely to your CareNest account.',
       deletedBannerTitle: 'Document Removed',
       deletedBannerBody:
-        'The document and its temporary local object URL were removed from this browser session.',
+        'The document was removed from your CareNest account.',
     },
     form: {
       uploadPageTitle: 'Upload Document',
       editPageTitle: 'Edit / Replace Document',
       uploadEyebrow: 'My Documents Upload',
       editEyebrow: 'My Documents · Edit & Replace',
-      uploadHeading: 'Upload Document (Local)',
+      uploadHeading: 'Upload Document',
       editHeading: 'Edit or Replace Document',
       uploadSubtitle:
-        'Validate a PDF, JPG/JPEG, or PNG file locally (max 2 MB). No file leaves your device.',
+        'Upload a PDF, JPG/JPEG, or PNG file (max 2 MB) to save it in your CareNest account.',
       editSubtitle:
         'Update document metadata or optionally replace the local file for this browser session.',
       simulationNoticeTitle: 'Local Browser Only',
@@ -309,11 +309,11 @@ export const CITIZEN_DOCUMENTS_COPY: Record<SupportedLanguage, CitizenDocumentsL
       eyebrow: 'नागरिक पोर्टल · स्थानीय दस्तावेज़ प्रबंधक',
       heading: 'मेरे दस्तावेज़',
       subtitle:
-        'अपने और परिवार के सदस्यों के लिए स्थानीय दस्तावेज़ व्यवस्थित करें। फ़ाइलें केवल आपके ब्राउज़र सत्र में रहती हैं।',
+        'अपने और परिवार के सदस्यों के दस्तावेज़ अपलोड और व्यवस्थित करें। फ़ाइलें आपके CareNest खाते में सुरक्षित सहेजी जाती हैं।',
       uploadButton: 'दस्तावेज़ अपलोड करें',
-      noticeTitle: 'केवल फ्रंटएंड दस्तावेज़ (कोई सर्वर अपलोड नहीं)',
+      noticeTitle: 'दस्तावेज़ अपलोड व संग्रहण',
       noticeBody:
-        'यहाँ जोड़े गए दस्तावेज़ केवल स्थानीय ब्राउज़र मेमोरी और अस्थायी ऑब्जेक्ट URL में रहते हैं। कोई भी फ़ाइल सर्वर पर नहीं भेजी जाती और पेज रिफ्रेश करने पर हट सकती है।',
+        'अपलोड किए गए PDF, JPG और PNG दस्तावेज़ (अधिकतम 2 MB) आवेदन समीक्षा के लिए आपके CareNest खाते में सुरक्षित रूप से सहेजे जाते हैं।',
       summaryTotalLabel: 'दस्तावेज़',
       summaryCategoriesLabel: 'उपयोग की गई श्रेणियाँ',
       summaryLocalFilesLabel: 'स्थानीय प्रीव्यू तैयार',
@@ -329,7 +329,7 @@ export const CITIZEN_DOCUMENTS_COPY: Record<SupportedLanguage, CitizenDocumentsL
       resultsCount: (shown, total) => `${total} में से ${shown} दस्तावेज़ दिखाए जा रहे हैं`,
       emptyTitle: 'अभी कोई दस्तावेज़ नहीं जोड़ा गया है',
       emptyDescription:
-        'CareNest के क्लाइंट-साइड दस्तावेज़ प्रबंधन और प्रीव्यू का परीक्षण करने के लिए PDF, JPG या PNG फ़ाइल चुनें।',
+        'अपनी CareNest प्रोफ़ाइल या आवेदनों के लिए PDF, JPG या PNG फ़ाइल (अधिकतम 2 MB) अपलोड करें।',
       emptyAction: 'पहला दस्तावेज़ अपलोड करें',
       filteredEmptyTitle: 'कोई मेल खाने वाला दस्तावेज़ नहीं',
       filteredEmptyDescription:
@@ -340,19 +340,19 @@ export const CITIZEN_DOCUMENTS_COPY: Record<SupportedLanguage, CitizenDocumentsL
       viewDetailsButton: 'विवरण व प्रीव्यू',
       editButton: 'संपादित करें',
       deleteButton: 'हटाएँ',
-      addedBannerTitle: 'दस्तावेज़ स्थानीय रूप से जोड़ा गया',
+      addedBannerTitle: 'दस्तावेज़ अपलोड हो गया',
       addedBannerBody:
-        'आपकी फ़ाइल स्थानीय रूप से जाँची गई और केवल इस ब्राउज़र सत्र में जोड़ी गई। यह किसी सर्वर पर अपलोड नहीं हुई।',
+        'आपकी फ़ाइल जाँची गई और आपके CareNest खाते में सुरक्षित रूप से सहेजी गई।',
       deletedBannerTitle: 'दस्तावेज़ हटाया गया',
       deletedBannerBody:
-        'दस्तावेज़ और उसका अस्थायी स्थानीय ऑब्जेक्ट URL इस ब्राउज़र सत्र से हटा दिया गया।',
+        'दस्तावेज़ आपके CareNest खाते से हटा दिया गया है।',
     },
     form: {
       uploadPageTitle: 'दस्तावेज़ अपलोड करें',
       editPageTitle: 'दस्तावेज़ संपादित / बदलें',
       uploadEyebrow: 'मेरे दस्तावेज़ अपलोड',
       editEyebrow: 'मेरे दस्तावेज़ · संपादन व प्रतिस्थापन',
-      uploadHeading: 'दस्तावेज़ अपलोड करें (स्थानीय)',
+      uploadHeading: 'दस्तावेज़ अपलोड करें',
       editHeading: 'दस्तावेज़ संपादित करें या बदलें',
       uploadSubtitle:
         'PDF, JPG/JPEG या PNG फ़ाइल (अधिकतम 2 MB) स्थानीय रूप से जाँचें। कोई फ़ाइल आपके डिवाइस से बाहर नहीं जाती।',

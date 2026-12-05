@@ -272,7 +272,7 @@ export const CITIZEN_COPY: Record<SupportedLanguage, CitizenLocaleCopy> = {
     mobileNavLabel: 'मोबाइल नागरिक नेविगेशन',
     greetingPrefix: 'स्वागत है,',
     fallbackName: 'नागरिक',
-    profileBadge: 'सत्र (केवल मेमोरी)',
+    profileBadge: 'सक्रिय सत्र',
     navItems: {
       dashboard: 'डैशबोर्ड',
       profile: 'मेरी प्रोफ़ाइल',

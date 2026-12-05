@@ -132,7 +132,7 @@ export const ADMIN_PORTAL_COPY: Record<SupportedLanguage, AdminPortalLocaleCopy>
       closeMenuLabel: 'Close portal navigation menu',
       skipToWorkspace: 'Skip to portal workspace',
       footerNotice:
-        'CareNest Administrative Portal (Frontend) separate from Citizen Portal. No live backend, database, or official approvals are active.',
+        'CareNest Administrative Portal — separate from Citizen Portal. Role-based access and audit logging are enforced.',
     },
     adminPortal: {
       portalTitle: 'Admin Portal',
@@ -186,11 +186,11 @@ export const ADMIN_PORTAL_COPY: Record<SupportedLanguage, AdminPortalLocaleCopy>
       superAdminIdPlaceholder: 'e.g. SUP-GOV-01',
       superAdminSubmitButton: 'Enter Super Admin Portal',
       passcodeLabel: 'Access Passcode',
-      passcodePlaceholder: 'Enter any 6+ character passcode',
-      passcodeHint: 'entered values are never sent to a server or saved in storage.',
+      passcodePlaceholder: 'Enter your passcode',
+      passcodeHint: 'Verified securely against the CareNest authentication service.',
       alertTitle: 'Administrative Authentication',
       alertBody:
-        'This login screen simulates role-based portal entry locally in your browser. No real credentials, identity verification, or backend authentication is performed.',
+        'Sign in with your authorized Staff ID or email and passcode to access your role-scoped workspace.',
       loggedOutBannerTitle: 'Administrative Session Signed Out',
       loggedOutBannerBody:
         'Your previous administrative session was cleared. Sign in below to enter the portal again.',
@@ -236,23 +236,23 @@ export const ADMIN_PORTAL_COPY: Record<SupportedLanguage, AdminPortalLocaleCopy>
   hi: {
     common: {
       languageGroupLabel: 'प्रदर्शन भाषा चुनें',
-      badge: 'केवल फ्रंटएंड',
+      badge: 'प्रशासनिक पोर्टल',
       notProductionSecurityNote:
-        'केवल फ्रंटएंड भूमिका प्रदर्शन: रूट गार्ड पोर्टल सीमाएँ दर्शाते हैं और वास्तविक उत्पादन सुरक्षा नहीं हैं।',
+        'पृथक प्रशासनिक कार्यक्षेत्र — भूमिका-आधारित पहुँच नियंत्रण और ऑडिट लॉगिंग सक्रिय है।',
       backToPublicSite: 'पब्लिक वेबसाइट',
-      simulateExpiryButton: 'सत्र समाप्ति सिम्युलेट करें',
+      simulateExpiryButton: 'सत्र समाप्त करें',
       logoutButton: 'लॉग आउट',
       logoutModalTitle: 'प्रशासनिक लॉग आउट की पुष्टि करें',
-      logoutModalDescription: 'इस टैब में वर्तमान फ्रंटएंड प्रशासनिक सत्र समाप्त करता है।',
+      logoutModalDescription: 'इस टैब में वर्तमान प्रशासनिक सत्र समाप्त करता है।',
       logoutModalBody:
-        'लॉग आउट करने से प्रशासनिक सत्र मार्कर साफ़ हो जाता है और पुनः साइन इन करने तक संरक्षित पोर्टल रूट अवरुद्ध हो जाते हैं।',
+        'लॉग आउट करने से आपका प्रशासनिक सत्र समाप्त हो जाता है और पुनः साइन इन करने तक संरक्षित पोर्टल रूट बंद रहते हैं।',
       logoutModalCancel: 'रद्द करें',
       logoutModalConfirm: 'लॉग आउट की पुष्टि करें',
       openMenuLabel: 'पोर्टल नेविगेशन मेनू खोलें',
       closeMenuLabel: 'पोर्टल नेविगेशन मेनू बंद करें',
       skipToWorkspace: 'पोर्टल कार्यक्षेत्र पर जाएँ',
       footerNotice:
-        'CareNest प्रशासनिक पोर्टल (फ्रंटएंड प्रदर्शन) — नागरिक पोर्टल से पृथक। कोई लाइव बैकएंड, डेटाबेस या आधिकारिक स्वीकृति सक्रिय नहीं है।',
+        'CareNest प्रशासनिक पोर्टल — नागरिक पोर्टल से पृथक। भूमिका-आधारित पहुँच और ऑडिट लॉगिंग सक्रिय है।',
     },
     adminPortal: {
       portalTitle: 'एडमिन पोर्टल',
@@ -293,24 +293,24 @@ export const ADMIN_PORTAL_COPY: Record<SupportedLanguage, AdminPortalLocaleCopy>
       adminEyebrow: 'CareNest संचालन · पृथक एडमिन प्रवेश',
       adminHeading: 'एडमिन पोर्टल लॉगिन',
       adminSubtitle:
-        'फ्रंटएंड प्रदर्शन एडमिन पोर्टल (जिला + योजना संचालन दायरा) में प्रवेश करें।',
-      adminIdLabel: 'एडमिन स्टाफ आईडी',
+        'अपने जिला + योजना संचालन कार्यक्षेत्र में प्रवेश करने के लिए लॉग इन करें।',
+      adminIdLabel: 'एडमिन स्टाफ आईडी या ईमेल',
       adminIdPlaceholder: 'उदा. ADM-DL-01',
       adminSubmitButton: 'एडमिन पोर्टल में प्रवेश करें',
       superAdminPageTitle: 'सुपर एडमिन पोर्टल लॉगिन',
       superAdminEyebrow: 'CareNest गवर्नेंस · पृथक सुपर एडमिन प्रवेश',
       superAdminHeading: 'सुपर एडमिन पोर्टल लॉगिन',
       superAdminSubtitle:
-        'फ्रंटएंड प्रदर्शन सुपर एडमिन पोर्टल (प्लेटफ़ॉर्म-स्तरीय गवर्नेंस निगरानी) में प्रवेश करें।',
-      superAdminIdLabel: 'सुपर एडमिन आईडी',
-      superAdminIdPlaceholder: 'उदा. SUP-GOV-01',
+        'प्लेटफ़ॉर्म-स्तरीय गवर्नेंस और निगरानी कार्यक्षेत्र में प्रवेश करने के लिए लॉग इन करें।',
+      superAdminIdLabel: 'सुपर एडमिन आईडी या ईमेल',
+      superAdminIdPlaceholder: 'उदा. SADM-MAIN-01',
       superAdminSubmitButton: 'सुपर एडमिन पोर्टल में प्रवेश करें',
       passcodeLabel: 'एक्सेस पासकोड',
-      passcodePlaceholder: 'कोई भी 6+ अक्षरों का पासकोड दर्ज करें',
-      passcodeHint: 'केवल फ्रंटएंड प्रदर्शन — दर्ज किए गए मान सर्वर पर नहीं भेजे जाते और स्टोरेज में नहीं सहेजे जाते।',
-      alertTitle: 'केवल फ्रंटएंड प्रशासनिक प्रमाणीकरण',
+      passcodePlaceholder: 'अपना पासकोड दर्ज करें',
+      passcodeHint: 'CareNest प्रमाणीकरण सेवा द्वारा सुरक्षित रूप से सत्यापित।',
+      alertTitle: 'प्रशासनिक प्रमाणीकरण',
       alertBody:
-        'यह लॉगिन पृष्ठ आपके ब्राउज़र में स्थानीय रूप से भूमिका-आधारित प्रवेश का प्रदर्शन करता है। कोई वास्तविक क्रेडेंशियल या बैकएंड प्रमाणीकरण नहीं होता।',
+        'अपने कार्यक्षेत्र में प्रवेश करने के लिए अधिकृत स्टाफ आईडी या ईमेल और पासकोड से साइन इन करें।',
       loggedOutBannerTitle: 'प्रशासनिक सत्र लॉग आउट किया गया',
       loggedOutBannerBody:
         'आपका पिछला प्रशासनिक सत्र साफ़ कर दिया गया है। पुनः प्रवेश के लिए नीचे साइन इन करें।',

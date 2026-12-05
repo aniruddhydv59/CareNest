@@ -177,14 +177,14 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
       editButton: 'Edit Profile',
       noticeTitle: 'Citizen Profile & Readiness',
       noticeBody:
-        'Profile information shown here lives strictly in current browser session memory. It is not officially verified, not stored on a server, and does not activate insurance coverage.',
+        'Profile information shown here is saved in your CareNest account. Keep your state, district, and contact details updated for accurate hospital and scheme recommendations.',
       updatedBannerTitle: 'Profile Updated',
       updatedBannerBody:
-        'Your changes were applied to the current in-memory browser session (only not saved to any backend server) .',
+        'Your profile changes have been saved to your CareNest account.',
       completionHeading: 'Profile Completion',
       completionSummary: (filled, total, pct) => `${filled} of ${total} profile fields filled (${pct}%)`,
       completionNote:
-        'Calculated dynamically from actual populated fields in this browser session (email is optional).',
+        'Calculated from your saved profile fields (email is optional).',
       detailsHeading: 'Citizen Identity & Address Details',
       fields: {
         fullName: 'Full Name',
@@ -206,10 +206,10 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
       eyebrow: 'Citizen Portal · Edit Profile',
       heading: 'Edit Profile',
       subtitle:
-        'Update your citizen profile fields. Changes apply only to the current browser session.',
-      noticeTitle: '-Only Update No Server Persistence',
+        'Update your citizen profile fields. Changes are saved to your CareNest account.',
+      noticeTitle: 'Profile Update Notice',
       noticeBody:
-        'Saving changes updates in-memory state for this browser session only. No server API or real identity update occurs.',
+        'Saving changes updates your citizen profile in your CareNest account.',
       saveButton: 'Save Changes',
       savingLabel: 'Saving changes…',
       cancelButton: 'Cancel',
@@ -350,18 +350,18 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
       eyebrow: 'नागरिक पोर्टल · मेरी प्रोफ़ाइल',
       heading: 'मेरी प्रोफ़ाइल',
       subtitle:
-        'अपने वर्तमान इन-मेमोरी नागरिक प्रोफ़ाइल विवरण और पूर्णता सारांश की समीक्षा करें।',
+        'अपनी नागरिक प्रोफ़ाइल विवरण और पूर्णता सारांश की समीक्षा करें।',
       editButton: 'प्रोफ़ाइल संपादित करें',
-      noticeTitle: 'केवल फ्रंटएंड प्रोफ़ाइल',
+      noticeTitle: 'नागरिक प्रोफ़ाइल और तैयारी',
       noticeBody:
-        'यहाँ दिखाया गया प्रोफ़ाइल विवरण केवल वर्तमान ब्राउज़र सत्र की मेमोरी में है। यह आधिकारिक रूप से सत्यापित नहीं है और न ही किसी सर्वर पर सहेजा गया है।',
+        'यहाँ दिखाया गया प्रोफ़ाइल विवरण आपके CareNest खाते में सहेजा गया है। सटीक अस्पताल और योजना सुझावों के लिए अपना राज्य, ज़िला और पता अपडेट रखें।',
       updatedBannerTitle: 'प्रोफ़ाइल अपडेट हो गई',
       updatedBannerBody:
-        'आपके परिवर्तन वर्तमान ब्राउज़र सत्र में लागू हो गए हैं (केवल किसी सर्वर पर सहेजे नहीं गए) ।',
+        'आपके प्रोफ़ाइल परिवर्तन आपके CareNest खाते में सहेजे गए हैं।',
       completionHeading: 'प्रोफ़ाइल पूर्णता',
       completionSummary: (filled, total, pct) => `${total} में से ${filled} विवरण भरे गए (${pct}%)`,
       completionNote:
-        'इस ब्राउज़र सत्र में उपलब्ध वास्तविक फ़ील्ड से गणना की गई (ईमेल वैकल्पिक है)।',
+        'आपकी सहेजी गई प्रोफ़ाइल फ़ील्ड से गणना की गई (ईमेल वैकल्पिक है)।',
       detailsHeading: 'नागरिक पहचान और पता विवरण',
       fields: {
         fullName: 'पूरा नाम',
@@ -383,10 +383,10 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
       eyebrow: 'नागरिक पोर्टल · प्रोफ़ाइल संपादन',
       heading: 'प्रोफ़ाइल संपादित करें',
       subtitle:
-        'अपने नागरिक प्रोफ़ाइल विवरण अपडेट करें। परिवर्तन केवल वर्तमान ब्राउज़र सत्र पर लागू होते हैं।',
-      noticeTitle: 'केवल अपडेट कोई सर्वर स्टोरेज नहीं',
+        'अपनी नागरिक प्रोफ़ाइल विवरण अपडेट करें। परिवर्तन आपके CareNest खाते में सहेजे जाते हैं।',
+      noticeTitle: 'प्रोफ़ाइल अपडेट सूचना',
       noticeBody:
-        'परिवर्तन सहेजने पर केवल वर्तमान ब्राउज़र सत्र का इन-मेमोरी डेटा अपडेट होता है। कोई सर्वर API या वास्तविक पहचान अपडेट नहीं होता।',
+        'परिवर्तन सहेजने पर आपकी नागरिक प्रोफ़ाइल CareNest खाते में अपडेट हो जाती है।',
       saveButton: 'परिवर्तन सहेजें',
       savingLabel: 'परिवर्तन सहेजे जा रहे हैं…',
       cancelButton: 'रद्द करें',

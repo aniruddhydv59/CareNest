@@ -74,10 +74,10 @@ export const CITIZEN_SETTINGS_COPY: Record<SupportedLanguage, CitizenSettingsLoc
       eyebrow: 'Citizen Portal · Account & Session',
       heading: 'Account Settings',
       subtitle:
-        'Review your account details, switch interface language, and test frontend logout or session expiry.',
-      alertTitle: 'Settings',
+        'Review your account details, switch interface language, and manage your active session.',
+      alertTitle: 'Account & Session Settings',
       alertBody:
-        'CareNest has no live backend authentication, server session tokens, or password storage in this release. Session actions below operate strictly on local browser memory.',
+        'Your CareNest session uses authenticated JWT tokens. You can switch your display language or sign out safely below.',
       accountHeading: 'Account Information',
       fullNameLabel: 'Full Name',
       mobileLabel: 'Masked Mobile Number',
@@ -123,19 +123,19 @@ export const CITIZEN_SETTINGS_COPY: Record<SupportedLanguage, CitizenSettingsLoc
       backToHomeLink: 'Back to Public Home',
     },
     loginFeedback: {
-      loggedOutTitle: 'Logged Out of Frontend Session',
+      loggedOutTitle: 'Logged Out',
       loggedOutBody:
-        'Your in-memory citizen data was cleared. Enter a 10-digit Indian mobile number to start a new frontend session.',
+        'You have been signed out safely. Enter your 10-digit Indian mobile number to sign in again.',
       expiredTitle: 'Session Expired',
       expiredBody:
-        'Your previous frontend session expired and local data was cleared. Sign in again to access Citizen Dashboard routes.',
+        'Your previous session expired. Sign in again to access your Citizen Dashboard.',
     },
   },
   hi: {
     common: {
       dashboard: 'डैशबोर्ड',
       settings: 'खाता सेटिंग्स',
-      badge: 'फ्रंटएंड',
+      badge: 'लाइव पोर्टल',
       notProvided: 'प्रदान नहीं किया गया',
     },
     settings: {
@@ -143,10 +143,10 @@ export const CITIZEN_SETTINGS_COPY: Record<SupportedLanguage, CitizenSettingsLoc
       eyebrow: 'नागरिक पोर्टल · खाता और सत्र',
       heading: 'खाता सेटिंग्स',
       subtitle:
-        'अपने खाते का विवरण देखें, इंटरफ़ेस भाषा बदलें, और फ्रंटएंड लॉगआउट या सत्र समाप्ति का परीक्षण करें।',
-      alertTitle: 'केवल फ्रंटएंड प्रदर्शन सेटिंग्स',
+        'अपने खाते का विवरण देखें, इंटरफ़ेस भाषा बदलें, और अपना सत्र सुरक्षित रूप से प्रबंधित करें।',
+      alertTitle: 'खाता और सत्र सेटिंग्स',
       alertBody:
-        'इस संस्करण में कोई लाइव बैकएंड प्रमाणीकरण, सर्वर सत्र टोकन या पासवर्ड स्टोरेज नहीं है। नीचे दी गई सत्र क्रियाएँ केवल स्थानीय ब्राउज़र मेमोरी पर काम करती हैं।',
+        'आपका CareNest सत्र प्रमाणित JWT टोकन का उपयोग करता है। आप नीचे अपनी भाषा बदल सकते हैं या सुरक्षित रूप से लॉग आउट कर सकते हैं।',
       accountHeading: 'खाता जानकारी',
       fullNameLabel: 'पूरा नाम',
       mobileLabel: 'मास्क किया गया मोबाइल नंबर',
@@ -185,19 +185,19 @@ export const CITIZEN_SETTINGS_COPY: Record<SupportedLanguage, CitizenSettingsLoc
       eyebrow: 'नागरिक पोर्टल सत्र समाप्ति',
       heading: 'सत्र समाप्त हो गया',
       description:
-        'आपका फ्रंटएंड नागरिक सत्र साफ़ कर दिया गया है और दोबारा लॉगिन करने तक सुरक्षित डैशबोर्ड मार्ग बंद हैं।',
+        'आपका नागरिक सत्र समाप्त हो गया है और दोबारा लॉगिन करने तक सुरक्षित डैशबोर्ड मार्ग बंद हैं।',
       simulationNotice:
-        'केवल फ्रंटएंड सूचना: यह स्क्रीन स्थानीय परीक्षण से दिखाई गई है और किसी वास्तविक सर्वर सुरक्षा टाइमआउट को नहीं दर्शाती।',
+        'सुरक्षा सूचना: अपने खाते की सुरक्षा के लिए दोबारा लॉग इन करने हेतु OTP सत्यापन पूरा करें।',
       returnToLoginButton: 'नागरिक लॉगिन पर लौटें',
       backToHomeLink: 'पब्लिक होम पर जाएँ',
     },
     loginFeedback: {
-      loggedOutTitle: 'फ्रंटएंड सत्र से लॉग आउट हो गए',
+      loggedOutTitle: 'आप लॉग आउट हो गए हैं',
       loggedOutBody:
-        'आपका इन-मेमोरी नागरिक डेटा साफ़ कर दिया गया है। नया फ्रंटएंड सत्र शुरू करने के लिए 10-अंकीय मोबाइल नंबर दर्ज करें।',
+        'आपका सत्र सुरक्षित रूप से बंद कर दिया गया है। दोबारा साइन इन करने के लिए अपना 10-अंकीय मोबाइल नंबर दर्ज करें।',
       expiredTitle: 'सत्र समाप्त',
       expiredBody:
-        'आपका पिछला फ्रंटएंड सत्र समाप्त हो गया और स्थानीय डेटा साफ़ कर दिया गया। नागरिक डैशबोर्ड के लिए दोबारा लॉगिन करें।',
+        'आपका पिछला सत्र समाप्त हो गया है। नागरिक डैशबोर्ड के लिए दोबारा लॉगिन करें।',
     },
   },
 };

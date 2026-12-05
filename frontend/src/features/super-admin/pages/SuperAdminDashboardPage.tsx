@@ -1,6 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
-import { superAdminApi, type PlatformMetrics } from '@/services/api';
+import {
+  superAdminApi,
+  type PlatformMetrics,
+  type SuperAdminUtrPaymentItem,
+} from '@/services/api';
 import {
   Activity,
   CheckCircle2,
@@ -22,7 +26,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { Badge, Card, EmptyState, Section } from '@/components';
+import { Badge, Button, Card, EmptyState, Section } from '@/components';
 import type { BadgeVariant } from '@/components';
 import { useLanguage } from '@/context';
 import type { SupportedLanguage } from '@/context';
@@ -105,6 +109,8 @@ export function SuperAdminDashboardPage({
   useDocumentTitle(copy.dashboardPageTitle);
 
   const [liveDashboard, setLiveDashboard] = useState<PlatformMetrics | null>(null);
+  const [utrPayments, setUtrPayments] = useState<readonly SuperAdminUtrPaymentItem[]>([]);
+  const [verifyingUtrId, setVerifyingUtrId] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -116,10 +122,36 @@ export function SuperAdminDashboardPage({
         }
       })
       .catch(() => {});
+    superAdminApi
+      .getUtrPayments()
+      .then((res) => {
+        if (active && res.success && res.data && Array.isArray(res.data.items)) {
+          setUtrPayments(res.data.items);
+        }
+      })
+      .catch(() => {});
     return () => {
       active = false;
     };
   }, []);
+
+  async function handleVerifyUtr(
+    citizenUserId: string,
+    decision: 'approved' | 'rejected',
+  ): Promise<void> {
+    setVerifyingUtrId(citizenUserId);
+    try {
+      const res = await superAdminApi.verifyUtrPayment(citizenUserId, decision);
+      if (res.success) {
+        const refreshed = await superAdminApi.getUtrPayments();
+        if (refreshed.success && refreshed.data && Array.isArray(refreshed.data.items)) {
+          setUtrPayments(refreshed.data.items);
+        }
+      }
+    } finally {
+      setVerifyingUtrId(null);
+    }
+  }
 
   const computed = useMemo(() => {
     const base = computeSuperAdminDashboardData(
@@ -427,6 +459,88 @@ export function SuperAdminDashboardPage({
               </div>
             </div>
           </Section>
+
+          {utrPayments.length > 0 && (
+            <Section
+              title={
+                language === 'hi'
+                  ? 'UPI QR (UTR) भुगतान सत्यापन'
+                  : 'UPI QR (UTR) Payment Verifications'
+              }
+              description={
+                language === 'hi'
+                  ? 'नागरिकों द्वारा सबमिट किए गए ₹50 UPI UTR नंबर को Razorpay सेटलमेंट से मिलाकर स्वीकृत या अस्वीकृत करें।'
+                  : 'Match citizen-submitted ₹50 UPI UTR numbers against Razorpay settlements and approve or reject.'
+              }
+              headingLevel="h2"
+              surface="card"
+              spacing="md"
+            >
+              <div className="space-y-3">
+                {utrPayments.map((item) => (
+                  <div
+                    key={item.citizenUserId}
+                    className="flex flex-col gap-3 rounded-xl border border-border-default bg-surface-subtle p-4 sm:flex-row sm:items-center sm:justify-between"
+                  >
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-sm font-semibold text-ink-primary">
+                          {item.displayName}
+                        </span>
+                        {item.mobileNumber && (
+                          <span className="font-mono text-xs text-ink-muted">
+                            {item.mobileNumber}
+                          </span>
+                        )}
+                        <Badge
+                          variant={
+                            item.paymentStatus === 'payment_successful'
+                              ? 'success'
+                              : item.paymentStatus === 'payment_failed'
+                                ? 'danger'
+                                : 'warning'
+                          }
+                          size="sm"
+                        >
+                          {item.paymentStatus}
+                        </Badge>
+                      </div>
+                      <p className="text-xs text-ink-secondary">
+                        UTR:{' '}
+                        <span className="font-mono font-semibold text-ink-primary">
+                          {item.manualUtrNumber}
+                        </span>
+                        {item.receiptReference ? ` · Receipt: ${item.receiptReference}` : ''}
+                      </p>
+                    </div>
+
+                    {item.paymentStatus === 'payment_pending' && (
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="primary"
+                          isLoading={verifyingUtrId === item.citizenUserId}
+                          onClick={() => void handleVerifyUtr(item.citizenUserId, 'approved')}
+                        >
+                          {language === 'hi' ? 'स्वीकृत करें' : 'Approve'}
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          isLoading={verifyingUtrId === item.citizenUserId}
+                          onClick={() => void handleVerifyUtr(item.citizenUserId, 'rejected')}
+                        >
+                          {language === 'hi' ? 'अस्वीकृत करें' : 'Reject'}
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </Section>
+          )}
 
           {/* Recent Platform Activity */}
           <Section

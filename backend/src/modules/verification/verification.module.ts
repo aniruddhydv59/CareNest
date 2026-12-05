@@ -13,6 +13,7 @@ import { VerificationService } from './verification.service';
 import {
   VerificationController,
   PaymentWebhookController,
+  SuperAdminUtrPaymentsController,
 } from './verification.controller';
 import { CitizensModule } from '../citizens/citizens.module';
 import { PAYMENT_GATEWAY_PORT } from '../../infrastructure/integrations/ports/payment-gateway.port';
@@ -27,7 +28,11 @@ import { RazorpayPaymentGatewayAdapter } from '../../infrastructure/integrations
     ]),
     CitizensModule,
   ],
-  controllers: [VerificationController, PaymentWebhookController],
+  controllers: [
+    VerificationController,
+    PaymentWebhookController,
+    SuperAdminUtrPaymentsController,
+  ],
   providers: [
     VerificationService,
     RazorpayPaymentGatewayAdapter,

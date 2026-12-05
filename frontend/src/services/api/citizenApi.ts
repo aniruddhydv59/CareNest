@@ -123,6 +123,10 @@ export const citizenApi = {
       remainingDays?: number;
       receiptReference?: string;
       attemptCount?: number;
+      manualUtrNumber?: string | null;
+      utrSubmittedAt?: string | null;
+      paymentMethod?: 'razorpay_checkout' | 'upi_qr' | null;
+      rejectionReason?: string | null;
       fixedFeeInr: number;
       activeOrder?: {
         orderId: string;
@@ -167,6 +171,19 @@ export const citizenApi = {
     }>('/citizen/verification/confirm', {
       method: 'POST',
       body: JSON.stringify(input),
+    });
+  },
+
+  async submitManualUtr(utrNumber: string) {
+    return apiFetch<{
+      status: string;
+      paymentStatus: string;
+      manualUtrNumber?: string | null;
+      utrSubmittedAt?: string | null;
+      paymentMethod?: 'razorpay_checkout' | 'upi_qr' | null;
+    }>('/citizen/verification/submit-utr', {
+      method: 'POST',
+      body: JSON.stringify({ utrNumber }),
     });
   },
 

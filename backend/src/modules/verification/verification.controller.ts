@@ -2,6 +2,8 @@ import {
   Controller,
   Get,
   Post,
+  Patch,
+  Param,
   Body,
   Headers,
   Req,
@@ -22,6 +24,8 @@ import { VerificationService } from './verification.service';
 import {
   ConfirmPaymentDto,
   CreatePaymentOrderDto,
+  SubmitUtrDto,
+  VerifyManualUtrDto,
 } from './dto/create-payment-order.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
@@ -94,6 +98,22 @@ export class VerificationController {
     return { success: true, message: 'Payment verified successfully', data: status };
   }
 
+  @Post('submit-utr')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Submit UPI UTR / Transaction ID for static Razorpay QR payment',
+    description:
+      'Records a 12-24 character UPI UTR reference for manual verification by Super Admin.',
+  })
+  @ApiResponse({ status: HttpStatus.OK, description: 'UTR submitted for verification' })
+  async submitManualUtr(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() dto: SubmitUtrDto,
+  ) {
+    const status = await this.verificationService.submitManualUtr(user.userId, dto.utrNumber);
+    return { success: true, message: 'UTR submitted for verification', data: status };
+  }
+
   @Get('receipt')
   @ApiOperation({
     summary: 'Get printable ₹50 verification payment receipt',
@@ -159,5 +179,35 @@ export class PaymentWebhookController {
       this.extractRawBody(req, body),
       signature ?? '',
     );
+  }
+}
+
+@ApiTags('Super Admin Governance & Audit')
+@ApiBearerAuth()
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles('super_admin')
+@Controller('super-admin/utr-payments')
+export class SuperAdminUtrPaymentsController {
+  constructor(private readonly verificationService: VerificationService) {}
+
+  @Get()
+  @ApiOperation({ summary: 'List manual UPI QR UTR submissions for ₹50 verification' })
+  async listUtrPayments() {
+    const items = await this.verificationService.listUtrPayments();
+    return { success: true, items };
+  }
+
+  @Patch(':citizenUserId/verify')
+  @ApiOperation({ summary: 'Approve or reject a citizen manual UPI QR UTR submission' })
+  async verifyManualUtr(
+    @Param('citizenUserId') citizenUserId: string,
+    @Body() dto: VerifyManualUtrDto,
+  ) {
+    const data = await this.verificationService.verifyManualUtr(
+      citizenUserId,
+      dto.decision,
+      dto.reason,
+    );
+    return { success: true, data };
   }
 }

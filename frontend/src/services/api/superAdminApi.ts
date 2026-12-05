@@ -81,6 +81,17 @@ export interface SuperAdminDashboardData {
   recentActivity: unknown[];
 }
 
+export interface SuperAdminUtrPaymentItem {
+  citizenUserId: string;
+  displayName: string;
+  mobileNumber: string;
+  manualUtrNumber: string;
+  utrSubmittedAt?: string;
+  paymentStatus: 'not_started' | 'payment_pending' | 'payment_failed' | 'payment_successful';
+  receiptReference?: string | null;
+  rejectionReason?: string | null;
+}
+
 export const superAdminApi = {
   async getDashboard() {
     return apiFetch<SuperAdminDashboardData>('/super-admin/dashboard');
@@ -186,6 +197,21 @@ export const superAdminApi = {
     return apiFetch<SuperAdminProfile>('/super-admin/profile', {
       method: 'PATCH',
       body: JSON.stringify(data),
+    });
+  },
+
+  async getUtrPayments() {
+    return apiFetch<{ items: SuperAdminUtrPaymentItem[] }>('/super-admin/utr-payments');
+  },
+
+  async verifyUtrPayment(
+    citizenUserId: string,
+    decision: 'approved' | 'rejected',
+    reason?: string,
+  ) {
+    return apiFetch('/super-admin/utr-payments/' + encodeURIComponent(citizenUserId) + '/verify', {
+      method: 'PATCH',
+      body: JSON.stringify({ decision, ...(reason ? { reason } : {}) }),
     });
   },
 };

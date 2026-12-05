@@ -61,6 +61,10 @@ export class VerificationService {
       remainingDays,
       receiptReference: verif.receiptReference,
       attemptCount: verif.attemptCount,
+      manualUtrNumber: verif.manualUtrNumber ?? null,
+      utrSubmittedAt: verif.utrSubmittedAt ?? null,
+      paymentMethod: verif.paymentMethod ?? null,
+      rejectionReason: verif.rejectionReason ?? null,
       fixedFeeInr: 50,
       feePurpose: 'One-time Member Profile Verification',
     };
@@ -238,6 +242,162 @@ export class VerificationService {
       );
     }
 
+    return this.createOrReuseOrder(userId, userObjectId, verif, idempotencyKey);
+  }
+
+  /**
+   * Submits a manual 12-24 char UPI UTR / Transaction ID from the static Razorpay QR flow.
+   */
+  async submitManualUtr(userId: string, utrNumber: string) {
+    const userObjectId = new Types.ObjectId(userId);
+    const normalizedUtr = utrNumber.trim().toUpperCase();
+
+    const { readiness } = await this.citizensService.getProfile(userId);
+    if (!readiness.isReady) {
+      throw new BadRequestException(
+        `Profile is incomplete (${readiness.completedCount}/7 fields). All 7 required fields must be filled before Member Profile Verification payment.`,
+      );
+    }
+
+    const existing = await this.verificationModel.findOne({ citizenUserId: userObjectId });
+    if (existing?.paymentStatus === 'payment_successful') {
+      throw new ConflictException(
+        'Member Profile Verification fee of ₹50 has already been paid for this citizen account.',
+      );
+    }
+
+    const duplicateUtr = await this.verificationModel
+      .findOne({
+        manualUtrNumber: normalizedUtr,
+        citizenUserId: { $ne: userObjectId },
+      })
+      .lean()
+      .exec();
+
+    if (duplicateUtr) {
+      throw new ConflictException(
+        'This UTR / Transaction ID has already been submitted by another account.',
+      );
+    }
+
+    const now = new Date();
+    const updated = await this.verificationModel.findOneAndUpdate(
+      { citizenUserId: userObjectId },
+      {
+        $set: {
+          status: 'payment_pending',
+          paymentStatus: 'payment_pending',
+          paymentMethod: 'upi_qr',
+          manualUtrNumber: normalizedUtr,
+          utrSubmittedAt: now,
+          rejectionReason: null,
+        },
+        $inc: { attemptCount: 1 },
+      },
+      { upsert: true, new: true },
+    );
+
+    this.logger.log(
+      `[VERIFICATION_UTR] Citizen ${userId} submitted manual UPI UTR ${normalizedUtr} for ₹50 verification.`,
+    );
+
+    return this.computeVerificationSnapshot(updated);
+  }
+
+  /**
+   * Lists manual UPI QR UTR submissions for Super Admin verification.
+   */
+  async listUtrPayments() {
+    const verifs = await this.verificationModel
+      .find({ paymentMethod: 'upi_qr', manualUtrNumber: { $ne: null } })
+      .sort({ utrSubmittedAt: -1, updatedAt: -1 })
+      .limit(100)
+      .lean()
+      .exec();
+
+    const userIds = verifs.map((v) => v.citizenUserId);
+    const users = await this.userModel
+      .find({ _id: { $in: userIds } })
+      .select('displayName mobileNumber')
+      .lean()
+      .exec();
+    const userMap = new Map(users.map((u) => [u._id.toString(), u]));
+
+    return verifs.map((v) => {
+      const user = userMap.get(v.citizenUserId.toString());
+      return {
+        citizenUserId: v.citizenUserId.toString(),
+        displayName: user?.displayName || 'Citizen',
+        mobileNumber: user?.mobileNumber || '',
+        manualUtrNumber: v.manualUtrNumber,
+        utrSubmittedAt: v.utrSubmittedAt,
+        paymentStatus: v.paymentStatus,
+        receiptReference: v.receiptReference,
+        rejectionReason: v.rejectionReason,
+      };
+    });
+  }
+
+  /**
+   * Approves or rejects a citizen's manual UPI QR UTR submission.
+   */
+  async verifyManualUtr(
+    citizenUserId: string,
+    decision: 'approved' | 'rejected',
+    reason?: string,
+  ) {
+    if (!Types.ObjectId.isValid(citizenUserId)) {
+      throw new NotFoundException('Citizen verification record not found');
+    }
+
+    const verif = await this.verificationModel.findOne({
+      citizenUserId: new Types.ObjectId(citizenUserId),
+      paymentMethod: 'upi_qr',
+    });
+
+    if (!verif || !verif.manualUtrNumber) {
+      throw new NotFoundException('No manual UPI UTR submission found for this citizen');
+    }
+
+    if (decision === 'approved') {
+      const now = new Date();
+      const deadlineAt = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
+      const receiptReference =
+        verif.receiptReference ||
+        `REC-UTR-${Date.now().toString().slice(-6)}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
+
+      verif.status = 'under_review';
+      verif.paymentStatus = 'payment_successful';
+      verif.receiptReference = receiptReference;
+      verif.paidAt = now;
+      verif.deadlineAt = deadlineAt;
+      verif.rejectionReason = null;
+      await verif.save();
+
+      this.logger.log(
+        `[VERIFICATION_UTR] Approved manual UTR ${verif.manualUtrNumber} for User ${citizenUserId}. Receipt: ${receiptReference}`,
+      );
+      return this.computeVerificationSnapshot(verif);
+    }
+
+    verif.status = 'rejected';
+    verif.paymentStatus = 'payment_failed';
+    verif.rejectionReason = reason?.trim() || 'UPI UTR could not be matched in Razorpay settlements.';
+    await verif.save();
+
+    this.logger.log(
+      `[VERIFICATION_UTR] Rejected manual UTR ${verif.manualUtrNumber} for User ${citizenUserId}.`,
+    );
+    return this.computeVerificationSnapshot(verif);
+  }
+
+  private async createOrReuseOrder(
+    userId: string,
+    userObjectId: Types.ObjectId,
+    verif: MemberVerificationDocument,
+    idempotencyKey: string,
+  ) {
+
     if (verif.paymentStatus === 'payment_pending' && verif.activePaymentOrderId) {
       const activeOrder = await this.orderModel.findById(verif.activePaymentOrderId);
       if (activeOrder && activeOrder.status === 'pending') {
@@ -270,6 +430,7 @@ export class VerificationService {
     await this.verificationModel.findByIdAndUpdate(verif._id, {
       status: 'payment_pending',
       paymentStatus: 'payment_pending',
+      paymentMethod: 'razorpay_checkout',
       activePaymentOrderId: order._id,
       attemptCount: verif.attemptCount + 1,
     });

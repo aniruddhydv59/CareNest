@@ -65,6 +65,15 @@ export class MemberVerification {
   @Prop({ type: String, default: null })
   rejectionReason?: string | null;
 
+  @Prop({ type: String, sparse: true, index: true, default: null })
+  manualUtrNumber?: string | null;
+
+  @Prop({ type: Date, default: null })
+  utrSubmittedAt?: Date | null;
+
+  @Prop({ type: String, enum: ['razorpay_checkout', 'upi_qr'], default: null })
+  paymentMethod?: 'razorpay_checkout' | 'upi_qr' | null;
+
   createdAt?: Date;
   updatedAt?: Date;
 }

@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsNotEmpty, IsOptional, IsString, Length } from 'class-validator';
+import { IsIn, IsNotEmpty, IsOptional, IsString, Length, Matches, MaxLength } from 'class-validator';
 
 export class CreatePaymentOrderDto {
   @ApiPropertyOptional({
@@ -27,4 +27,25 @@ export class ConfirmPaymentDto {
   @IsString()
   @IsNotEmpty()
   signature: string;
+}
+
+export class SubmitUtrDto {
+  @ApiProperty({ example: '434012345678', description: '12 to 24 character UPI UTR / Transaction ID' })
+  @IsString()
+  @Matches(/^[A-Za-z0-9]{12,24}$/, {
+    message: 'UTR / Transaction ID must be 12 to 24 alphanumeric characters',
+  })
+  utrNumber: string;
+}
+
+export class VerifyManualUtrDto {
+  @ApiProperty({ enum: ['approved', 'rejected'] })
+  @IsIn(['approved', 'rejected'])
+  decision: 'approved' | 'rejected';
+
+  @ApiPropertyOptional({ example: 'UTR not found in Razorpay settlement' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(300)
+  reason?: string;
 }

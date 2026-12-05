@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import {
   ArrowLeft,
+  CheckCircle2,
   Clock,
   CreditCard,
+  QrCode,
   RefreshCw,
   Receipt,
 } from 'lucide-react';
@@ -15,6 +17,7 @@ import {
   Button,
   Card,
   ErrorState,
+  Input,
   LoadingState,
   Modal,
   Section,
@@ -43,6 +46,10 @@ interface ActiveGatewayOrder {
 interface LiveVerificationState {
   paymentStatus: PaymentStatus;
   receiptReference?: string | null;
+  manualUtrNumber?: string | null;
+  utrSubmittedAt?: string | null;
+  paymentMethod?: 'razorpay_checkout' | 'upi_qr' | null;
+  rejectionReason?: string | null;
   activeOrder?: ActiveGatewayOrder | null;
 }
 
@@ -173,6 +180,9 @@ export function VerificationPaymentPage() {
   const [isInitiatingOrder, setIsInitiatingOrder] = useState(false);
   const [isCheckingStatus, setIsCheckingStatus] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [selectedMethod, setSelectedMethod] = useState<'razorpay_checkout' | 'upi_qr'>('upi_qr');
+  const [utrInput, setUtrInput] = useState('');
+  const [isSubmittingUtr, setIsSubmittingUtr] = useState(false);
 
   useEffect(() => {
     let isCancelled = false;
@@ -210,6 +220,10 @@ export function VerificationPaymentPage() {
         setVerification({
           paymentStatus: verifRes.data.paymentStatus as PaymentStatus,
           receiptReference: verifRes.data.receiptReference,
+          manualUtrNumber: verifRes.data.manualUtrNumber ?? null,
+          utrSubmittedAt: verifRes.data.utrSubmittedAt ?? null,
+          paymentMethod: verifRes.data.paymentMethod ?? null,
+          rejectionReason: verifRes.data.rejectionReason ?? null,
           activeOrder: verifRes.data.activeOrder ?? null,
         });
         setIsLoadingInitial(false);
@@ -259,6 +273,10 @@ export function VerificationPaymentPage() {
       setVerification({
         paymentStatus: nextStatus,
         receiptReference: verifRes.data.receiptReference,
+        manualUtrNumber: verifRes.data.manualUtrNumber ?? null,
+        utrSubmittedAt: verifRes.data.utrSubmittedAt ?? null,
+        paymentMethod: verifRes.data.paymentMethod ?? null,
+        rejectionReason: verifRes.data.rejectionReason ?? null,
         activeOrder: verifRes.data.activeOrder ?? null,
       });
 
@@ -425,7 +443,56 @@ export function VerificationPaymentPage() {
     }
   }
 
-  const isBusy = isInitiatingOrder || isCheckingStatus;
+  async function handleSubmitUtr(event: FormEvent<HTMLFormElement>): Promise<void> {
+    event.preventDefault();
+    if (isBusy || isSubmittingUtr) {
+      return;
+    }
+
+    const cleaned = utrInput.trim().toUpperCase();
+    if (!/^[A-Z0-9]{12,24}$/.test(cleaned)) {
+      setActionError(
+        language === 'hi'
+          ? 'कृपया 12 से 24 अक्षरों/अंकों का मान्य UPI UTR / ट्रांज़ैक्शन नंबर दर्ज करें।'
+          : 'Please enter a valid 12 to 24 character alphanumeric UPI UTR / Transaction ID.',
+      );
+      return;
+    }
+
+    setActionError(null);
+    setIsSubmittingUtr(true);
+    try {
+      const res = await citizenApi.submitManualUtr(cleaned);
+      if (!res.success || !res.data) {
+        setActionError(
+          res.error ||
+            (language === 'hi'
+              ? 'UTR सबमिट करने में त्रुटि हुई।'
+              : 'Unable to submit UPI UTR reference.'),
+        );
+        return;
+      }
+
+      setVerification((prev) => ({
+        ...prev,
+        paymentStatus: 'payment_pending',
+        paymentMethod: 'upi_qr',
+        manualUtrNumber: res.data?.manualUtrNumber ?? cleaned,
+        utrSubmittedAt: res.data?.utrSubmittedAt ?? new Date().toISOString(),
+        rejectionReason: null,
+      }));
+      applyPaymentOutcome('pending');
+      setUtrInput('');
+    } catch (error) {
+      setActionError(
+        error instanceof Error ? error.message : 'Network error submitting UTR.',
+      );
+    } finally {
+      setIsSubmittingUtr(false);
+    }
+  }
+
+  const isBusy = isInitiatingOrder || isCheckingStatus || isSubmittingUtr;
 
   return (
     <div className="space-y-6">
@@ -518,9 +585,26 @@ export function VerificationPaymentPage() {
             />
             <div className="space-y-1">
               <h2 className="text-base font-semibold text-ink-primary">{pay.pendingTitle}</h2>
-              <p className="text-sm leading-relaxed text-ink-secondary">{pay.pendingBody}</p>
+              <p className="text-sm leading-relaxed text-ink-secondary">
+                {verification.manualUtrNumber
+                  ? language === 'hi'
+                    ? `आपका UPI UTR नंबर (${verification.manualUtrNumber}) प्राप्त हो गया है। Razorpay सेटलमेंट से मिलान के बाद आपकी रसीद और 30-दिन की सत्यापन अवधि सक्रिय हो जाएगी।`
+                    : `Your UPI UTR (${verification.manualUtrNumber}) has been submitted for verification. Once matched against Razorpay settlements, your receipt and 30-day window will activate.`
+                  : pay.pendingBody}
+              </p>
             </div>
           </div>
+
+          {verification.manualUtrNumber && (
+            <div className="rounded-lg border border-border-subtle bg-surface-subtle p-3 text-sm">
+              <span className="text-xs text-ink-muted">
+                {language === 'hi' ? 'सबमिट किया गया UTR:' : 'Submitted UTR Reference:'}
+              </span>{' '}
+              <span className="font-mono font-semibold text-ink-primary">
+                {verification.manualUtrNumber}
+              </span>
+            </div>
+          )}
 
           <Alert variant="warning">{pay.pendingNoDuplicateNote}</Alert>
 
@@ -552,97 +636,220 @@ export function VerificationPaymentPage() {
       ) : (
         <div className="space-y-5">
           {verification.paymentStatus === 'payment_failed' && (
-            <ErrorState title={pay.failedTitle} description={pay.failedBody} />
+            <ErrorState
+              title={pay.failedTitle}
+              description={verification.rejectionReason || pay.failedBody}
+            />
           )}
 
-          <Card padding="lg" className="space-y-5 border-border-strong border-t-4 border-t-brand-700">
-            <div className="space-y-3">
-              <div className="flex items-center gap-2 border-b border-border-subtle pb-3">
-                <CreditCard className="h-5 w-5 text-brand-700" aria-hidden="true" />
-                <h2 className="text-base font-semibold text-ink-primary">{pay.summaryHeading}</h2>
-              </div>
-
-              <dl className="grid grid-cols-1 gap-3 rounded-lg border border-border-subtle bg-surface-subtle p-4 text-sm sm:grid-cols-2">
-                <div>
-                  <dt className="text-xs text-ink-muted">{pay.memberLabel}</dt>
-                  <dd className="mt-0.5 font-semibold text-ink-primary">
-                    {profileSummary.fullName}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-xs text-ink-muted">{copy.overview.amountLabel}</dt>
-                  <dd className="mt-0.5 font-mono text-lg font-bold text-brand-800 tabular-nums">
-                    {copy.common.feeAmount} ({copy.common.feeCurrency})
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-xs text-ink-muted">{copy.receipt.feeNameLabel}</dt>
-                  <dd className="mt-0.5 font-medium text-ink-primary">{copy.common.feeName}</dd>
-                </div>
-                <div>
-                  <dt className="text-xs text-ink-muted">{copy.overview.frequencyLabel}</dt>
-                  <dd className="mt-0.5 font-medium text-ink-primary">
-                    {copy.common.feeFrequency}
-                  </dd>
-                </div>
-              </dl>
-
-              <Alert variant="warning">{copy.common.notInsurancePremium}</Alert>
-            </div>
-
-            <div className="flex flex-col gap-2.5 pt-1 sm:flex-row sm:items-center">
-              <Button
-                variant="primary"
-                size="lg"
-                isLoading={isInitiatingOrder}
-                disabled={isBusy}
-                loadingText={pay.processingLabel}
-                leftIcon={<CreditCard className="h-4 w-4" />}
-                onClick={() => setConfirmModalOpen(true)}
-              >
-                {verification.paymentStatus === 'payment_failed' ? pay.retryButton : pay.payButton}
-              </Button>
-              <Link
-                to="/dashboard/verification"
-                className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-md border border-border-control bg-surface-card px-5 text-base font-medium text-ink-primary hover:bg-surface-subtle"
-              >
-                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                <span>{pay.backToVerification}</span>
-              </Link>
-            </div>
-          </Card>
-
-          <Card padding="lg" className="space-y-4 border-border-strong">
+          {/* Dual Payment Method Selector */}
+          <Card padding="lg" className="space-y-4 border-border-strong border-t-4 border-t-brand-700">
             <div className="space-y-1">
               <h2 className="text-base font-semibold text-ink-primary">
-                {language === 'hi'
-                  ? 'Razorpay UPI QR से ₹50.00 स्कैन करके भुगतान करें'
-                  : 'Scan & Pay ₹50.00 via Razorpay UPI QR'}
+                {language === 'hi' ? 'भुगतान का तरीका चुनें' : 'Select Payment Method'}
               </h2>
               <p className="text-sm text-ink-secondary">
                 {language === 'hi'
-                  ? 'Google Pay, PhonePe, Paytm या BHIM UPI ऐप से नीचे दिया गया QR कोड स्कैन करें।'
-                  : 'Scan the QR code below using Google Pay, PhonePe, Paytm, or BHIM UPI.'}
+                  ? 'ऑनलाइन Razorpay चेकआउट या UPI QR स्कैन + UTR सबमिट में से कोई एक चुनें।'
+                  : 'Choose between Razorpay Online Checkout or Scan & Pay via UPI QR with UTR submission.'}
               </p>
             </div>
 
-            <div className="flex flex-col items-center gap-3 rounded-lg border border-border-subtle bg-surface-subtle p-4">
-              <img
-                src="/images/razorpay-qr.jpg"
-                alt={
-                  language === 'hi'
-                    ? 'Razorpay UPI QR कोड (SHIVAM KUMAR)'
-                    : 'Razorpay UPI QR Code (SHIVAM KUMAR)'
-                }
-                className="w-full max-w-[260px] rounded-lg border border-border-default bg-white shadow-sm"
-              />
-              <p className="text-center text-xs text-ink-muted">
-                {language === 'hi'
-                  ? 'QR से भुगतान करने के बाद कृपया अपनी UPI ट्रांज़ैक्शन ID / रसीद सुरक्षित रखें।'
-                  : 'After paying via QR, please keep your UPI transaction reference ID for verification records.'}
-              </p>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedMethod('upi_qr');
+                  setActionError(null);
+                }}
+                className={`flex items-start gap-3 rounded-lg border p-4 text-left transition-colors ${
+                  selectedMethod === 'upi_qr'
+                    ? 'border-brand-700 bg-brand-50/60 ring-2 ring-brand-700/20'
+                    : 'border-border-control bg-surface-card hover:bg-surface-subtle'
+                }`}
+              >
+                <QrCode className="mt-0.5 h-5 w-5 shrink-0 text-brand-700" aria-hidden="true" />
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-semibold text-ink-primary">
+                      {language === 'hi' ? 'UPI QR स्कैन + UTR' : 'UPI QR Scan + UTR'}
+                    </span>
+                    {selectedMethod === 'upi_qr' && (
+                      <CheckCircle2 className="h-4 w-4 text-brand-700" aria-hidden="true" />
+                    )}
+                  </div>
+                  <p className="text-xs text-ink-secondary">
+                    {language === 'hi'
+                      ? 'GPay, PhonePe, Paytm से QR स्कैन करें और 12-अंकीय UTR दर्ज करें।'
+                      : 'Scan QR with GPay, PhonePe, or Paytm and submit 12-digit UTR.'}
+                  </p>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedMethod('razorpay_checkout');
+                  setActionError(null);
+                }}
+                className={`flex items-start gap-3 rounded-lg border p-4 text-left transition-colors ${
+                  selectedMethod === 'razorpay_checkout'
+                    ? 'border-brand-700 bg-brand-50/60 ring-2 ring-brand-700/20'
+                    : 'border-border-control bg-surface-card hover:bg-surface-subtle'
+                }`}
+              >
+                <CreditCard className="mt-0.5 h-5 w-5 shrink-0 text-brand-700" aria-hidden="true" />
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-semibold text-ink-primary">
+                      {language === 'hi' ? 'Razorpay ऑनलाइन चेकआउट' : 'Razorpay Online Checkout'}
+                    </span>
+                    {selectedMethod === 'razorpay_checkout' && (
+                      <CheckCircle2 className="h-4 w-4 text-brand-700" aria-hidden="true" />
+                    )}
+                  </div>
+                  <p className="text-xs text-ink-secondary">
+                    {language === 'hi'
+                      ? 'कार्ड, नेटबैंकिंग या डायनामिक UPI से तुरंत रसीद प्राप्त करें।'
+                      : 'Card, Netbanking, or Dynamic UPI with instant receipt.'}
+                  </p>
+                </div>
+              </button>
             </div>
           </Card>
+
+          {selectedMethod === 'razorpay_checkout' ? (
+            <Card padding="lg" className="space-y-5 border-border-strong">
+              <div className="space-y-3">
+                <div className="flex items-center gap-2 border-b border-border-subtle pb-3">
+                  <CreditCard className="h-5 w-5 text-brand-700" aria-hidden="true" />
+                  <h2 className="text-base font-semibold text-ink-primary">{pay.summaryHeading}</h2>
+                </div>
+
+                <dl className="grid grid-cols-1 gap-3 rounded-lg border border-border-subtle bg-surface-subtle p-4 text-sm sm:grid-cols-2">
+                  <div>
+                    <dt className="text-xs text-ink-muted">{pay.memberLabel}</dt>
+                    <dd className="mt-0.5 font-semibold text-ink-primary">
+                      {profileSummary.fullName}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs text-ink-muted">{copy.overview.amountLabel}</dt>
+                    <dd className="mt-0.5 font-mono text-lg font-bold text-brand-800 tabular-nums">
+                      {copy.common.feeAmount} ({copy.common.feeCurrency})
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs text-ink-muted">{copy.receipt.feeNameLabel}</dt>
+                    <dd className="mt-0.5 font-medium text-ink-primary">{copy.common.feeName}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs text-ink-muted">{copy.overview.frequencyLabel}</dt>
+                    <dd className="mt-0.5 font-medium text-ink-primary">
+                      {copy.common.feeFrequency}
+                    </dd>
+                  </div>
+                </dl>
+
+                <Alert variant="warning">{copy.common.notInsurancePremium}</Alert>
+              </div>
+
+              <div className="flex flex-col gap-2.5 pt-1 sm:flex-row sm:items-center">
+                <Button
+                  variant="primary"
+                  size="lg"
+                  isLoading={isInitiatingOrder}
+                  disabled={isBusy}
+                  loadingText={pay.processingLabel}
+                  leftIcon={<CreditCard className="h-4 w-4" />}
+                  onClick={() => setConfirmModalOpen(true)}
+                >
+                  {verification.paymentStatus === 'payment_failed' ? pay.retryButton : pay.payButton}
+                </Button>
+                <Link
+                  to="/dashboard/verification"
+                  className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-md border border-border-control bg-surface-card px-5 text-base font-medium text-ink-primary hover:bg-surface-subtle"
+                >
+                  <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                  <span>{pay.backToVerification}</span>
+                </Link>
+              </div>
+            </Card>
+          ) : (
+            <Card padding="lg" className="space-y-5 border-border-strong">
+              <div className="space-y-1">
+                <h2 className="text-base font-semibold text-ink-primary">
+                  {language === 'hi'
+                    ? 'Razorpay UPI QR से ₹50.00 स्कैन करके भुगतान करें'
+                    : 'Scan & Pay ₹50.00 via Razorpay UPI QR'}
+                </h2>
+                <p className="text-sm text-ink-secondary">
+                  {language === 'hi'
+                    ? 'Step 1: नीचे दिया QR स्कैन कर ₹50.00 का भुगतान करें। Step 2: भुगतान के बाद मिला 12-अंकीय UTR / ट्रांज़ैक्शन नंबर नीचे सबमिट करें।'
+                    : 'Step 1: Scan the QR below to pay ₹50.00. Step 2: Enter your 12-digit UPI UTR / Transaction ID below and submit.'}
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-12">
+                <div className="flex flex-col items-center gap-2 rounded-lg border border-border-subtle bg-surface-subtle p-4 md:col-span-5">
+                  <img
+                    src="/images/razorpay-qr.jpg"
+                    alt={
+                      language === 'hi'
+                        ? 'Razorpay UPI QR कोड (SHIVAM KUMAR)'
+                        : 'Razorpay UPI QR Code (SHIVAM KUMAR)'
+                    }
+                    className="w-full max-w-[230px] rounded-lg border border-border-default bg-white shadow-sm"
+                  />
+                </div>
+
+                <form
+                  onSubmit={(e) => void handleSubmitUtr(e)}
+                  className="space-y-4 md:col-span-7"
+                >
+                  <Alert variant="warning">{copy.common.notInsurancePremium}</Alert>
+
+                  <Input
+                    id="upi-utr-input"
+                    label={
+                      language === 'hi'
+                        ? 'UPI UTR / ट्रांज़ैक्शन ID (12–24 अक्षर/अंक)'
+                        : 'UPI UTR / Transaction ID (12–24 characters)'
+                    }
+                    value={utrInput}
+                    onChange={(e) => setUtrInput(e.target.value)}
+                    placeholder={language === 'hi' ? 'जैसे 434012345678' : 'e.g. 434012345678'}
+                    hint={
+                      language === 'hi'
+                        ? 'GPay / PhonePe / Paytm रसीद में "UTR" या "UPI Ref No" देखें।'
+                        : 'Find the 12-digit UTR / UPI Ref No in your payment app receipt.'
+                    }
+                    required
+                  />
+
+                  <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+                    <Button
+                      type="submit"
+                      variant="primary"
+                      size="lg"
+                      isLoading={isSubmittingUtr}
+                      disabled={isBusy}
+                      leftIcon={<CheckCircle2 className="h-4 w-4" />}
+                    >
+                      {language === 'hi' ? 'UTR सबमिट करें' : 'Submit UTR Reference'}
+                    </Button>
+                    <Link
+                      to="/dashboard/verification"
+                      className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-md border border-border-control bg-surface-card px-5 text-base font-medium text-ink-primary hover:bg-surface-subtle"
+                    >
+                      <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                      <span>{pay.backToVerification}</span>
+                    </Link>
+                  </div>
+                </form>
+              </div>
+            </Card>
+          )}
         </div>
       )}
 

@@ -58,6 +58,8 @@ export function maskIndianMobile(mobile: string): string {
   return `+91 ••••••${digits.slice(-4)}`;
 }
 
+import { ALL_INDIAN_STATES } from './indianStatesAndDistricts';
+
 export interface StateDistrictEntry {
   readonly code: string;
   readonly labelEn: string;
@@ -70,76 +72,9 @@ export interface StateDistrictEntry {
 }
 
 /**
- * Illustrative Indian State -> District reference dataset for Citizen Registration demo validation.
+ * Complete Indian States & Union Territories -> District reference dataset.
  */
-export const INDIAN_STATES: readonly StateDistrictEntry[] = [
-  {
-    code: 'DL',
-    labelEn: 'Delhi',
-    labelHi: 'दिल्ली',
-    districts: [
-      { code: 'DL-CENTRAL', labelEn: 'Central Delhi', labelHi: 'मध्य दिल्ली' },
-      { code: 'DL-NEW', labelEn: 'New Delhi', labelHi: 'नई दिल्ली' },
-      { code: 'DL-SOUTH', labelEn: 'South Delhi', labelHi: 'दक्षिणी दिल्ली' },
-      { code: 'DL-WEST', labelEn: 'West Delhi', labelHi: 'पश्चिमी दिल्ली' },
-    ],
-  },
-  {
-    code: 'KA',
-    labelEn: 'Karnataka',
-    labelHi: 'कर्नाटक',
-    districts: [
-      { code: 'KA-BLR', labelEn: 'Bengaluru Urban', labelHi: 'बेंगलुरु शहरी' },
-      { code: 'KA-MYS', labelEn: 'Mysuru', labelHi: 'मैसूरु' },
-      { code: 'KA-DWR', labelEn: 'Dharwad', labelHi: 'धारवाड़' },
-      { code: 'KA-DK', labelEn: 'Dakshina Kannada', labelHi: 'दक्षिण कन्नड़' },
-    ],
-  },
-  {
-    code: 'MH',
-    labelEn: 'Maharashtra',
-    labelHi: 'महाराष्ट्र',
-    districts: [
-      { code: 'MH-MUM', labelEn: 'Mumbai Suburban', labelHi: 'मुंबई उपनगर' },
-      { code: 'MH-PUN', labelEn: 'Pune', labelHi: 'पुणे' },
-      { code: 'MH-NAG', labelEn: 'Nagpur', labelHi: 'नागपुर' },
-      { code: 'MH-THN', labelEn: 'Thane', labelHi: 'ठाणे' },
-    ],
-  },
-  {
-    code: 'RJ',
-    labelEn: 'Rajasthan',
-    labelHi: 'राजस्थान',
-    districts: [
-      { code: 'RJ-JPR', labelEn: 'Jaipur', labelHi: 'जयपुर' },
-      { code: 'RJ-JDH', labelEn: 'Jodhpur', labelHi: 'जोधपुर' },
-      { code: 'RJ-UDR', labelEn: 'Udaipur', labelHi: 'उदयपुर' },
-      { code: 'RJ-KOT', labelEn: 'Kota', labelHi: 'कोटा' },
-    ],
-  },
-  {
-    code: 'TN',
-    labelEn: 'Tamil Nadu',
-    labelHi: 'तमिलनाडु',
-    districts: [
-      { code: 'TN-CHN', labelEn: 'Chennai', labelHi: 'चेन्नई' },
-      { code: 'TN-CBE', labelEn: 'Coimbatore', labelHi: 'कोयंबटूर' },
-      { code: 'TN-MDU', labelEn: 'Madurai', labelHi: 'मदुरै' },
-      { code: 'TN-SLM', labelEn: 'Salem', labelHi: 'सेलम' },
-    ],
-  },
-  {
-    code: 'UP',
-    labelEn: 'Uttar Pradesh',
-    labelHi: 'उत्तर प्रदेश',
-    districts: [
-      { code: 'UP-LKO', labelEn: 'Lucknow', labelHi: 'लखनऊ' },
-      { code: 'UP-GBN', labelEn: 'Gautam Buddha Nagar', labelHi: 'गौतम बुद्ध नगर' },
-      { code: 'UP-VNS', labelEn: 'Varanasi', labelHi: 'वाराणसी' },
-      { code: 'UP-KNP', labelEn: 'Kanpur Nagar', labelHi: 'कानपुर नगर' },
-    ],
-  },
-];
+export const INDIAN_STATES: readonly StateDistrictEntry[] = ALL_INDIAN_STATES;
 
 export interface AuthOtpNavigationState {
   readonly mobileNumber?: string;

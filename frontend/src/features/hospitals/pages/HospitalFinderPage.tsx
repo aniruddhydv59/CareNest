@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { Building2, Globe, Heart, RotateCcw, Search, ShieldAlert } from 'lucide-react';
 import { ROUTES } from '@/app/config/routes';
 import {
@@ -119,7 +119,12 @@ export function HospitalFinderPage({
     };
   }, []);
 
-  const [filters, setFilters] = useState<HospitalSearchFilters>(INITIAL_HOSPITAL_SEARCH_FILTERS);
+  const [searchParams] = useSearchParams();
+  const [filters, setFilters] = useState<HospitalSearchFilters>(() => ({
+    ...INITIAL_HOSPITAL_SEARCH_FILTERS,
+    state: searchParams.get('state') || '',
+    district: searchParams.get('district') || '',
+  }));
 
   useEffect(() => {
     const trimmedPin = filters.pinCode.trim();

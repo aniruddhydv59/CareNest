@@ -1,3 +1,4 @@
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import {
   ArrowRight,
@@ -8,6 +9,7 @@ import {
   FolderClock,
   HeartHandshake,
   Info,
+  MapPin,
   Settings,
   ShieldAlert,
   ShieldCheck,
@@ -38,6 +40,15 @@ import {
   formatTimestamp,
 } from '../data/citizenVerification';
 import { CITIZEN_VERIFICATION_COPY } from '../data/citizenVerificationCopy';
+import { INDIAN_STATES } from '@/features/authentication';
+import { HospitalCard } from '@/features/hospitals/components/HospitalCard';
+import {
+  extractHospitalRecords,
+  normalizeHospitalApiRecord,
+} from '@/features/hospitals/data/hospitalApiAdapter';
+import type { Hospital } from '@/features/hospitals/data/hospitalModel';
+import { usePreferredHospitals } from '@/features/hospitals/data/usePreferredHospitals';
+import { catalogApi } from '@/services/api';
 
 const MODULE_ICONS: Record<CitizenModuleKey, typeof User> = {
   profile: User,
@@ -71,6 +82,98 @@ export function CitizenDashboardPage() {
 
   const displayName = profile.isFallbackSession ? copy.fallbackName : profile.fullName;
   const completion = calculateProfileCompletion(profile);
+
+  const { resolvedState, resolvedDistrict } = useMemo(() => {
+    const matchedState = INDIAN_STATES.find(
+      (s) =>
+        s.code === profile.stateCode ||
+        s.labelEn.toLowerCase() === profile.stateLabel.trim().toLowerCase(),
+    );
+    const stateName = profile.stateLabel.trim() || matchedState?.labelEn || '';
+    const matchedDistrict = matchedState?.districts.find(
+      (d) =>
+        d.code === profile.districtCode ||
+        d.labelEn.toLowerCase() === profile.districtLabel.trim().toLowerCase(),
+    );
+    const districtName = profile.districtLabel.trim() || matchedDistrict?.labelEn || '';
+    return { resolvedState: stateName, resolvedDistrict: districtName };
+  }, [profile.stateCode, profile.stateLabel, profile.districtCode, profile.districtLabel]);
+
+  const locationKey = `${resolvedState}|${resolvedDistrict}`;
+  const [nearbyState, setNearbyState] = useState<{
+    key: string;
+    hospitals: Hospital[];
+    matchedLevel: 'district' | 'state' | null;
+  }>({ key: '', hospitals: [], matchedLevel: null });
+
+  useEffect(() => {
+    if (!resolvedState) {
+      return;
+    }
+    let cancelled = false;
+
+    async function loadNearbyHospitals(): Promise<void> {
+      try {
+        if (resolvedDistrict) {
+          const districtRes = await catalogApi.getHospitals({
+            state: resolvedState,
+            district: resolvedDistrict,
+            limit: 6,
+          });
+          const districtRecords = districtRes.success
+            ? extractHospitalRecords(districtRes.data).map(normalizeHospitalApiRecord)
+            : [];
+          if (!cancelled && districtRecords.length > 0) {
+            setNearbyState({
+              key: locationKey,
+              hospitals: districtRecords.slice(0, 6),
+              matchedLevel: 'district',
+            });
+            return;
+          }
+        }
+
+        const stateRes = await catalogApi.getHospitals({
+          state: resolvedState,
+          limit: 6,
+        });
+        const stateRecords = stateRes.success
+          ? extractHospitalRecords(stateRes.data).map(normalizeHospitalApiRecord)
+          : [];
+        if (!cancelled) {
+          setNearbyState({
+            key: locationKey,
+            hospitals: stateRecords.slice(0, 6),
+            matchedLevel: stateRecords.length > 0 ? 'state' : null,
+          });
+        }
+      } catch {
+        if (!cancelled) {
+          setNearbyState({ key: locationKey, hospitals: [], matchedLevel: null });
+        }
+      }
+    }
+
+    void loadNearbyHospitals();
+    return () => {
+      cancelled = true;
+    };
+  }, [locationKey, resolvedState, resolvedDistrict]);
+
+  const isLoadingNearby = Boolean(resolvedState) && nearbyState.key !== locationKey;
+  const nearbyHospitals = useMemo(
+    () => (nearbyState.key === locationKey ? nearbyState.hospitals : []),
+    [nearbyState, locationKey],
+  );
+  const { isHospitalSaved, togglePreferredHospital } = usePreferredHospitals(nearbyHospitals);
+
+  const nearbySearchHref = useMemo(() => {
+    const sp = new URLSearchParams();
+    if (resolvedState) sp.set('state', resolvedState);
+    if (resolvedDistrict) sp.set('district', resolvedDistrict);
+    const qs = sp.toString();
+    return qs ? `/dashboard/hospitals?${qs}` : '/dashboard/hospitals';
+  }, [resolvedState, resolvedDistrict]);
   const isPaymentSuccessful =
     verification.paymentStatus === 'payment_successful' &&
     Boolean(verification.paidAtIso) &&
@@ -371,6 +474,113 @@ export function CitizenDashboardPage() {
             </CardFooter>
           </Card>
         </Grid>
+      </Section>
+
+      {/* Location-Based Recommended Hospitals */}
+      <Section
+        title={
+          language === 'hi'
+            ? 'आपके स्थान के आधार पर अनुशंसित अस्पताल'
+            : 'Recommended Hospitals Near You'
+        }
+        description={
+          resolvedState
+            ? language === 'hi'
+              ? `${resolvedDistrict ? `${resolvedDistrict}, ` : ''}${resolvedState} के आधार पर सत्यापित अस्पताल।`
+              : `Verified hospitals recommended for ${resolvedDistrict ? `${resolvedDistrict}, ` : ''}${resolvedState}.`
+            : language === 'hi'
+              ? 'अपने आस-पास के सत्यापित अस्पताल देखने के लिए अपनी प्रोफ़ाइल में राज्य और जिला चुनें।'
+              : 'Select your State and District in your profile to see verified hospitals near your location.'
+        }
+        actions={
+          <Link
+            to={nearbySearchHref}
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-border-strong bg-surface-card px-3.5 text-sm font-medium text-brand-700 hover:bg-surface-subtle"
+          >
+            <MapPin className="h-4 w-4" aria-hidden="true" />
+            <span>
+              {language === 'hi' ? 'सभी अस्पताल देखें' : 'View All Nearby'}
+            </span>
+          </Link>
+        }
+        spacing="none"
+      >
+        {!resolvedState ? (
+          <Alert
+            variant="info"
+            title={
+              language === 'hi'
+                ? 'स्थान जानकारी अधूरी है'
+                : 'Location Not Set Yet'
+            }
+          >
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <span>
+                {language === 'hi'
+                  ? 'अपने जिले के नज़दीकी सत्यापित अस्पताल सुझाव देखने के लिए कृपया अपना राज्य और जिला अपडेट करें।'
+                  : 'Please update your State and District in your profile to receive location-based hospital recommendations.'}
+              </span>
+              <Link
+                to="/dashboard/profile/edit"
+                className="inline-flex min-h-10 shrink-0 items-center gap-1 font-semibold text-brand-800 underline underline-offset-4 hover:text-brand-900"
+              >
+                <span>{language === 'hi' ? 'प्रोफ़ाइल अपडेट करें' : 'Update Profile'}</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            </div>
+          </Alert>
+        ) : isLoadingNearby ? (
+          <Card padding="md" className="text-sm text-ink-secondary">
+            {language === 'hi'
+              ? 'आपके स्थान के नज़दीकी सत्यापित अस्पताल खोजे जा रहे हैं...'
+              : 'Finding verified hospitals near your location...'}
+          </Card>
+        ) : nearbyHospitals.length === 0 ? (
+          <Alert
+            variant="info"
+            title={
+              language === 'hi'
+                ? 'इस स्थान के लिए कोई सीधा मिलान नहीं मिला'
+                : 'No Direct Location Matches Found'
+            }
+          >
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <span>
+                {language === 'hi'
+                  ? 'आप पिन कोड या पूरे भारत की डायरेक्टरी में नज़दीकी सत्यापित अस्पताल खोज सकते हैं।'
+                  : 'You can search across all verified hospitals nationwide by PIN code or nearby districts.'}
+              </span>
+              <Link
+                to="/dashboard/hospitals"
+                className="inline-flex min-h-10 shrink-0 items-center gap-1 font-semibold text-brand-800 underline underline-offset-4 hover:text-brand-900"
+              >
+                <span>{language === 'hi' ? 'अस्पताल डायरेक्टरी खोलें' : 'Open Hospital Finder'}</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            </div>
+          </Alert>
+        ) : (
+          <div className="space-y-3">
+            {nearbyState.matchedLevel === 'state' && resolvedDistrict && (
+              <p className="text-xs text-ink-muted">
+                {language === 'hi'
+                  ? `${resolvedDistrict} में कोई सीधा मिलान न मिलने पर ${resolvedState} के सत्यापित अस्पताल दिखाए जा रहे हैं।`
+                  : `Showing verified hospitals in ${resolvedState} as no exact match was found in ${resolvedDistrict}.`}
+              </p>
+            )}
+            <Grid cols={1} mdCols={2} lgCols={3} gap="md">
+              {nearbyHospitals.map((hospital) => (
+                <HospitalCard
+                  key={hospital.id}
+                  hospital={hospital}
+                  isSaved={isHospitalSaved(hospital.id)}
+                  onTogglePreferred={togglePreferredHospital}
+                  detailsPathPrefix="/dashboard/hospitals"
+                />
+              ))}
+            </Grid>
+          </div>
+        )}
       </Section>
 
       {/* Quick Navigation to Citizen Modules */}

@@ -13,6 +13,11 @@ import {
 } from '@/data';
 import type { PlanItem, SchemeItem } from '@/services/api';
 
+const LIVE_PLAN_FALLBACK_ALIASES: Record<string, string> = {
+  'individual-secure-3l': 'individual-core-3l',
+  'senior-care-gold-5l': 'senior-dignity-7l',
+};
+
 /**
  * Normalizes a live `/catalog/plans` API record into `MockInsurancePlan`,
  * merging localized Hindi copy when available while keeping server numbers authoritative.
@@ -21,7 +26,8 @@ export function mapLivePlanToUi(
   plan: PlanItem,
   language: SupportedLanguage,
 ): MockInsurancePlan {
-  const staticMatch = getPlanById(plan.slug);
+  const staticMatch =
+    getPlanById(plan.slug) ?? getPlanById(LIVE_PLAN_FALLBACK_ALIASES[plan.slug] || '');
   const localizedFallback = staticMatch ? localizePlan(staticMatch, language) : undefined;
   const category = (plan.category || localizedFallback?.category || 'individual') as InsurancePlanCategory;
 
@@ -40,8 +46,12 @@ export function mapLivePlanToUi(
 
   const fallbackEligibility =
     plan.entryAgeMin !== undefined && plan.entryAgeMax !== undefined
-      ? `Entry age: ${plan.entryAgeMin} - ${plan.entryAgeMax} years`
-      : 'Subject to insurer eligibility criteria';
+      ? language === 'hi'
+        ? `प्रवेश आयु: ${plan.entryAgeMin} - ${plan.entryAgeMax} वर्ष`
+        : `Entry age: ${plan.entryAgeMin} - ${plan.entryAgeMax} years`
+      : language === 'hi'
+        ? 'बीमाकर्ता पात्रता मानदंडों के अधीन'
+        : 'Subject to insurer eligibility criteria';
 
   return {
     id: plan.slug,
@@ -93,15 +103,23 @@ export function mapLivePlanToUi(
     exclusions:
       language === 'hi' && localizedFallback?.exclusions.length
         ? localizedFallback.exclusions
-        : plan.exclusions?.length
+        : plan.exclusions?.length && language !== 'hi'
           ? plan.exclusions
-          : localizedFallback?.exclusions ?? ['Standard underwriting exclusions apply.'],
+          : localizedFallback?.exclusions ?? [
+              language === 'hi'
+                ? 'मानक अंडरराइटिंग अपवर्जन लागू होते हैं।'
+                : 'Standard underwriting exclusions apply.',
+            ],
     underwritingNotes:
       language === 'hi' && localizedFallback?.underwritingNotes.length
         ? localizedFallback.underwritingNotes
-        : plan.underwritingNotes?.length
+        : plan.underwritingNotes?.length && language !== 'hi'
           ? plan.underwritingNotes
-          : localizedFallback?.underwritingNotes ?? ['Subject to standard underwriting.'],
+          : localizedFallback?.underwritingNotes ?? [
+              language === 'hi'
+                ? 'मानक अंडरराइटिंग के अधीन।'
+                : 'Subject to standard underwriting.',
+            ],
     isDemoData: true,
   };
 }
@@ -173,16 +191,19 @@ export function mapLiveSchemeToUi(
     requiredDocuments:
       language === 'hi' && localizedFallback?.requiredDocuments.length
         ? localizedFallback.requiredDocuments
-        : scheme.requiredDocuments?.length
+        : scheme.requiredDocuments?.length && language !== 'hi'
           ? scheme.requiredDocuments
-          : localizedFallback?.requiredDocuments ?? ['Identity Proof', 'Address Proof'],
+          : localizedFallback?.requiredDocuments ??
+            (language === 'hi' ? ['पहचान प्रमाण', 'पता प्रमाण'] : ['Identity Proof', 'Address Proof']),
     importantDisclosures:
       language === 'hi' && localizedFallback?.importantDisclosures.length
         ? localizedFallback.importantDisclosures
-        : scheme.importantDisclosures?.length
+        : scheme.importantDisclosures?.length && language !== 'hi'
           ? scheme.importantDisclosures
           : localizedFallback?.importantDisclosures ?? [
-              'CareNest is an independent non-governmental facilitator.',
+              language === 'hi'
+                ? 'CareNest एक स्वतंत्र गैर-सरकारी सहायता मंच है।'
+                : 'CareNest is an independent non-governmental facilitator.',
             ],
     isDemoData: true,
   };

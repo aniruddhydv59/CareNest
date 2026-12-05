@@ -1,6 +1,7 @@
 import { Suspense, lazy, type ComponentType, type ReactNode } from 'react';
 import { Link, isRouteErrorResponse, useRouteError } from 'react-router';
 import { Button, ErrorState, LoadingState } from '@/components';
+import { useLanguage } from '@/context';
 
 const CHUNK_RELOAD_KEY = 'carenest_chunk_reload_ts';
 
@@ -47,18 +48,28 @@ function lazyWithRetry<T extends ComponentType<any>>(
 }
 
 export function RouteErrorFallback() {
+  const { language } = useLanguage();
+  const isHi = language === 'hi';
   const error = useRouteError();
   const isStaleChunk = isChunkLoadError(error);
   const title = isStaleChunk
-    ? 'New App Version Available'
+    ? isHi
+      ? 'नया ऐप संस्करण उपलब्ध है'
+      : 'New App Version Available'
     : isRouteErrorResponse(error)
-      ? `Error ${error.status}: ${error.statusText || 'Page Unavailable'}`
-      : 'Something Went Wrong';
+      ? `${isHi ? 'त्रुटि' : 'Error'} ${error.status}: ${error.statusText || (isHi ? 'पृष्ठ अनुपलब्ध' : 'Page Unavailable')}`
+      : isHi
+        ? 'कुछ गलत हो गया'
+        : 'Something Went Wrong';
   const description = isStaleChunk
-    ? 'A newer version of CareNest was just deployed. Reload the page to load the latest version.'
+    ? isHi
+      ? 'CareNest का नया संस्करण अभी डिप्लॉय हुआ है। नवीनतम संस्करण लोड करने के लिए पृष्ठ पुनः लोड करें।'
+      : 'A newer version of CareNest was just deployed. Reload the page to load the latest version.'
     : error instanceof Error && error.message
       ? error.message
-      : 'Unable to display this page right now. Reloading usually resolves temporary connection issues.';
+      : isHi
+        ? 'अभी यह पृष्ठ प्रदर्शित नहीं हो सका। पृष्ठ पुनः लोड करने से समस्या ठीक हो सकती है।'
+        : 'Unable to display this page right now. Reloading usually resolves temporary connection issues.';
 
   return (
     <div className="mx-auto my-10 max-w-xl px-4">
@@ -67,12 +78,12 @@ export function RouteErrorFallback() {
           title={title}
           description={description}
           onRetry={() => window.location.reload()}
-          retryLabel="Reload Page"
+          retryLabel={isHi ? 'पृष्ठ पुनः लोड करें' : 'Reload Page'}
         />
         <div className="flex justify-start">
           <Link to="/">
             <Button variant="outline" size="sm">
-              Back to Home
+              {isHi ? 'होम पर वापस जाएं' : 'Back to Home'}
             </Button>
           </Link>
         </div>

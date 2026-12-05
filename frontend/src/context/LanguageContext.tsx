@@ -42,6 +42,18 @@ export function LanguageProvider({ children }: LanguageProviderProps) {
     document.documentElement.lang = language;
   }, [language]);
 
+  useEffect(() => {
+    function handleStorage(event: StorageEvent): void {
+      if (event.key === STORAGE_KEY) {
+        setLanguageState(event.newValue === 'hi' ? 'hi' : 'en');
+      }
+    }
+    window.addEventListener('storage', handleStorage);
+    return () => {
+      window.removeEventListener('storage', handleStorage);
+    };
+  }, []);
+
   const value = useMemo(
     () => ({ language, setLanguage, toggleLanguage }),
     [language, setLanguage, toggleLanguage],

@@ -227,6 +227,55 @@ export async function apiFetch<T = unknown>(
 }
 
 /**
+ * Fetches an authenticated binary/blob resource (e.g. a private document stream)
+ * using the stored Bearer token and automatic 401 refresh retry.
+ */
+export async function apiFetchBlob(
+  endpoint: string,
+  signal?: AbortSignal,
+): Promise<Blob | null> {
+  const url = endpoint.startsWith("http")
+    ? endpoint
+    : `${API_BASE_URL}${endpoint.startsWith("/") ? "" : "/"}${endpoint}`;
+
+  const buildHeaders = () => {
+    const headers = new Headers();
+    const token = getStoredAccessToken();
+    if (token) {
+      headers.set("Authorization", `Bearer ${token}`);
+    }
+    return headers;
+  };
+
+  try {
+    let response = await fetch(url, {
+      credentials: "include",
+      headers: buildHeaders(),
+      signal,
+    });
+
+    if (response.status === 401) {
+      const refreshed = await attemptTokenRefresh();
+      if (refreshed) {
+        response = await fetch(url, {
+          credentials: "include",
+          headers: buildHeaders(),
+          signal,
+        });
+      }
+    }
+
+    if (!response.ok) {
+      return null;
+    }
+
+    return await response.blob();
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Single in-flight token refresh shared by all concurrent 401 callers.
  *
  * The backend rotates refresh tokens and treats replay of an already-rotated

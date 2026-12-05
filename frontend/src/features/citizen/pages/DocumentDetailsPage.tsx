@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { ArrowLeft, Download, Edit3, FileWarning, Trash2 } from 'lucide-react';
 import { ROUTES } from '@/app/config/routes';
@@ -9,11 +9,13 @@ import {
   Button,
   Card,
   ErrorState,
+  LoadingState,
   Modal,
   Section,
 } from '@/components';
 import { useLanguage } from '@/context';
 import { useDocumentTitle } from '@/hooks';
+import { apiFetchBlob } from '@/services/api/client';
 import { useCitizenDemoStore } from '../data/citizenDemoState';
 import { formatDocumentFileSize } from '../data/citizenDocuments';
 import { CITIZEN_DOCUMENTS_COPY } from '../data/citizenDocumentsCopy';
@@ -34,6 +36,54 @@ export function DocumentDetailsPage() {
 
   const doc = getDocumentById(documentId);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [previewState, setPreviewState] = useState<{
+    sourceUrl: string;
+    blobUrl: string | null;
+    error: boolean;
+  } | null>(null);
+  const [imgRenderError, setImgRenderError] = useState(false);
+
+  const rawObjectUrl = doc?.objectUrl ?? null;
+  const isDirectLocalUrl = Boolean(
+    rawObjectUrl && (rawObjectUrl.startsWith('blob:') || rawObjectUrl.startsWith('data:')),
+  );
+  const isRemoteUrl = Boolean(rawObjectUrl && !isDirectLocalUrl);
+
+  useEffect(() => {
+    if (!rawObjectUrl || isDirectLocalUrl) {
+      return;
+    }
+
+    const controller = new AbortController();
+    let createdUrl: string | null = null;
+
+    void apiFetchBlob(rawObjectUrl, controller.signal).then((blob) => {
+      if (controller.signal.aborted) {
+        return;
+      }
+      if (!blob || blob.size === 0) {
+        setPreviewState({ sourceUrl: rawObjectUrl, blobUrl: null, error: true });
+        return;
+      }
+      createdUrl = URL.createObjectURL(blob);
+      setPreviewState({ sourceUrl: rawObjectUrl, blobUrl: createdUrl, error: false });
+    });
+
+    return () => {
+      controller.abort();
+      if (createdUrl) {
+        URL.revokeObjectURL(createdUrl);
+      }
+    };
+  }, [rawObjectUrl, isDirectLocalUrl]);
+
+  const activeRemoteState =
+    isRemoteUrl && previewState?.sourceUrl === rawObjectUrl ? previewState : null;
+  const isLoadingPreview = isRemoteUrl && activeRemoteState === null;
+  const resolvedPreviewUrl = isDirectLocalUrl
+    ? rawObjectUrl
+    : activeRemoteState?.blobUrl ?? null;
+  const previewError = imgRenderError || Boolean(activeRemoteState?.error);
 
   useDocumentTitle(doc ? doc.name : det.notFoundTitle);
 
@@ -96,9 +146,9 @@ export function DocumentDetailsPage() {
         headingLevel="h1"
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            {doc.objectUrl && (
+            {resolvedPreviewUrl && (
               <a
-                href={doc.objectUrl}
+                href={resolvedPreviewUrl}
                 download={doc.fileName}
                 className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border-strong bg-surface-card px-4 text-sm font-medium text-ink-primary transition-colors duration-150 hover:bg-surface-subtle"
               >
@@ -201,18 +251,21 @@ export function DocumentDetailsPage() {
           {det.previewHeading}
         </h2>
 
-        {doc.objectUrl && doc.fileKind === 'image' ? (
+        {isLoadingPreview ? (
+          <LoadingState title={language === 'hi' ? 'फ़ाइल लोड हो रही है...' : 'Loading document preview...'} />
+        ) : resolvedPreviewUrl && !previewError && doc.fileKind === 'image' ? (
           <div className="flex justify-center overflow-hidden rounded-lg border border-border-subtle bg-surface-subtle p-3">
             <img
-              src={doc.objectUrl}
+              src={resolvedPreviewUrl}
               alt={det.imagePreviewAlt(doc.name)}
+              onError={() => setImgRenderError(true)}
               className="max-h-[32rem] w-auto max-w-full rounded object-contain"
             />
           </div>
-        ) : doc.objectUrl && doc.fileKind === 'pdf' ? (
+        ) : resolvedPreviewUrl && !previewError && doc.fileKind === 'pdf' ? (
           <div className="overflow-hidden rounded-lg border border-border-subtle bg-surface-subtle">
             <iframe
-              src={doc.objectUrl}
+              src={resolvedPreviewUrl}
               title={det.pdfPreviewTitle(doc.name)}
               className="h-[28rem] w-full bg-surface-card"
             />

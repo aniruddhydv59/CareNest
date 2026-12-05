@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -77,6 +77,10 @@ export function SuperAdminLoginPage() {
       passcode: '',
     },
   });
+
+  if (sessionStatus === 'super_admin' && navState.sessionReason === undefined) {
+    return <Navigate to={ROUTES.superAdmin.dashboard} replace />;
+  }
 
   async function onSubmit(values: SuperAdminLoginFormValues): Promise<void> {
     setServerError(null);

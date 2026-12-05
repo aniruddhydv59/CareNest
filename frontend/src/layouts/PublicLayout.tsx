@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { Globe, Menu, X } from 'lucide-react';
 import { ROUTES } from '@/app/config/routes';
-import { useCitizenSession, useLanguage } from '@/context';
+import { useAdminSession, useCitizenSession, useLanguage } from '@/context';
 import { PUBLIC_SITE_COPY } from '@/data';
 import { useEscapeKey } from '@/hooks';
 import { cn } from '@/utils';
@@ -23,6 +23,7 @@ export function PublicLayout() {
   const { pathname } = useLocation();
   const { language, setLanguage } = useLanguage();
   const { sessionStatus } = useCitizenSession();
+  const { sessionStatus: adminSessionStatus } = useAdminSession();
   const copy = PUBLIC_SITE_COPY[language];
   const layoutCopy = copy.layout;
   const disclosures = copy.disclosures;
@@ -31,6 +32,15 @@ export function PublicLayout() {
   // portal instead of the login screen (session is preserved across navigation).
   const citizenPortalTarget =
     sessionStatus === 'active' ? ROUTES.citizen.dashboard : ROUTES.auth.login;
+
+  const staffPortalTarget =
+    sessionStatus === 'active'
+      ? null
+      : adminSessionStatus === 'admin'
+        ? { to: ROUTES.admin.dashboard, label: layoutCopy.footer.adminPortal }
+        : adminSessionStatus === 'super_admin'
+          ? { to: ROUTES.superAdmin.dashboard, label: layoutCopy.footer.superAdminPortal }
+          : null;
 
   useEscapeKey(mobileMenuOpen, () => setMobileMenuOpen(false));
 
@@ -69,12 +79,24 @@ export function PublicLayout() {
     { label: layoutCopy.footer.securityInfo, to: ROUTES.legal.security },
   ];
 
-  const footerPortalLinks: readonly PublicNavItem[] = [
-    { label: layoutCopy.footer.citizenLogin, to: citizenPortalTarget },
-    { label: layoutCopy.footer.citizenRegister, to: ROUTES.auth.register },
-    { label: layoutCopy.footer.adminPortal, to: ROUTES.admin.login },
-    { label: layoutCopy.footer.superAdminPortal, to: ROUTES.superAdmin.login },
-  ];
+  const footerPortalLinks: readonly PublicNavItem[] =
+    sessionStatus === 'active'
+      ? [{ label: layoutCopy.footer.citizenLogin, to: citizenPortalTarget }]
+      : [
+          { label: layoutCopy.footer.citizenLogin, to: citizenPortalTarget },
+          { label: layoutCopy.footer.citizenRegister, to: ROUTES.auth.register },
+          {
+            label: layoutCopy.footer.adminPortal,
+            to: adminSessionStatus === 'admin' ? ROUTES.admin.dashboard : ROUTES.admin.login,
+          },
+          {
+            label: layoutCopy.footer.superAdminPortal,
+            to:
+              adminSessionStatus === 'super_admin'
+                ? ROUTES.superAdmin.dashboard
+                : ROUTES.superAdmin.login,
+          },
+        ];
 
   const languageSwitcher = (
     <div
@@ -153,6 +175,14 @@ export function PublicLayout() {
             >
               {layoutCopy.comparePlansCta}
             </Link>
+            {staffPortalTarget && (
+              <Link
+                to={staffPortalTarget.to}
+                className="inline-flex min-h-11 items-center rounded-md border border-brand-600 bg-brand-50 px-3.5 text-sm font-semibold text-brand-800 transition-colors duration-150 hover:bg-brand-100 whitespace-nowrap"
+              >
+                {staffPortalTarget.label}
+              </Link>
+            )}
             <Link
               to={citizenPortalTarget}
               className="inline-flex min-h-11 items-center rounded-md bg-brand-700 px-4 text-sm font-semibold text-ink-inverse transition-colors duration-150 hover:bg-brand-800 whitespace-nowrap"
@@ -246,7 +276,16 @@ export function PublicLayout() {
               </Link>
             </div>
 
-            <div className="mt-3 border-t border-border-subtle pt-3">
+            <div className="mt-3 space-y-2 border-t border-border-subtle pt-3">
+              {staffPortalTarget && (
+                <Link
+                  to={staffPortalTarget.to}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-brand-600 bg-brand-50 px-4 text-sm font-semibold text-brand-800 transition-colors duration-150 hover:bg-brand-100"
+                >
+                  {staffPortalTarget.label}
+                </Link>
+              )}
               <Link
                 to={citizenPortalTarget}
                 onClick={() => setMobileMenuOpen(false)}

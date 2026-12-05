@@ -1,5 +1,6 @@
-import { useCallback, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
+  AUTH_CHANGE_EVENT,
   clearStoredTokens,
   getStoredAccessToken,
   getStoredUser,
@@ -15,7 +16,7 @@ export interface AdminSessionProviderProps {
   readonly children: ReactNode;
 }
 
-function readInitialStatus(): AdminSessionStatus {
+function readActiveStaffStatus(): AdminSessionStatus | null {
   const token = getStoredAccessToken();
   const user = getStoredUser<{ role?: string }>();
 
@@ -24,6 +25,14 @@ function readInitialStatus(): AdminSessionStatus {
   }
   if (token && user?.role === 'super_admin') {
     return 'super_admin';
+  }
+  return null;
+}
+
+function readInitialStatus(): AdminSessionStatus {
+  const active = readActiveStaffStatus();
+  if (active) {
+    return active;
   }
 
   const fallback = readInitialAdminSessionStatus();
@@ -39,6 +48,21 @@ export function AdminSessionProvider({ children }: AdminSessionProviderProps) {
   const [sessionStatus, setSessionStatus] = useState<AdminSessionStatus>(() =>
     readInitialStatus(),
   );
+
+  useEffect(() => {
+    const syncFromStorage = () => {
+      const next = readActiveStaffStatus() ?? 'logged_out';
+      persistAdminSessionStatus(next);
+      setSessionStatus(next);
+    };
+
+    window.addEventListener(AUTH_CHANGE_EVENT, syncFromStorage);
+    window.addEventListener('storage', syncFromStorage);
+    return () => {
+      window.removeEventListener(AUTH_CHANGE_EVENT, syncFromStorage);
+      window.removeEventListener('storage', syncFromStorage);
+    };
+  }, []);
 
   const loginAsAdmin = useCallback(() => {
     persistAdminSessionStatus('admin');

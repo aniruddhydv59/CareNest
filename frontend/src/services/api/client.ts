@@ -74,6 +74,14 @@ export function getStoredRefreshToken(): string | null {
   }
 }
 
+export const AUTH_CHANGE_EVENT = 'carenest:auth-changed';
+
+function notifyAuthChange(): void {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event(AUTH_CHANGE_EVENT));
+  }
+}
+
 export function setStoredTokens(
   accessToken: string,
   refreshToken?: string,
@@ -87,6 +95,7 @@ export function setStoredTokens(
     if (user) {
       localStorage.setItem(TOKEN_KEYS.USER, JSON.stringify(user));
     }
+    notifyAuthChange();
   } catch {
     // Storage access fallback
   }
@@ -97,6 +106,7 @@ export function clearStoredTokens(): void {
     localStorage.removeItem(TOKEN_KEYS.ACCESS);
     localStorage.removeItem(TOKEN_KEYS.REFRESH);
     localStorage.removeItem(TOKEN_KEYS.USER);
+    notifyAuthChange();
   } catch {
     // Storage access fallback
   }

@@ -1,5 +1,6 @@
-import { useCallback, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
+  AUTH_CHANGE_EVENT,
   clearStoredTokens,
   getStoredAccessToken,
   getStoredUser,
@@ -24,14 +25,18 @@ function readStoredExpiryMarker(): CitizenSessionStatus | null {
   }
 }
 
-function readInitialSessionStatus(): CitizenSessionStatus {
+function isCitizenTokenActive(): boolean {
   const token = getStoredAccessToken();
   const user = getStoredUser<{ role?: string; mobileNumber?: string }>();
 
   // Only a real citizen session bound to an OTP-verified mobile number counts as logged in.
   // Never treat a leftover/random token or a numberless citizen record as an active session.
   const hasVerifiedMobile = typeof user?.mobileNumber === 'string' && user.mobileNumber.trim().length > 0;
-  if (token && user?.role === 'citizen' && hasVerifiedMobile) {
+  return Boolean(token && user?.role === 'citizen' && hasVerifiedMobile);
+}
+
+function readInitialSessionStatus(): CitizenSessionStatus {
+  if (isCitizenTokenActive()) {
     return 'active';
   }
 
@@ -63,6 +68,21 @@ export function CitizenSessionProvider({ children }: CitizenSessionProviderProps
   const [sessionStatus, setSessionStatus] = useState<CitizenSessionStatus>(() =>
     readInitialSessionStatus(),
   );
+
+  useEffect(() => {
+    const syncFromStorage = () => {
+      const next: CitizenSessionStatus = isCitizenTokenActive() ? 'active' : 'logged_out';
+      persistSessionStatus(next);
+      setSessionStatus(next);
+    };
+
+    window.addEventListener(AUTH_CHANGE_EVENT, syncFromStorage);
+    window.addEventListener('storage', syncFromStorage);
+    return () => {
+      window.removeEventListener(AUTH_CHANGE_EVENT, syncFromStorage);
+      window.removeEventListener('storage', syncFromStorage);
+    };
+  }, []);
 
   const activateSession = useCallback(() => {
     persistSessionStatus('active');

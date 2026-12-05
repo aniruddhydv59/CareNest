@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -77,6 +77,10 @@ export function AdminLoginPage() {
       passcode: '',
     },
   });
+
+  if (sessionStatus === 'admin' && navState.sessionReason === undefined) {
+    return <Navigate to={ROUTES.admin.dashboard} replace />;
+  }
 
   async function onSubmit(values: AdminLoginFormValues): Promise<void> {
     setServerError(null);

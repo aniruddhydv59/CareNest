@@ -14,7 +14,7 @@ import { ConfigService } from '@nestjs/config';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
 import { Request, Response } from 'express';
 import { AuthService } from './auth.service';
-import { RequestOtpDto, VerifyOtpDto } from './dto/citizen-auth.dto';
+import { CheckCitizenMobileDto, RequestOtpDto, VerifyOtpDto } from './dto/citizen-auth.dto';
 import {
   AdminLoginDto,
   SuperAdminLoginDto,
@@ -35,6 +35,18 @@ export class CitizenAuthController {
     private readonly authService: AuthService,
     @Optional() private readonly configService?: ConfigService,
   ) {}
+
+  @Post('check-mobile')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Check whether a citizen mobile number is already registered',
+    description: 'Returns { registered: boolean } before dispatching registration OTP.',
+  })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Registration availability checked' })
+  async checkMobile(@Body() dto: CheckCitizenMobileDto) {
+    const registered = await this.authService.isCitizenMobileRegistered(dto.mobileNumber);
+    return { success: true, data: { registered } };
+  }
 
   @Post('otp/request')
   @HttpCode(HttpStatus.OK)

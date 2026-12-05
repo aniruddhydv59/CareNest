@@ -4,6 +4,8 @@ import {
   UnauthorizedException,
   ForbiddenException,
   BadRequestException,
+  ConflictException,
+  NotFoundException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
@@ -129,9 +131,45 @@ export class AuthService {
   }
 
   /**
+   * Checks whether a Citizen account already exists for the given Indian mobile number.
+   */
+  async isCitizenMobileRegistered(mobileNumber: string): Promise<boolean> {
+    const normalized = normalizeIndianMobile(mobileNumber);
+    if (!normalized) {
+      return false;
+    }
+    const existing = await this.userModel.findOne({
+      role: 'citizen',
+      mobileNumber: normalized,
+      deletedAt: null,
+    });
+    return Boolean(existing);
+  }
+
+  /**
    * Citizen OTP Request
    */
   async requestCitizenOtp(dto: RequestOtpDto) {
+    if (dto.purpose === 'register') {
+      const alreadyRegistered = await this.isCitizenMobileRegistered(dto.mobileNumber);
+      if (alreadyRegistered) {
+        throw new ConflictException({
+          statusCode: 409,
+          error: 'ALREADY_REGISTERED',
+          message: 'This mobile number is already registered. Please log in instead.',
+        });
+      }
+    } else if (dto.purpose === 'login') {
+      const isRegistered = await this.isCitizenMobileRegistered(dto.mobileNumber);
+      if (!isRegistered) {
+        throw new NotFoundException({
+          statusCode: 404,
+          error: 'NOT_REGISTERED',
+          message: 'This mobile number is not registered yet. Please register first.',
+        });
+      }
+    }
+
     const result = await this.otpProvider.requestOtp(
       dto.mobileNumber,
       dto.purpose,
@@ -176,6 +214,24 @@ export class AuthService {
       mobileNumber: verifiedMobile,
       status: 'active',
     });
+
+    const purpose =
+      typeof verification === 'object' && verification !== null ? verification.purpose : undefined;
+    if (purpose === 'register' && user) {
+      throw new ConflictException({
+        statusCode: 409,
+        error: 'ALREADY_REGISTERED',
+        message: 'This mobile number is already registered. Please log in instead.',
+      });
+    }
+
+    if (purpose === 'login' && !user) {
+      throw new NotFoundException({
+        statusCode: 404,
+        error: 'NOT_REGISTERED',
+        message: 'This mobile number is not registered yet. Please register first.',
+      });
+    }
 
     if (!user) {
       user = await this.userModel.create({

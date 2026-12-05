@@ -350,8 +350,26 @@ export async function requestCitizenOtpWithWidget(
   success: boolean;
   challengeId?: string;
   msg91ReqId?: string;
+  alreadyRegistered?: boolean;
+  notRegistered?: boolean;
   error?: string;
 }> {
+  const availability = await authApi.checkCitizenMobileRegistered(mobileNumber);
+  if (purpose === 'register' && availability.success && availability.data?.registered) {
+    return {
+      success: false,
+      alreadyRegistered: true,
+      error: 'This mobile number is already registered. Please log in instead.',
+    };
+  }
+  if (purpose === 'login' && availability.success && !availability.data?.registered) {
+    return {
+      success: false,
+      notRegistered: true,
+      error: 'This mobile number is not registered yet. Please register first.',
+    };
+  }
+
   const widgetRes = await sendMsg91WidgetOtp(mobileNumber);
 
   const backendRes = await authApi.requestCitizenOtp({
@@ -368,9 +386,32 @@ export async function requestCitizenOtpWithWidget(
     };
   }
 
+  const isAlreadyRegistered =
+    backendRes.statusCode === 409 ||
+    Boolean(backendRes.error?.toLowerCase().includes('already registered'));
+  const isNotRegistered =
+    backendRes.statusCode === 404 ||
+    Boolean(backendRes.error?.toLowerCase().includes('not registered'));
+
   const combinedError = widgetRes.error
     ? `${widgetRes.error}${backendRes.error ? ` — ${backendRes.error}` : ''}`
     : backendRes.error || 'Failed to dispatch verification code.';
+
+  if (isAlreadyRegistered) {
+    return {
+      success: false,
+      alreadyRegistered: true,
+      error: backendRes.error || 'This mobile number is already registered. Please log in instead.',
+    };
+  }
+
+  if (isNotRegistered) {
+    return {
+      success: false,
+      notRegistered: true,
+      error: backendRes.error || 'This mobile number is not registered yet. Please register first.',
+    };
+  }
 
   if (combinedError.toLowerCase().includes('ipblocked') || combinedError.includes('408')) {
     return {

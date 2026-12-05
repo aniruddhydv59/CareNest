@@ -20,6 +20,13 @@ export interface AdminLoginInput {
 }
 
 export const authApi = {
+  async checkCitizenMobileRegistered(mobileNumber: string) {
+    return apiFetch<{ registered: boolean }>('/auth/citizen/check-mobile', {
+      method: 'POST',
+      body: JSON.stringify({ mobileNumber }),
+    });
+  },
+
   async requestCitizenOtp(input: CitizenOtpRequestInput) {
     return apiFetch<{ challengeId: string; message: string; expiresInSeconds: number }>(
       '/auth/citizen/otp/request',

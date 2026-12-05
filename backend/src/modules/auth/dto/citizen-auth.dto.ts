@@ -22,6 +22,14 @@ export class RequestOtpDto {
   widgetRequestId?: string;
 }
 
+export class CheckCitizenMobileDto {
+  @ApiProperty({ example: '9876543210', description: '10-digit Indian mobile number starting with 6-9' })
+  @IsString()
+  @IsNotEmpty()
+  @Matches(/^[6-9]\d{9}$/, { message: 'mobileNumber must be a valid 10-digit Indian mobile number' })
+  mobileNumber: string;
+}
+
 export class VerifyOtpDto {
   @ApiProperty({ example: 'ch_179580...', description: 'Challenge ID returned from request-otp' })
   @IsString()

@@ -73,8 +73,16 @@ export function CitizenLoginPage() {
 
   useDocumentTitle(copy.pageTitle);
 
+  const routePrefillMobile =
+    location.state &&
+    typeof location.state === 'object' &&
+    typeof (location.state as Record<string, unknown>).prefillMobile === 'string'
+      ? String((location.state as Record<string, unknown>).prefillMobile)
+      : '';
+
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [serverErrorMessage, setServerErrorMessage] = useState<string | null>(null);
+  const [notRegisteredMobile, setNotRegisteredMobile] = useState<string | null>(null);
 
   const {
     register,
@@ -86,7 +94,7 @@ export function CitizenLoginPage() {
     mode: 'onSubmit',
     reValidateMode: 'onChange',
     defaultValues: {
-      mobileNumber: '',
+      mobileNumber: routePrefillMobile,
     },
   });
 
@@ -100,6 +108,7 @@ export function CitizenLoginPage() {
 
   async function onSubmit(values: CitizenLoginFormValues): Promise<void> {
     setServerErrorMessage(null);
+    setNotRegisteredMobile(null);
     setIsSubmitting(true);
 
     try {
@@ -115,7 +124,17 @@ export function CitizenLoginPage() {
         savePendingOtpSession(navState);
         void navigate(ROUTES.auth.otpVerification, { state: navState });
       } else {
-        setServerErrorMessage(res.error || 'Failed to dispatch verification code');
+        const errMsg = res.error || 'Failed to dispatch verification code';
+        if (res.notRegistered || errMsg.toLowerCase().includes('not registered')) {
+          setNotRegisteredMobile(values.mobileNumber);
+          setServerErrorMessage(
+            language === 'hi'
+              ? 'इस मोबाइल नंबर से अभी तक कोई पंजीकरण नहीं हुआ है। कृपया पहले पंजीकरण करें।'
+              : 'This mobile number is not registered yet. Please register first.',
+          );
+        } else {
+          setServerErrorMessage(errMsg);
+        }
       }
     } catch (e) {
       setServerErrorMessage(e instanceof Error ? e.message : 'Network error');
@@ -159,8 +178,31 @@ export function CitizenLoginPage() {
       )}
 
       {serverErrorMessage && (
-        <Alert variant="danger" role="alert" title="Login Error">
-          {serverErrorMessage}
+        <Alert
+          variant={notRegisteredMobile ? 'warning' : 'danger'}
+          role="alert"
+          title={
+            notRegisteredMobile
+              ? language === 'hi'
+                ? 'पंजीकरण आवश्यक है'
+                : 'Registration Required'
+              : 'Login Error'
+          }
+        >
+          <div className="space-y-3">
+            <p>{serverErrorMessage}</p>
+            {notRegisteredMobile && (
+              <div>
+                <Link
+                  to={ROUTES.auth.register}
+                  state={{ prefillMobile: notRegisteredMobile }}
+                  className="inline-flex min-h-10 items-center justify-center rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-ink-inverse hover:bg-brand-800"
+                >
+                  {language === 'hi' ? 'नया पंजीकरण करें' : 'Register Now'}
+                </Link>
+              </div>
+            )}
+          </div>
         </Alert>
       )}
 

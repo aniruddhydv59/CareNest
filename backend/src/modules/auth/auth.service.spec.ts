@@ -2,7 +2,12 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { getModelToken } from '@nestjs/mongoose';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
-import { UnauthorizedException, ForbiddenException } from '@nestjs/common';
+import {
+  UnauthorizedException,
+  ForbiddenException,
+  ConflictException,
+  NotFoundException,
+} from '@nestjs/common';
 import * as argon2 from 'argon2';
 import { AuthService } from './auth.service';
 import { User } from './schemas/user.schema';
@@ -114,7 +119,13 @@ describe('AuthService', () => {
   });
 
   describe('Citizen OTP Flow', () => {
-    it('should generate OTP challenge', async () => {
+    it('should generate OTP challenge for registered citizen login', async () => {
+      mockUserModel.findOne.mockResolvedValueOnce({
+        _id: '507f1f77bcf86cd799439013',
+        role: 'citizen',
+        mobileNumber: '9876543210',
+      });
+
       const result = await service.requestCitizenOtp({
         mobileNumber: '9876543210',
         purpose: 'login',
@@ -122,6 +133,75 @@ describe('AuthService', () => {
 
       expect(result.challengeId).toBe('ch_test_123');
       expect(result.expiresInSeconds).toBe(300);
+    });
+
+    it('should reject login OTP request when mobile is not registered', async () => {
+      mockUserModel.findOne.mockResolvedValueOnce(null);
+
+      await expect(
+        service.requestCitizenOtp({
+          mobileNumber: '9876543210',
+          purpose: 'login',
+        }),
+      ).rejects.toThrow(NotFoundException);
+
+      expect(mockOtpProvider.requestOtp).not.toHaveBeenCalled();
+    });
+
+    it('should reject login OTP verification if citizen account does not exist', async () => {
+      mockOtpProvider.verifyOtp.mockResolvedValueOnce({
+        verified: true,
+        mobileNumber: '9876543210',
+        purpose: 'login',
+      });
+      mockUserModel.findOne.mockResolvedValueOnce(null);
+
+      await expect(
+        service.verifyCitizenOtp({
+          challengeId: 'ch_test_123',
+          otpCode: '123456',
+        }),
+      ).rejects.toThrow(NotFoundException);
+
+      expect(mockUserModel.create).not.toHaveBeenCalled();
+    });
+
+    it('should reject duplicate registration OTP request when mobile is already registered', async () => {
+      mockUserModel.findOne.mockResolvedValueOnce({
+        _id: '507f1f77bcf86cd799439013',
+        role: 'citizen',
+        mobileNumber: '9876543210',
+      });
+
+      await expect(
+        service.requestCitizenOtp({
+          mobileNumber: '9876543210',
+          purpose: 'register',
+        }),
+      ).rejects.toThrow(ConflictException);
+
+      expect(mockOtpProvider.requestOtp).not.toHaveBeenCalled();
+    });
+
+    it('should reject register OTP verification if citizen account already exists', async () => {
+      mockOtpProvider.verifyOtp.mockResolvedValueOnce({
+        verified: true,
+        mobileNumber: '9876543210',
+        purpose: 'register',
+      });
+      mockUserModel.findOne.mockResolvedValueOnce({
+        _id: '507f1f77bcf86cd799439013',
+        role: 'citizen',
+        status: 'active',
+        mobileNumber: '9876543210',
+      });
+
+      await expect(
+        service.verifyCitizenOtp({
+          challengeId: 'ch_test_123',
+          otpCode: '123456',
+        }),
+      ).rejects.toThrow(ConflictException);
     });
 
     it('should verify valid OTP and issue tokens', async () => {

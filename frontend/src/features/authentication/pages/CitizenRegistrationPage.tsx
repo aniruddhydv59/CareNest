@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -100,13 +100,22 @@ function resolveRegistrationError(
 export function CitizenRegistrationPage() {
   const { language } = useLanguage();
   const copy = AUTH_COPY[language].register;
+  const location = useLocation();
   const navigate = useNavigate();
+
+  const routePrefillMobile =
+    location.state &&
+    typeof location.state === 'object' &&
+    typeof (location.state as Record<string, unknown>).prefillMobile === 'string'
+      ? String((location.state as Record<string, unknown>).prefillMobile)
+      : '';
 
   useDocumentTitle(copy.pageTitle);
 
   const [selectedStateCode, setSelectedStateCode] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [serverErrorMessage, setServerErrorMessage] = useState<string | null>(null);
+  const [alreadyRegisteredMobile, setAlreadyRegisteredMobile] = useState<string | null>(null);
 
   const {
     register,
@@ -120,7 +129,7 @@ export function CitizenRegistrationPage() {
     reValidateMode: 'onChange',
     defaultValues: {
       fullName: '',
-      mobileNumber: '',
+      mobileNumber: routePrefillMobile,
       email: '',
       dateOfBirth: '',
       gender: '',
@@ -178,6 +187,7 @@ export function CitizenRegistrationPage() {
 
   async function onSubmit(values: CitizenRegistrationFormValues): Promise<void> {
     setServerErrorMessage(null);
+    setAlreadyRegisteredMobile(null);
     setIsSubmitting(true);
     try {
       const res = await requestCitizenOtpWithWidget(values.mobileNumber, 'register');
@@ -193,7 +203,17 @@ export function CitizenRegistrationPage() {
         savePendingOtpSession(navState);
         void navigate(ROUTES.auth.otpVerification, { state: navState });
       } else {
-        setServerErrorMessage(res.error || 'Failed to dispatch verification code');
+        const errMsg = res.error || 'Failed to dispatch verification code';
+        if (res.alreadyRegistered || errMsg.toLowerCase().includes('already registered')) {
+          setAlreadyRegisteredMobile(values.mobileNumber);
+          setServerErrorMessage(
+            language === 'hi'
+              ? 'इस मोबाइल नंबर से पहले ही पंजीकरण हो चुका है। कृपया लॉगिन करें।'
+              : 'This mobile number is already registered. Please log in instead.',
+          );
+        } else {
+          setServerErrorMessage(errMsg);
+        }
       }
     } catch (e) {
       setServerErrorMessage(e instanceof Error ? e.message : 'Network error');
@@ -204,6 +224,7 @@ export function CitizenRegistrationPage() {
 
   function handleClearForm(): void {
     setServerErrorMessage(null);
+    setAlreadyRegisteredMobile(null);
     setSelectedStateCode('');
     reset();
   }
@@ -231,8 +252,31 @@ export function CitizenRegistrationPage() {
       <Alert variant="info" title={copy.alertTitle}>{copy.alertBody}</Alert>
 
       {serverErrorMessage && (
-        <Alert variant="danger" role="alert" title={copy.errorTitle}>
-          {serverErrorMessage || copy.errorDescription}
+        <Alert
+          variant={alreadyRegisteredMobile ? 'warning' : 'danger'}
+          role="alert"
+          title={
+            alreadyRegisteredMobile
+              ? language === 'hi'
+                ? 'मोबाइल नंबर पहले से पंजीकृत है'
+                : 'Account Already Registered'
+              : copy.errorTitle
+          }
+        >
+          <div className="space-y-3">
+            <p>{serverErrorMessage || copy.errorDescription}</p>
+            {alreadyRegisteredMobile && (
+              <div>
+                <Link
+                  to={ROUTES.auth.login}
+                  state={{ prefillMobile: alreadyRegisteredMobile }}
+                  className="inline-flex min-h-10 items-center justify-center rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-ink-inverse hover:bg-brand-800"
+                >
+                  {language === 'hi' ? 'नागरिक लॉगिन पर जाएं' : 'Go to Citizen Login'}
+                </Link>
+              </div>
+            )}
+          </div>
         </Alert>
       )}
 

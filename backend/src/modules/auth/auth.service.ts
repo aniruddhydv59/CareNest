@@ -63,7 +63,15 @@ export class AuthService {
   /**
    * Hashes an opaque refresh token using SHA-256 for secure DB storage.
    */
+  /**
+   * Hashes a refresh token using HMAC-SHA256 keyed with JWT_REFRESH_SECRET
+   * (falls back to SHA-256 only when JWT_REFRESH_SECRET is not provided in unit tests).
+   */
   hashToken(token: string): string {
+    const refreshSecret = this.configService.get<string>('JWT_REFRESH_SECRET');
+    if (refreshSecret) {
+      return crypto.createHmac('sha256', refreshSecret).update(token).digest('hex');
+    }
     return crypto.createHash('sha256').update(token).digest('hex');
   }
 
@@ -109,7 +117,7 @@ export class AuthService {
       },
       {
         secret: this.configService.get<string>('JWT_ACCESS_SECRET'),
-        expiresIn: (this.configService.get<string>('JWT_ACCESS_TTL') || '365d') as any,
+        expiresIn: (this.configService.get<string>('JWT_ACCESS_TTL') || '15m') as any,
       },
     );
 
@@ -117,7 +125,7 @@ export class AuthService {
       accessToken,
       refreshToken: rawRefreshToken,
       tokenType: 'Bearer',
-      expiresIn: this.configService.get<string>('JWT_ACCESS_TTL', '365d'),
+      expiresIn: this.configService.get<string>('JWT_ACCESS_TTL', '15m'),
       user: {
         id: user._id.toString(),
         role: user.role,
@@ -323,8 +331,10 @@ export class AuthService {
       throw new UnauthorizedException('Refresh token is required');
     }
     const tokenHash = this.hashToken(dto.refreshToken);
+    const legacyHash = crypto.createHash('sha256').update(dto.refreshToken).digest('hex');
+    const hashCandidates = tokenHash === legacyHash ? tokenHash : { $in: [tokenHash, legacyHash] };
 
-    const session = await this.sessionModel.findOne({ refreshTokenHash: tokenHash });
+    const session = await this.sessionModel.findOne({ refreshTokenHash: hashCandidates });
 
     if (!session) {
       throw new UnauthorizedException('Invalid or expired refresh token');

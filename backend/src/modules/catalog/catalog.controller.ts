@@ -9,6 +9,7 @@ import {
   HttpStatus,
 } from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags, ApiParam } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import { Request } from 'express';
 import { CatalogService } from './catalog.service';
 import { QueryPlansDto } from './dto/query-plans.dto';
@@ -93,6 +94,7 @@ export class ContactController {
   constructor(private readonly catalogService: CatalogService) {}
 
   @Post()
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
   @ApiOperation({
     summary: 'Submit contact or support inquiry',
     description: 'Submits a citizen inquiry with client-side validated topic and message.',

@@ -302,6 +302,20 @@ export class SmsOtpProviderAdapter implements OtpProviderPort {
     const record = this.challenges.get(challengeId);
     const trimmedCode = otpCode.trim();
 
+    if (!record) {
+      return { verified: false };
+    }
+
+    if (Date.now() > record.expiresAt.getTime()) {
+      this.challenges.delete(challengeId);
+      return { verified: false };
+    }
+
+    if (record.attemptCount >= MAX_OTP_ATTEMPTS) {
+      this.challenges.delete(challengeId);
+      return { verified: false };
+    }
+
     // 1. MSG91 Widget JWT access-token verification flow
     if (trimmedCode && (trimmedCode.startsWith('eyJ') || trimmedCode.length > 20) && authKey) {
       try {
@@ -332,41 +346,27 @@ export class SmsOtpProviderAdapter implements OtpProviderPort {
             const mobileNumber =
               extractIndianMobile(verifyData.mobile) ||
               extractIndianMobile(verifyData.message) ||
-              record?.mobileNumber;
+              record.mobileNumber;
 
-            if (!mobileNumber) {
-              this.logger.warn('MSG91 access-token verified but no Indian mobile could be resolved.');
+            if (!mobileNumber || mobileNumber !== record.mobileNumber) {
+              this.logger.warn(
+                'MSG91 access-token verified mobile does not match OTP challenge mobile.',
+              );
               return { verified: false };
             }
 
-            if (record) {
-              this.challenges.delete(challengeId);
-            }
+            this.challenges.delete(challengeId);
 
             return {
               verified: true,
               mobileNumber,
-              purpose: record?.purpose || 'login',
+              purpose: record.purpose,
             };
           }
         }
       } catch (err) {
         this.logger.error(`MSG91 verifyAccessToken error: ${err}`);
       }
-      return { verified: false };
-    }
-
-    if (!record) {
-      return { verified: false };
-    }
-
-    if (Date.now() > record.expiresAt.getTime()) {
-      this.challenges.delete(challengeId);
-      return { verified: false };
-    }
-
-    if (record.attemptCount >= MAX_OTP_ATTEMPTS) {
-      this.challenges.delete(challengeId);
       return { verified: false };
     }
 

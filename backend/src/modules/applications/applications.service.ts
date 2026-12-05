@@ -500,6 +500,23 @@ export class ApplicationsService {
     const district = (dto.district || 'south_delhi').toLowerCase().replace(/\s+/g, '_');
     const actorLabel = user.mobileNumber || user.email || 'Citizen';
 
+    if (dto.documents?.length && this.citizenDocumentModel) {
+      const requestedIds = dto.documents.map((d) => d.documentId);
+      if (requestedIds.some((id) => !Types.ObjectId.isValid(id))) {
+        throw new BadRequestException('Invalid attached document identifier.');
+      }
+      const ownedCount = await this.citizenDocumentModel.countDocuments({
+        _id: { $in: requestedIds.map((id) => new Types.ObjectId(id)) },
+        citizenUserId: new Types.ObjectId(citizenUserId),
+        deletedAt: null,
+      });
+      if (ownedCount !== new Set(requestedIds).size) {
+        throw new ForbiddenException(
+          'Access denied: One or more attached documents do not belong to your account.',
+        );
+      }
+    }
+
     const newApp = await this.applicationModel.create({
       referenceId,
       citizenUserId: new Types.ObjectId(citizenUserId),

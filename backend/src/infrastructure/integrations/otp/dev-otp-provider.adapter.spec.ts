@@ -126,4 +126,40 @@ describe('SmsOtpProviderAdapter', () => {
 
     await expect(adapter.requestOtp('9876543210', 'login')).rejects.toThrow(BadGatewayException);
   });
+
+  it('rejects MSG91 access-token replay or unknown challengeId without calling MSG91', async () => {
+    process.env.MSG91_AUTH_KEY = 'authkey_test';
+    const fetchMock = jest.fn();
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+
+    const result = await adapter.verifyOtp(
+      'ch_unknown_or_replayed',
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJtb2JpbGUiOiI5MTk4NzY1NDMyMTAifQ.signature',
+    );
+
+    expect(result).toEqual({ verified: false });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('rejects MSG91 access-token if verified mobile does not match challenge mobile', async () => {
+    process.env.MSG91_AUTH_KEY = 'authkey_test';
+    process.env.MSG91_WIDGET_ID = '366b426a6e41373330303433';
+
+    const { challengeId } = await adapter.requestOtp('9876543210', 'register', {
+      widgetRequestId: 'widget_dispatched',
+    });
+
+    globalThis.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({ type: 'success', message: '919999888877' }),
+    }) as unknown as typeof fetch;
+
+    const result = await adapter.verifyOtp(
+      challengeId,
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJtb2JpbGUiOiI5MTk5OTk4ODg4NzcifQ.signature',
+    );
+
+    expect(result).toEqual({ verified: false });
+  });
 });

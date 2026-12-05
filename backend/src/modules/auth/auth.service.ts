@@ -1,6 +1,7 @@
 import {
   Injectable,
   Inject,
+  OnModuleInit,
   UnauthorizedException,
   ForbiddenException,
   BadRequestException,
@@ -41,7 +42,7 @@ function normalizeIndianMobile(raw: unknown): string | null {
 }
 
 @Injectable()
-export class AuthService {
+export class AuthService implements OnModuleInit {
   constructor(
     @InjectModel(User.name)
     private readonly userModel: Model<UserDocument>,
@@ -52,6 +53,28 @@ export class AuthService {
     @Inject(OTP_PROVIDER_PORT)
     private readonly otpProvider: OtpProviderPort,
   ) {}
+
+  /**
+   * Automatically migrates legacy `@carenest.invalid` staff login emails to
+   * `@swasthbharatyojna.info` on backend startup without requiring a manual seed run.
+   */
+  async onModuleInit(): Promise<void> {
+    if (typeof this.userModel.updateOne !== 'function') {
+      return;
+    }
+
+    const migrations: ReadonlyArray<readonly [string, string, 'admin' | 'super_admin']> = [
+      ['admin.delhi@carenest.invalid', 'admin.delhi@swasthbharatyojna.info', 'admin'],
+      ['admin.inactive@carenest.invalid', 'admin.inactive@swasthbharatyojna.info', 'admin'],
+      ['superadmin@carenest.invalid', 'superadmin@swasthbharatyojna.info', 'super_admin'],
+    ];
+
+    for (const [legacyEmail, nextEmail, role] of migrations) {
+      await this.userModel
+        .updateOne({ role, email: legacyEmail }, { $set: { email: nextEmail } })
+        .catch(() => undefined);
+    }
+  }
 
   /**
    * Hashes a password using Argon2id.

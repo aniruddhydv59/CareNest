@@ -1,6 +1,7 @@
 import {
   Controller,
   Get,
+  Post,
   Patch,
   Put,
   Param,
@@ -23,6 +24,7 @@ import { Roles } from '@/common/decorators/roles.decorator';
 import { CurrentUser, AuthenticatedUser } from '@/common/decorators/current-user.decorator';
 import { SuperAdminService } from './super-admin.service';
 import { QueryAdminsDto } from './dto/query-admins.dto';
+import { CreateAdminDto } from './dto/create-admin.dto';
 import { UpdateAdminStatusDto } from './dto/update-admin-status.dto';
 import { AssignAdminDto } from './dto/assign-admin.dto';
 import { QueryAuditLogsDto } from './dto/query-audit-logs.dto';
@@ -57,6 +59,22 @@ export class SuperAdminController {
   async getAdmins(@Query() query: QueryAdminsDto): Promise<{ success: boolean; items: any[]; pagination: any }> {
     const result = await this.superAdminService.getAdmins(query);
     return { success: true, ...result };
+  }
+
+  @Post('admins')
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({
+    summary: 'Create a new District Admin account',
+    description: 'Creates an active administrator with Argon2id password hashing and emits an audit log.',
+  })
+  @ApiResponse({ status: HttpStatus.CREATED, description: 'Administrator created' })
+  @ApiResponse({ status: HttpStatus.CONFLICT, description: 'Email or Staff ID already exists' })
+  async createAdmin(
+    @Body() dto: CreateAdminDto,
+    @CurrentUser() superAdmin: AuthenticatedUser,
+  ) {
+    const data = await this.superAdminService.createAdmin(dto, superAdmin);
+    return { success: true, data };
   }
 
   @Get('admins/:id')

@@ -35,6 +35,7 @@ describe('SuperAdminService', () => {
     find: jest.fn(),
     findOne: jest.fn(),
     findById: jest.fn(),
+    create: jest.fn(),
     countDocuments: jest.fn(),
   };
 
@@ -297,6 +298,72 @@ describe('SuperAdminService', () => {
       expect(updated.displayName).toBe('New Governance Lead');
       expect(updated.contactDisplay).toBe('Operations Desk');
       expect(superUser.save).toHaveBeenCalled();
+    });
+  });
+
+  describe('createAdmin', () => {
+    it('should create an active admin with Argon2id password hash and emit audit log', async () => {
+      mockUserModel.findOne.mockReturnValue({
+        lean: () => ({ exec: jest.fn().mockResolvedValue(null) }),
+      });
+      const createdId = new Types.ObjectId();
+      mockUserModel.create.mockResolvedValue({
+        _id: createdId,
+        adminCode: 'ADM-MH-02',
+        displayName: 'District Officer Verma',
+        email: 'admin.pune@swasthbharatyojna.info',
+        contactDisplay: '+91 98765 43210',
+        status: 'active',
+        createdAt: new Date('2026-06-01T10:00:00.000Z'),
+      });
+
+      const created = await service.createAdmin(
+        {
+          displayName: 'District Officer Verma',
+          email: 'Admin.Pune@swasthbharatyojna.info',
+          adminCode: 'adm-mh-02',
+          password: 'StrongAdminPass2026!',
+          contactDisplay: '+91 98765 43210',
+        },
+        mockSuperAdmin,
+      );
+
+      expect(created._id).toBe(createdId.toString());
+      expect(created.adminCode).toBe('ADM-MH-02');
+      expect(created.email).toBe('admin.pune@swasthbharatyojna.info');
+      expect(mockUserModel.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          role: 'admin',
+          status: 'active',
+          adminCode: 'ADM-MH-02',
+          email: 'admin.pune@swasthbharatyojna.info',
+          passwordHash: expect.stringMatching(/^\$argon2id\$/),
+        }),
+      );
+      expect(mockAuditService.record).toHaveBeenCalledWith(
+        expect.objectContaining({
+          category: 'admin_status',
+          status: 'completed',
+        }),
+      );
+    });
+
+    it('should reject duplicate email or adminCode with ConflictException', async () => {
+      mockUserModel.findOne.mockReturnValue({
+        lean: () => ({ exec: jest.fn().mockResolvedValue({ _id: mockAdminObjectId }) }),
+      });
+
+      await expect(
+        service.createAdmin(
+          {
+            displayName: 'Duplicate Admin',
+            email: 'admin.delhi@swasthbharatyojna.info',
+            adminCode: 'ADM-DL-01',
+            password: 'StrongAdminPass2026!',
+          },
+          mockSuperAdmin,
+        ),
+      ).rejects.toThrow(ConflictException);
     });
   });
 });

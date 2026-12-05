@@ -112,6 +112,19 @@ export const superAdminApi = {
     return apiFetch<SuperAdminAdminDetail>(`/super-admin/admins/${encodeURIComponent(id)}`);
   },
 
+  async createAdmin(payload: {
+    displayName: string;
+    email: string;
+    adminCode: string;
+    password: string;
+    contactDisplay?: string;
+  }) {
+    return apiFetch<SuperAdminAdminItem>('/super-admin/admins', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
   async updateAdminStatus(id: string, status: 'active' | 'inactive') {
     return apiFetch(`/super-admin/admins/${encodeURIComponent(id)}/status`, {
       method: 'PATCH',

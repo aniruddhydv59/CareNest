@@ -1,12 +1,13 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
-import { superAdminApi } from '@/services/api';
+import { superAdminApi, type SuperAdminAdminItem } from '@/services/api';
 import {
   ArrowDownWideNarrow,
   ArrowUpNarrowWide,
   Eye,
   FilterX,
   Search,
+  UserPlus,
   X,
 } from 'lucide-react';
 import {
@@ -70,28 +71,60 @@ export function SuperAdminDirectoryPage({
 
   const [query, setQuery] = useState<AdminDirectoryQuery>(DEFAULT_ADMIN_DIRECTORY_QUERY);
   const [liveAdmins, setLiveAdmins] = useState<readonly DemoAdminDirectoryRecord[] | null>(null);
+  const [createOpen, setCreateOpen] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const [createError, setCreateError] = useState<string | null>(null);
+  const [createSuccess, setCreateSuccess] = useState<string | null>(null);
+  const [newName, setNewName] = useState('');
+  const [newEmail, setNewEmail] = useState('');
+  const [newCode, setNewCode] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [newContact, setNewContact] = useState('');
+
+  function mapAdminItems(items: readonly SuperAdminAdminItem[]): DemoAdminDirectoryRecord[] {
+    return items.map((item) => ({
+      id: item._id || item.adminCode || 'ADM-01',
+      adminCode: item.adminCode || 'ADM-01',
+      displayName: item.displayName || 'Administrator',
+      email: item.email || `${item.adminCode}@swasthbharatyojna.info`,
+      contactNumber: '+91 90000 00000',
+      status: item.status === 'active' ? 'active' : 'inactive',
+      createdAt: item.createdAt || new Date().toISOString(),
+      assignedState: 'Delhi',
+      assignedDistrict:
+        (Array.isArray(item.assignedDistricts)
+          ? item.assignedDistricts[0]
+          : typeof item.assignedDistricts === 'string'
+            ? item.assignedDistricts.split(' ')[0]
+            : null) || 'Central Delhi',
+      assignedSchemeIds: Array.isArray(item.assignedSchemes)
+        ? item.assignedSchemes
+        : typeof item.assignedSchemes === 'string' && item.assignedSchemes
+          ? item.assignedSchemes.split(' ')
+          : [],
+      assignedSchemeLabels: {},
+      isDemoRecord: true as const,
+    }));
+  }
+
+  const loadLiveAdmins = useCallback(async () => {
+    try {
+      const res = await superAdminApi.getAdmins({ pageSize: 100 });
+      if (res.success && res.data && Array.isArray(res.data.items) && res.data.items.length > 0) {
+        setLiveAdmins(mapAdminItems(res.data.items));
+      }
+    } catch {
+      // Keep existing list on network error
+    }
+  }, []);
 
   useEffect(() => {
     let active = true;
     superAdminApi
-      .getAdmins()
+      .getAdmins({ pageSize: 100 })
       .then((res) => {
         if (active && res.success && res.data && Array.isArray(res.data.items) && res.data.items.length > 0) {
-          const mapped: DemoAdminDirectoryRecord[] = res.data.items.map((item) => ({
-            id: item._id || item.adminCode || 'ADM-01',
-            adminCode: item.adminCode || 'ADM-01',
-            displayName: item.displayName || 'Administrator',
-            email: item.email || `${item.adminCode}@carenest.invalid`,
-            contactNumber: '+91 90000 00000',
-            status: item.status === 'active' ? 'active' : 'inactive',
-            createdAt: item.createdAt || new Date().toISOString(),
-            assignedState: 'Delhi',
-            assignedDistrict: (Array.isArray(item.assignedDistricts) ? item.assignedDistricts[0] : typeof item.assignedDistricts === 'string' ? item.assignedDistricts.split(' ')[0] : null) || 'Central Delhi',
-            assignedSchemeIds: Array.isArray(item.assignedSchemes) ? item.assignedSchemes : typeof item.assignedSchemes === 'string' && item.assignedSchemes ? item.assignedSchemes.split(' ') : [],
-            assignedSchemeLabels: {},
-            isDemoRecord: true as const,
-          }));
-          setLiveAdmins(mapped);
+          setLiveAdmins(mapAdminItems(res.data.items));
         }
       })
       .catch(() => {});
@@ -99,6 +132,56 @@ export function SuperAdminDirectoryPage({
       active = false;
     };
   }, []);
+
+  async function handleCreateAdmin(event: FormEvent<HTMLFormElement>): Promise<void> {
+    event.preventDefault();
+    setCreateError(null);
+    setCreateSuccess(null);
+
+    if (newName.trim().length < 2 || !newEmail.includes('@') || newCode.trim().length < 3 || newPassword.length < 8) {
+      setCreateError(
+        language === 'hi'
+          ? 'कृपया सही नाम, ईमेल, स्टाफ आईडी (कम से कम 3 अक्षर) और पासवर्ड (कम से कम 8 अक्षर) भरें।'
+          : 'Please enter a valid name, email, Staff ID (min 3 chars), and password (min 8 chars).',
+      );
+      return;
+    }
+
+    setCreating(true);
+    try {
+      const res = await superAdminApi.createAdmin({
+        displayName: newName.trim(),
+        email: newEmail.trim(),
+        adminCode: newCode.trim().toUpperCase(),
+        password: newPassword,
+        contactDisplay: newContact.trim() || undefined,
+      });
+
+      if (!res.success) {
+        setCreateError(
+          res.error ||
+            (language === 'hi' ? 'एडमिन खाता बनाने में त्रुटि हुई।' : 'Failed to create admin account.'),
+        );
+        return;
+      }
+
+      const createdCode = newCode.trim().toUpperCase();
+      setCreateSuccess(
+        language === 'hi'
+          ? `नया एडमिन खाता (${createdCode}) सफलतापूर्वक बन गया है। अब आप असाइनमेंट पेज से जिले और योजनाएं सौंप सकते हैं।`
+          : `Admin account (${createdCode}) created successfully. You can now assign districts and schemes from Assignments.`,
+      );
+      setNewName('');
+      setNewEmail('');
+      setNewCode('');
+      setNewPassword('');
+      setNewContact('');
+      setCreateOpen(false);
+      await loadLiveAdmins();
+    } finally {
+      setCreating(false);
+    }
+  }
 
   const effectiveAdmins = liveAdmins ?? admins;
 
@@ -162,12 +245,112 @@ export function SuperAdminDirectoryPage({
         surface="card"
         spacing="lg"
       >
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <Badge variant="warning" size="sm">
             {copy.detailDemoBadge}
           </Badge>
+          <Button
+            type="button"
+            variant={createOpen ? 'outline' : 'primary'}
+            leftIcon={createOpen ? <X className="h-4 w-4" /> : <UserPlus className="h-4 w-4" />}
+            onClick={() => {
+              setCreateOpen((prev) => !prev);
+              setCreateError(null);
+            }}
+          >
+            {createOpen
+              ? language === 'hi'
+                ? 'बंद करें'
+                : 'Close'
+              : language === 'hi'
+                ? '+ नया एडमिन बनाएं'
+                : '+ Create Admin'}
+          </Button>
         </div>
       </Section>
+
+      {createSuccess && (
+        <Alert variant="success" role="status">
+          {createSuccess}
+        </Alert>
+      )}
+
+      {createOpen && (
+        <Card padding="lg" className="space-y-4 border-border-strong border-t-4 border-t-brand-700">
+          <div>
+            <h2 className="text-lg font-bold text-ink-primary">
+              {language === 'hi' ? 'नया जिला एडमिन खाता बनाएं' : 'Create New District Admin'}
+            </h2>
+            <p className="text-sm text-ink-secondary">
+              {language === 'hi'
+                ? 'नए एडमिन की जानकारी भरें। बनने के बाद वह तुरंत अपने ईमेल या स्टाफ आईडी से लॉग इन कर सकता है।'
+                : 'Enter details for the new District Admin. Once created, they can immediately sign in with their email or Staff ID.'}
+            </p>
+          </div>
+
+          {createError && (
+            <Alert variant="danger" role="alert">
+              {createError}
+            </Alert>
+          )}
+
+          <form onSubmit={(e) => void handleCreateAdmin(e)} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Input
+              id="create-admin-name"
+              label={language === 'hi' ? 'पूरा नाम' : 'Full Name'}
+              value={newName}
+              onChange={(e) => setNewName(e.target.value)}
+              placeholder="District Officer Verma"
+              required
+            />
+            <Input
+              id="create-admin-email"
+              label={language === 'hi' ? 'ईमेल पता' : 'Email Address'}
+              type="email"
+              value={newEmail}
+              onChange={(e) => setNewEmail(e.target.value)}
+              placeholder="admin.lucknow@swasthbharatyojna.info"
+              required
+            />
+            <Input
+              id="create-admin-code"
+              label={language === 'hi' ? 'स्टाफ आईडी (Admin Code)' : 'Staff ID (Admin Code)'}
+              value={newCode}
+              onChange={(e) => setNewCode(e.target.value)}
+              placeholder="ADM-UP-01"
+              required
+            />
+            <Input
+              id="create-admin-password"
+              label={language === 'hi' ? 'पासवर्ड (कम से कम 8 अक्षर)' : 'Password (min 8 characters)'}
+              type="password"
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              placeholder="••••••••"
+              required
+            />
+            <Input
+              id="create-admin-contact"
+              label={language === 'hi' ? 'संपर्क नंबर (वैकल्पिक)' : 'Contact Number (optional)'}
+              value={newContact}
+              onChange={(e) => setNewContact(e.target.value)}
+              placeholder="+91 98765 43210"
+            />
+            <div className="flex items-end justify-end gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setCreateOpen(false)}
+              >
+                {language === 'hi' ? 'रद्द करें' : 'Cancel'}
+              </Button>
+              <Button type="submit" isLoading={creating} leftIcon={<UserPlus className="h-4 w-4" />}>
+                {language === 'hi' ? 'एडमिन बनाएं' : 'Create Admin'}
+              </Button>
+            </div>
+          </form>
+        </Card>
+      )}
 
       <Alert variant="warning" title={copy.directoryDemoNoticeTitle}>
         {copy.directoryDemoNoticeBody}

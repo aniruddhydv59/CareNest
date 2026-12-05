@@ -22,7 +22,9 @@ import {
 } from '@/modules/applications/schemas/application.schema';
 import { AuditService } from '@/modules/audit/audit.service';
 import { AuthenticatedUser } from '@/common/decorators/current-user.decorator';
+import * as argon2 from 'argon2';
 import { QueryAdminsDto } from './dto/query-admins.dto';
+import { CreateAdminDto } from './dto/create-admin.dto';
 import { AssignAdminDto } from './dto/assign-admin.dto';
 import { UpdatePlatformSettingsDto } from './dto/update-platform-settings.dto';
 import { UpdateSuperAdminProfileDto } from './dto/update-super-admin-profile.dto';
@@ -206,6 +208,71 @@ export class SuperAdminService {
       ...admin,
       assignedDistricts: assignment?.districtCodes || [],
       assignedSchemes: assignment?.schemeIds || [],
+    };
+  }
+
+  /**
+   * Creates a new District Admin account with Argon2id password hash and writes an audit log
+   */
+  async createAdmin(dto: CreateAdminDto, superAdmin: AuthenticatedUser) {
+    const email = dto.email.toLowerCase().trim();
+    const adminCode = dto.adminCode.toUpperCase().trim();
+    const displayName = dto.displayName.trim();
+
+    const existing = await this.userModel
+      .findOne({
+        $or: [{ email }, { adminCode }],
+      })
+      .lean()
+      .exec();
+
+    if (existing) {
+      throw new ConflictException(
+        'An account with this email or Staff ID already exists.',
+      );
+    }
+
+    const passwordHash = await argon2.hash(dto.password, { type: argon2.argon2id });
+    const created = await this.userModel.create({
+      role: 'admin',
+      status: 'active',
+      email,
+      adminCode,
+      displayName,
+      contactDisplay: dto.contactDisplay?.trim() || null,
+      passwordHash,
+    });
+
+    await this.auditService.record({
+      category: 'admin_status',
+      eventTypeEn: `Admin Account Created: ${adminCode}`,
+      eventTypeHi: `नया एडमिन खाता बनाया गया: ${adminCode}`,
+      actorUserId: superAdmin.userId,
+      actorRole: superAdmin.role,
+      actorLabel: superAdmin.email || 'Super Admin',
+      affectedEntity: 'User',
+      affectedEntityId: created._id.toString(),
+      status: 'completed',
+      descriptionEn: `Super Admin created administrator '${displayName}' (${adminCode}, ${email}).`,
+      descriptionHi: `सुपर एडमिन ने नया व्यवस्थापक '${displayName}' (${adminCode}, ${email}) बनाया।`,
+      detailsEn: `Initial status: active; Staff ID: ${adminCode}`,
+      detailsHi: `प्रारंभिक स्थिति: सक्रिय; स्टाफ आईडी: ${adminCode}`,
+    });
+
+    this.logger.log(
+      `[SUPER_ADMIN] Created admin ${adminCode} (${created._id.toString()}) by super_admin ${superAdmin.userId}`,
+    );
+
+    return {
+      _id: created._id.toString(),
+      adminCode: created.adminCode,
+      displayName: created.displayName,
+      email: created.email,
+      contactDisplay: created.contactDisplay,
+      status: created.status,
+      createdAt: (created as unknown as { createdAt?: Date }).createdAt || new Date(),
+      assignedDistricts: [],
+      assignedSchemes: [],
     };
   }
 

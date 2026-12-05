@@ -26,10 +26,11 @@ export function FamilyMembersPage() {
   const { language } = useLanguage();
   const copy = PROFILE_FAMILY_COPY[language];
   const famCopy = copy.family;
-  const { profile, familyMembers } = useCitizenDemoStore();
+  const { profile, familyMembers, verification } = useCitizenDemoStore();
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const isOnboarding = searchParams.get('onboarding') === '1';
+  const showPaymentStep = isOnboarding || verification.paymentStatus !== 'payment_successful';
   const totalMembersCount = 1 + familyMembers.length;
   const totalFeeInr = totalMembersCount * 50;
 
@@ -80,7 +81,7 @@ export function FamilyMembersPage() {
         </div>
       </Section>
 
-      {isOnboarding && (
+      {showPaymentStep && (
         <Card padding="md" className="space-y-3 border-brand-700 border-t-4 bg-brand-50/40">
           <div className="space-y-1">
             <p className="text-xs font-semibold tracking-wide text-brand-800 uppercase">
@@ -106,6 +107,14 @@ export function FamilyMembersPage() {
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
               <span>{famCopy.addButton}</span>
+            </Link>
+            <Link
+              to="/dashboard/documents/upload?onboarding=1"
+              className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-border-control bg-surface-card px-4 text-sm font-medium text-ink-primary hover:bg-surface-subtle sm:w-auto"
+            >
+              <span>
+                {language === 'hi' ? 'दस्तावेज़ अपलोड करें' : 'Upload Document'}
+              </span>
             </Link>
             <Link
               to="/dashboard/verification/payment"

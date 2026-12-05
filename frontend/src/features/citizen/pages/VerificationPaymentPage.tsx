@@ -662,7 +662,7 @@ export function VerificationPaymentPage() {
                   setSelectedMethod('upi_qr');
                   setActionError(null);
                 }}
-                className={`flex items-start gap-3 rounded-lg border p-4 text-left transition-colors ${
+                className={`flex min-w-0 w-full items-start gap-3 rounded-lg border p-3.5 text-left transition-colors sm:p-4 ${
                   selectedMethod === 'upi_qr'
                     ? 'border-brand-700 bg-brand-50/60 ring-2 ring-brand-700/20'
                     : 'border-border-control bg-surface-card hover:bg-surface-subtle'
@@ -692,7 +692,7 @@ export function VerificationPaymentPage() {
                   setSelectedMethod('razorpay_checkout');
                   setActionError(null);
                 }}
-                className={`flex items-start gap-3 rounded-lg border p-4 text-left transition-colors ${
+                className={`flex min-w-0 w-full items-start gap-3 rounded-lg border p-3.5 text-left transition-colors sm:p-4 ${
                   selectedMethod === 'razorpay_checkout'
                     ? 'border-brand-700 bg-brand-50/60 ring-2 ring-brand-700/20'
                     : 'border-border-control bg-surface-card hover:bg-surface-subtle'
@@ -754,7 +754,7 @@ export function VerificationPaymentPage() {
                 <Alert variant="warning">{copy.common.notInsurancePremium}</Alert>
               </div>
 
-              <div className="flex flex-col gap-2.5 pt-1 sm:flex-row sm:items-center">
+              <div className="flex flex-col gap-2.5 pt-1 sm:flex-row sm:flex-wrap sm:items-center">
                 <Button
                   variant="primary"
                   size="lg"
@@ -763,12 +763,13 @@ export function VerificationPaymentPage() {
                   loadingText={pay.processingLabel}
                   leftIcon={<CreditCard className="h-4 w-4" />}
                   onClick={() => setConfirmModalOpen(true)}
+                  className="w-full justify-center sm:w-auto"
                 >
                   {verification.paymentStatus === 'payment_failed' ? pay.retryButton : pay.payButton}
                 </Button>
                 <Link
                   to="/dashboard/verification"
-                  className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-md border border-border-control bg-surface-card px-5 text-base font-medium text-ink-primary hover:bg-surface-subtle"
+                  className="inline-flex min-h-12 w-full items-center justify-center gap-1.5 rounded-md border border-border-control bg-surface-card px-5 text-base font-medium text-ink-primary hover:bg-surface-subtle sm:w-auto"
                 >
                   <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                   <span>{pay.backToVerification}</span>
@@ -790,8 +791,8 @@ export function VerificationPaymentPage() {
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-12">
-                <div className="flex flex-col items-center gap-2 rounded-lg border border-border-subtle bg-surface-subtle p-4 md:col-span-5">
+              <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12 lg:items-center lg:gap-6">
+                <div className="flex flex-col items-center justify-center gap-2 rounded-lg border border-border-subtle bg-surface-subtle p-3.5 sm:p-4 lg:col-span-5">
                   <img
                     src="/images/razorpay-qr.jpg"
                     alt={
@@ -799,13 +800,13 @@ export function VerificationPaymentPage() {
                         ? 'Razorpay UPI QR कोड'
                         : 'Razorpay UPI QR Code'
                     }
-                    className="w-full max-w-[230px] rounded-lg border border-border-default bg-white shadow-sm"
+                    className="mx-auto w-full max-w-[200px] rounded-lg border border-border-default bg-white shadow-sm sm:max-w-[230px]"
                   />
                 </div>
 
                 <form
                   onSubmit={(e) => void handleSubmitUtr(e)}
-                  className="space-y-4 md:col-span-7"
+                  className="min-w-0 space-y-4 lg:col-span-7"
                 >
                   <Alert variant="warning">{copy.common.notInsurancePremium}</Alert>
 
@@ -827,7 +828,7 @@ export function VerificationPaymentPage() {
                     required
                   />
 
-                  <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+                  <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
                     <Button
                       type="submit"
                       variant="primary"
@@ -835,12 +836,13 @@ export function VerificationPaymentPage() {
                       isLoading={isSubmittingUtr}
                       disabled={isBusy}
                       leftIcon={<CheckCircle2 className="h-4 w-4" />}
+                      className="w-full justify-center sm:w-auto"
                     >
                       {language === 'hi' ? 'UTR सबमिट करें' : 'Submit UTR Reference'}
                     </Button>
                     <Link
                       to="/dashboard/verification"
-                      className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-md border border-border-control bg-surface-card px-5 text-base font-medium text-ink-primary hover:bg-surface-subtle"
+                      className="inline-flex min-h-12 w-full items-center justify-center gap-1.5 rounded-md border border-border-control bg-surface-card px-5 text-base font-medium text-ink-primary hover:bg-surface-subtle sm:w-auto"
                     >
                       <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                       <span>{pay.backToVerification}</span>

@@ -611,6 +611,38 @@ export function VerificationPaymentPage() {
               </Link>
             </div>
           </Card>
+
+          <Card padding="lg" className="space-y-4 border-border-strong">
+            <div className="space-y-1">
+              <h2 className="text-base font-semibold text-ink-primary">
+                {language === 'hi'
+                  ? 'Razorpay UPI QR से ₹50.00 स्कैन करके भुगतान करें'
+                  : 'Scan & Pay ₹50.00 via Razorpay UPI QR'}
+              </h2>
+              <p className="text-sm text-ink-secondary">
+                {language === 'hi'
+                  ? 'Google Pay, PhonePe, Paytm या BHIM UPI ऐप से नीचे दिया गया QR कोड स्कैन करें।'
+                  : 'Scan the QR code below using Google Pay, PhonePe, Paytm, or BHIM UPI.'}
+              </p>
+            </div>
+
+            <div className="flex flex-col items-center gap-3 rounded-lg border border-border-subtle bg-surface-subtle p-4">
+              <img
+                src="/images/razorpay-qr.jpg"
+                alt={
+                  language === 'hi'
+                    ? 'Razorpay UPI QR कोड (SHIVAM KUMAR)'
+                    : 'Razorpay UPI QR Code (SHIVAM KUMAR)'
+                }
+                className="w-full max-w-[260px] rounded-lg border border-border-default bg-white shadow-sm"
+              />
+              <p className="text-center text-xs text-ink-muted">
+                {language === 'hi'
+                  ? 'QR से भुगतान करने के बाद कृपया अपनी UPI ट्रांज़ैक्शन ID / रसीद सुरक्षित रखें।'
+                  : 'After paying via QR, please keep your UPI transaction reference ID for verification records.'}
+              </p>
+            </div>
+          </Card>
         </div>
       )}
 

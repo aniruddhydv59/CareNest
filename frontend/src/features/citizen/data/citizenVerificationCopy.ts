@@ -182,14 +182,14 @@ export const CITIZEN_VERIFICATION_COPY: Record<SupportedLanguage, CitizenVerific
       familySummaryTitle: 'Household Family Information',
       familySummaryCount: (count) =>
         count === 0
-          ? 'Self only (no additional family members added in this session)'
-          : `Self + ${count} additional family ${count === 1 ? 'member' : 'members'} in session`,
+          ? 'Self only (no additional family members added)'
+          : `Self + ${count} additional family ${count === 1 ? 'member' : 'members'}`,
       familySummaryNote:
-        'Family members are shown for informational context only; adding family members is not required to test the ₹50.00 workflow.',
-      supportingDocsTitle: 'Uploaded Supporting Documents (Optional Context)',
-      supportingDocsLocalCount: (count) => `${count} document (s) added locally`,
+        'Verification fee is calculated per member (Self + each added family member).',
+      supportingDocsTitle: 'Uploaded Supporting Documents',
+      supportingDocsLocalCount: (count) => `${count} document(s) uploaded`,
       supportingDocsDistinction:
-        'Distinction: Documents listed here are added locally in browser memory only. Official document review or verification is not available in this frontend release, and adding a document does not mean it has been accepted.',
+        'Documents listed here are stored in your CareNest account for verification review.',
       manageDocsLink: 'Manage My Documents',
       feeCardTitle: '₹50.00 One-Time Platform Verification Fee',
       amountLabel: 'Amount',
@@ -207,16 +207,16 @@ export const CITIZEN_VERIFICATION_COPY: Record<SupportedLanguage, CitizenVerific
       remainingDaysLabel: (days) => `${days} ${days === 1 ? 'day' : 'days'} remaining`,
       timelineSteps: [
         {
-          title: '1. ₹50.00 Payment Recorded',
-          detail: 'one-time platform fee confirmed in current browser session.',
+          title: '1. Platform Fee Payment Recorded',
+          detail: 'One-time platform verification fee confirmed.',
         },
         {
           title: '2. 30-Day Verification Window Active',
-          detail: 'Deadline calculated strictly as paidAt + 30 days for workflow .',
+          detail: 'Deadline calculated as paidAt + 30 days.',
         },
         {
-          title: '3. Verification Completion (Not Guaranteed)',
-          detail: 'No official authority or insurer verification runs in this frontend preview.',
+          title: '3. Verification Review',
+          detail: 'Your profile and documents are queued for CareNest verification review.',
         },
       ],
       timelineNoGuarantee:
@@ -362,14 +362,14 @@ export const CITIZEN_VERIFICATION_COPY: Record<SupportedLanguage, CitizenVerific
       familySummaryTitle: 'परिवार की जानकारी',
       familySummaryCount: (count) =>
         count === 0
-          ? 'केवल स्वयं (इस सत्र में कोई अतिरिक्त परिवार सदस्य नहीं जोड़ा गया)'
-          : `स्वयं + सत्र में ${count} अतिरिक्त परिवार सदस्य`,
+          ? 'केवल स्वयं (कोई अतिरिक्त परिवार सदस्य नहीं जोड़ा गया)'
+          : `स्वयं + ${count} अतिरिक्त परिवार सदस्य`,
       familySummaryNote:
-        'परिवार के सदस्य केवल जानकारी के लिए दिखाए जाते हैं; ₹50.00 प्रक्रिया जाँचने के लिए सदस्य जोड़ना अनिवार्य नहीं है।',
-      supportingDocsTitle: 'सहायक स्थानीय दस्तावेज़ (वैकल्पिक संदर्भ)',
-      supportingDocsLocalCount: (count) => `${count} दस्तावेज़ स्थानीय रूप से जोड़े गए`,
+        'सत्यापन शुल्क प्रति सदस्य (स्वयं + प्रत्येक जोड़ा गया परिवार सदस्य) के अनुसार गणना की जाती है।',
+      supportingDocsTitle: 'अपलोड किए गए सहायक दस्तावेज़',
+      supportingDocsLocalCount: (count) => `${count} दस्तावेज़ अपलोड किए गए`,
       supportingDocsDistinction:
-        'स्पष्ट अंतर: यहाँ दिखाए गए दस्तावेज़ केवल ब्राउज़र मेमोरी में स्थानीय रूप से जोड़े गए हैं। इस फ्रंटएंड संस्करण में आधिकारिक समीक्षा या सत्यापन उपलब्ध नहीं है।',
+        'यहाँ दिखाए गए दस्तावेज़ सत्यापन समीक्षा के लिए आपके CareNest खाते में सहेजे गए हैं।',
       manageDocsLink: 'मेरे दस्तावेज़ प्रबंधित करें',
       feeCardTitle: '₹50.00 एकमुश्त प्लेटफ़ॉर्म सत्यापन शुल्क',
       amountLabel: 'राशि',
@@ -387,16 +387,16 @@ export const CITIZEN_VERIFICATION_COPY: Record<SupportedLanguage, CitizenVerific
       remainingDaysLabel: (days) => `${days} दिन शेष`,
       timelineSteps: [
         {
-          title: '1. ₹50.00 भुगतान दर्ज',
-          detail: 'वर्तमान ब्राउज़र सत्र में एकमुश्त प्लेटफ़ॉर्म शुल्क की पुष्टि हुई।',
+          title: '1. प्लेटफ़ॉर्म शुल्क भुगतान दर्ज',
+          detail: 'एकमुश्त प्लेटफ़ॉर्म सत्यापन शुल्क की पुष्टि हो गई है।',
         },
         {
           title: '2. 30-दिन की सत्यापन अवधि सक्रिय',
-          detail: 'प्रक्रिया प्रदर्शन के लिए अंतिम तिथि भुगतान तिथि + 30 दिन के रूप में गणना की गई।',
+          detail: 'अंतिम तिथि भुगतान तिथि + 30 दिन के रूप में गणना की गई है।',
         },
         {
-          title: '3. सत्यापन पूर्णता (गारंटी नहीं)',
-          detail: 'इस फ्रंटएंड प्रीव्यू में कोई आधिकारिक या बीमाकर्ता सत्यापन नहीं चलता।',
+          title: '3. सत्यापन समीक्षा',
+          detail: 'आपकी प्रोफ़ाइल और दस्तावेज़ CareNest सत्यापन समीक्षा के लिए कतार में हैं।',
         },
       ],
       timelineNoGuarantee:
@@ -465,9 +465,9 @@ export const CITIZEN_VERIFICATION_COPY: Record<SupportedLanguage, CitizenVerific
       pageTitle: 'भुगतान रसीद (₹50.00)',
       eyebrow: 'सदस्य सत्यापन रसीद',
       heading: 'भुगतान रसीद',
-      simulatedWatermark: 'फ्रंटएंड रसीद आधिकारिक टैक्स इनवॉइस नहीं',
+      simulatedWatermark: 'प्लेटफ़ॉर्म शुल्क रसीद — बीमा पॉलिसी नहीं',
       notTaxInvoiceNotice:
-        'यह केवल फ्रंटएंड प्रदर्शन रसीद है। यह आधिकारिक टैक्स इनवॉइस, कानूनी भुगतान प्रमाण या बीमा कवरेज का प्रमाण नहीं है।',
+        'यह रसीद आपके CareNest प्लेटफ़ॉर्म सत्यापन शुल्क भुगतान की पुष्टि करती है। यह बीमा पॉलिसी नहीं है।',
       referenceLabel: 'संदर्भ संख्या',
       memberNameLabel: 'सदस्य का नाम',
       feeNameLabel: 'शुल्क नाम',
@@ -485,7 +485,7 @@ export const CITIZEN_VERIFICATION_COPY: Record<SupportedLanguage, CitizenVerific
       backToDashboard: 'डैशबोर्ड पर लौटें',
       unavailableTitle: 'रसीद अभी उपलब्ध नहीं है',
       unavailableDescription:
-        'इस ब्राउज़र सत्र में कोई सफल ₹50.00 भुगतान दर्ज नहीं है (पेज रिफ्रेश करने पर इन-मेमोरी डेटा रीसेट हो जाता है) ।',
+        'आपके खाते में अभी कोई सफल सत्यापन भुगतान दर्ज नहीं है।',
       goToVerificationButton: 'सदस्य सत्यापन पर जाएँ',
     },
   },

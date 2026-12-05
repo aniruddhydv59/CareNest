@@ -135,7 +135,7 @@ export const CITIZEN_DOCUMENTS_COPY: Record<SupportedLanguage, CitizenDocumentsL
     common: {
       dashboard: 'Dashboard',
       documents: 'My Documents',
-      badge: 'Local File',
+      badge: 'Saved',
       categories: {
         identity_proof: 'Identity Proof',
         address_proof: 'Address Proof',
@@ -153,7 +153,7 @@ export const CITIZEN_DOCUMENTS_COPY: Record<SupportedLanguage, CitizenDocumentsL
     },
     overview: {
       pageTitle: 'My Documents',
-      eyebrow: 'Citizen Portal · Local Document Manager',
+      eyebrow: 'Citizen Portal · Document Manager',
       heading: 'My Documents',
       subtitle:
         'Upload and organize documents for yourself and family members. Files are securely saved in your CareNest account.',
@@ -163,7 +163,7 @@ export const CITIZEN_DOCUMENTS_COPY: Record<SupportedLanguage, CitizenDocumentsL
         'Uploaded PDF, JPG, and PNG documents (max 2 MB each) are securely stored in your CareNest account for application review.',
       summaryTotalLabel: 'Documents',
       summaryCategoriesLabel: 'Categories Used',
-      summaryLocalFilesLabel: 'Local Previews Ready',
+      summaryLocalFilesLabel: 'Files Ready',
       searchLabel: 'Search Documents',
       searchPlaceholder: 'Search by document name or file name…',
       filterCategoryLabel: 'Category',
@@ -204,10 +204,10 @@ export const CITIZEN_DOCUMENTS_COPY: Record<SupportedLanguage, CitizenDocumentsL
       uploadSubtitle:
         'Upload a PDF, JPG/JPEG, or PNG file (max 2 MB) to save it in your CareNest account.',
       editSubtitle:
-        'Update document metadata or optionally replace the local file for this browser session.',
-      simulationNoticeTitle: 'Local Browser Only',
+        'Update document metadata or optionally replace the uploaded file.',
+      simulationNoticeTitle: 'Secure Document Upload',
       simulationNoticeBody:
-        'Upload progress is a local UI . CareNest does not transmit files to cloud storage or perform official document verification in this frontend release.',
+        'Uploaded PDF, JPG, and PNG documents (max 2 MB) are securely stored on CareNest servers for verification review.',
       categoryLabel: 'Document Category',
       categoryPlaceholder: 'Select document category',
       nameLabel: 'Document Name',
@@ -218,13 +218,13 @@ export const CITIZEN_DOCUMENTS_COPY: Record<SupportedLanguage, CitizenDocumentsL
       descriptionOptional: 'Optional',
       descriptionPlaceholder: 'Optional notes about this document…',
       fileLabel: 'Select Document File',
-      replaceFileLabel: 'Replace Local File (Optional)',
+      replaceFileLabel: 'Replace File (Optional)',
       fileFormatsHint: 'Supported formats: PDF, JPG, JPEG, PNG · Maximum size: 2 MB · Non-empty file.',
       chooseFileButton: 'Choose File',
       replaceFileButton: 'Choose Replacement File',
       removeSelectedFileButton: 'Remove Selected File',
-      currentFileLabel: 'Current local file:',
-      progressLabel: (pct) => `Local (${pct}%) Not transmitted to server`,
+      currentFileLabel: 'Current file:',
+      progressLabel: (pct) => `Uploading (${pct}%)`,
       uploadSubmitButton: 'Upload Document',
       editSubmitButton: 'Save Changes',
       cancelButton: 'Cancel',
@@ -242,7 +242,7 @@ export const CITIZEN_DOCUMENTS_COPY: Record<SupportedLanguage, CitizenDocumentsL
       },
       notFoundTitle: 'Document Not Found',
       notFoundDescription:
-        'This document ID does not exist in the current browser session (files reset on full refresh) .',
+        'This document ID could not be found or may have been removed.',
       backToDocuments: 'Back to My Documents',
     },
     details: {
@@ -288,7 +288,7 @@ export const CITIZEN_DOCUMENTS_COPY: Record<SupportedLanguage, CitizenDocumentsL
     common: {
       dashboard: 'डैशबोर्ड',
       documents: 'मेरे दस्तावेज़',
-      badge: 'स्थानीय फ़ाइल',
+      badge: 'सहेजा गया',
       categories: {
         identity_proof: 'पहचान प्रमाण',
         address_proof: 'पता प्रमाण',
@@ -306,7 +306,7 @@ export const CITIZEN_DOCUMENTS_COPY: Record<SupportedLanguage, CitizenDocumentsL
     },
     overview: {
       pageTitle: 'मेरे दस्तावेज़',
-      eyebrow: 'नागरिक पोर्टल · स्थानीय दस्तावेज़ प्रबंधक',
+      eyebrow: 'नागरिक पोर्टल · दस्तावेज़ प्रबंधक',
       heading: 'मेरे दस्तावेज़',
       subtitle:
         'अपने और परिवार के सदस्यों के दस्तावेज़ अपलोड और व्यवस्थित करें। फ़ाइलें आपके CareNest खाते में सुरक्षित सहेजी जाती हैं।',
@@ -316,7 +316,7 @@ export const CITIZEN_DOCUMENTS_COPY: Record<SupportedLanguage, CitizenDocumentsL
         'अपलोड किए गए PDF, JPG और PNG दस्तावेज़ (अधिकतम 2 MB) आवेदन समीक्षा के लिए आपके CareNest खाते में सुरक्षित रूप से सहेजे जाते हैं।',
       summaryTotalLabel: 'दस्तावेज़',
       summaryCategoriesLabel: 'उपयोग की गई श्रेणियाँ',
-      summaryLocalFilesLabel: 'स्थानीय प्रीव्यू तैयार',
+      summaryLocalFilesLabel: 'फ़ाइलें तैयार',
       searchLabel: 'दस्तावेज़ खोजें',
       searchPlaceholder: 'दस्तावेज़ नाम या फ़ाइल नाम से खोजें…',
       filterCategoryLabel: 'श्रेणी',
@@ -355,12 +355,12 @@ export const CITIZEN_DOCUMENTS_COPY: Record<SupportedLanguage, CitizenDocumentsL
       uploadHeading: 'दस्तावेज़ अपलोड करें',
       editHeading: 'दस्तावेज़ संपादित करें या बदलें',
       uploadSubtitle:
-        'PDF, JPG/JPEG या PNG फ़ाइल (अधिकतम 2 MB) स्थानीय रूप से जाँचें। कोई फ़ाइल आपके डिवाइस से बाहर नहीं जाती।',
+        'अपने CareNest खाते में सहेजने के लिए PDF, JPG/JPEG या PNG फ़ाइल (अधिकतम 2 MB) अपलोड करें।',
       editSubtitle:
-        'दस्तावेज़ विवरण अपडेट करें या वैकल्पिक रूप से इस ब्राउज़र सत्र की स्थानीय फ़ाइल बदलें।',
-      simulationNoticeTitle: 'केवल स्थानीय ब्राउज़र',
+        'दस्तावेज़ विवरण अपडेट करें या वैकल्पिक रूप से अपलोड की गई फ़ाइल बदलें।',
+      simulationNoticeTitle: 'सुरक्षित दस्तावेज़ अपलोड',
       simulationNoticeBody:
-        'अपलोड प्रगति केवल स्थानीय UI है। इस फ्रंटएंड संस्करण में कोई फ़ाइल क्लाउड स्टोरेज पर नहीं भेजी जाती और कोई आधिकारिक सत्यापन नहीं होता।',
+        'अपलोड किए गए PDF, JPG और PNG दस्तावेज़ (अधिकतम 2 MB) सत्यापन समीक्षा के लिए CareNest सर्वर पर सुरक्षित रूप से सहेजे जाते हैं।',
       categoryLabel: 'दस्तावेज़ श्रेणी',
       categoryPlaceholder: 'दस्तावेज़ श्रेणी चुनें',
       nameLabel: 'दस्तावेज़ का नाम',
@@ -371,13 +371,13 @@ export const CITIZEN_DOCUMENTS_COPY: Record<SupportedLanguage, CitizenDocumentsL
       descriptionOptional: 'वैकल्पिक',
       descriptionPlaceholder: 'इस दस्तावेज़ के बारे में वैकल्पिक नोट्स…',
       fileLabel: 'दस्तावेज़ फ़ाइल चुनें',
-      replaceFileLabel: 'स्थानीय फ़ाइल बदलें (वैकल्पिक)',
+      replaceFileLabel: 'फ़ाइल बदलें (वैकल्पिक)',
       fileFormatsHint: 'समर्थित फ़ॉर्मेट: PDF, JPG, JPEG, PNG · अधिकतम आकार: 2 MB · गैर-रिक्त फ़ाइल।',
       chooseFileButton: 'फ़ाइल चुनें',
       replaceFileButton: 'नई फ़ाइल चुनें',
       removeSelectedFileButton: 'चयनित फ़ाइल हटाएँ',
-      currentFileLabel: 'वर्तमान स्थानीय फ़ाइल:',
-      progressLabel: (pct) => `स्थानीय (${pct}%) सर्वर पर नहीं भेजा गया`,
+      currentFileLabel: 'वर्तमान फ़ाइल:',
+      progressLabel: (pct) => `अपलोड हो रहा है (${pct}%)`,
       uploadSubmitButton: 'दस्तावेज़ अपलोड करें',
       editSubmitButton: 'परिवर्तन सहेजें',
       cancelButton: 'रद्द करें',
@@ -395,7 +395,7 @@ export const CITIZEN_DOCUMENTS_COPY: Record<SupportedLanguage, CitizenDocumentsL
       },
       notFoundTitle: 'दस्तावेज़ नहीं मिला',
       notFoundDescription:
-        'यह दस्तावेज़ ID वर्तमान ब्राउज़र सत्र में उपलब्ध नहीं है (पेज रिफ्रेश पर फ़ाइलें रीसेट हो जाती हैं) ।',
+        'यह दस्तावेज़ ID उपलब्ध नहीं है या हटाई जा चुकी है।',
       backToDocuments: 'मेरे दस्तावेज़ों पर लौटें',
     },
     details: {

@@ -225,16 +225,16 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
       subtitle:
         'Manage household members under Spouse, Child, Parent, and Sibling relationships. Self is represented by your primary citizen profile.',
       addButton: 'Add Family Member',
-      noticeTitle: 'Frontend Household Roster',
+      noticeTitle: 'Household Roster',
       noticeBody:
-        'Family members added here exist only in current browser session memory. Listing a family member does not grant insurance coverage, underwriting approval, or policy activation.',
+        'Family members added here are saved to your CareNest account for verification and scheme applications. Listing a family member does not automatically grant insurance coverage or policy activation.',
       primarySelfHeading: 'Primary Member (Self)',
       primarySelfNote:
         'Self is managed in My Profile and cannot be added again as a duplicate family member.',
       manageSelfLink: 'View My Profile',
       listHeading: 'Additional Household Members',
       memberCountLabel: (count) =>
-        count === 1 ? '1 family member in session' : `${count} family members in session`,
+        count === 1 ? '1 family member added' : `${count} family members added`,
       emptyTitle: 'No family members added yet',
       emptyDescription:
         'Add your Spouse, Children, Parents, or Siblings to build your household roster. Multiple children, parents, and siblings are supported.',
@@ -242,9 +242,9 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
       viewDetailsButton: 'View Details',
       editButton: 'Edit',
       removedBannerTitle: 'Family Member Removed',
-      removedBannerBody: 'The selected family member was removed from this browser session.',
+      removedBannerBody: 'The selected family member was removed from your account.',
       savedBannerTitle: 'Family Roster Updated',
-      savedBannerBody: 'Your family member details were updated in this browser session.',
+      savedBannerBody: 'Your family member details were updated.',
       coverageNoticeTitle: 'No Implied Insurance Coverage',
       coverageNoticeBody:
         'CareNest does not imply active policies, verified member status, or guaranteed eligibility for listed family members.',
@@ -259,7 +259,7 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
       addSubtitle:
         'Add a Spouse, Child, Parent, or Sibling to your household roster. Multiple children, parents, and siblings are supported.',
       editSubtitle:
-        'Update this family member’s details for the current browser session.',
+        'Update this family member’s details in your CareNest account.',
       selfRuleNotice:
         'Self is your primary citizen profile (managed under My Profile) and cannot be added as a duplicate family member.',
       fields: {
@@ -295,7 +295,7 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
       cancelButton: 'Cancel',
       notFoundTitle: 'Family Member Not Found',
       notFoundDescription:
-        'The requested family member ID does not exist in this browser session.',
+        'The requested family member ID could not be found.',
       backToFamily: 'Back to Family Members',
     },
     familyDetails: {
@@ -304,9 +304,9 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
       editButton: 'Edit Member',
       removeButton: 'Remove Member',
       backToFamily: 'Back to Family Members',
-      noticeTitle: 'Household Record (Unverified)',
+      noticeTitle: 'Household Record',
       noticeBody:
-        'This record exists only in current browser memory. It is not officially verified and does not imply active insurance coverage.',
+        'This record is saved in your CareNest account. Verification status depends on document review and payment.',
       infoHeading: 'Member Information',
       dobLabel: 'Date of Birth',
       genderLabel: 'Gender',
@@ -315,12 +315,12 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
       relationshipLabel: 'Relationship',
       notFoundTitle: 'Family Member Not Found',
       notFoundDescription:
-        'The requested family member ID could not be found in this browser session (in-memory entries reset on full page reload) .',
+        'The requested family member ID could not be found or may have been removed.',
       modalTitle: 'Remove Family Member?',
       modalDescription: (name) =>
         `Confirm removal of ${name} from your household list.`,
       modalBody:
-        'This will remove the member from your current browser session. You can add them again anytime.',
+        'This will remove the member from your CareNest account. You can add them again anytime.',
       modalCancelButton: 'Cancel',
       modalConfirmButton: 'Remove Member',
     },
@@ -402,15 +402,15 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
       subtitle:
         'जीवनसाथी, बच्चा, माता-पिता और भाई-बहन संबंधों के अंतर्गत परिवार के सदस्य प्रबंधित करें। स्वयं आपकी प्राथमिक प्रोफ़ाइल है।',
       addButton: 'परिवार का सदस्य जोड़ें',
-      noticeTitle: 'फ्रंटएंड परिवार सूची',
+      noticeTitle: 'परिवार सूची',
       noticeBody:
-        'यहाँ जोड़े गए सदस्य केवल वर्तमान ब्राउज़र सत्र में रहते हैं। किसी सदस्य को सूचीबद्ध करने से बीमा कवरेज या पॉलिसी सक्रिय नहीं होती।',
+        'यहाँ जोड़े गए सदस्य सत्यापन और योजना आवेदनों के लिए आपके CareNest खाते में सहेजे जाते हैं। किसी सदस्य को जोड़ने से स्वतः बीमा कवरेज या पॉलिसी सक्रिय नहीं होती।',
       primarySelfHeading: 'प्राथमिक सदस्य (स्वयं)',
       primarySelfNote:
         'स्वयं को मेरी प्रोफ़ाइल में प्रबंधित किया जाता है और इसे दोबारा परिवार के सदस्य के रूप में नहीं जोड़ा जा सकता।',
       manageSelfLink: 'मेरी प्रोफ़ाइल देखें',
       listHeading: 'अतिरिक्त परिवार के सदस्य',
-      memberCountLabel: (count) => `सत्र में ${count} परिवार के सदस्य`,
+      memberCountLabel: (count) => `${count} परिवार के सदस्य जोड़े गए`,
       emptyTitle: 'अभी कोई परिवार का सदस्य नहीं जोड़ा गया है',
       emptyDescription:
         'अपनी परिवार सूची बनाने के लिए जीवनसाथी, बच्चे, माता-पिता या भाई-बहन जोड़ें। एक से अधिक बच्चे, माता-पिता और भाई-बहन जोड़े जा सकते हैं।',
@@ -418,9 +418,9 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
       viewDetailsButton: 'विवरण देखें',
       editButton: 'संपादित करें',
       removedBannerTitle: 'परिवार का सदस्य हटाया गया',
-      removedBannerBody: 'चयनित परिवार सदस्य इस ब्राउज़र सत्र से हटा दिया गया।',
+      removedBannerBody: 'चयनित परिवार सदस्य आपके खाते से हटा दिया गया।',
       savedBannerTitle: 'परिवार सूची अपडेट हुई',
-      savedBannerBody: 'आपके परिवार सदस्य का विवरण वर्तमान ब्राउज़र सत्र में अपडेट हो गया।',
+      savedBannerBody: 'आपके परिवार सदस्य का विवरण अपडेट हो गया।',
       coverageNoticeTitle: 'कोई निहित बीमा कवरेज नहीं',
       coverageNoticeBody:
         'CareNest सूचीबद्ध परिवार के सदस्यों के लिए किसी सक्रिय पॉलिसी, सत्यापित स्थिति या गारंटीकृत पात्रता का दावा नहीं करता।',
@@ -435,7 +435,7 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
       addSubtitle:
         'अपनी परिवार सूची में जीवनसाथी, बच्चा, माता-पिता या भाई-बहन जोड़ें। एक से अधिक बच्चे, माता-पिता और भाई-बहन समर्थित हैं।',
       editSubtitle:
-        'वर्तमान ब्राउज़र सत्र के लिए इस परिवार सदस्य का विवरण अपडेट करें।',
+        'अपने CareNest खाते में इस परिवार सदस्य का विवरण अपडेट करें।',
       selfRuleNotice:
         'स्वयं आपकी प्राथमिक नागरिक प्रोफ़ाइल है (मेरी प्रोफ़ाइल में प्रबंधित) और इसे दोबारा नहीं जोड़ा जा सकता।',
       fields: {
@@ -471,7 +471,7 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
       cancelButton: 'रद्द करें',
       notFoundTitle: 'परिवार का सदस्य नहीं मिला',
       notFoundDescription:
-        'अनुरोधित परिवार सदस्य ID इस ब्राउज़र सत्र में उपलब्ध नहीं है।',
+        'अनुरोधित परिवार सदस्य ID नहीं मिली।',
       backToFamily: 'परिवार के सदस्यों पर लौटें',
     },
     familyDetails: {
@@ -480,9 +480,9 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
       editButton: 'सदस्य संपादित करें',
       removeButton: 'सदस्य हटाएँ',
       backToFamily: 'परिवार के सदस्यों पर लौटें',
-      noticeTitle: 'परिवार रिकॉर्ड (असत्यापित)',
+      noticeTitle: 'परिवार रिकॉर्ड',
       noticeBody:
-        'यह रिकॉर्ड केवल वर्तमान ब्राउज़र मेमोरी में है। यह आधिकारिक रूप से सत्यापित नहीं है और न ही सक्रिय बीमा कवरेज दर्शाता है।',
+        'यह रिकॉर्ड आपके CareNest खाते में सहेजा गया है। सत्यापन स्थिति दस्तावेज़ समीक्षा और भुगतान पर निर्भर करती है।',
       infoHeading: 'सदस्य जानकारी',
       dobLabel: 'जन्म तिथि',
       genderLabel: 'लिंग',
@@ -491,11 +491,11 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
       relationshipLabel: 'संबंध',
       notFoundTitle: 'परिवार का सदस्य नहीं मिला',
       notFoundDescription:
-        'अनुरोधित परिवार सदस्य ID इस ब्राउज़र सत्र में नहीं मिली (पेज रीलोड करने पर इन-मेमोरी डेटा रीसेट हो जाता है) ।',
+        'अनुरोधित परिवार सदस्य ID नहीं मिली या हटाई जा चुकी है।',
       modalTitle: 'परिवार का सदस्य हटाएँ?',
       modalDescription: (name) => `परिवार सूची से ${name} को हटाने की पुष्टि करें।`,
       modalBody:
-        'इससे यह सदस्य वर्तमान ब्राउज़र सत्र से हट जाएगा। आप इन्हें कभी भी फिर से जोड़ सकते हैं।',
+        'इससे यह सदस्य आपके CareNest खाते से हट जाएगा। आप इन्हें कभी भी फिर से जोड़ सकते हैं।',
       modalCancelButton: 'रद्द करें',
       modalConfirmButton: 'सदस्य हटाएँ',
     },

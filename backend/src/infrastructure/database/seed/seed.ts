@@ -33,6 +33,11 @@ async function runSeed() {
 
     // 0. Seed Users (Citizen, Active Admin, Inactive Admin, Super Admin)
     console.log('👤 Seeding System Users with Argon2id credentials...');
+    const adminEmail = process.env.ADMIN_SEED_EMAIL || 'admin.delhi@swasthbharatyojna.info';
+    const inactiveAdminEmail =
+      process.env.INACTIVE_ADMIN_SEED_EMAIL || 'admin.inactive@swasthbharatyojna.info';
+    const superAdminEmail =
+      process.env.SUPER_ADMIN_SEED_EMAIL || 'superadmin@swasthbharatyojna.info';
     const adminPassword = process.env.ADMIN_SEED_PASSWORD || 'AdminPassword2026!';
     const superAdminPassword = process.env.SUPER_ADMIN_SEED_PASSWORD || 'SuperAdminPass2026!';
     const adminPasswordHash = await argon2.hash(adminPassword, { type: argon2.argon2id });
@@ -45,7 +50,7 @@ async function runSeed() {
         role: 'admin',
         status: 'active',
         adminCode: 'ADM-DL-01',
-        email: 'admin.delhi@carenest.invalid',
+        email: adminEmail,
         displayName: 'District Officer Sharma (ADM-DL-01)',
         passwordHash: adminPasswordHash,
       },
@@ -59,7 +64,7 @@ async function runSeed() {
         role: 'admin',
         status: 'inactive',
         adminCode: 'ADM-DL-INACTIVE',
-        email: 'admin.inactive@carenest.invalid',
+        email: inactiveAdminEmail,
         displayName: 'Inactive Officer (ADM-DL-INACTIVE)',
         passwordHash: adminPasswordHash,
       },
@@ -72,7 +77,7 @@ async function runSeed() {
       {
         role: 'super_admin',
         status: 'active',
-        email: 'superadmin@carenest.invalid',
+        email: superAdminEmail,
         superAdminCode: 'SADM-MAIN-01',
         displayName: 'Platform Governance Lead',
         passwordHash: superAdminPasswordHash,
@@ -134,7 +139,7 @@ async function runSeed() {
         defaultLanguage: 'en',
         supportedLanguages: ['en', 'hi'],
         sessionTimeoutMinutesInfo: 15,
-        supportContactEmail: 'support@carenest.invalid',
+        supportContactEmail: process.env.SUPPORT_CONTACT_EMAIL || 'support@swasthbharatyojna.info',
         supportContactPhone: '+91 1800 123 4567',
         updatedBySuperAdminId: superAdmin._id,
       },

@@ -88,7 +88,7 @@ export function SuperAdminLoginPage() {
     try {
       const email = values.governanceId.includes('@')
         ? values.governanceId
-        : 'superadmin@carenest.invalid';
+        : 'superadmin@swasthbharatyojna.info';
 
       const res = await authApi.loginSuperAdmin(email, values.passcode);
 

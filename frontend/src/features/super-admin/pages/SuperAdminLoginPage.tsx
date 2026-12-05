@@ -113,7 +113,10 @@ export function SuperAdminLoginPage() {
       <div className="portal-accent-strip" aria-hidden="true" />
       <header className="border-b-2 border-b-brand-700 bg-surface-card">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-2.5">
+          <Link
+            to={ROUTES.public.home}
+            className="inline-flex min-h-11 items-center gap-2.5 rounded-md pr-1"
+          >
             <span
               aria-hidden="true"
               className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-status-danger-accent text-sm font-bold text-ink-inverse"
@@ -124,7 +127,7 @@ export function SuperAdminLoginPage() {
               <span className="text-base font-bold tracking-tight text-ink-primary">CareNest</span>
               <span className="text-xs text-ink-muted">{copy.superAdminPortal.portalTitle}</span>
             </span>
-          </div>
+          </Link>
 
           <div
             role="group"

@@ -167,7 +167,7 @@ export function SuperAdminLayout() {
 
   function renderNavLinks(onItemClick?: () => void) {
     return (
-      <ul className="space-y-1">
+      <ul className="space-y-0.5">
         {navItems.map((item) => {
           const Icon = item.icon;
           return (
@@ -178,7 +178,7 @@ export function SuperAdminLayout() {
                 onClick={onItemClick}
                 className={({ isActive }) =>
                   cn(
-                    'flex min-h-11 items-center gap-2.5 rounded-md border-l-4 px-3 py-2 text-sm font-medium transition-colors duration-150',
+                    'flex min-h-9 items-center gap-2.5 rounded-md border-l-4 px-3 py-1.5 text-sm font-medium transition-colors duration-150',
                     isActive
                       ? 'border-accent-saffron bg-brand-800 text-ink-inverse'
                       : 'border-transparent text-brand-100 hover:bg-brand-800/70 hover:text-ink-inverse',
@@ -209,10 +209,10 @@ export function SuperAdminLayout() {
         aria-label={copy.superAdminPortal.sidebarNavLabel}
         className="hidden w-64 shrink-0 flex-col border-r border-brand-800 bg-brand-950 text-ink-inverse lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:flex"
       >
-        <div className="border-b border-brand-800 px-4 py-3.5">
+        <div className="border-b border-brand-800 px-4 py-2.5">
           <Link
             to="/super-admin/dashboard"
-            className="inline-flex min-h-11 items-center gap-2.5 rounded-md"
+            className="inline-flex min-h-10 items-center gap-2.5 rounded-md"
           >
             <span
               aria-hidden="true"
@@ -231,15 +231,15 @@ export function SuperAdminLayout() {
 
         <nav
           aria-label={copy.superAdminPortal.sidebarNavLabel}
-          className="flex-1 overflow-y-auto px-3 py-4"
+          className="flex-1 overflow-y-auto px-3 py-2"
         >
           {renderNavLinks()}
         </nav>
 
-        <div className="space-y-1.5 border-t border-brand-800 p-3">
+        <div className="space-y-0.5 border-t border-brand-800 p-2.5">
           <Link
             to={ROUTES.public.home}
-            className="flex min-h-11 items-center gap-2.5 rounded-md px-3 text-sm font-medium text-brand-100 hover:bg-brand-800 hover:text-ink-inverse"
+            className="flex min-h-9 items-center gap-2.5 rounded-md px-3 text-sm font-medium text-brand-100 hover:bg-brand-800 hover:text-ink-inverse"
           >
             <Home className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{copy.common.backToPublicSite}</span>
@@ -247,7 +247,7 @@ export function SuperAdminLayout() {
           <button
             type="button"
             onClick={handleSimulateExpiry}
-            className="flex min-h-11 w-full items-center gap-2.5 rounded-md px-3 text-left text-sm font-medium text-accent-saffron-border hover:bg-brand-800 hover:text-ink-inverse"
+            className="flex min-h-9 w-full items-center gap-2.5 rounded-md px-3 text-left text-sm font-medium text-accent-saffron-border hover:bg-brand-800 hover:text-ink-inverse"
           >
             <Clock className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span className="truncate">{copy.common.simulateExpiryButton}</span>
@@ -255,12 +255,12 @@ export function SuperAdminLayout() {
           <button
             type="button"
             onClick={() => setLogoutModalOpen(true)}
-            className="flex min-h-11 w-full items-center gap-2.5 rounded-md px-3 text-left text-sm font-medium text-status-danger-border hover:bg-brand-800 hover:text-ink-inverse"
+            className="flex min-h-9 w-full items-center gap-2.5 rounded-md px-3 text-left text-sm font-medium text-status-danger-border hover:bg-brand-800 hover:text-ink-inverse"
           >
             <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{copy.common.logoutButton}</span>
           </button>
-          <p className="flex items-start gap-1.5 rounded-md border border-brand-800 bg-brand-900/70 px-2.5 py-2 text-[11px] leading-relaxed text-brand-200">
+          <p className="mt-1 flex items-start gap-1.5 rounded-md border border-brand-800 bg-brand-900/70 px-2.5 py-1.5 text-[11px] leading-snug text-brand-200">
             <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent-saffron" aria-hidden="true" />
             <span>{copy.superAdminPortal.isolationNote}</span>
           </p>

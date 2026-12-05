@@ -302,13 +302,13 @@ export const AUTH_COPY: Record<SupportedLanguage, AuthLocaleCopy> = {
     },
     register: {
       pageTitle: 'Citizen Registration',
-      eyebrow: 'Citizen Portal Frontend',
+      eyebrow: 'Citizen Portal · Registration',
       heading: 'Citizen Registration',
       subtitle:
-        'Complete the approved citizen registration fields below. All validation runs client-side with zero backend storage.',
-      alertTitle: 'Registration',
+        'Complete your citizen registration details below to create your CareNest profile and continue to document upload.',
+      alertTitle: 'Secure Citizen Registration',
       alertBody:
-        'Submitting this form validates your inputs locally and displays a welcome screen. No real account is created and no personal data is transmitted or stored on a server.',
+        'Your registration details are securely saved to your CareNest account. After verification, you can upload documents, add family members, and complete verification payment.',
       fields: {
         fullNameLabel: 'Full Name',
         fullNamePlaceholder: 'e.g., Priya Nair',
@@ -518,13 +518,13 @@ export const AUTH_COPY: Record<SupportedLanguage, AuthLocaleCopy> = {
     },
     register: {
       pageTitle: 'नागरिक पंजीकरण',
-      eyebrow: 'नागरिक पोर्टल फ्रंटएंड',
+      eyebrow: 'नागरिक पोर्टल · पंजीकरण',
       heading: 'नागरिक पंजीकरण',
       subtitle:
-        'नीचे दिए गए अनुमोदित नागरिक पंजीकरण विवरण भरें। सभी जाँच केवल ब्राउज़र में होती है और कोई सर्वर स्टोरेज नहीं है।',
-      alertTitle: 'केवल फ्रंटएंड पंजीकरण प्रदर्शन',
+        'अपनी CareNest प्रोफ़ाइल बनाने और दस्तावेज़ अपलोड करने के लिए नीचे दिए गए नागरिक पंजीकरण विवरण भरें।',
+      alertTitle: 'सुरक्षित नागरिक पंजीकरण',
       alertBody:
-        'यह फ़ॉर्म जमा करने पर आपके इनपुट स्थानीय रूप से जाँचे जाते हैं और स्वागत पृष्ठ दिखता है। कोई वास्तविक खाता नहीं बनता और न ही डेटा सर्वर पर भेजा जाता है।',
+        'आपका पंजीकरण विवरण आपके CareNest खाते में सुरक्षित रूप से सहेजा जाता है। सत्यापन के बाद आप दस्तावेज़ अपलोड कर सकते हैं, परिवार के सदस्य जोड़ सकते हैं और भुगतान पूरा कर सकते हैं।',
       fields: {
         fullNameLabel: 'पूरा नाम',
         fullNamePlaceholder: 'जैसे: प्रिया नायर',

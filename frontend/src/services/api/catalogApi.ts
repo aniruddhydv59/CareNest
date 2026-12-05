@@ -1,4 +1,4 @@
-import { apiFetch } from './client';
+import { apiFetch, type ApiResponse } from './client';
 
 export interface PlanItem {
   _id?: string;
@@ -107,23 +107,56 @@ export interface HospitalLocationApiEntry {
   districts: HospitalLocationDistrictApiItem[];
 }
 
+const CATALOG_CACHE_TTL_MS = 2 * 60 * 1000;
+const responseCache = new Map<string, { data: ApiResponse<unknown>; expiresAt: number }>();
+const inFlightRequests = new Map<string, Promise<ApiResponse<unknown>>>();
+
+async function cachedCatalogGet<T>(endpoint: string): Promise<ApiResponse<T>> {
+  const cached = responseCache.get(endpoint);
+  if (cached && Date.now() < cached.expiresAt) {
+    return cached.data as ApiResponse<T>;
+  }
+
+  const inFlight = inFlightRequests.get(endpoint);
+  if (inFlight) {
+    return inFlight as Promise<ApiResponse<T>>;
+  }
+
+  const promise = apiFetch<T>(endpoint)
+    .then((res) => {
+      if (res.success) {
+        responseCache.set(endpoint, {
+          data: res as ApiResponse<unknown>,
+          expiresAt: Date.now() + CATALOG_CACHE_TTL_MS,
+        });
+      }
+      return res;
+    })
+    .finally(() => {
+      inFlightRequests.delete(endpoint);
+    });
+
+  inFlightRequests.set(endpoint, promise as Promise<ApiResponse<unknown>>);
+  return promise;
+}
+
 export const catalogApi = {
   async getPlans(category?: string) {
     const query = category ? `?category=${encodeURIComponent(category)}` : '';
-    return apiFetch<PlanItem[]>(`/catalog/plans${query}`);
+    return cachedCatalogGet<PlanItem[]>(`/catalog/plans${query}`);
   },
 
   async getPlanBySlug(slug: string) {
-    return apiFetch<PlanItem>(`/catalog/plans/${encodeURIComponent(slug)}`);
+    return cachedCatalogGet<PlanItem>(`/catalog/plans/${encodeURIComponent(slug)}`);
   },
 
   async getSchemes(category?: string) {
     const query = category ? `?category=${encodeURIComponent(category)}` : '';
-    return apiFetch<SchemeItem[]>(`/catalog/schemes${query}`);
+    return cachedCatalogGet<SchemeItem[]>(`/catalog/schemes${query}`);
   },
 
   async getSchemeBySlug(slug: string) {
-    return apiFetch<SchemeItem>(`/catalog/schemes/${encodeURIComponent(slug)}`);
+    return cachedCatalogGet<SchemeItem>(`/catalog/schemes/${encodeURIComponent(slug)}`);
   },
 
   async getHospitals(params: {
@@ -146,17 +179,17 @@ export const catalogApi = {
     if (params.limit) sp.set('limit', String(params.limit));
 
     const query = sp.toString() ? `?${sp.toString()}` : '';
-    return apiFetch<{ records: HospitalItem[]; total: number; page: number; totalPages: number }>(
+    return cachedCatalogGet<{ records: HospitalItem[]; total: number; page: number; totalPages: number }>(
       `/hospitals${query}`,
     );
   },
 
   async getHospitalById(id: string) {
-    return apiFetch<HospitalItem>(`/hospitals/${encodeURIComponent(id)}`);
+    return cachedCatalogGet<HospitalItem>(`/hospitals/${encodeURIComponent(id)}`);
   },
 
   async getHospitalLocations() {
-    return apiFetch<HospitalLocationApiEntry[]>('/hospitals/locations');
+    return cachedCatalogGet<HospitalLocationApiEntry[]>('/hospitals/locations');
   },
 
   async submitContact(data: {

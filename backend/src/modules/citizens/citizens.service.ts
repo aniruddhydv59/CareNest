@@ -94,19 +94,21 @@ export class CitizensService {
    */
   async getProfile(userId: string) {
     const userObjectId = new Types.ObjectId(userId);
-    let profile = await this.profileModel.findOne({ userId: userObjectId });
+    const [existingProfile, user] = await Promise.all([
+      this.profileModel.findOne({ userId: userObjectId }),
+      this.userModel.findById(userObjectId),
+    ]);
+    const normalizedMobile =
+      this.normalizeIndianMobile(user?.mobileNumber) || user?.mobileNumber || undefined;
 
-    const user = await this.userModel.findById(userObjectId);
-    const normalizedMobile = this.normalizeIndianMobile(user?.mobileNumber) || user?.mobileNumber || undefined;
-
-    if (!profile) {
-      profile = await this.profileModel.create({
+    const profile =
+      existingProfile ??
+      (await this.profileModel.create({
         userId: userObjectId,
         fullName: user?.displayName || 'Citizen Name',
         mobileNumber: normalizedMobile,
         preferredHospitalIds: [],
-      });
-    }
+      }));
 
     const readiness = this.evaluateReadiness(profile, normalizedMobile);
 

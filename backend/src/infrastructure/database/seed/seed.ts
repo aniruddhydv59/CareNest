@@ -33,11 +33,11 @@ async function runSeed() {
 
     // 0. Seed Users (Citizen, Active Admin, Inactive Admin, Super Admin)
     console.log('👤 Seeding System Users with Argon2id credentials...');
-    const adminEmail = process.env.ADMIN_SEED_EMAIL || 'admin.delhi@swasthbharatyojna.info';
+    const adminEmail = process.env.ADMIN_SEED_EMAIL || 'admin.delhi@swasthbharatyojna.com';
     const inactiveAdminEmail =
-      process.env.INACTIVE_ADMIN_SEED_EMAIL || 'admin.inactive@swasthbharatyojna.info';
+      process.env.INACTIVE_ADMIN_SEED_EMAIL || 'admin.inactive@swasthbharatyojna.com';
     const superAdminEmail =
-      process.env.SUPER_ADMIN_SEED_EMAIL || 'superadmin@swasthbharatyojna.info';
+      process.env.SUPER_ADMIN_SEED_EMAIL || 'superadmin@swasthbharatyojna.com';
     const adminPassword = process.env.ADMIN_SEED_PASSWORD || 'AdminPassword2026!';
     const superAdminPassword = process.env.SUPER_ADMIN_SEED_PASSWORD || 'SuperAdminPass2026!';
     const adminPasswordHash = await argon2.hash(adminPassword, { type: argon2.argon2id });
@@ -139,7 +139,7 @@ async function runSeed() {
         defaultLanguage: 'en',
         supportedLanguages: ['en', 'hi'],
         sessionTimeoutMinutesInfo: 15,
-        supportContactEmail: process.env.SUPPORT_CONTACT_EMAIL || 'support@swasthbharatyojna.info',
+        supportContactEmail: process.env.SUPPORT_CONTACT_EMAIL || 'support@swasthbharatyojna.com',
         supportContactPhone: '+91 1800 123 4567',
         updatedBySuperAdminId: superAdmin._id,
       },

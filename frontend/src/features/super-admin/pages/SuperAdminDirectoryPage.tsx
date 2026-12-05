@@ -86,7 +86,7 @@ export function SuperAdminDirectoryPage({
       id: item._id || item.adminCode || 'ADM-01',
       adminCode: item.adminCode || 'ADM-01',
       displayName: item.displayName || 'Administrator',
-      email: item.email || `${item.adminCode}@swasthbharatyojna.info`,
+      email: item.email || `${item.adminCode}@swasthbharatyojna.com`,
       contactNumber: '+91 90000 00000',
       status: item.status === 'active' ? 'active' : 'inactive',
       createdAt: item.createdAt || new Date().toISOString(),
@@ -313,7 +313,7 @@ export function SuperAdminDirectoryPage({
               type="email"
               value={newEmail}
               onChange={(e) => setNewEmail(e.target.value)}
-              placeholder="admin.lucknow@swasthbharatyojna.info"
+              placeholder="admin.lucknow@swasthbharatyojna.com"
               required
             />
             <Input

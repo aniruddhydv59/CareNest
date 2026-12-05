@@ -311,7 +311,7 @@ describe('SuperAdminService', () => {
         _id: createdId,
         adminCode: 'ADM-MH-02',
         displayName: 'District Officer Verma',
-        email: 'admin.pune@swasthbharatyojna.info',
+        email: 'admin.pune@swasthbharatyojna.com',
         contactDisplay: '+91 98765 43210',
         status: 'active',
         createdAt: new Date('2026-06-01T10:00:00.000Z'),
@@ -320,7 +320,7 @@ describe('SuperAdminService', () => {
       const created = await service.createAdmin(
         {
           displayName: 'District Officer Verma',
-          email: 'Admin.Pune@swasthbharatyojna.info',
+          email: 'Admin.Pune@swasthbharatyojna.com',
           adminCode: 'adm-mh-02',
           password: 'StrongAdminPass2026!',
           contactDisplay: '+91 98765 43210',
@@ -330,13 +330,13 @@ describe('SuperAdminService', () => {
 
       expect(created._id).toBe(createdId.toString());
       expect(created.adminCode).toBe('ADM-MH-02');
-      expect(created.email).toBe('admin.pune@swasthbharatyojna.info');
+      expect(created.email).toBe('admin.pune@swasthbharatyojna.com');
       expect(mockUserModel.create).toHaveBeenCalledWith(
         expect.objectContaining({
           role: 'admin',
           status: 'active',
           adminCode: 'ADM-MH-02',
-          email: 'admin.pune@swasthbharatyojna.info',
+          email: 'admin.pune@swasthbharatyojna.com',
           passwordHash: expect.stringMatching(/^\$argon2id\$/),
         }),
       );
@@ -357,7 +357,7 @@ describe('SuperAdminService', () => {
         service.createAdmin(
           {
             displayName: 'Duplicate Admin',
-            email: 'admin.delhi@swasthbharatyojna.info',
+            email: 'admin.delhi@swasthbharatyojna.com',
             adminCode: 'ADM-DL-01',
             password: 'StrongAdminPass2026!',
           },

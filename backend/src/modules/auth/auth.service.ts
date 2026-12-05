@@ -55,8 +55,8 @@ export class AuthService implements OnModuleInit {
   ) {}
 
   /**
-   * Automatically migrates legacy `@carenest.invalid` staff login emails to
-   * `@swasthbharatyojna.info` on backend startup without requiring a manual seed run.
+   * Automatically migrates legacy `@carenest.invalid` and `@swasthbharatyojna.info`
+   * staff login emails to `@swasthbharatyojna.com` on backend startup.
    */
   async onModuleInit(): Promise<void> {
     if (typeof this.userModel.updateOne !== 'function') {
@@ -64,9 +64,12 @@ export class AuthService implements OnModuleInit {
     }
 
     const migrations: ReadonlyArray<readonly [string, string, 'admin' | 'super_admin']> = [
-      ['admin.delhi@carenest.invalid', 'admin.delhi@swasthbharatyojna.info', 'admin'],
-      ['admin.inactive@carenest.invalid', 'admin.inactive@swasthbharatyojna.info', 'admin'],
-      ['superadmin@carenest.invalid', 'superadmin@swasthbharatyojna.info', 'super_admin'],
+      ['admin.delhi@carenest.invalid', 'admin.delhi@swasthbharatyojna.com', 'admin'],
+      ['admin.delhi@swasthbharatyojna.info', 'admin.delhi@swasthbharatyojna.com', 'admin'],
+      ['admin.inactive@carenest.invalid', 'admin.inactive@swasthbharatyojna.com', 'admin'],
+      ['admin.inactive@swasthbharatyojna.info', 'admin.inactive@swasthbharatyojna.com', 'admin'],
+      ['superadmin@carenest.invalid', 'superadmin@swasthbharatyojna.com', 'super_admin'],
+      ['superadmin@swasthbharatyojna.info', 'superadmin@swasthbharatyojna.com', 'super_admin'],
     ];
 
     for (const [legacyEmail, nextEmail, role] of migrations) {

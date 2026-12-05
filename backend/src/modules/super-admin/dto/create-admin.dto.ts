@@ -15,7 +15,7 @@ export class CreateAdminDto {
   @MaxLength(120)
   displayName: string;
 
-  @ApiProperty({ example: 'admin.pune@swasthbharatyojna.info' })
+  @ApiProperty({ example: 'admin.pune@swasthbharatyojna.com' })
   @IsEmail()
   email: string;
 

@@ -58,7 +58,7 @@ interface LiveProfileSummary {
   missingFields: string[];
 }
 
-const RAZORPAY_PAYMENT_LINK = 'https://rzp.io/rzp/e8jvbNp5';
+const RAZORPAY_PAYMENT_LINK = 'https://rzp.io/rzp/cItF6KoK';
 
 /**
  * Module C11 — ₹50.00 Member Profile Verification Payment Page ("/dashboard/verification/payment").

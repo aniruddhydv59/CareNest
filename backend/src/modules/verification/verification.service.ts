@@ -502,9 +502,18 @@ export class VerificationService {
       return { received: true, ignored: true };
     }
 
-    const order = await this.orderModel.findOne({ gatewayOrderId: verified.gatewayOrderId });
+    const order = verified.gatewayOrderId
+      ? await this.orderModel.findOne({ gatewayOrderId: verified.gatewayOrderId })
+      : null;
+
     if (!order) {
-      this.logger.warn(`[WEBHOOK] Order ${verified.gatewayOrderId} not found in database`);
+      if (verified.status === 'successful') {
+        const autoMatched = await this.tryAutoVerifyPaymentPageWebhook(rawBody, verified.gatewayPaymentId);
+        if (autoMatched) {
+          return autoMatched;
+        }
+      }
+      this.logger.warn(`[WEBHOOK] Order ${verified.gatewayOrderId || 'unknown'} not found in database`);
       return { received: true, ignored: true };
     }
 
@@ -521,6 +530,97 @@ export class VerificationService {
     });
 
     return { received: true, status: verified.status };
+  }
+
+  private async tryAutoVerifyPaymentPageWebhook(
+    rawBody: string,
+    gatewayPaymentId?: string,
+  ): Promise<{ received: true; status: 'successful'; autoVerified: true } | null> {
+    try {
+      const parsed = JSON.parse(rawBody) as {
+        payload?: {
+          payment?: {
+            entity?: {
+              id?: string;
+              amount?: number;
+              currency?: string;
+              contact?: string;
+              acquirer_data?: { rrn?: string };
+            };
+          };
+        };
+      };
+
+      const entity = parsed?.payload?.payment?.entity;
+      if (!entity || entity.currency !== 'INR' || Number(entity.amount || 0) < 5000) {
+        return null;
+      }
+
+      const payId = (entity.id || gatewayPaymentId || '').trim();
+      const rrn = (entity.acquirer_data?.rrn || '').trim();
+      const refCandidates = [payId, rrn].filter(Boolean);
+
+      let verif: MemberVerificationDocument | null = null;
+      if (refCandidates.length > 0) {
+        verif = await this.verificationModel.findOne({
+          manualUtrNumber: { $in: refCandidates },
+        });
+      }
+
+      let citizenUserId = verif?.citizenUserId;
+      if (!citizenUserId && entity.contact) {
+        const digits = String(entity.contact).replace(/\D/g, '');
+        const match = digits.match(/^(?:91)?([6-9]\d{9})$/);
+        if (match) {
+          const citizen = await this.userModel
+            .findOne({ role: 'citizen', mobileNumber: match[1], deletedAt: null })
+            .lean()
+            .exec();
+          if (citizen) {
+            citizenUserId = citizen._id;
+          }
+        }
+      }
+
+      if (!citizenUserId) {
+        return null;
+      }
+
+      const existing = await this.verificationModel.findOne({ citizenUserId });
+      if (existing?.paymentStatus === 'payment_successful') {
+        return { received: true, status: 'successful', autoVerified: true };
+      }
+
+      const now = new Date();
+      const deadlineAt = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
+      const receiptReference =
+        existing?.receiptReference ||
+        `REC-RZP-${Date.now().toString().slice(-6)}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
+
+      await this.verificationModel.findOneAndUpdate(
+        { citizenUserId },
+        {
+          $set: {
+            status: 'under_review',
+            paymentStatus: 'payment_successful',
+            paymentMethod: 'upi_qr',
+            manualUtrNumber: payId || rrn || existing?.manualUtrNumber || null,
+            receiptReference,
+            paidAt: now,
+            deadlineAt,
+            rejectionReason: null,
+          },
+        },
+        { upsert: true, new: true },
+      );
+
+      this.logger.log(
+        `[WEBHOOK_PAYMENT_PAGE] Auto-verified ₹50 payment (${payId || rrn}) for User ${citizenUserId.toString()}. Receipt: ${receiptReference}`,
+      );
+      return { received: true, status: 'successful', autoVerified: true };
+    } catch {
+      return null;
+    }
   }
 
   /**

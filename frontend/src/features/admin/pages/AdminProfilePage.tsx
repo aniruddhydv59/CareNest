@@ -96,10 +96,6 @@ export function AdminProfilePage() {
         </div>
       </Section>
 
-      <Alert variant="warning" title={copy.noticeTitle}>
-        {copy.noticeBody}
-      </Alert>
-
       {/* Read-Only Account Identity */}
       <Section
         title={copy.identityHeading}

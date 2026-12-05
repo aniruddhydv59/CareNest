@@ -22,7 +22,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { Alert, Badge, Card, EmptyState, Section } from '@/components';
+import { Badge, Card, EmptyState, Section } from '@/components';
 import type { BadgeVariant } from '@/components';
 import { useLanguage } from '@/context';
 import type { SupportedLanguage } from '@/context';
@@ -198,10 +198,6 @@ export function SuperAdminDashboardPage({
           </Link>
         </div>
       </Section>
-
-      <Alert variant="warning" title={copy.disclosureTitle}>
-        {copy.disclosureBody}
-      </Alert>
 
       {isCompletelyEmpty ? (
         <EmptyState

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { superAdminApi } from '@/services/api';
-import { ArrowLeft, Lock, UserCheck, UserMinus } from 'lucide-react';
+import { ArrowLeft, UserCheck, UserMinus } from 'lucide-react';
 import { Alert, Badge, Button, EmptyState, Modal, Section } from '@/components';
 import { useLanguage } from '@/context';
 import type { SupportedLanguage } from '@/context';
@@ -172,15 +172,8 @@ export function SuperAdminAdminDetailsPage({
           <Badge variant={admin.status === 'active' ? 'success' : 'neutral'} size="md" dot>
             {copy.statusLabels[admin.status]}
           </Badge>
-          <Badge variant="warning" size="sm" icon={<Lock className="h-3 w-3" />}>
-            {copy.detailDemoBadge}
-          </Badge>
         </div>
       </Section>
-
-      <Alert variant="warning" title={copy.directoryDemoNoticeTitle}>
-        {copy.detailStatusInMemoryNote}
-      </Alert>
 
       {/* Profile Summary */}
       <Section

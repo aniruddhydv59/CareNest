@@ -15,7 +15,6 @@ import {
   X,
 } from 'lucide-react';
 import {
-  Alert,
   Badge,
   Button,
   Card,
@@ -183,10 +182,6 @@ export function SuperAdminAssignmentsPage({
           </Link>
         </div>
       </Section>
-
-      <Alert variant="warning" title={copy.noticeTitle}>
-        {copy.noticeBody}
-      </Alert>
 
       {overview.totalAdmins === 0 ? (
         <EmptyState

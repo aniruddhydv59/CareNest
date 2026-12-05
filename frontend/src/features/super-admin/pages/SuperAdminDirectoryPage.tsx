@@ -246,9 +246,13 @@ export function SuperAdminDirectoryPage({
         spacing="lg"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <Badge variant="warning" size="sm">
-            {copy.detailDemoBadge}
-          </Badge>
+          {liveAdmins === null ? (
+            <Badge variant="warning" size="sm">
+              {copy.detailDemoBadge}
+            </Badge>
+          ) : (
+            <span />
+          )}
           <Button
             type="button"
             variant={createOpen ? 'outline' : 'primary'}
@@ -352,9 +356,11 @@ export function SuperAdminDirectoryPage({
         </Card>
       )}
 
-      <Alert variant="warning" title={copy.directoryDemoNoticeTitle}>
-        {copy.directoryDemoNoticeBody}
-      </Alert>
+      {liveAdmins === null && (
+        <Alert variant="warning" title={copy.directoryDemoNoticeTitle}>
+          {copy.directoryDemoNoticeBody}
+        </Alert>
+      )}
 
       {result.totalAdminsCount === 0 ? (
         <EmptyState

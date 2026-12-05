@@ -299,16 +299,8 @@ export function AdminApplicationDetailsPage({
           <Badge variant={STATUS_BADGE_VARIANTS[effectiveStatus]} size="md" dot>
             {copy.statusLabels[effectiveStatus]}
           </Badge>
-          <Badge variant="neutral" size="sm" icon={<Lock className="h-3 w-3" />}>
-            {copy.detailDemoBadge}
-          </Badge>
         </div>
       </Section>
-
-      {/* Read-Only Workflow Disclosure */}
-      <Alert variant="warning" title={copy.disclosureTitle}>
-        {copy.detailReadOnlyWorkflowNotice}
-      </Alert>
 
       {/* Application & Demo Profile Information */}
       <Section

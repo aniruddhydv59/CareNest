@@ -94,10 +94,6 @@ export function SuperAdminProfilePage() {
         </div>
       </Section>
 
-      <Alert variant="warning" title={copy.noticeTitle}>
-        {copy.noticeBody}
-      </Alert>
-
       {/* Read-Only Governance Account Summary */}
       <Section
         title={copy.identityHeading}

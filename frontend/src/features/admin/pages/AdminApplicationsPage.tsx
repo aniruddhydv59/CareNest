@@ -245,11 +245,6 @@ export function AdminApplicationsPage({
         )}
       </Section>
 
-      {/* Demo & Read-Only Workflow Disclosure */}
-      <Alert variant="warning" title={copy.disclosureTitle}>
-        {copy.disclosureBody}
-      </Alert>
-
       {!result.isScopeValid ? (
         <ErrorState title={copy.invalidScopeTitle} description={copy.invalidScopeDescription} />
       ) : result.totalScopedCount === 0 ? (

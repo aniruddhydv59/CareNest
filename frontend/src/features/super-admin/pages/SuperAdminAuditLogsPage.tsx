@@ -141,10 +141,6 @@ export function SuperAdminAuditLogsPage() {
         </div>
       </Section>
 
-      <Alert variant="warning" title={copy.noticeTitle}>
-        {copy.noticeBody}
-      </Alert>
-
       <Card padding="md" className="space-y-4 border-border-strong border-t-4 border-t-brand-700">
         <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
           <div className="md:col-span-6">

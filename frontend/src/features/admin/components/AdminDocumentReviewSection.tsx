@@ -274,8 +274,6 @@ export function AdminDocumentReviewSection({
       spacing="md"
     >
       <div className="space-y-6">
-        <p className="text-xs text-ink-muted">{copy.docReviewDemoBanner}</p>
-
         {docFeedback && (
           <Alert variant={docFeedback.variant}>{docFeedback.message}</Alert>
         )}

@@ -21,7 +21,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { Alert, Badge, Card, EmptyState, ErrorState, Section } from '@/components';
+import { Badge, Card, EmptyState, ErrorState, Section } from '@/components';
 import type { BadgeVariant } from '@/components';
 import { useLanguage } from '@/context';
 import type { SupportedLanguage } from '@/context';
@@ -239,11 +239,6 @@ export function AdminDashboardPage({
           </div>
         )}
       </Section>
-
-      {/* Clear Demo Data & Non-Official Disclosure */}
-      <Alert variant="warning" title={copy.disclosureTitle}>
-        {copy.disclosureBody}
-      </Alert>
 
       {/* Invalid Scope or Empty Scoped Dataset States */}
       {!computed.isScopeValid ? (

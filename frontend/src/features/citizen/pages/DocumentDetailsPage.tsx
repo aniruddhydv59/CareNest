@@ -30,7 +30,7 @@ export function DocumentDetailsPage() {
   const { language } = useLanguage();
   const copy = CITIZEN_DOCUMENTS_COPY[language];
   const det = copy.details;
-  const { getDocumentById, removeDocument } = useCitizenDemoStore();
+  const { getDocumentById, isDocumentsLoading, removeDocument } = useCitizenDemoStore();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -91,6 +91,23 @@ export function DocumentDetailsPage() {
     Boolean(location.state) &&
     typeof location.state === 'object' &&
     (location.state as Record<string, unknown>).documentUpdated === true;
+
+  if (!doc && isDocumentsLoading) {
+    return (
+      <div className="space-y-6">
+        <Breadcrumb
+          items={[
+            { label: copy.common.dashboard, to: ROUTES.citizen.dashboard },
+            { label: copy.common.documents, to: '/dashboard/documents' },
+            { label: language === 'hi' ? 'लोड हो रहा है...' : 'Loading...' },
+          ]}
+        />
+        <LoadingState
+          title={language === 'hi' ? 'दस्तावेज़ लोड हो रहा है...' : 'Loading document...'}
+        />
+      </div>
+    );
+  }
 
   if (!doc) {
     return (

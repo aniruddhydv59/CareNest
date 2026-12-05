@@ -56,6 +56,7 @@ export interface CitizenDemoStoreContext {
   readonly removeFamilyMember: (id: string) => void;
   readonly getFamilyMemberById: (id: string) => CitizenFamilyMember | undefined;
   readonly documents: readonly CitizenDocument[];
+  readonly isDocumentsLoading: boolean;
   readonly addDocument: (input: CitizenDocumentCreateInput) => CitizenDocument;
   readonly updateDocument: (id: string, input: CitizenDocumentUpdateInput) => boolean;
   readonly removeDocument: (id: string) => void;

@@ -75,6 +75,7 @@ export function CitizenLayout() {
   });
   const [familyMembers, setFamilyMembers] = useState<readonly CitizenFamilyMember[]>([]);
   const [documents, setDocuments] = useState<readonly CitizenDocument[]>([]);
+  const [isDocumentsLoading, setIsDocumentsLoading] = useState(true);
   const [nextDocSeq, setNextDocSeq] = useState(1);
   const [verification, setVerification] = useState<CitizenVerificationState>(
     INITIAL_VERIFICATION_STATE,
@@ -166,31 +167,37 @@ export function CitizenLayout() {
       }
     });
 
-    citizenApi.getDocuments().then((res) => {
-      if (!cancelled && res.success && res.data) {
-        const mapped: CitizenDocument[] = res.data.map((d) => {
-          const docId = d._id || d.id || d.documentId || '';
-          const mimeType = d.mimeType || 'application/pdf';
-          const uploadedIso = d.createdAt || d.uploadedAt;
-          return {
-            id: docId,
-            name: d.name || d.documentName || 'Document',
-            category: d.category as DocumentCategory,
-            associatedPersonId: d.associatedPersonId || 'self',
-            associatedPersonLabel: d.associatedPersonType === 'family_member' ? 'Family Member' : 'Self',
-            description: d.description || '',
-            fileName: d.fileName || d.name || 'document.pdf',
-            fileSizeBytes: d.fileSizeBytes || 1024,
-            mimeType,
-            fileKind: mimeType.includes('pdf') ? 'pdf' : 'image',
-            objectUrl: docId ? `${API_BASE_URL}/citizen/documents/${encodeURIComponent(docId)}/stream` : null,
-            uploadedAt: uploadedIso ? uploadedIso.slice(0, 10) : new Date().toISOString().slice(0, 10),
-            status: 'added_demo',
-          };
-        });
-        setDocuments(mapped);
-      }
-    });
+    citizenApi.getDocuments()
+      .then((res) => {
+        if (!cancelled && res.success && res.data) {
+          const mapped: CitizenDocument[] = res.data.map((d) => {
+            const docId = d._id || d.id || d.documentId || '';
+            const mimeType = d.mimeType || 'application/pdf';
+            const uploadedIso = d.createdAt || d.uploadedAt;
+            return {
+              id: docId,
+              name: d.name || d.documentName || 'Document',
+              category: d.category as DocumentCategory,
+              associatedPersonId: d.associatedPersonId || 'self',
+              associatedPersonLabel: d.associatedPersonType === 'family_member' ? 'Family Member' : 'Self',
+              description: d.description || '',
+              fileName: d.fileName || d.name || 'document.pdf',
+              fileSizeBytes: d.fileSizeBytes || 1024,
+              mimeType,
+              fileKind: mimeType.includes('pdf') ? 'pdf' : 'image',
+              objectUrl: docId ? `${API_BASE_URL}/citizen/documents/${encodeURIComponent(docId)}/stream` : null,
+              uploadedAt: uploadedIso ? uploadedIso.slice(0, 10) : new Date().toISOString().slice(0, 10),
+              status: 'added_demo',
+            };
+          });
+          setDocuments(mapped);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setIsDocumentsLoading(false);
+        }
+      });
 
     void syncVerificationStatus(() => cancelled);
 
@@ -504,6 +511,7 @@ export function CitizenLayout() {
       removeFamilyMember,
       getFamilyMemberById,
       documents,
+      isDocumentsLoading,
       addDocument,
       updateDocument,
       removeDocument,
@@ -523,6 +531,7 @@ export function CitizenLayout() {
       removeFamilyMember,
       getFamilyMemberById,
       documents,
+      isDocumentsLoading,
       addDocument,
       updateDocument,
       removeDocument,

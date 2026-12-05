@@ -36,7 +36,7 @@ services:
 
       # --- non-secret production values (edit to your domains) ---
       - key: CORS_ORIGIN
-        value: https://swasthbharatyojna.info,https://www.swasthbharatyojna.info,https://swasthbharatyojna.com,https://www.swasthbharatyojna.com,https://care-nest-black.vercel.app,https://carenest-teal.vercel.app
+        value: https://swasthbharatyojna.com,https://www.swasthbharatyojna.com,https://care-nest-black.vercel.app
       - key: JWT_ACCESS_TTL
         value: 15m
       - key: JWT_REFRESH_TTL

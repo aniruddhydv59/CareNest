@@ -42,7 +42,7 @@ export const DEFAULT_DEMO_PLATFORM_SETTINGS: DemoPlatformSettings = {
   sessionTimeoutMinutesInfo: 30,
   supportContactEmail: 'support@demo.carenest.invalid',
   supportContactPhone: '+91 1800-000-0000',
-  environmentLabel: 'Mode (No Live Backend)',
+  environmentLabel: 'Production',
 } as const;
 
 /**

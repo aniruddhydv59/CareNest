@@ -5,7 +5,6 @@ import {
   Eye,
   FilterX,
   Search,
-  ShieldAlert,
   X,
 } from 'lucide-react';
 import {
@@ -134,11 +133,7 @@ export function SuperAdminAuditLogsPage() {
         surface="card"
         spacing="lg"
       >
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="warning" size="sm" icon={<ShieldAlert className="h-3 w-3" />}>
-            {copy.originLabels.seeded_demo} + {copy.originLabels.session_demo}
-          </Badge>
-        </div>
+        {null}
       </Section>
 
       <Card padding="md" className="space-y-4 border-border-strong border-t-4 border-t-brand-700">

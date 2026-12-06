@@ -58,11 +58,13 @@ interface LiveVerificationState {
 interface LiveProfileSummary {
   fullName: string;
   mobileNumber?: string;
+  email?: string;
   isReady: boolean;
   missingFields: string[];
 }
 
 const RAZORPAY_PAYMENT_LINK = 'https://rzp.io/rzp/cItF6KoK';
+const RAZORPAY_FALLBACK_EMAIL = 'Shivamrdx0000@gmail.com';
 
 /**
  * Module C11 — ₹50.00 Member Profile Verification Payment Page ("/dashboard/verification/payment").
@@ -124,6 +126,7 @@ export function VerificationPaymentPage() {
         setProfileSummary({
           fullName: profileRes.data.profile.fullName || '',
           mobileNumber: profileRes.data.profile.mobileNumber || undefined,
+          email: profileRes.data.profile.email || undefined,
           isReady: Boolean(profileRes.data.readiness?.isReady),
           missingFields: profileRes.data.readiness?.missingFields ?? [],
         });
@@ -220,7 +223,13 @@ export function VerificationPaymentPage() {
       return;
     }
     setActionError(null);
-    window.open(RAZORPAY_PAYMENT_LINK, '_blank', 'noopener,noreferrer');
+    const params = new URLSearchParams();
+    params.set('email', profileSummary.email?.trim() || RAZORPAY_FALLBACK_EMAIL);
+    if (profileSummary.mobileNumber?.trim()) {
+      params.set('phone', profileSummary.mobileNumber.trim());
+    }
+    const targetUrl = `${RAZORPAY_PAYMENT_LINK}?${params.toString()}`;
+    window.open(targetUrl, '_blank', 'noopener,noreferrer');
   }
 
   async function handleSubmitUtr(event: FormEvent<HTMLFormElement>): Promise<void> {

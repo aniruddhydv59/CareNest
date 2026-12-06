@@ -8,6 +8,7 @@ import {
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
+import { randomBytes } from 'crypto';
 import {
   MemberVerification,
   MemberVerificationDocument,
@@ -126,7 +127,7 @@ export class VerificationService {
     if (status === 'successful') {
       const receiptNumber =
         order.receiptNumber ||
-        `REC-CN-${Date.now().toString().slice(-6)}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
+        `REC-CN-${Date.now().toString().slice(-6)}-${randomBytes(3).toString('hex').toUpperCase()}`;
 
       await this.orderModel.findByIdAndUpdate(order._id, {
         status: 'successful',
@@ -659,7 +660,7 @@ export class VerificationService {
       const deadlineAt = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
       const receiptReference =
         existing?.receiptReference ||
-        `REC-RZP-${Date.now().toString().slice(-6)}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
+        `REC-RZP-${Date.now().toString().slice(-6)}-${randomBytes(3).toString('hex').toUpperCase()}`;
 
       await this.verificationModel.findOneAndUpdate(
         { citizenUserId },

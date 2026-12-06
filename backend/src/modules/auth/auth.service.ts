@@ -235,7 +235,21 @@ export class AuthService implements OnModuleInit {
     // A bare `true` result proves a code matched but carries NO proof of WHICH mobile number was verified.
     // We must never fall back to an arbitrary/random existing citizen or create an account without a
     // verified mobile number — login requires a real OTP-verified number.
-    const verifiedMobile = verification === true ? null : normalizeIndianMobile(verification.mobileNumber);
+    let verifiedMobile: string | null = null;
+
+    if (verification === true) {
+      // Bare boolean success - we don't know which mobile was verified.
+      // This should not happen with proper OTP providers, but we handle it safely.
+      // The challenge was created with a specific mobile number, so we need to look it up.
+      // However, the challengeId alone doesn't tell us the mobile without the provider.
+      // We throw an error to force proper provider implementation.
+      throw new UnauthorizedException(
+        'OTP verification provider returned incomplete result. Please request a new OTP and try again.',
+      );
+    }
+
+    // verification is an object with verified: true, mobileNumber, and purpose
+    verifiedMobile = normalizeIndianMobile((verification as any).mobileNumber);
     if (!verifiedMobile) {
       throw new UnauthorizedException(
         'OTP verification did not confirm a verified mobile number. Please request a new OTP and try again.',
@@ -395,6 +409,17 @@ export class AuthService implements OnModuleInit {
     // reject any random/unverified citizen record so it cannot stay logged in.
     if (user.role === 'citizen' && !user.mobileNumber?.trim()) {
       throw new UnauthorizedException('Citizen account has no OTP-verified mobile number');
+    }
+
+    // Defense in depth: for citizens, ensure the session's userId matches the OTP-verified mobile
+    // The session was found by refreshTokenHash which is unique per session and tied to userId,
+    // so this is already enforced. But we explicitly verify the user has a verified mobile
+    // to prevent any edge case where a session could be misattributed.
+    if (user.role === 'citizen') {
+      const normalizedMobile = normalizeIndianMobile(user.mobileNumber);
+      if (!normalizedMobile || normalizedMobile !== user.mobileNumber?.trim()) {
+        throw new UnauthorizedException('Citizen session mobile number mismatch');
+      }
     }
 
     // Issue new pair

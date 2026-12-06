@@ -79,7 +79,7 @@ export function getStoredRefreshToken(): string | null {
 export const AUTH_CHANGE_EVENT = 'carenest:auth-changed';
 
 function notifyAuthChange(): void {
-  if (typeof window !== 'undefined') {
+  if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
     window.dispatchEvent(new Event(AUTH_CHANGE_EVENT));
   }
 }
@@ -88,7 +88,7 @@ export function setStoredTokens(
   accessToken: string,
   refreshToken?: string,
   user?: unknown,
-): void {
+): boolean {
   try {
     localStorage.setItem(TOKEN_KEYS.ACCESS, accessToken);
     if (refreshToken) {
@@ -98,8 +98,10 @@ export function setStoredTokens(
       localStorage.setItem(TOKEN_KEYS.USER, JSON.stringify(user));
     }
     notifyAuthChange();
+    return true;
   } catch {
-    // Storage access fallback
+    // Storage access fallback (quota exceeded, private browsing, etc.)
+    return false;
   }
 }
 
@@ -257,9 +259,11 @@ export async function apiFetchBlob(
     if (response.status === 401) {
       const refreshed = await attemptTokenRefresh();
       if (refreshed) {
+        // Rebuild headers with new access token
+        const newHeaders = buildHeaders();
         response = await fetch(url, {
           credentials: "include",
-          headers: buildHeaders(),
+          headers: newHeaders,
           signal,
         });
       }
@@ -315,7 +319,12 @@ async function performTokenRefresh(): Promise<boolean> {
       if (accessToken) {
         // Keep the rotated refresh token; fall back to the current one if the
         // server did not issue a replacement.
-        setStoredTokens(accessToken, newRefreshToken ?? refreshToken ?? undefined);
+        const stored = setStoredTokens(accessToken, newRefreshToken ?? refreshToken ?? undefined);
+        if (!stored) {
+          // Storage failed (quota exceeded, private browsing, etc.) — treat as refresh failure
+          // to avoid inconsistent state where access token exists but refresh token doesn't.
+          return false;
+        }
         return true;
       }
       // Unexpected success payload: don't destroy an otherwise valid session.

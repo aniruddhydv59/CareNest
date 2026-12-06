@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
   AUTH_CHANGE_EVENT,
-  clearStoredTokens,
   getStoredAccessToken,
   getStoredUser,
 } from '@/services/api';
@@ -74,14 +73,24 @@ export function AdminSessionProvider({ children }: AdminSessionProviderProps) {
     setSessionStatus('super_admin');
   }, []);
 
+  // Demo login functions - only update session status marker, do NOT call backend
+  // Used for development/demo purposes only
+  const loginAsAdminDemo = useCallback(() => {
+    persistAdminSessionStatus('admin');
+    setSessionStatus('admin');
+  }, []);
+
+  const loginAsSuperAdminDemo = useCallback(() => {
+    persistAdminSessionStatus('super_admin');
+    setSessionStatus('super_admin');
+  }, []);
+
   const logoutAdminSession = useCallback(() => {
-    clearStoredTokens();
     persistAdminSessionStatus('logged_out');
     setSessionStatus('logged_out');
   }, []);
 
   const expireAdminSession = useCallback(() => {
-    clearStoredTokens();
     persistAdminSessionStatus('expired');
     setSessionStatus('expired');
   }, []);
@@ -91,8 +100,8 @@ export function AdminSessionProvider({ children }: AdminSessionProviderProps) {
       sessionStatus,
       loginAsAdmin,
       loginAsSuperAdmin,
-      loginAsAdminDemo: loginAsAdmin,
-      loginAsSuperAdminDemo: loginAsSuperAdmin,
+      loginAsAdminDemo,
+      loginAsSuperAdminDemo,
       logoutAdminSession,
       expireAdminSession,
     }),
@@ -100,6 +109,8 @@ export function AdminSessionProvider({ children }: AdminSessionProviderProps) {
       sessionStatus,
       loginAsAdmin,
       loginAsSuperAdmin,
+      loginAsAdminDemo,
+      loginAsSuperAdminDemo,
       logoutAdminSession,
       expireAdminSession,
     ],

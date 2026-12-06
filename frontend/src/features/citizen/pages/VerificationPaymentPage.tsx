@@ -191,6 +191,10 @@ export function VerificationPaymentPage() {
         utrSubmittedAt: verifRes.data.utrSubmittedAt ?? null,
         paymentMethod: verifRes.data.paymentMethod ?? null,
         rejectionReason: verifRes.data.rejectionReason ?? null,
+        familyMembersCount: verifRes.data.familyMembersCount,
+        totalMembersCount: verifRes.data.totalMembersCount,
+        perMemberFeeInr: verifRes.data.perMemberFeeInr,
+        totalFeeInr: verifRes.data.totalFeeInr,
         activeOrder: verifRes.data.activeOrder ?? null,
       });
 

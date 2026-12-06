@@ -555,10 +555,6 @@ export class VerificationService {
       throw new BadRequestException('Invalid or forged payment gateway webhook signature');
     }
 
-    if (!verified.gatewayOrderId) {
-      return { received: true, ignored: true };
-    }
-
     const order = verified.gatewayOrderId
       ? await this.orderModel.findOne({ gatewayOrderId: verified.gatewayOrderId })
       : null;

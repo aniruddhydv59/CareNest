@@ -1,8 +1,7 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import {
   ArrowLeft,
-  CheckCircle2,
   Clock,
   CreditCard,
   RefreshCw,
@@ -16,7 +15,6 @@ import {
   Button,
   Card,
   ErrorState,
-  Input,
   LoadingState,
   Section,
   SuccessState,
@@ -92,9 +90,8 @@ export function VerificationPaymentPage() {
     paymentStatus: 'not_started',
   });
   const [isCheckingStatus, setIsCheckingStatus] = useState(false);
+  const [hasOpenedPayment, setHasOpenedPayment] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
-  const [utrInput, setUtrInput] = useState('');
-  const [isSubmittingUtr, setIsSubmittingUtr] = useState(false);
 
   useEffect(() => {
     let isCancelled = false;
@@ -172,7 +169,7 @@ export function VerificationPaymentPage() {
     setReloadNonce((prev) => prev + 1);
   }
 
-  async function handleCheckPaymentStatus(): Promise<void> {
+  const handleCheckPaymentStatus = useCallback(async (): Promise<void> => {
     if (isCheckingStatus) {
       return;
     }
@@ -203,7 +200,7 @@ export function VerificationPaymentPage() {
 
       if (nextStatus === 'payment_successful') {
         applyPaymentOutcome('success');
-        void navigate('/dashboard/verification/receipt');
+        void navigate('/dashboard/verification/receipt', { replace: true });
       } else if (nextStatus === 'payment_failed') {
         applyPaymentOutcome('failed');
       } else if (nextStatus === 'payment_pending') {
@@ -216,13 +213,42 @@ export function VerificationPaymentPage() {
     } finally {
       setIsCheckingStatus(false);
     }
-  }
+  }, [applyPaymentOutcome, isCheckingStatus, navigate]);
+
+  useEffect(() => {
+    if (
+      (!hasOpenedPayment && verification.paymentStatus !== 'payment_pending') ||
+      verification.paymentStatus === 'payment_successful'
+    ) {
+      return;
+    }
+
+    const pollTimer = window.setInterval(() => {
+      void handleCheckPaymentStatus();
+    }, 4000);
+
+    const handleVisibilityOrFocus = () => {
+      if (document.visibilityState === 'visible') {
+        void handleCheckPaymentStatus();
+      }
+    };
+
+    window.addEventListener('focus', handleVisibilityOrFocus);
+    document.addEventListener('visibilitychange', handleVisibilityOrFocus);
+
+    return () => {
+      window.clearInterval(pollTimer);
+      window.removeEventListener('focus', handleVisibilityOrFocus);
+      document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
+    };
+  }, [hasOpenedPayment, verification.paymentStatus, handleCheckPaymentStatus]);
 
   function handleOpenPaymentLink(): void {
     if (isBusy || verification.paymentStatus === 'payment_successful') {
       return;
     }
     setActionError(null);
+    setHasOpenedPayment(true);
     const params = new URLSearchParams();
     params.set('email', profileSummary.email?.trim() || RAZORPAY_FALLBACK_EMAIL);
     if (profileSummary.mobileNumber?.trim()) {
@@ -232,56 +258,7 @@ export function VerificationPaymentPage() {
     window.open(targetUrl, '_blank', 'noopener,noreferrer');
   }
 
-  async function handleSubmitUtr(event: FormEvent<HTMLFormElement>): Promise<void> {
-    event.preventDefault();
-    if (isBusy || isSubmittingUtr) {
-      return;
-    }
-
-    const cleaned = utrInput.trim();
-    if (!/^[A-Za-z0-9_-]{10,32}$/.test(cleaned)) {
-      setActionError(
-        language === 'hi'
-          ? 'कृपया 10 से 32 अक्षरों/अंकों का मान्य UPI UTR या Razorpay Payment ID दर्ज करें।'
-          : 'Please enter a valid 10 to 32 character UPI UTR or Razorpay Payment ID.',
-      );
-      return;
-    }
-
-    setActionError(null);
-    setIsSubmittingUtr(true);
-    try {
-      const res = await citizenApi.submitManualUtr(cleaned);
-      if (!res.success || !res.data) {
-        setActionError(
-          res.error ||
-            (language === 'hi'
-              ? 'UTR सबमिट करने में त्रुटि हुई।'
-              : 'Unable to submit UPI UTR reference.'),
-        );
-        return;
-      }
-
-      setVerification((prev) => ({
-        ...prev,
-        paymentStatus: 'payment_pending',
-        paymentMethod: 'upi_qr',
-        manualUtrNumber: res.data?.manualUtrNumber ?? cleaned,
-        utrSubmittedAt: res.data?.utrSubmittedAt ?? new Date().toISOString(),
-        rejectionReason: null,
-      }));
-      applyPaymentOutcome('pending');
-      setUtrInput('');
-    } catch (error) {
-      setActionError(
-        error instanceof Error ? error.message : 'Network error submitting UTR.',
-      );
-    } finally {
-      setIsSubmittingUtr(false);
-    }
-  }
-
-  const isBusy = isCheckingStatus || isSubmittingUtr;
+  const isBusy = isCheckingStatus;
   const totalMembersCount = Math.max(
     verification.totalMembersCount ?? 1,
     1 + familyMembers.length,
@@ -545,60 +522,20 @@ export function VerificationPaymentPage() {
               </div>
               <p className="text-xs text-ink-muted">
                 {language === 'hi'
-                  ? 'भुगतान करने के लिए "अभी भुगतान करें" पर क्लिक करें। भुगतान के बाद "भुगतान हो गया? स्थिति जाँचें" दबाएँ — रसीद अपने-आप खुल जाएगी।'
-                  : `Click "Pay ₹${totalFeeInr}.00 Now" to open the Razorpay payment page. After paying, click "Already Paid? Check Status" to view your receipt.`}
+                  ? 'भुगतान करने के लिए "अभी भुगतान करें" पर क्लिक करें। भुगतान पूरा होते ही आपकी रसीद और डैशबोर्ड स्थिति अपने-आप खुल जाएगी।'
+                  : `Click "Pay ₹${totalFeeInr}.00 Now" to open the Razorpay payment page. Once payment completes, your receipt will open automatically.`}
               </p>
             </div>
 
-            <form
-              onSubmit={(e) => void handleSubmitUtr(e)}
-              className="space-y-4 border-t border-border-subtle pt-4"
-            >
-              <p className="text-sm font-medium text-ink-primary">
-                {language === 'hi'
-                  ? 'वैकल्पिक (यदि अलग मोबाइल नंबर से भुगतान किया हो): Razorpay Payment ID या UPI UTR सबमिट करें:'
-                  : 'Optional (if you paid with a different mobile number): Submit Payment ID or UPI UTR:'}
-              </p>
-
-              <Input
-                id="upi-utr-input"
-                label={
-                  language === 'hi'
-                    ? 'Razorpay Payment ID / UPI UTR (10–32 अक्षर/अंक)'
-                    : 'Razorpay Payment ID / UPI UTR (10–32 characters)'
-                }
-                value={utrInput}
-                onChange={(e) => setUtrInput(e.target.value)}
-                placeholder={language === 'hi' ? 'जैसे pay_... या 434012345678' : 'e.g. pay_... or 434012345678'}
-                hint={
-                  language === 'hi'
-                    ? 'Razorpay रसीद से Payment ID (pay_...) या UPI Ref / UTR नंबर दर्ज करें।'
-                    : 'Enter the Payment ID (pay_...) or 12-digit UPI UTR from your Razorpay receipt.'
-                }
-                required
-              />
-
-              <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
-                <Button
-                  type="submit"
-                  variant="primary"
-                  size="lg"
-                  isLoading={isSubmittingUtr}
-                  disabled={isBusy}
-                  leftIcon={<CheckCircle2 className="h-4 w-4" />}
-                  className="w-full justify-center sm:w-auto"
-                >
-                  {language === 'hi' ? 'भुगतान विवरण सबमिट करें' : 'Submit Payment Reference'}
-                </Button>
-                <Link
-                  to="/dashboard/verification"
-                  className="inline-flex min-h-12 w-full items-center justify-center gap-1.5 rounded-md border border-border-control bg-surface-card px-5 text-base font-medium text-ink-primary hover:bg-surface-subtle sm:w-auto"
-                >
-                  <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                  <span>{pay.backToVerification}</span>
-                </Link>
-              </div>
-            </form>
+            <div className="border-t border-border-subtle pt-4">
+              <Link
+                to="/dashboard/verification"
+                className="inline-flex min-h-12 w-full items-center justify-center gap-1.5 rounded-md border border-border-control bg-surface-card px-5 text-base font-medium text-ink-primary hover:bg-surface-subtle sm:w-auto"
+              >
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                <span>{pay.backToVerification}</span>
+              </Link>
+            </div>
           </Card>
         </div>
       )}

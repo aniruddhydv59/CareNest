@@ -227,7 +227,7 @@ export const CITIZEN_VERIFICATION_COPY: Record<SupportedLanguage, CitizenVerific
       eyebrow: 'Member Verification Payment',
       heading: '₹50.00 Member Profile Verification Payment',
       subtitle:
-        'Review the one-time ₹50.00 platform verification fee and test payment outcomes.',
+        'Review the one-time ₹50.00 per-member platform verification fee and complete your payment securely via Razorpay.',
       alertTitle: 'Razorpay Checkout for ₹50.00 Platform Fee',
       alertBody:
         'No Razorpay, UPI, card, or bank transaction is executed. Do not enter financial details. Fee withdrawal or cancellation is not supported.',
@@ -407,7 +407,7 @@ export const CITIZEN_VERIFICATION_COPY: Record<SupportedLanguage, CitizenVerific
       eyebrow: 'सदस्य सत्यापन भुगतान',
       heading: '₹50.00 सदस्य प्रोफ़ाइल सत्यापन भुगतान',
       subtitle:
-        'एकमुश्त ₹50.00 प्लेटफ़ॉर्म सत्यापन शुल्क की समीक्षा करें और भुगतान स्थितियों का परीक्षण करें।',
+        'एकमुश्त ₹50.00 प्रति-सदस्य प्लेटफ़ॉर्म सत्यापन शुल्क की समीक्षा करें और Razorpay के माध्यम से सुरक्षित भुगतान पूरा करें।',
       alertTitle: 'भुगतान जानकारी',
       alertBody:
         'Razorpay के माध्यम से सुरक्षित भुगतान करें। भुगतान हो जाने के बाद "भुगतान हो गया? स्थिति जाँचें" पर क्लिक करें।',

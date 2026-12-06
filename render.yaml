@@ -36,19 +36,19 @@ services:
 
       # --- non-secret production values (edit to your domains) ---
       - key: CORS_ORIGIN
-        value: https://swasthbharatyojna.com,https://www.swasthbharatyojna.com,https://care-nest-black.vercel.app
+        value: https://swasthbharatyojna.com,https://www.swasthbharatyojna.com,https://care-nest-black.vercel.app,https://carenest-teal.vercel.app
       - key: JWT_ACCESS_TTL
         value: 15m
       - key: JWT_REFRESH_TTL
         value: 365d
       - key: MONGODB_MAX_POOL_SIZE
-        value: "50"
+        value: "100"
       - key: MONGODB_SERVER_SELECTION_TIMEOUT_MS
-        value: "5000"
+        value: "10000"
       - key: THROTTLE_TTL
         value: "60"
       - key: THROTTLE_LIMIT
-        value: "100"
+        value: "300"
 
       # Document storage on Render: local FS is ephemeral; use gridfs (MongoDB) or s3.
       - key: STORAGE_PROVIDER

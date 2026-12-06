@@ -1,8 +1,8 @@
 export const API_BASE_URL =
   import.meta.env?.VITE_API_BASE_URL ||
   (typeof window !== 'undefined' &&
-  (window.location.hostname.includes('vercel.app') ||
-    window.location.hostname.endsWith('swasthbharatyojna.com'))
+  window.location?.hostname &&
+  !['localhost', '127.0.0.1'].includes(window.location.hostname)
     ? 'https://carenest-08bu.onrender.com/api/v1'
     : '/api/v1');
 

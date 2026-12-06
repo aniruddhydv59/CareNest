@@ -16,9 +16,11 @@
     <script type="text/javascript">
       window.__msg91_widget_loaded__ = false;
       window.__msg91_init_error__ = null;
+      var envWidgetId = "%VITE_MSG91_WIDGET_ID%";
+      var envTokenAuth = "%VITE_MSG91_TOKEN_AUTH%";
       var configuration = {
-        widgetId: "366c6568714a323032323936",
-        tokenAuth: "596752T4OKzzMhNKHK6b13c8acP1",
+        widgetId: envWidgetId.indexOf("%VITE_") === 0 || !envWidgetId ? "366c6568714a323032323936" : envWidgetId,
+        tokenAuth: envTokenAuth.indexOf("%VITE_") === 0 || !envTokenAuth ? "596752T4OKzzMhNKHK6b13c8acP1" : envTokenAuth,
         exposeMethods: true,
         useShadowDOM: false,
         success: function(data) {

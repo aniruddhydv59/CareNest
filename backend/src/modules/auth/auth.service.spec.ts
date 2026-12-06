@@ -226,7 +226,7 @@ describe('AuthService', () => {
       expect(mockUserModel.findOne).toHaveBeenCalledWith({
         role: 'citizen',
         mobileNumber: '9876543210',
-        status: 'active',
+        deletedAt: null,
       });
       expect(mockUserModel.findOne).not.toHaveBeenCalledWith({ role: 'citizen', status: 'active' });
     });

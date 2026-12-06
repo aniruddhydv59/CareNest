@@ -21,6 +21,7 @@ import { ADMIN_PORTAL_COPY } from '@/data/adminPortalCopy';
 import { AdminAccessStateView } from '@/features/admin/components/AdminAccessStateView';
 import { AdminDemoProfileProvider } from '@/features/admin/context/AdminDemoProfileProvider';
 import { useEscapeKey, useFocusTrap } from '@/hooks';
+import { authApi } from '@/services/api';
 import { cn } from '@/utils';
 
 interface AdminNavItem {
@@ -124,6 +125,7 @@ export function AdminLayout() {
   function handleConfirmLogout(): void {
     setLogoutModalOpen(false);
     setMobileDrawerOpen(false);
+    void authApi.logout();
     logoutAdminSession();
     void navigate('/admin/login', {
       replace: true,

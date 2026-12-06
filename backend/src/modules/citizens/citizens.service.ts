@@ -150,24 +150,24 @@ export class CitizensService {
     if (dto.districtLabel !== undefined) profileUpdate.districtLabel = dto.districtLabel;
     if (dto.fullAddress !== undefined) profileUpdate.fullAddress = dto.fullAddress.trim();
 
+    const profileUpdateQuery: Record<string, unknown> = { $set: profileUpdate };
+    if (!profileUpdate.fullName) {
+      profileUpdateQuery.$setOnInsert = { fullName: 'Citizen Name' };
+    }
+
     const updated = await this.profileModel.findOneAndUpdate(
       { userId: userObjectId },
-      { $set: profileUpdate },
+      profileUpdateQuery,
       { new: true, upsert: true },
     );
 
     const user = await this.userModel.findById(userObjectId);
-    const normalizedMobile =
-      this.normalizeIndianMobile(user?.mobileNumber) ||
-      this.normalizeIndianMobile(dto.mobileNumber);
+    const normalizedMobile = this.normalizeIndianMobile(user?.mobileNumber);
 
     if (typeof this.userModel.findByIdAndUpdate === 'function') {
       const userUpdates: Record<string, unknown> = {};
       if (dto.fullName?.trim()) {
         userUpdates.displayName = dto.fullName.trim();
-      }
-      if (!user?.mobileNumber && normalizedMobile) {
-        userUpdates.mobileNumber = normalizedMobile;
       }
       if (Object.keys(userUpdates).length > 0) {
         await this.userModel.findByIdAndUpdate(userObjectId, { $set: userUpdates });
@@ -529,7 +529,10 @@ export class CitizensService {
 
     await this.profileModel.findOneAndUpdate(
       { userId: new Types.ObjectId(userId) },
-      { $addToSet: { preferredHospitalIds: hospitalSlug } },
+      {
+        $addToSet: { preferredHospitalIds: hospitalSlug },
+        $setOnInsert: { fullName: 'Citizen Name' },
+      },
       { upsert: true },
     );
 

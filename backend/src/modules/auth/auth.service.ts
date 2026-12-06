@@ -260,8 +260,12 @@ export class AuthService implements OnModuleInit {
     let user = await this.userModel.findOne({
       role: 'citizen',
       mobileNumber: verifiedMobile,
-      status: 'active',
+      deletedAt: null,
     });
+
+    if (user && user.status !== 'active') {
+      throw new ForbiddenException('Citizen account is inactive or locked.');
+    }
 
     const purpose =
       typeof verification === 'object' && verification !== null ? verification.purpose : undefined;

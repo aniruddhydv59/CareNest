@@ -12,6 +12,7 @@ import {
   Card,
   ErrorState,
   Input,
+  LoadingState,
   Section,
   Select,
   Textarea,
@@ -73,14 +74,15 @@ export function DocumentFormPage({ mode }: DocumentFormPageProps) {
   const { language } = useLanguage();
   const copy = CITIZEN_DOCUMENTS_COPY[language];
   const formCopy = copy.form;
-  const { profile, familyMembers, getDocumentById, addDocument, updateDocument } =
+  const { profile, familyMembers, getDocumentById, isDocumentsLoading, addDocument, updateDocument } =
     useCitizenDemoStore();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const isOnboarding = mode === 'upload' && searchParams.get('onboarding') === '1';
 
   const existingDoc = mode === 'edit' ? getDocumentById(documentId) : undefined;
-  const isEditMissing = mode === 'edit' && !existingDoc;
+  const isEditLoading = mode === 'edit' && !existingDoc && isDocumentsLoading;
+  const isEditMissing = mode === 'edit' && !existingDoc && !isDocumentsLoading;
 
   useDocumentTitle(mode === 'edit' ? formCopy.editPageTitle : formCopy.uploadPageTitle);
 
@@ -123,6 +125,7 @@ export function DocumentFormPage({ mode }: DocumentFormPageProps) {
     register,
     handleSubmit,
     setError,
+    reset,
     formState: { errors },
   } = useForm<DocumentMetadataValues>({
     resolver: zodResolver(documentMetadataSchema),
@@ -135,6 +138,17 @@ export function DocumentFormPage({ mode }: DocumentFormPageProps) {
       description: existingDoc?.description ?? '',
     },
   });
+
+  useEffect(() => {
+    if (mode === 'edit' && existingDoc) {
+      reset({
+        category: existingDoc.category,
+        name: existingDoc.name,
+        associatedPersonId: existingDoc.associatedPersonId,
+        description: existingDoc.description,
+      });
+    }
+  }, [mode, existingDoc, reset]);
 
   function handleFileChange(event: ChangeEvent<HTMLInputElement>): void {
     const file = event.target.files?.[0] ?? null;
@@ -245,6 +259,23 @@ export function DocumentFormPage({ mode }: DocumentFormPageProps) {
     navigate,
     isOnboarding,
   ]);
+
+  if (isEditLoading) {
+    return (
+      <div className="space-y-6">
+        <Breadcrumb
+          items={[
+            { label: copy.common.dashboard, to: ROUTES.citizen.dashboard },
+            { label: copy.common.documents, to: '/dashboard/documents' },
+            { label: language === 'hi' ? 'लोड हो रहा है...' : 'Loading...' },
+          ]}
+        />
+        <LoadingState
+          title={language === 'hi' ? 'दस्तावेज़ लोड हो रहा है...' : 'Loading document...'}
+        />
+      </div>
+    );
+  }
 
   if (isEditMissing) {
     return (
@@ -456,6 +487,13 @@ export function DocumentFormPage({ mode }: DocumentFormPageProps) {
             placeholder={formCopy.descriptionPlaceholder}
             rows={3}
             disabled={isSimulating}
+            error={
+              errors.description?.message
+                ? language === 'hi'
+                  ? 'विवरण 400 अक्षरों से अधिक नहीं हो सकता।'
+                  : 'Description must be 400 characters or fewer.'
+                : undefined
+            }
             {...register('description')}
           />
 

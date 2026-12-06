@@ -13,6 +13,7 @@ import {
   Badge,
   Button,
   EmptyState,
+  LoadingState,
   Section,
   Textarea,
 } from '@/components';
@@ -113,7 +114,10 @@ export function AdminApplicationDetailsPage({
     ? '/super-admin/applications'
     : '/admin/applications';
 
-  const [liveAppRaw, setLiveAppRaw] = useState<ApplicationItem | null>(null);
+  const [liveAppState, setLiveAppState] = useState<{
+    id: string;
+    app: ApplicationItem | null;
+  } | null>(null);
 
   useEffect(() => {
     if (!applicationId) return;
@@ -121,16 +125,26 @@ export function AdminApplicationDetailsPage({
     adminApi
       .getApplicationById(applicationId)
       .then((res) => {
+        if (!active) return;
         const item = res.data;
-        if (active && item && item.referenceId) {
-          setLiveAppRaw(item);
-        }
+        setLiveAppState({
+          id: applicationId,
+          app: item && item.referenceId ? item : null,
+        });
       })
-      .catch(() => {});
+      .catch(() => {
+        if (active) {
+          setLiveAppState({ id: applicationId, app: null });
+        }
+      });
     return () => {
       active = false;
     };
   }, [applicationId]);
+
+  const isAppLoading = Boolean(applicationId && liveAppState?.id !== applicationId);
+  const liveAppRaw =
+    liveAppState && liveAppState.id === applicationId ? liveAppState.app : null;
 
   const liveApp = useMemo(
     () => (liveAppRaw ? mapApiApplicationToDemo(liveAppRaw) : null),
@@ -193,6 +207,16 @@ export function AdminApplicationDetailsPage({
   const [noteInput, setNoteInput] = useState('');
   const [noteError, setNoteError] = useState<string | null>(null);
   const [noteConfirmation, setNoteConfirmation] = useState<string | null>(null);
+
+  if (!resolved.found && isAppLoading) {
+    return (
+      <div className="space-y-6">
+        <LoadingState
+          title={language === 'hi' ? 'आवेदन लोड हो रहा है...' : 'Loading application details...'}
+        />
+      </div>
+    );
+  }
 
   if (!resolved.found) {
     return (

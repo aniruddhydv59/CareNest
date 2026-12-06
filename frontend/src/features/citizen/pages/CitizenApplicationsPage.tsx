@@ -142,12 +142,10 @@ export function CitizenApplicationsPage() {
           name: isHi && s.nameHi ? s.nameHi : s.name,
         }));
         setSchemeOptions(liveOpts);
-        if (!selectedSchemeId && liveOpts[0]) {
-          setSelectedSchemeId(liveOpts[0].slug);
-        }
+        setSelectedSchemeId((prev) => prev || liveOpts[0]?.slug || '');
       }
     });
-  }, [loadApplications, isHi, selectedSchemeId]);
+  }, [loadApplications, isHi]);
 
   const defaultApplications: readonly CitizenApplicationItem[] = useMemo(() => {
     const applicant = profile.isFallbackSession ? (isHi ? 'नागरिक' : 'Citizen') : profile.fullName;

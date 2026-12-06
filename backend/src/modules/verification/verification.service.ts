@@ -90,8 +90,10 @@ export class VerificationService {
       totalFeeInr: 50,
     };
 
+    const isTerminal = verif.status === 'verified' || verif.status === 'rejected';
+
     return {
-      status: isExpired ? 'expired' : verif.status,
+      status: isExpired && !isTerminal ? 'expired' : verif.status,
       paymentStatus: verif.paymentStatus,
       paidAt: verif.paidAt,
       deadlineAt: verif.deadlineAt,
@@ -411,12 +413,18 @@ export class VerificationService {
       throw new NotFoundException('No manual UPI UTR submission found for this citizen');
     }
 
+    if (verif.paymentStatus === 'payment_successful' || verif.status === 'verified') {
+      throw new ConflictException(
+        'Verification payment is already completed and cannot be modified.',
+      );
+    }
+
     if (decision === 'approved') {
       const now = new Date();
       const deadlineAt = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
       const receiptReference =
         verif.receiptReference ||
-        `REC-UTR-${Date.now().toString().slice(-6)}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
+        `REC-UTR-${Date.now().toString().slice(-6)}-${randomBytes(3).toString('hex').toUpperCase()}`;
 
       verif.status = 'under_review';
       verif.paymentStatus = 'payment_successful';
@@ -449,6 +457,28 @@ export class VerificationService {
     verif: MemberVerificationDocument,
     idempotencyKey: string,
   ) {
+    const existingByKey = await this.orderModel.findOne({ idempotencyKey });
+    if (existingByKey) {
+      if (existingByKey.citizenUserId.toString() !== userId) {
+        throw new ConflictException('Idempotency key already used by another request.');
+      }
+      if (existingByKey.status === 'pending') {
+        const feeBreakdown = await this.getMemberFeeBreakdown(userId);
+        return {
+          orderId: existingByKey._id.toString(),
+          gatewayOrderId: existingByKey.gatewayOrderId,
+          gatewayKeyId: this.paymentGateway.getPublicKeyId?.(),
+          amountInr: existingByKey.amountInr,
+          currency: existingByKey.currency,
+          ...feeBreakdown,
+          status: 'payment_pending',
+          reused: true,
+        };
+      }
+      throw new ConflictException(
+        'This idempotency key has already been finalized. Please initiate a new payment request.',
+      );
+    }
 
     if (verif.paymentStatus === 'payment_pending' && verif.activePaymentOrderId) {
       const activeOrder = await this.orderModel.findById(verif.activePaymentOrderId);

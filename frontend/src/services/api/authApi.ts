@@ -1,4 +1,4 @@
-import { apiFetch, setStoredTokens, clearStoredTokens, getStoredUser } from './client';
+import { apiFetch, clearStoredTokens, setStoredTokens, getStoredUser } from './client';
 
 export interface CitizenOtpRequestInput {
   mobileNumber: string;

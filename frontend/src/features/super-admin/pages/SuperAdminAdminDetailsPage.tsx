@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { superAdminApi } from '@/services/api';
 import { ArrowLeft, UserCheck, UserMinus } from 'lucide-react';
-import { Alert, Badge, Button, EmptyState, Modal, Section } from '@/components';
+import { Alert, Badge, Button, EmptyState, LoadingState, Modal, Section } from '@/components';
 import { useLanguage } from '@/context';
 import type { SupportedLanguage } from '@/context';
 import { useDocumentTitle } from '@/hooks';
@@ -48,7 +48,10 @@ export function SuperAdminAdminDetailsPage({
   const { language } = useLanguage();
   const copy = SUPER_ADMIN_COPY[language];
   const { statusOverrides, setAdminDemoStatus } = useSuperAdminDemoStore();
-  const [liveAdmin, setLiveAdmin] = useState<DemoAdminDirectoryRecord | null>(null);
+  const [liveAdminState, setLiveAdminState] = useState<{
+    id: string;
+    admin: DemoAdminDirectoryRecord | null;
+  } | null>(null);
 
   useEffect(() => {
     if (!adminId) return;
@@ -56,29 +59,52 @@ export function SuperAdminAdminDetailsPage({
     superAdminApi
       .getAdminById(adminId)
       .then((res) => {
-        if (active && res && res.data) {
+        if (!active) return;
+        if (res && res.data) {
           const item = res.data;
-          setLiveAdmin({
-            id: item._id || item.adminCode || 'ADM-01',
-            adminCode: item.adminCode || 'ADM-01',
-            displayName: item.displayName || 'Administrator',
-            email: item.email || `${item.adminCode}@carenest.invalid`,
-            contactNumber: '+91 90000 00000',
-            status: item.status === 'active' ? 'active' : 'inactive',
-            createdAt: item.createdAt || new Date().toISOString(),
-            assignedState: 'Delhi',
-            assignedDistrict: (Array.isArray(item.assignedDistricts) ? item.assignedDistricts[0] : typeof item.assignedDistricts === 'string' ? item.assignedDistricts.split(' ')[0] : null) || 'Central Delhi',
-            assignedSchemeIds: Array.isArray(item.assignedSchemes) ? item.assignedSchemes : typeof item.assignedSchemes === 'string' && item.assignedSchemes ? item.assignedSchemes.split(' ') : [],
-            assignedSchemeLabels: {},
-            isDemoRecord: true as const,
+          setLiveAdminState({
+            id: adminId,
+            admin: {
+              id: item._id || item.adminCode || 'ADM-01',
+              adminCode: item.adminCode || 'ADM-01',
+              displayName: item.displayName || 'Administrator',
+              email: item.email || `${item.adminCode}@carenest.invalid`,
+              contactNumber: '+91 90000 00000',
+              status: item.status === 'active' ? 'active' : 'inactive',
+              createdAt: item.createdAt || new Date().toISOString(),
+              assignedState: 'Delhi',
+              assignedDistrict:
+                (Array.isArray(item.assignedDistricts)
+                  ? item.assignedDistricts[0]
+                  : typeof item.assignedDistricts === 'string'
+                    ? item.assignedDistricts.split(' ')[0]
+                    : null) || 'Central Delhi',
+              assignedSchemeIds: Array.isArray(item.assignedSchemes)
+                ? item.assignedSchemes
+                : typeof item.assignedSchemes === 'string' && item.assignedSchemes
+                  ? item.assignedSchemes.split(' ')
+                  : [],
+              assignedSchemeLabels: {},
+              isDemoRecord: true as const,
+            },
           });
+        } else {
+          setLiveAdminState({ id: adminId, admin: null });
         }
       })
-      .catch(() => {});
+      .catch(() => {
+        if (active) {
+          setLiveAdminState({ id: adminId, admin: null });
+        }
+      });
     return () => {
       active = false;
     };
   }, [adminId]);
+
+  const isAdminLoading = Boolean(adminId && liveAdminState?.id !== adminId);
+  const liveAdmin =
+    liveAdminState && liveAdminState.id === adminId ? liveAdminState.admin : null;
 
   const effectiveAdmins = useMemo(() => {
     if (liveAdmin) {
@@ -100,6 +126,16 @@ export function SuperAdminAdminDetailsPage({
 
   const [pendingNextStatus, setPendingNextStatus] = useState<DemoAdminAccountStatus | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
+
+  if (!resolved.found && isAdminLoading) {
+    return (
+      <div className="space-y-6">
+        <LoadingState
+          title={language === 'hi' ? 'एडमिन विवरण लोड हो रहा है...' : 'Loading administrator details...'}
+        />
+      </div>
+    );
+  }
 
   if (!resolved.found) {
     return (

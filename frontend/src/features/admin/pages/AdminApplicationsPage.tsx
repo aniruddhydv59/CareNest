@@ -121,7 +121,7 @@ export function AdminApplicationsPage({
       .catch(() => {});
 
     adminApi
-      .getApplications()
+      .getApplications({ pageSize: 100 })
       .then((res) => {
         if (active && res.success && res.data && Array.isArray(res.data.items)) {
           setLiveApplications(res.data.items.map(mapApiApplicationToDemo));

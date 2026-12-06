@@ -35,17 +35,19 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   }
 
   async validate(payload: JwtPayload): Promise<AuthenticatedUser> {
-    if (payload.sessionId && Types.ObjectId.isValid(payload.sessionId)) {
-      const session = await this.sessionModel.findById(payload.sessionId).lean();
-      if (!session) {
-        throw new UnauthorizedException('Session not found or has expired');
-      }
-      if (session.revokedAt) {
-        throw new UnauthorizedException('Session has been revoked');
-      }
-      if (session.expiresAt && new Date(session.expiresAt).getTime() < Date.now()) {
-        throw new UnauthorizedException('Session has expired');
-      }
+    if (!payload.sessionId || !Types.ObjectId.isValid(payload.sessionId)) {
+      throw new UnauthorizedException('Invalid or missing session identifier');
+    }
+
+    const session = await this.sessionModel.findById(payload.sessionId).lean();
+    if (!session) {
+      throw new UnauthorizedException('Session not found or has expired');
+    }
+    if (session.revokedAt) {
+      throw new UnauthorizedException('Session has been revoked');
+    }
+    if (session.expiresAt && new Date(session.expiresAt).getTime() < Date.now()) {
+      throw new UnauthorizedException('Session has expired');
     }
 
     const user = await this.userModel.findById(payload.sub).select('+status').lean();

@@ -42,7 +42,7 @@ import {
   type CitizenFamilyMemberInput,
   type CitizenGender,
 } from '@/features/citizen/data/citizenDemoState';
-import { API_BASE_URL, citizenApi } from '@/services/api';
+import { API_BASE_URL, authApi, citizenApi } from '@/services/api';
 import { useEscapeKey, useFocusTrap } from '@/hooks';
 import { cn } from '@/utils';
 
@@ -129,6 +129,9 @@ export function CitizenLayout() {
 
   // Sync real profile, family members, documents, and verification from MongoDB
   useEffect(() => {
+    if (sessionStatus !== 'active') {
+      return;
+    }
     let cancelled = false;
 
     citizenApi.getProfile().then((res) => {
@@ -204,7 +207,7 @@ export function CitizenLayout() {
     return () => {
       cancelled = true;
     };
-  }, [syncVerificationStatus]);
+  }, [sessionStatus, syncVerificationStatus]);
 
   const activeProfile: CitizenDemoProfile = sessionProfile;
 
@@ -351,16 +354,27 @@ export function CitizenLayout() {
       }
       if (input.description) formData.append('description', input.description);
 
-      void citizenApi.uploadDocument(formData).then((res) => {
-        if (res.success && res.data) {
-          const docId = res.data._id || res.data.id || res.data.documentId;
-          if (docId) {
-            setDocuments((prev) =>
-              prev.map((d) => (d.id === tempId ? { ...d, id: docId, status: 'added_demo' } : d)),
-            );
+      void citizenApi
+        .uploadDocument(formData)
+        .then((res) => {
+          if (res.success && res.data) {
+            const docId = res.data._id || res.data.id || res.data.documentId;
+            if (docId) {
+              setDocuments((prev) =>
+                prev.map((d) => (d.id === tempId ? { ...d, id: docId, status: 'added_demo' } : d)),
+              );
+            }
+            return;
           }
-        }
-      });
+          URL.revokeObjectURL(objectUrl);
+          trackedObjectUrlsRef.current.delete(objectUrl);
+          setDocuments((prev) => prev.filter((d) => d.id !== tempId));
+        })
+        .catch(() => {
+          URL.revokeObjectURL(objectUrl);
+          trackedObjectUrlsRef.current.delete(objectUrl);
+          setDocuments((prev) => prev.filter((d) => d.id !== tempId));
+        });
 
       return created;
     },
@@ -486,6 +500,7 @@ export function CitizenLayout() {
   const handleConfirmLogout = useCallback(() => {
     setLogoutModalOpen(false);
     clearAllCitizenDemoData();
+    void authApi.logout();
     markSessionLoggedOut();
     void navigate(ROUTES.auth.login, {
       replace: true,

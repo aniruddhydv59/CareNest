@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
   AUTH_CHANGE_EVENT,
+  TOKEN_KEYS,
   clearStoredTokens,
   getStoredAccessToken,
   getStoredUser,
@@ -76,11 +77,23 @@ export function CitizenSessionProvider({ children }: CitizenSessionProviderProps
       setSessionStatus(next);
     };
 
+    const handleStorage = (event: StorageEvent) => {
+      if (
+        event.key !== null &&
+        event.key !== TOKEN_KEYS.ACCESS &&
+        event.key !== TOKEN_KEYS.REFRESH &&
+        event.key !== TOKEN_KEYS.USER
+      ) {
+        return;
+      }
+      syncFromStorage();
+    };
+
     window.addEventListener(AUTH_CHANGE_EVENT, syncFromStorage);
-    window.addEventListener('storage', syncFromStorage);
+    window.addEventListener('storage', handleStorage);
     return () => {
       window.removeEventListener(AUTH_CHANGE_EVENT, syncFromStorage);
-      window.removeEventListener('storage', syncFromStorage);
+      window.removeEventListener('storage', handleStorage);
     };
   }, []);
 

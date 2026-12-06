@@ -345,8 +345,7 @@ export class SmsOtpProviderAdapter implements OtpProviderPort {
           ) {
             const mobileNumber =
               extractIndianMobile(verifyData.mobile) ||
-              extractIndianMobile(verifyData.message) ||
-              record.mobileNumber;
+              extractIndianMobile(verifyData.message);
 
             if (!mobileNumber || mobileNumber !== record.mobileNumber) {
               this.logger.warn(

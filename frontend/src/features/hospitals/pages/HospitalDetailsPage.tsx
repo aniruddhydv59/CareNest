@@ -21,6 +21,7 @@ import {
   Container,
   EmptyState,
   Grid,
+  LoadingState,
   Section,
 } from '@/components';
 import { useLanguage } from '@/context';
@@ -75,20 +76,39 @@ export function HospitalDetailsPage({
   const det = copy.details;
   const pref = copy.preferred;
 
-  const [liveHospital, setLiveHospital] = useState<Hospital | null>(null);
+  const [liveHospitalState, setLiveHospitalState] = useState<{
+    id: string;
+    hospital: Hospital | null;
+  } | null>(null);
 
   useEffect(() => {
     if (!hospitalId) return;
     let cancelled = false;
-    catalogApi.getHospitalById(hospitalId).then((res) => {
-      if (!cancelled && res.success && res.data) {
-        setLiveHospital(normalizeHospitalApiRecord(res.data));
-      }
-    });
+    catalogApi
+      .getHospitalById(hospitalId)
+      .then((res) => {
+        if (!cancelled) {
+          setLiveHospitalState({
+            id: hospitalId,
+            hospital: res.success && res.data ? normalizeHospitalApiRecord(res.data) : null,
+          });
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setLiveHospitalState({ id: hospitalId, hospital: null });
+        }
+      });
     return () => {
       cancelled = true;
     };
   }, [hospitalId]);
+
+  const isHospitalLoading = Boolean(
+    hospitalId && recordsSource.length === 0 && liveHospitalState?.id !== hospitalId,
+  );
+  const liveHospital =
+    liveHospitalState?.id === hospitalId ? liveHospitalState.hospital : null;
 
   const effectiveRecords = useMemo(() => {
     if (liveHospital) {
@@ -156,6 +176,27 @@ export function HospitalDetailsPage({
     </div>
   );
 
+  if (isHospitalLoading) {
+    return (
+      <Container className="py-8 sm:py-10">
+        <div className="space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <Breadcrumb
+              items={[
+                { label: det.breadcrumbSearch, to: searchRoutePath },
+                { label: det.breadcrumbDetails },
+              ]}
+            />
+            {languageToggle}
+          </div>
+          <LoadingState
+            title={language === 'hi' ? 'अस्पताल विवरण लोड हो रहा है...' : 'Loading hospital details...'}
+          />
+        </div>
+      </Container>
+    );
+  }
+
   if (resolution.status === 'unavailable') {
     return (
       <Container className="py-8 sm:py-10">
@@ -163,7 +204,7 @@ export function HospitalDetailsPage({
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Breadcrumb
               items={[
-                { label: det.breadcrumbSearch, to: ROUTES.public.hospitalFinder },
+                { label: det.breadcrumbSearch, to: searchRoutePath },
                 { label: det.breadcrumbDetails },
               ]}
             />
@@ -178,7 +219,7 @@ export function HospitalDetailsPage({
             description={det.unavailableDescription}
             action={
               <Link
-                to={ROUTES.public.hospitalFinder}
+                to={searchRoutePath}
                 className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-brand-700 px-4 text-sm font-medium text-ink-inverse transition-colors duration-150 hover:bg-brand-800"
               >
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -208,7 +249,7 @@ export function HospitalDetailsPage({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Breadcrumb
             items={[
-              { label: det.breadcrumbSearch, to: ROUTES.public.hospitalFinder },
+              { label: det.breadcrumbSearch, to: searchRoutePath },
               { label: hospital.name },
             ]}
           />

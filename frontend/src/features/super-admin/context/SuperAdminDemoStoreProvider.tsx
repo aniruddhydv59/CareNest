@@ -500,8 +500,8 @@ export function SuperAdminDemoStoreProvider({ children }: SuperAdminDemoStorePro
           affectedEntity: result.sanitized.platformDisplayName,
           affectedEntityId: 'CFG-DEMO-PLATFORM',
           status: 'completed',
-          descriptionEn: `platform settings saved in memory (Default language: ${result.sanitized.defaultLanguage.toUpperCase}) .`,
-          descriptionHi: `मेमोरी में प्लेटफ़ॉर्म सेटिंग्स सहेजी गईं (डिफ़ॉल्ट भाषा: ${result.sanitized.defaultLanguage.toUpperCase}) ।`,
+          descriptionEn: `platform settings saved in memory (Default language: ${result.sanitized.defaultLanguage.toUpperCase()}) .`,
+          descriptionHi: `मेमोरी में प्लेटफ़ॉर्म सेटिंग्स सहेजी गईं (डिफ़ॉल्ट भाषा: ${result.sanitized.defaultLanguage.toUpperCase()}) ।`,
           detailsEn:
             'settings updated. Zero persistence to browser storage or backend services.',
           detailsHi:

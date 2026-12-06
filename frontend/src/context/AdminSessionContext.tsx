@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
   AUTH_CHANGE_EVENT,
+  TOKEN_KEYS,
+  clearStoredTokens,
   getStoredAccessToken,
   getStoredUser,
 } from '@/services/api';
@@ -55,11 +57,23 @@ export function AdminSessionProvider({ children }: AdminSessionProviderProps) {
       setSessionStatus(next);
     };
 
+    const handleStorage = (event: StorageEvent) => {
+      if (
+        event.key !== null &&
+        event.key !== TOKEN_KEYS.ACCESS &&
+        event.key !== TOKEN_KEYS.REFRESH &&
+        event.key !== TOKEN_KEYS.USER
+      ) {
+        return;
+      }
+      syncFromStorage();
+    };
+
     window.addEventListener(AUTH_CHANGE_EVENT, syncFromStorage);
-    window.addEventListener('storage', syncFromStorage);
+    window.addEventListener('storage', handleStorage);
     return () => {
       window.removeEventListener(AUTH_CHANGE_EVENT, syncFromStorage);
-      window.removeEventListener('storage', syncFromStorage);
+      window.removeEventListener('storage', handleStorage);
     };
   }, []);
 
@@ -86,11 +100,13 @@ export function AdminSessionProvider({ children }: AdminSessionProviderProps) {
   }, []);
 
   const logoutAdminSession = useCallback(() => {
+    clearStoredTokens();
     persistAdminSessionStatus('logged_out');
     setSessionStatus('logged_out');
   }, []);
 
   const expireAdminSession = useCallback(() => {
+    clearStoredTokens();
     persistAdminSessionStatus('expired');
     setSessionStatus('expired');
   }, []);

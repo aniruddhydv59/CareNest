@@ -23,6 +23,7 @@ import { Badge, Button, Modal } from '@/components';
 import { evaluateAdminRouteAccess, useAdminSession, useLanguage } from '@/context';
 import { ADMIN_PORTAL_COPY } from '@/data/adminPortalCopy';
 import { AdminAccessStateView } from '@/features/admin/components/AdminAccessStateView';
+import { authApi } from '@/services/api';
 import { SuperAdminDemoStoreProvider } from '@/features/super-admin/context/SuperAdminDemoStoreProvider';
 import { useEscapeKey, useFocusTrap } from '@/hooks';
 import { cn } from '@/utils';
@@ -152,6 +153,7 @@ export function SuperAdminLayout() {
   function handleConfirmLogout(): void {
     setLogoutModalOpen(false);
     setMobileDrawerOpen(false);
+    void authApi.logout();
     logoutAdminSession();
     void navigate('/super-admin/login', {
       replace: true,

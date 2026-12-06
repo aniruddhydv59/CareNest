@@ -232,6 +232,7 @@ export function OtpVerificationPage() {
       return;
     }
     setOtpValue('');
+    setFailedAttempts(0);
     setStatusError(null);
     setResendAnnouncement(false);
 

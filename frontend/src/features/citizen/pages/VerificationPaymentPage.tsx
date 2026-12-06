@@ -61,7 +61,7 @@ interface LiveProfileSummary {
   missingFields: string[];
 }
 
-const RAZORPAY_PAYMENT_LINK = 'https://rzp.io/rzp/cItF6KoK';
+const RAZORPAY_PAYMENT_LINK = 'https://pages.razorpay.com/pl_U8M5GxEDfHcKJa/view';
 const RAZORPAY_FALLBACK_EMAIL = 'Shivamrdx0000@gmail.com';
 
 /**

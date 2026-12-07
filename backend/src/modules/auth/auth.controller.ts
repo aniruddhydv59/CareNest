@@ -64,6 +64,7 @@ export class CitizenAuthController {
   }
 
   @Post('otp/verify')
+  @Throttle({ default: { limit: 20, ttl: 60000 } })
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Verify OTP and issue Citizen JWT tokens',
@@ -94,6 +95,7 @@ export class AdminAuthController {
   ) {}
 
   @Post('login')
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Admin portal login',
@@ -125,6 +127,7 @@ export class SuperAdminAuthController {
   ) {}
 
   @Post('login')
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Super Admin portal login',

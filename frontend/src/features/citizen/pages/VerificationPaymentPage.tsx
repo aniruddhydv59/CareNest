@@ -244,21 +244,6 @@ export function VerificationPaymentPage() {
     };
   }, [hasOpenedPayment, verification.paymentStatus, handleCheckPaymentStatus]);
 
-  function handleOpenPaymentLink(): void {
-    if (isBusy || verification.paymentStatus === 'payment_successful') {
-      return;
-    }
-    setActionError(null);
-    setHasOpenedPayment(true);
-    const params = new URLSearchParams();
-    params.set('email', profileSummary.email?.trim() || RAZORPAY_FALLBACK_EMAIL);
-    if (profileSummary.mobileNumber?.trim()) {
-      params.set('phone', profileSummary.mobileNumber.trim());
-    }
-    const targetUrl = `${RAZORPAY_PAYMENT_LINK}?${params.toString()}`;
-    window.open(targetUrl, '_blank', 'noopener,noreferrer');
-  }
-
   const isBusy = isCheckingStatus;
   const totalMembersCount = Math.max(
     verification.totalMembersCount ?? 1,
@@ -266,6 +251,22 @@ export function VerificationPaymentPage() {
   );
   const perMemberFeeInr = verification.perMemberFeeInr ?? 50;
   const totalFeeInr = totalMembersCount * perMemberFeeInr;
+
+  function handleOpenPaymentLink(): void {
+    if (isBusy || verification.paymentStatus === 'payment_successful') {
+      return;
+    }
+    setActionError(null);
+    setHasOpenedPayment(true);
+    const params = new URLSearchParams();
+    params.set('amount', String(totalFeeInr));
+    params.set('email', profileSummary.email?.trim() || RAZORPAY_FALLBACK_EMAIL);
+    if (profileSummary.mobileNumber?.trim()) {
+      params.set('phone', profileSummary.mobileNumber.trim());
+    }
+    const targetUrl = `${RAZORPAY_PAYMENT_LINK}?${params.toString()}`;
+    window.open(targetUrl, '_blank', 'noopener,noreferrer');
+  }
 
   return (
     <div className="space-y-6">

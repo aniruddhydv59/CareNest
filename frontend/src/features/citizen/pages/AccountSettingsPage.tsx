@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import {
   ArrowRight,
@@ -19,8 +20,10 @@ import {
   Section,
 } from '@/components';
 import { useLanguage } from '@/context';
+import { maskIndianMobile } from '@/features/authentication';
 import { useDocumentTitle } from '@/hooks';
-import { cn } from '@/utils';
+import { citizenApi, type CitizenProfileData } from '@/services/api';
+import { cn, formatIstDateTime } from '@/utils';
 import { useCitizenDemoStore } from '../data/citizenDemoState';
 import { CITIZEN_SETTINGS_COPY } from '../data/citizenSettingsCopy';
 
@@ -36,11 +39,37 @@ export function AccountSettingsPage() {
 
   useDocumentTitle(st.pageTitle);
 
-  const displayName = profile.isFallbackSession
-    ? language === 'hi'
-      ? 'नागरिक'
-      : 'Citizen'
-    : profile.fullName;
+  const [liveProfile, setLiveProfile] = useState<CitizenProfileData | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    citizenApi
+      .getProfile()
+      .then((res) => {
+        if (active && res.success && res.data?.profile) {
+          setLiveProfile(res.data.profile);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const displayName =
+    liveProfile?.fullName ||
+    (profile.isFallbackSession
+      ? language === 'hi'
+        ? 'नागरिक'
+        : 'Citizen'
+      : profile.fullName);
+  const maskedMobile = liveProfile?.mobileNumber
+    ? maskIndianMobile(liveProfile.mobileNumber)
+    : profile.maskedMobile;
+  const displayEmail = liveProfile?.email || profile.email || copy.common.notProvided;
+  const lastLoginLabel =
+    formatIstDateTime(liveProfile?.lastLoginAt, language) ??
+    (language === 'hi' ? 'सक्रिय सत्र' : 'Active session');
 
   return (
     <div className="space-y-6">
@@ -93,18 +122,24 @@ export function AccountSettingsPage() {
           <div className="rounded-lg border border-border-subtle bg-surface-subtle p-3.5">
             <dt className="text-xs text-ink-muted">{st.mobileLabel}</dt>
             <dd className="mt-1 font-mono text-sm font-medium text-ink-primary tabular-nums">
-              {profile.maskedMobile}
+              {maskedMobile}
             </dd>
           </div>
           <div className="rounded-lg border border-border-subtle bg-surface-subtle p-3.5">
             <dt className="text-xs text-ink-muted">{st.emailLabel}</dt>
             <dd className="mt-1 text-sm font-medium text-ink-primary break-words">
-              {profile.email || copy.common.notProvided}
+              {displayEmail}
             </dd>
           </div>
           <div className="rounded-lg border border-border-subtle bg-surface-subtle p-3.5">
             <dt className="text-xs text-ink-muted">{st.accountTypeLabel}</dt>
             <dd className="mt-1 text-sm font-medium text-ink-primary">{st.accountTypeValue}</dd>
+          </div>
+          <div className="rounded-lg border border-border-subtle bg-surface-subtle p-3.5 sm:col-span-2">
+            <dt className="text-xs text-ink-muted">
+              {language === 'hi' ? 'अंतिम लॉगिन समय' : 'Last Login Time'}
+            </dt>
+            <dd className="mt-1 text-sm font-medium text-ink-primary">{lastLoginLabel}</dd>
           </div>
         </dl>
       </Card>

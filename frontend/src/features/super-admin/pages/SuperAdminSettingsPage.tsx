@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { RotateCcw, Save, Settings } from 'lucide-react';
 import { Alert, Badge, Button, Input, Modal, Section, Select } from '@/components';
 import { useLanguage } from '@/context';
 import { useDocumentTitle } from '@/hooks';
+import { superAdminApi } from '@/services/api';
 import { useSuperAdminDemoStore } from '../context/superAdminDemoStoreContext';
 import { SUPER_ADMIN_GOVERNANCE_COPY } from '../data/superAdminGovernanceCopy';
 import type {
@@ -27,6 +28,38 @@ export function SuperAdminSettingsPage() {
   useDocumentTitle(copy.pageTitle);
 
   const [draftFormState, setDraftFormState] = useState<DemoPlatformSettingsInput | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    superAdminApi
+      .getSettings()
+      .then((res) => {
+        if (active && res.success && res.data) {
+          const s = res.data;
+          setDraftFormState({
+            platformDisplayName:
+              s.platformDisplayName || DEFAULT_DEMO_PLATFORM_SETTINGS.platformDisplayName,
+            platformTagline: s.platformTagline || DEFAULT_DEMO_PLATFORM_SETTINGS.platformTagline,
+            defaultLanguage: s.defaultLanguage || DEFAULT_DEMO_PLATFORM_SETTINGS.defaultLanguage,
+            sessionTimeoutMinutesInfo:
+              s.sessionTimeoutMinutesInfo ??
+              DEFAULT_DEMO_PLATFORM_SETTINGS.sessionTimeoutMinutesInfo,
+            supportContactEmail:
+              s.supportContactEmail ||
+              s.supportEmail ||
+              DEFAULT_DEMO_PLATFORM_SETTINGS.supportContactEmail,
+            supportContactPhone:
+              s.supportContactPhone ||
+              s.supportPhone ||
+              DEFAULT_DEMO_PLATFORM_SETTINGS.supportContactPhone,
+          });
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
   const baseFormState: DemoPlatformSettingsInput = {
     platformDisplayName: platformSettings.platformDisplayName,
     platformTagline: platformSettings.platformTagline,
@@ -62,7 +95,7 @@ export function SuperAdminSettingsPage() {
     setConfirmSaveOpen(true);
   }
 
-  function handleConfirmSave(): void {
+  async function handleConfirmSave(): Promise<void> {
     const res = updatePlatformSettings(formState);
     setConfirmSaveOpen(false);
     if (!res.valid) {
@@ -70,6 +103,11 @@ export function SuperAdminSettingsPage() {
       return;
     }
     setErrors([]);
+    try {
+      await superAdminApi.updateSettings(res.sanitized);
+    } catch {
+      // Keep local sanitized state if API fails
+    }
     setFormState({
       platformDisplayName: res.sanitized.platformDisplayName,
       platformTagline: res.sanitized.platformTagline,

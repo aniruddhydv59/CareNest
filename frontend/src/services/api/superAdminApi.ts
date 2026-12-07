@@ -53,9 +53,11 @@ export interface SuperAdminProfile {
   id?: string;
   superAdminCode?: string;
   displayName?: string;
+  contactDisplay?: string;
   email?: string;
   role?: string;
   status?: string;
+  lastLoginAt?: string | null;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -78,7 +80,7 @@ export interface PlatformMetrics {
 
 export interface SuperAdminDashboardData {
   platformMetrics: PlatformMetrics;
-  recentActivity: unknown[];
+  recentActivity: SuperAdminAuditLogItem[];
 }
 
 export interface SuperAdminUtrPaymentItem {
@@ -193,7 +195,7 @@ export const superAdminApi = {
     return apiFetch<SuperAdminProfile>('/super-admin/profile');
   },
 
-  async updateProfile(data: { displayName?: string }) {
+  async updateProfile(data: { displayName?: string; contactDisplay?: string }) {
     return apiFetch<SuperAdminProfile>('/super-admin/profile', {
       method: 'PATCH',
       body: JSON.stringify(data),

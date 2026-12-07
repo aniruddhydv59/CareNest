@@ -1,9 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { RotateCcw, Save, ShieldCheck, X } from 'lucide-react';
 import { Alert, Badge, Button, Input, Section } from '@/components';
 import { useLanguage } from '@/context';
 import type { SupportedLanguage } from '@/context';
 import { useDocumentTitle } from '@/hooks';
+import { superAdminApi, type SuperAdminProfile } from '@/services/api';
+import { formatIstDateTime } from '@/utils';
 import { useSuperAdminDemoStore } from '../context/superAdminDemoStoreContext';
 import { SUPER_ADMIN_GOVERNANCE_COPY } from '../data/superAdminGovernanceCopy';
 import type { SafeProfileValidationError } from '../data/superAdminGovernanceModel';
@@ -37,16 +39,42 @@ export function SuperAdminProfilePage() {
 
   useDocumentTitle(copy.pageTitle);
 
+  const [liveProfile, setLiveProfile] = useState<SuperAdminProfile | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    superAdminApi
+      .getProfile()
+      .then((res) => {
+        if (active && res.success && res.data) {
+          setLiveProfile(res.data);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const effectiveDisplayName = liveProfile?.displayName || superAdminProfile.displayName;
+  const effectiveCode = liveProfile?.superAdminCode || superAdminProfile.superAdminCode;
+  const effectiveEmail = liveProfile?.email || superAdminProfile.email;
+  const effectiveContactDisplay =
+    liveProfile?.contactDisplay || liveProfile?.email || superAdminProfile.contactDisplay;
+  const effectiveLastLogin =
+    formatIstDateTime(liveProfile?.lastLoginAt, language) ??
+    formatDateTime(superAdminProfile.lastDemoLoginAt, language);
+
   const [draftDisplayName, setDraftDisplayName] = useState<string | null>(null);
   const [draftContactDisplay, setDraftContactDisplay] = useState<string | null>(null);
-  const displayName = draftDisplayName ?? superAdminProfile.displayName;
-  const contactDisplay = draftContactDisplay ?? superAdminProfile.contactDisplay;
+  const displayName = draftDisplayName ?? effectiveDisplayName;
+  const contactDisplay = draftContactDisplay ?? effectiveContactDisplay;
   const setDisplayName = setDraftDisplayName;
   const setContactDisplay = setDraftContactDisplay;
   const [errors, setErrors] = useState<readonly SafeProfileValidationError[]>([]);
   const [feedback, setFeedback] = useState<string | null>(null);
 
-  function handleSave(): void {
+  async function handleSave(): Promise<void> {
     setFeedback(null);
     const res = updateSuperAdminProfile({ displayName, contactDisplay });
     if (!res.valid) {
@@ -56,6 +84,17 @@ export function SuperAdminProfilePage() {
     setErrors([]);
     setDisplayName(res.sanitized.displayName);
     setContactDisplay(res.sanitized.contactDisplay);
+    try {
+      const apiRes = await superAdminApi.updateProfile({
+        displayName: res.sanitized.displayName,
+        contactDisplay: res.sanitized.contactDisplay,
+      });
+      if (apiRes.success && apiRes.data) {
+        setLiveProfile(apiRes.data);
+      }
+    } catch {
+      // Keep local sanitized state if API fails
+    }
     setFeedback(copy.savedFeedback);
   }
 
@@ -78,7 +117,7 @@ export function SuperAdminProfilePage() {
     <div className="space-y-6">
       <Section
         eyebrow={copy.eyebrow}
-        title={superAdminProfile.displayName}
+        title={effectiveDisplayName}
         headingLevel="h1"
         description={copy.subtitle}
         surface="card"
@@ -89,7 +128,7 @@ export function SuperAdminProfilePage() {
             {copy.activeStatusBadge}
           </Badge>
           <Badge variant="brand" size="sm" icon={<ShieldCheck className="h-3 w-3" />}>
-            {superAdminProfile.superAdminCode}
+            {effectiveCode}
           </Badge>
         </div>
       </Section>
@@ -106,7 +145,7 @@ export function SuperAdminProfilePage() {
           <div className="rounded-lg border border-border-strong bg-surface-subtle p-3.5">
             <dt className="text-xs font-medium text-ink-muted">{copy.fields.superAdminCode}</dt>
             <dd className="mt-1 font-mono text-sm font-semibold text-ink-primary">
-              {superAdminProfile.superAdminCode}
+              {effectiveCode}
             </dd>
           </div>
           <div className="rounded-lg border border-border-strong bg-surface-subtle p-3.5">
@@ -124,7 +163,7 @@ export function SuperAdminProfilePage() {
           <div className="rounded-lg border border-border-strong bg-surface-subtle p-3.5">
             <dt className="text-xs font-medium text-ink-muted">{copy.fields.email}</dt>
             <dd className="mt-1 font-mono text-xs text-ink-primary break-all">
-              {superAdminProfile.email}
+              {effectiveEmail}
             </dd>
           </div>
           <div className="rounded-lg border border-border-strong bg-surface-subtle p-3.5">
@@ -135,9 +174,7 @@ export function SuperAdminProfilePage() {
           </div>
           <div className="rounded-lg border border-border-strong bg-surface-subtle p-3.5">
             <dt className="text-xs font-medium text-ink-muted">{copy.fields.lastLogin}</dt>
-            <dd className="mt-1 text-sm text-ink-secondary">
-              {formatDateTime(superAdminProfile.lastDemoLoginAt, language)}
-            </dd>
+            <dd className="mt-1 text-sm text-ink-secondary">{effectiveLastLogin}</dd>
           </div>
         </dl>
       </Section>

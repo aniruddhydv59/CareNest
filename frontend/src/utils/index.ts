@@ -1,2 +1,2 @@
 export { cn } from './cn';
-export { formatInrCurrency, isValidIndianPinCode } from './format';
+export { formatInrCurrency, formatIstDateTime, isValidIndianPinCode } from './format';

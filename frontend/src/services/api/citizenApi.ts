@@ -12,6 +12,7 @@ export interface CitizenProfileData {
   districtCode?: string;
   districtLabel?: string;
   fullAddress?: string;
+  lastLoginAt?: string | null;
   readiness?: {
     isReady: boolean;
     completedCount: number;

@@ -39,6 +39,7 @@ import {
   type AdminDemoApplication,
 } from '@/features/admin';
 import { useDocumentTitle } from '@/hooks';
+import type { SuperAdminAuditLogItem } from '@/services/api';
 import { useSuperAdminDemoStore } from '../context/superAdminDemoStoreContext';
 import { MOCK_SUPER_ADMIN_DIRECTORY } from '../data/mockSuperAdminDirectory';
 import { SUPER_ADMIN_COPY } from '../data/superAdminCopy';
@@ -109,6 +110,9 @@ export function SuperAdminDashboardPage({
   useDocumentTitle(copy.dashboardPageTitle);
 
   const [liveDashboard, setLiveDashboard] = useState<PlatformMetrics | null>(null);
+  const [liveRecentActivity, setLiveRecentActivity] = useState<
+    readonly SuperAdminAuditLogItem[] | null
+  >(null);
   const [utrPayments, setUtrPayments] = useState<readonly SuperAdminUtrPaymentItem[]>([]);
   const [verifyingUtrId, setVerifyingUtrId] = useState<string | null>(null);
 
@@ -119,6 +123,9 @@ export function SuperAdminDashboardPage({
       .then((res) => {
         if (active && res && res.data) {
           setLiveDashboard(res.data.platformMetrics);
+          if (Array.isArray(res.data.recentActivity)) {
+            setLiveRecentActivity(res.data.recentActivity);
+          }
         }
       })
       .catch(() => {});
@@ -550,7 +557,59 @@ export function SuperAdminDashboardPage({
             surface="card"
             spacing="md"
           >
-            {computed.recentPlatformActivity.length === 0 ? (
+            {liveRecentActivity !== null ? (
+              liveRecentActivity.length === 0 ? (
+                <p className="rounded-lg border border-border-default bg-surface-subtle p-4 text-sm text-ink-secondary">
+                  {copy.recentActivityEmpty}
+                </p>
+              ) : (
+                <ol className="space-y-3">
+                  {liveRecentActivity.map((item, idx) => {
+                    const itemTs = item.timestamp || item.createdAt || '';
+                    const titleText =
+                      (language === 'hi' ? item.eventTypeHi : item.eventTypeEn) ||
+                      item.action ||
+                      item.category ||
+                      'Platform Activity';
+                    const detailText =
+                      (language === 'hi'
+                        ? item.detailsHi || item.descriptionHi
+                        : item.detailsEn || item.descriptionEn) ||
+                      item.actorLabel ||
+                      '';
+                    const refLabel = item.affectedEntityId || item.targetId || item.affectedEntity;
+                    return (
+                      <li
+                        key={item._id || `${itemTs}-${idx}`}
+                        className="flex flex-col gap-2 rounded-xl border border-border-default bg-surface-subtle p-3.5 sm:flex-row sm:items-start sm:justify-between"
+                      >
+                        <div className="min-w-0 space-y-1.5">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <Badge variant="brand" size="sm" icon={<Activity className="h-3 w-3" />}>
+                              {titleText}
+                            </Badge>
+                            {refLabel && (
+                              <span className="font-mono text-xs font-semibold text-ink-primary">
+                                {refLabel}
+                              </span>
+                            )}
+                          </div>
+                          {detailText && <p className="text-sm text-ink-secondary">{detailText}</p>}
+                        </div>
+                        {itemTs && (
+                          <time
+                            dateTime={itemTs}
+                            className="shrink-0 text-xs text-ink-muted whitespace-nowrap"
+                          >
+                            {formatDateTime(itemTs, language)}
+                          </time>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ol>
+              )
+            ) : computed.recentPlatformActivity.length === 0 ? (
               <p className="rounded-lg border border-border-default bg-surface-subtle p-4 text-sm text-ink-secondary">
                 {copy.recentActivityEmpty}
               </p>

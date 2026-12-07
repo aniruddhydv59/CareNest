@@ -457,8 +457,10 @@ export class ApplicationsService {
       adminCode: user.adminCode,
       displayName: user.displayName,
       email: user.email,
+      contactDisplay: user.contactDisplay || user.email || '',
       role: user.role,
       status: user.status,
+      lastLoginAt: user.lastLoginAt ?? null,
       assignedDistricts: assignment?.districtCodes || [],
       assignedSchemes: assignment?.schemeIds || [],
     };

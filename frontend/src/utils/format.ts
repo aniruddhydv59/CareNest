@@ -19,3 +19,29 @@ export function formatInrCurrency(amount: number): string {
 export function isValidIndianPinCode(pin: string): boolean {
   return INDIAN_PIN_CODE_PATTERN.test(pin.trim());
 }
+
+/**
+ * Formats an ISO timestamp string in Asia/Kolkata (IST) for display.
+ */
+export function formatIstDateTime(
+  isoTimestamp: string | null | undefined,
+  language: 'en' | 'hi' = 'en',
+): string | null {
+  if (!isoTimestamp) {
+    return null;
+  }
+  const parsed = new Date(isoTimestamp);
+  if (Number.isNaN(parsed.getTime())) {
+    return null;
+  }
+  const formatted = new Intl.DateTimeFormat(language === 'hi' ? 'hi-IN' : 'en-IN', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true,
+    timeZone: 'Asia/Kolkata',
+  }).format(parsed);
+  return `${formatted} IST`;
+}

@@ -127,6 +127,7 @@ export class CitizensService {
         districtLabel: profile.districtLabel,
         fullAddress: profile.fullAddress,
         preferredHospitalIds: profile.preferredHospitalIds,
+        lastLoginAt: user?.lastLoginAt ?? null,
         updatedAt: profile.updatedAt,
       },
       readiness,

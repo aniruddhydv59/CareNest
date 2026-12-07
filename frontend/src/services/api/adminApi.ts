@@ -64,9 +64,11 @@ export const adminApi = {
       id: string;
       adminCode?: string;
       email?: string;
+      contactDisplay?: string;
       displayName: string;
       role: string;
       status: string;
+      lastLoginAt?: string | null;
       assignedDistricts: string[];
       assignedSchemes: string[];
     }>("/admin/profile");

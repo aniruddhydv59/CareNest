@@ -1,9 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { MapPin, RotateCcw, Save, UserCheck, X } from 'lucide-react';
 import { Alert, Badge, Button, Input, Section } from '@/components';
 import { useLanguage } from '@/context';
 import type { SupportedLanguage } from '@/context';
 import { useDocumentTitle } from '@/hooks';
+import { adminApi } from '@/services/api';
+import { formatIstDateTime } from '@/utils';
 import { useAdminDemoProfile } from '../context/adminDemoProfileContext';
 import { ADMIN_PROFILE_COPY } from '../data/adminProfileCopy';
 import {
@@ -39,10 +41,58 @@ export function AdminProfilePage() {
 
   useDocumentTitle(copy.pageTitle);
 
+  const [liveProfile, setLiveProfile] = useState<{
+    displayName: string;
+    adminCode: string;
+    email: string;
+    contactDisplay: string;
+    status: string;
+    lastLoginAt?: string | null;
+    assignedDistricts: string[];
+    assignedSchemes: string[];
+  } | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    adminApi
+      .getProfile()
+      .then((res) => {
+        if (active && res.success && res.data) {
+          const d = res.data;
+          setLiveProfile({
+            displayName: d.displayName || profile.displayName,
+            adminCode: d.adminCode || profile.adminCode,
+            email: d.email || profile.email,
+            contactDisplay: d.contactDisplay || d.email || profile.contactDisplay,
+            status: d.status || 'active',
+            lastLoginAt: d.lastLoginAt ?? null,
+            assignedDistricts: d.assignedDistricts ?? [],
+            assignedSchemes: d.assignedSchemes ?? [],
+          });
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [profile.adminCode, profile.contactDisplay, profile.displayName, profile.email]);
+
+  const effectiveDisplayName = liveProfile?.displayName ?? profile.displayName;
+  const effectiveAdminCode = liveProfile?.adminCode ?? profile.adminCode;
+  const effectiveEmail = liveProfile?.email ?? profile.email;
+  const effectiveDistrictLabel =
+    liveProfile && liveProfile.assignedDistricts.length > 0
+      ? liveProfile.assignedDistricts.join(', ')
+      : `${profile.assignedDistrict}, ${profile.assignedState}`;
+  const effectiveLastLogin =
+    formatIstDateTime(liveProfile?.lastLoginAt, language) ??
+    formatDateTime(profile.lastDemoLoginAt, language);
+
   const [draftDisplayName, setDraftDisplayName] = useState<string | null>(null);
   const [draftContactDisplay, setDraftContactDisplay] = useState<string | null>(null);
-  const displayName = draftDisplayName ?? profile.displayName;
-  const contactDisplay = draftContactDisplay ?? profile.contactDisplay;
+  const displayName = draftDisplayName ?? effectiveDisplayName;
+  const contactDisplay =
+    draftContactDisplay ?? liveProfile?.contactDisplay ?? profile.contactDisplay;
   const setDisplayName = setDraftDisplayName;
   const setContactDisplay = setDraftContactDisplay;
   const [errors, setErrors] = useState<readonly AdminProfileValidationError[]>([]);
@@ -80,7 +130,7 @@ export function AdminProfilePage() {
     <div className="space-y-6">
       <Section
         eyebrow={copy.eyebrow}
-        title={profile.displayName}
+        title={effectiveDisplayName}
         headingLevel="h1"
         description={copy.subtitle}
         surface="card"
@@ -91,7 +141,7 @@ export function AdminProfilePage() {
             {copy.activeStatusBadge}
           </Badge>
           <Badge variant="brand" size="sm" icon={<UserCheck className="h-3 w-3" />}>
-            {profile.adminCode}
+            {effectiveAdminCode}
           </Badge>
         </div>
       </Section>
@@ -108,7 +158,7 @@ export function AdminProfilePage() {
           <div className="rounded-lg border border-border-strong bg-surface-subtle p-3.5">
             <dt className="text-xs font-medium text-ink-muted">{copy.fields.adminCode}</dt>
             <dd className="mt-1 font-mono text-sm font-semibold text-ink-primary">
-              {profile.adminCode}
+              {effectiveAdminCode}
             </dd>
           </div>
           <div className="rounded-lg border border-border-strong bg-surface-subtle p-3.5">
@@ -124,14 +174,12 @@ export function AdminProfilePage() {
           <div className="rounded-lg border border-border-strong bg-surface-subtle p-3.5">
             <dt className="text-xs font-medium text-ink-muted">{copy.fields.email}</dt>
             <dd className="mt-1 font-mono text-xs text-ink-primary break-all">
-              {profile.email}
+              {effectiveEmail}
             </dd>
           </div>
           <div className="rounded-lg border border-border-strong bg-surface-subtle p-3.5">
             <dt className="text-xs font-medium text-ink-muted">{copy.fields.lastLogin}</dt>
-            <dd className="mt-1 text-sm text-ink-secondary">
-              {formatDateTime(profile.lastDemoLoginAt, language)}
-            </dd>
+            <dd className="mt-1 text-sm text-ink-secondary">{effectiveLastLogin}</dd>
           </div>
         </dl>
       </Section>
@@ -150,9 +198,7 @@ export function AdminProfilePage() {
             <p className="text-xs font-medium text-ink-muted">{copy.fields.assignedLocation}</p>
             <p className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-ink-primary">
               <MapPin className="h-4 w-4 shrink-0 text-brand-700" aria-hidden="true" />
-              <span>
-                {profile.assignedDistrict}, {profile.assignedState}
-              </span>
+              <span>{effectiveDistrictLabel}</span>
             </p>
           </div>
           <div className="rounded-lg border border-border-strong border-l-4 border-l-brand-700 bg-surface-subtle p-3.5">

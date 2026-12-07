@@ -464,6 +464,18 @@ export const appRouter = createBrowserRouter([
         element: <AdminApplicationDetailsRoute />,
       },
       {
+        path: 'verifications',
+        element: <Navigate to="/admin/applications" replace />,
+      },
+      {
+        path: 'documents/review',
+        element: <Navigate to="/admin/applications" replace />,
+      },
+      {
+        path: 'support',
+        element: <Navigate to="/admin/profile" replace />,
+      },
+      {
         path: 'profile',
         element: <AdminProfileRoute />,
       },
@@ -537,6 +549,14 @@ export const appRouter = createBrowserRouter([
       {
         path: 'applications/:applicationId',
         element: <AdminApplicationDetailsRoute />,
+      },
+      {
+        path: 'verifications',
+        element: <Navigate to="/super-admin/applications" replace />,
+      },
+      {
+        path: 'payments',
+        element: <Navigate to="/super-admin/audit-logs" replace />,
       },
       {
         path: 'audit-logs',

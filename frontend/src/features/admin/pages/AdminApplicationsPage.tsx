@@ -89,11 +89,18 @@ export function AdminApplicationsPage({
   const { language } = useLanguage();
   const location = useLocation();
   const copy = ADMIN_APPLICATIONS_COPY[language];
-  const detailsBasePath = location.pathname.startsWith('/super-admin')
+  const isSuperAdminView = location.pathname.startsWith('/super-admin');
+  const detailsBasePath = isSuperAdminView
     ? '/super-admin/applications'
     : '/admin/applications';
 
-  useDocumentTitle(copy.listPageTitle);
+  useDocumentTitle(
+    isSuperAdminView
+      ? language === 'hi'
+        ? 'प्लेटफ़ॉर्म आवेदन (सुपर एडमिन)'
+        : 'Platform Applications'
+      : copy.listPageTitle,
+  );
 
   const [query, setQuery] = useState<AdminApplicationsQuery>(DEFAULT_ADMIN_APPLICATIONS_QUERY);
   const [liveApplications, setLiveApplications] = useState<readonly AdminDemoApplication[] | null>(null);
@@ -218,10 +225,28 @@ export function AdminApplicationsPage({
     <div className="space-y-6">
       {/* Header & Read-Only Scope */}
       <Section
-        eyebrow={copy.listEyebrow}
-        title={copy.listHeading}
+        eyebrow={
+          isSuperAdminView
+            ? language === 'hi'
+              ? 'सुपर एडमिन निगरानी'
+              : 'Super Admin Oversight'
+            : copy.listEyebrow
+        }
+        title={
+          isSuperAdminView
+            ? language === 'hi'
+              ? 'प्लेटफ़ॉर्म आवेदन'
+              : 'Platform Applications'
+            : copy.listHeading
+        }
         headingLevel="h1"
-        description={copy.listSubtitle}
+        description={
+          isSuperAdminView
+            ? language === 'hi'
+              ? 'सभी जिलों और अनुमोदित योजनाओं के अंतर्गत नागरिकों के योजना आवेदन।'
+              : 'Platform-wide citizen scheme applications across all districts and approved schemes.'
+            : copy.listSubtitle
+        }
         surface="card"
         spacing="lg"
       >
@@ -229,13 +254,24 @@ export function AdminApplicationsPage({
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border-strong border-l-4 border-l-brand-700 bg-surface-subtle px-4 py-3">
             <div className="flex flex-wrap items-center gap-2 text-xs text-ink-secondary">
               <span className="font-semibold uppercase tracking-wide">
-                {copy.scopeSummaryPrefix}:
+                {isSuperAdminView
+                  ? language === 'hi'
+                    ? 'निगरानी दायरा'
+                    : 'Oversight Scope'
+                  : copy.scopeSummaryPrefix}
+                :
               </span>
-              <span className="font-mono font-semibold text-ink-primary">{effectiveScope.adminId}</span>
+              <span className="font-mono font-semibold text-ink-primary">
+                {isSuperAdminView ? 'SUPER-ADMIN' : effectiveScope.adminId}
+              </span>
               <span aria-hidden="true">·</span>
               <span className="inline-flex items-center gap-1 font-medium text-ink-primary">
                 <MapPin className="h-3.5 w-3.5 text-brand-700" aria-hidden="true" />
-                {effectiveScope.assignedDistrict}, {effectiveScope.assignedState}
+                {isSuperAdminView
+                  ? language === 'hi'
+                    ? 'अखिल भारत · सभी योजनाएँ'
+                    : 'All Districts · All Schemes'
+                  : `${effectiveScope.assignedDistrict}, ${effectiveScope.assignedState}`}
               </span>
             </div>
             <Badge variant="neutral" size="sm" icon={<Lock className="h-3 w-3" />}>

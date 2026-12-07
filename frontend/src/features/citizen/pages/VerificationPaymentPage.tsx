@@ -20,7 +20,6 @@ import {
   SuccessState,
 } from '@/components';
 import { useLanguage } from '@/context';
-import { maskIndianMobile } from '@/features/authentication';
 import { useDocumentTitle } from '@/hooks';
 import { citizenApi } from '@/services/api';
 import { useCitizenDemoStore } from '../data/citizenDemoState';
@@ -474,21 +473,6 @@ export function VerificationPaymentPage() {
               </div>
 
               <Alert variant="warning">{copy.common.notInsurancePremium}</Alert>
-
-              {profileSummary.mobileNumber && (
-                <Alert
-                  variant="info"
-                  title={
-                    language === 'hi'
-                      ? 'तुरंत ऑटो-सत्यापन के लिए निर्देश'
-                      : 'Important for Instant Auto-Verification'
-                  }
-                >
-                  {language === 'hi'
-                    ? `Razorpay पेज पर आपका पंजीकृत मोबाइल नंबर (${maskIndianMobile(profileSummary.mobileNumber)}) अपने-आप भरकर आएगा। सटीक राशि (₹${totalFeeInr}.00) का भुगतान करें — भुगतान के बाद रसीद अपने-आप खुल जाएगी।`
-                    : `Your registered mobile number (${maskIndianMobile(profileSummary.mobileNumber)}) will be pre-filled on the Razorpay page. Pay the exact amount (₹${totalFeeInr}.00) to unlock your receipt automatically.`}
-                </Alert>
-              )}
             </div>
 
             <div className="space-y-2.5">

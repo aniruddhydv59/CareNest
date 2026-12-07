@@ -247,13 +247,13 @@ export const SUPER_ADMIN_GOVERNANCE_COPY: Record<
       sessionTimeoutHint: 'Informational display only (5 to 120 minutes).',
       contactSectionTitle: 'Platform Support Contact Display',
       contactSectionDescription:
-        'Fictional placeholder contact information displayed for purposes.',
+        'Official platform support contact information displayed for Super Admin oversight.',
       supportEmailLabel: 'Support Contact Email',
       supportPhoneLabel: 'Support Contact Phone',
       environmentSectionTitle: 'Environment & Data Disclosure',
       environmentLabel: 'Active Environment Mode',
       environmentDisclosure:
-        'CareNest is running in mode. Zero real citizen PII, credentials, or production settings are persisted.',
+        'CareNest Super Admin governance settings are active for platform configuration.',
       saveButton: 'Save Settings',
       resetButton: 'Reset to Defaults',
       saveModalTitle: 'Confirm Settings Update',

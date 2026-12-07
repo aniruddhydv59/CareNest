@@ -683,7 +683,7 @@ export const PUBLIC_PAGES_COPY: Record<SupportedLanguage, PublicPagesLocaleCopy>
       messagePlaceholder:
         'Describe your question about plans, owner-approved schemes, or verification rules...',
       messageHint: 'Minimum 15 characters; validated locally via Zod.',
-      ackLabel: 'I understand this form runs in Mode.',
+      ackLabel: 'I understand this inquiry form is for support and guidance only.',
       ackDesc: 'No real message or personal data is sent to any external server.',
       submitButton: 'Submit Inquiry',
       clearButton: 'Clear Form',

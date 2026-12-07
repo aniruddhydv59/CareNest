@@ -295,6 +295,10 @@ export const appRouter = createBrowserRouter([
         element: <HospitalFinderRoute />,
       },
       {
+        path: 'hospitals/preferred',
+        element: <PreferredHospitalsRoute />,
+      },
+      {
         path: 'verification',
         element: <MemberVerificationRoute />,
       },
@@ -393,6 +397,10 @@ export const appRouter = createBrowserRouter([
         element: <HospitalFinderRoute />,
       },
       {
+        path: 'hospitals/preferred',
+        element: <PreferredHospitalsRoute />,
+      },
+      {
         path: 'verification',
         element: <MemberVerificationRoute />,
       },
@@ -448,12 +456,20 @@ export const appRouter = createBrowserRouter([
         element: <AdminApplicationsRoute />,
       },
       {
+        path: 'applications/history',
+        element: <AdminApplicationsRoute />,
+      },
+      {
         path: 'applications/:applicationId',
         element: <AdminApplicationDetailsRoute />,
       },
       {
         path: 'profile',
         element: <AdminProfileRoute />,
+      },
+      {
+        path: 'settings',
+        element: <Navigate to="/admin/profile" replace />,
       },
       {
         path: '*',
@@ -491,12 +507,28 @@ export const appRouter = createBrowserRouter([
         element: <SuperAdminDirectoryRoute />,
       },
       {
+        path: 'admins/new',
+        element: <Navigate to="/super-admin/admins" replace />,
+      },
+      {
+        path: 'admins/assignments',
+        element: <Navigate to="/super-admin/assignments" replace />,
+      },
+      {
         path: 'admins/:adminId',
         element: <SuperAdminAdminDetailsRoute />,
       },
       {
         path: 'assignments',
         element: <SuperAdminAssignmentsRoute />,
+      },
+      {
+        path: 'schemes',
+        element: <Navigate to="/schemes" replace />,
+      },
+      {
+        path: 'hospitals',
+        element: <Navigate to="/hospitals" replace />,
       },
       {
         path: 'applications',
@@ -517,6 +549,10 @@ export const appRouter = createBrowserRouter([
       {
         path: 'profile',
         element: <SuperAdminProfileRoute />,
+      },
+      {
+        path: 'profile-security',
+        element: <Navigate to="/super-admin/profile" replace />,
       },
       {
         path: '*',

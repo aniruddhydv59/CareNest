@@ -7,6 +7,8 @@ import {
   BadRequestException,
   ConflictException,
   NotFoundException,
+  HttpException,
+  HttpStatus,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
@@ -43,6 +45,13 @@ function normalizeIndianMobile(raw: unknown): string | null {
 
 @Injectable()
 export class AuthService implements OnModuleInit {
+  private static readonly STAFF_MAX_FAILED_ATTEMPTS = 5;
+  private static readonly STAFF_LOCKOUT_MS = 15 * 60 * 1000;
+  private readonly staffLoginFailures = new Map<
+    string,
+    { count: number; lockedUntil: number }
+  >();
+
   constructor(
     @InjectModel(User.name)
     private readonly userModel: Model<UserDocument>,
@@ -297,8 +306,36 @@ export class AuthService implements OnModuleInit {
     return this.createSessionAndTokens(user, meta);
   }
 
+  private checkStaffAccountLockout(accountKey: string): void {
+    const entry = this.staffLoginFailures.get(accountKey);
+    if (!entry) return;
+    if (entry.lockedUntil > Date.now()) {
+      throw new HttpException(
+        'Too many failed login attempts for this account. Please try again after 15 minutes.',
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
+    if (entry.lockedUntil > 0 && entry.lockedUntil <= Date.now()) {
+      this.staffLoginFailures.delete(accountKey);
+    }
+  }
+
+  private recordStaffLoginFailure(accountKey: string): void {
+    const prev = this.staffLoginFailures.get(accountKey);
+    const nextCount = (prev?.count ?? 0) + 1;
+    const lockedUntil =
+      nextCount >= AuthService.STAFF_MAX_FAILED_ATTEMPTS
+        ? Date.now() + AuthService.STAFF_LOCKOUT_MS
+        : 0;
+    this.staffLoginFailures.set(accountKey, { count: nextCount, lockedUntil });
+  }
+
+  private clearStaffLoginFailures(accountKey: string): void {
+    this.staffLoginFailures.delete(accountKey);
+  }
+
   /**
-   * Admin Login (Argon2id + Active Check)
+   * Admin Login (Argon2id + Active Check + Per-Account Lockout)
    */
   async loginAdmin(
     dto: AdminLoginDto,
@@ -321,20 +358,25 @@ export class AuthService implements OnModuleInit {
       throw new ForbiddenException('Admin account is inactive or disabled. Contact Super Admin.');
     }
 
+    const accountKey = `admin:${user._id.toString()}`;
+    this.checkStaffAccountLockout(accountKey);
+
     if (!user.passwordHash) {
       throw new UnauthorizedException('Password authentication not configured for this account');
     }
 
     const isMatch = await argon2.verify(user.passwordHash, dto.password);
     if (!isMatch) {
+      this.recordStaffLoginFailure(accountKey);
       throw new UnauthorizedException('Invalid administrator credentials');
     }
 
+    this.clearStaffLoginFailures(accountKey);
     return this.createSessionAndTokens(user, meta);
   }
 
   /**
-   * Super Admin Login (Argon2id + Active Check)
+   * Super Admin Login (Argon2id + Active Check + Per-Account Lockout)
    */
   async loginSuperAdmin(
     dto: SuperAdminLoginDto,
@@ -352,15 +394,20 @@ export class AuthService implements OnModuleInit {
       throw new ForbiddenException('Super Admin account is inactive or locked');
     }
 
+    const accountKey = `super_admin:${user._id.toString()}`;
+    this.checkStaffAccountLockout(accountKey);
+
     if (!user.passwordHash) {
       throw new UnauthorizedException('Password authentication not configured for this account');
     }
 
     const isMatch = await argon2.verify(user.passwordHash, dto.password);
     if (!isMatch) {
+      this.recordStaffLoginFailure(accountKey);
       throw new UnauthorizedException('Invalid super administrator credentials');
     }
 
+    this.clearStaffLoginFailures(accountKey);
     return this.createSessionAndTokens(user, meta);
   }
 

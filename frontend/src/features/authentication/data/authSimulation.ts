@@ -53,9 +53,10 @@ export function evaluateOtp(
 export function maskIndianMobile(mobile: string): string {
   const digits = mobile.replace(/\D/g, '');
   if (digits.length < 4) {
-    return '+91 ••••••••••';
+    return 'XXXXXXXXXX';
   }
-  return `+91 ••••••${digits.slice(-4)}`;
+  const tenDigits = digits.length >= 10 ? digits.slice(-10) : digits;
+  return `${tenDigits.slice(0, 2)}XXXXXX${tenDigits.slice(-2)}`;
 }
 
 import { ALL_INDIAN_STATES } from './indianStatesAndDistricts';

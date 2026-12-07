@@ -43,6 +43,7 @@ import {
   type CitizenGender,
 } from '@/features/citizen/data/citizenDemoState';
 import { API_BASE_URL, authApi, citizenApi } from '@/services/api';
+import { maskIndianMobile } from '@/features/authentication';
 import { useEscapeKey, useFocusTrap } from '@/hooks';
 import { cn } from '@/utils';
 
@@ -141,7 +142,7 @@ export function CitizenLayout() {
           ...prev,
           fullName: p.fullName || prev.fullName,
           mobileNumber: p.mobileNumber || prev.mobileNumber,
-          maskedMobile: p.mobileNumber ? `+91 ••••••${p.mobileNumber.slice(-4)}` : prev.maskedMobile,
+          maskedMobile: p.mobileNumber ? maskIndianMobile(p.mobileNumber) : prev.maskedMobile,
           email: p.email || '',
           dateOfBirth: p.dateOfBirth || '',
           gender: (p.gender as CitizenGender) || '',

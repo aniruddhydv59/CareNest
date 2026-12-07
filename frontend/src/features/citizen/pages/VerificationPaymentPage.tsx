@@ -20,6 +20,7 @@ import {
   SuccessState,
 } from '@/components';
 import { useLanguage } from '@/context';
+import { maskIndianMobile } from '@/features/authentication';
 import { useDocumentTitle } from '@/hooks';
 import { citizenApi } from '@/services/api';
 import { useCitizenDemoStore } from '../data/citizenDemoState';
@@ -483,8 +484,8 @@ export function VerificationPaymentPage() {
                   }
                 >
                   {language === 'hi'
-                    ? `Razorpay पेज पर अपना पंजीकृत मोबाइल नंबर (+91 ${profileSummary.mobileNumber}) और सटीक राशि (₹${totalFeeInr}.00) ही दर्ज करें। भुगतान के बाद "भुगतान हो गया? स्थिति जाँचें" दबाते ही रसीद अपने-आप खुल जाएगी।`
-                    : `On the Razorpay page, enter your registered mobile number (+91 ${profileSummary.mobileNumber}) and exact amount (₹${totalFeeInr}.00). After paying, click "Already Paid? Check Status" to unlock your receipt automatically.`}
+                    ? `Razorpay पेज पर आपका पंजीकृत मोबाइल नंबर (${maskIndianMobile(profileSummary.mobileNumber)}) अपने-आप भरकर आएगा। सटीक राशि (₹${totalFeeInr}.00) का भुगतान करें — भुगतान के बाद रसीद अपने-आप खुल जाएगी।`
+                    : `Your registered mobile number (${maskIndianMobile(profileSummary.mobileNumber)}) will be pre-filled on the Razorpay page. Pay the exact amount (₹${totalFeeInr}.00) to unlock your receipt automatically.`}
                 </Alert>
               )}
             </div>

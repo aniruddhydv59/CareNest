@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /citizen
+Disallow: /admin
+Disallow: /super-admin
+Disallow: /auth
+
+Sitemap: https://swasthbharatyojna.com/sitemap.xml

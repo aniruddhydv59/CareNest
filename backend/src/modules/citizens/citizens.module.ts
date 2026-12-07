@@ -20,6 +20,7 @@ import { CitizensController } from './citizens.controller';
 import { DOCUMENT_STORAGE_PORT } from '@/infrastructure/integrations/ports/document-storage.port';
 import { LocalDocumentStorageAdapter } from '@/infrastructure/storage/local-document-storage.adapter';
 import { GridFsDocumentStorageAdapter } from '@/infrastructure/storage/gridfs-document-storage.adapter';
+import { S3DocumentStorageAdapter } from '@/infrastructure/storage/s3-document-storage.adapter';
 
 @Module({
   imports: [
@@ -36,15 +37,25 @@ import { GridFsDocumentStorageAdapter } from '@/infrastructure/storage/gridfs-do
     CitizensService,
     LocalDocumentStorageAdapter,
     GridFsDocumentStorageAdapter,
+    S3DocumentStorageAdapter,
     {
       provide: DOCUMENT_STORAGE_PORT,
-      inject: [ConfigService, LocalDocumentStorageAdapter, GridFsDocumentStorageAdapter],
+      inject: [
+        ConfigService,
+        LocalDocumentStorageAdapter,
+        GridFsDocumentStorageAdapter,
+        S3DocumentStorageAdapter,
+      ],
       useFactory: (
         configService: ConfigService,
         localAdapter: LocalDocumentStorageAdapter,
         gridFsAdapter: GridFsDocumentStorageAdapter,
+        s3Adapter: S3DocumentStorageAdapter,
       ) => {
         const provider = configService.get<string>('STORAGE_PROVIDER', 'local');
+        if (provider === 's3') {
+          return s3Adapter;
+        }
         return provider === 'gridfs' ? gridFsAdapter : localAdapter;
       },
     },

@@ -1,6 +1,7 @@
 import {
   Controller,
   Get,
+  Header,
   Param,
   Query,
   HttpStatus,
@@ -15,6 +16,7 @@ export class HospitalsController {
   constructor(private readonly hospitalsService: HospitalsService) {}
 
   @Get('locations')
+  @Header('Cache-Control', 'public, max-age=300, stale-while-revalidate=600')
   @ApiOperation({
     summary: 'Get hospital location hierarchy',
     description: 'Returns available State -> District -> PIN Code relationships derived strictly from verified hospitals.',
@@ -29,6 +31,7 @@ export class HospitalsController {
   }
 
   @Get()
+  @Header('Cache-Control', 'public, max-age=180, stale-while-revalidate=300')
   @ApiOperation({
     summary: 'Search verified hospitals',
     description: 'Returns verified real hospitals filtered by State, District, 6-digit PIN code, or partial hospital name.',
@@ -50,6 +53,7 @@ export class HospitalsController {
   }
 
   @Get(':id')
+  @Header('Cache-Control', 'public, max-age=300, stale-while-revalidate=600')
   @ApiOperation({
     summary: 'Get hospital details',
     description: 'Returns verified facility information, address, and verification evidence for a single hospital.',

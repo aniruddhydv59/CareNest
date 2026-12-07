@@ -1,6 +1,7 @@
 import {
   Controller,
   Get,
+  Header,
   Post,
   Body,
   Param,
@@ -22,6 +23,7 @@ export class CatalogController {
   constructor(private readonly catalogService: CatalogService) {}
 
   @Get('plans')
+  @Header('Cache-Control', 'public, max-age=300, stale-while-revalidate=600')
   @ApiOperation({
     summary: 'Browse informational insurance plans',
     description: 'Returns active informational insurance plans with optional category and sum-insured filters.',
@@ -38,6 +40,7 @@ export class CatalogController {
   }
 
   @Get('plans/:id')
+  @Header('Cache-Control', 'public, max-age=300, stale-while-revalidate=600')
   @ApiOperation({
     summary: 'Get insurance plan details',
     description: 'Returns comprehensive coverage, exclusions, and underwriting disclosures for a single plan.',
@@ -55,6 +58,7 @@ export class CatalogController {
   }
 
   @Get('schemes')
+  @Header('Cache-Control', 'public, max-age=300, stale-while-revalidate=600')
   @ApiOperation({
     summary: 'Browse verified & owner-approved health schemes',
     description: 'Returns only verified and owner-approved schemes. Draft/pending schemes are strictly excluded.',
@@ -71,6 +75,7 @@ export class CatalogController {
   }
 
   @Get('schemes/:id')
+  @Header('Cache-Control', 'public, max-age=300, stale-while-revalidate=600')
   @ApiOperation({
     summary: 'Get health scheme details',
     description: 'Returns criteria, required documents, and assistance scope for an owner-approved scheme.',

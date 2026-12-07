@@ -205,7 +205,7 @@ export const SUPER_ADMIN_GOVERNANCE_COPY: Record<
       },
       originLabels: {
         seeded_demo: 'Seeded History',
-        session_demo: 'Current Session (In-Memory)',
+        session_demo: 'Live Platform Session',
       },
       inspectButton: 'View Details',
       detailModalTitle: 'Audit Event Details',
@@ -227,9 +227,9 @@ export const SUPER_ADMIN_GOVERNANCE_COPY: Record<
       heading: 'Platform Settings (Frontend)',
       subtitle:
         'Manage safe, non-sensitive frontend branding, language defaults, and support display metadata.',
-      noticeTitle: 'Settings No Production Infrastructure Effect',
+      noticeTitle: 'Platform Configuration',
       noticeBody:
-        'Changes saved here are held strictly in React memory for this Super Admin session and reset automatically on logout or session expiry. Nothing is written to localStorage/sessionStorage, and no real security policies, API keys, email/SMS gateways, or payment settings are modified.',
+        'Changes saved here update the Super Admin governance settings in the platform database.',
       brandingSectionTitle: 'Platform Branding & Display',
       brandingSectionDescription: 'Safe display labels used across frontend headers.',
       displayNameLabel: 'Platform Display Name',
@@ -258,7 +258,7 @@ export const SUPER_ADMIN_GOVERNANCE_COPY: Record<
       resetButton: 'Reset to Defaults',
       saveModalTitle: 'Confirm Settings Update',
       saveModalBody:
-        'Save these temporary frontend settings in React memory for the current Super Admin session?',
+        'Save these updated platform settings to the CareNest governance database?',
       saveModalConfirm: 'Confirm Save',
       resetModalTitle: 'Reset Platform Settings to Defaults',
       resetModalBody:
@@ -266,7 +266,7 @@ export const SUPER_ADMIN_GOVERNANCE_COPY: Record<
       resetModalConfirm: 'Confirm Reset',
       cancelButton: 'Cancel',
       savedFeedback:
-        'Temporary platform settings saved in React memory and logged to Audit Logs.',
+        'Platform settings saved and logged to Audit Logs.',
       resetFeedback: 'Platform settings restored to immutable frontend defaults.',
       validationErrors: {
         display_name_invalid: 'Platform display name must be between 2 and 80 characters.',
@@ -284,10 +284,10 @@ export const SUPER_ADMIN_GOVERNANCE_COPY: Record<
       eyebrow: 'Super Admin Portal Governance Identity',
       heading: 'Super Admin Profile',
       subtitle:
-        'Inspect your fictional Super Admin identity metadata and update safe in-memory display fields.',
-      noticeTitle: 'Fictional Governance Profile — In-Memory Session Edits Only',
+        'Inspect your Super Admin identity metadata and update safe display fields.',
+      noticeTitle: 'Super Admin Governance Profile',
       noticeBody:
-        'Only safe display fields (Display Name and Contact Display) can be edited temporarily in React memory. Role permissions, passwords, OTPs, and real accounts cannot be modified here, and all edits reset on logout or session expiry.',
+        'Update your safe display fields (Display Name and Contact Display). Role permissions, passwords, and authentication credentials cannot be modified here.',
       identityHeading: 'Governance Account Summary (Read-Only)',
       identityDescription: 'Non-sensitive role and session identity metadata.',
       editHeading: 'Edit Safe Display Information',

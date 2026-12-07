@@ -64,10 +64,10 @@ export const ADMIN_DASHBOARD_COPY: Record<SupportedLanguage, AdminDashboardLocal
     eyebrow: 'Admin Portal · District + Scheme Operational Overview',
     heading: 'Admin Dashboard',
     subtitle:
-      'Summary of fictional applications scoped strictly to your read-only District and Scheme assignment.',
-    disclosureTitle: 'Frontend Data Only No Official Approvals',
+      'Summary of citizen applications scoped strictly to your read-only District and Scheme assignment.',
+    disclosureTitle: 'CareNest Assistance Queue',
     disclosureBody:
-      'All counts, charts, and activity items below are derived from fictional frontend records. approvals do NOT represent official scheme approval, insurance coverage, policy issuance, or cashless eligibility.',
+      'All counts, charts, and activity items below are derived from scoped citizen applications. CareNest approvals represent assistance review status and do not replace official insurer underwriting.',
     scopeLabel: 'Read-Only Assignment Scope',
     readOnlyScopeBadge: 'Read-Only Scope',
     assignedDistrictLabel: 'Assigned District',
@@ -100,7 +100,7 @@ export const ADMIN_DASHBOARD_COPY: Record<SupportedLanguage, AdminDashboardLocal
     additionalDocsSectionDescription:
       'Read-only summary of scoped applications awaiting supporting documentation.',
     additionalDocsReadOnlyNote:
-      'Read-only summary in Phase 5.2 — document review and follow-up actions belong to Phase 5.4.',
+      'Applications awaiting supporting documentation from citizens.',
     additionalDocsEmpty: 'No scoped applications currently require additional documents.',
     additionalDocsBadge: 'Additional Docs Required',
     columns: {
@@ -120,7 +120,7 @@ export const ADMIN_DASHBOARD_COPY: Record<SupportedLanguage, AdminDashboardLocal
     },
     recentActivitySectionTitle: 'Recent Application Activity',
     recentActivitySectionDescription:
-      'Chronological log of fictional events within your assigned District + Scheme scope.',
+      'Chronological log of events within your assigned District + Scheme scope.',
     recentActivityEmpty: 'No recent activity recorded for your assigned scope.',
     activityEventLabels: {
       application_submitted: 'Application Submitted',

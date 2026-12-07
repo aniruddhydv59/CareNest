@@ -106,10 +106,10 @@ export const ADMIN_APPLICATIONS_COPY: Record<SupportedLanguage, AdminApplication
     listEyebrow: 'Admin Portal · Assigned District + Scheme Queue',
     listHeading: 'Assigned Applications',
     listSubtitle:
-      'Inspect fictional applications strictly within your assigned District and Scheme scope.',
-    disclosureTitle: 'Frontend Queue Read-Only Application Management',
+      'Inspect citizen applications strictly within your assigned District and Scheme scope.',
+    disclosureTitle: 'Assigned Application Queue',
     disclosureBody:
-      'All records below are fictional frontend entries. Phase 5.3 supports read-only inspection and local internal notes only document review actions and status transitions belong to Phase 5.4.',
+      'All records below are scoped strictly to your assigned District and Scheme. Review applicant documents, request additional records, and update status transitions.',
     scopeSummaryPrefix: 'Read-Only Assignment Scope',
     readOnlyScopeBadge: 'Read-Only Scope',
     searchLabel: 'Search by Reference ID or Citizen Name',

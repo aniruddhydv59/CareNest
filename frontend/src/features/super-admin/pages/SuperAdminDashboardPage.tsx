@@ -109,6 +109,7 @@ export function SuperAdminDashboardPage({
 
   useDocumentTitle(copy.dashboardPageTitle);
 
+  const [isLoadingLive, setIsLoadingLive] = useState(true);
   const [liveDashboard, setLiveDashboard] = useState<PlatformMetrics | null>(null);
   const [liveRecentActivity, setLiveRecentActivity] = useState<
     readonly SuperAdminAuditLogItem[] | null
@@ -128,7 +129,12 @@ export function SuperAdminDashboardPage({
           }
         }
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        if (active) {
+          setIsLoadingLive(false);
+        }
+      });
     superAdminApi
       .getUtrPayments()
       .then((res) => {
@@ -238,7 +244,15 @@ export function SuperAdminDashboardPage({
         </div>
       </Section>
 
-      {isCompletelyEmpty ? (
+      {isLoadingLive && !liveDashboard ? (
+        <Card padding="lg" className="border-border-strong">
+          <p className="text-sm text-ink-secondary">
+            {language === 'hi'
+              ? 'डैशबोर्ड डेटा लोड हो रहा है...'
+              : 'Loading live platform metrics...'}
+          </p>
+        </Card>
+      ) : isCompletelyEmpty ? (
         <EmptyState
           title={copy.emptyDashboardTitle}
           description={copy.emptyDashboardDescription}

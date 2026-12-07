@@ -56,7 +56,7 @@ export const ADMIN_PROFILE_COPY: Record<SupportedLanguage, AdminProfileLocaleCop
       'Admins cannot modify their own District or Scheme scope. Assignment changes require Super Admin governance.',
     editHeading: 'Edit Safe Display Information',
     editDescription:
-      'Update only non-sensitive display name and contact display fields in React memory.',
+      'Update your non-sensitive display name and contact display fields.',
     fields: {
       adminCode: 'Admin ID',
       role: 'Portal Role',

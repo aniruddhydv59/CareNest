@@ -84,15 +84,19 @@ export function AdminProfilePage() {
     liveProfile && liveProfile.assignedDistricts.length > 0
       ? liveProfile.assignedDistricts.join(', ')
       : `${profile.assignedDistrict}, ${profile.assignedState}`;
-  const effectiveLastLogin =
-    formatIstDateTime(liveProfile?.lastLoginAt, language) ??
-    formatDateTime(profile.lastDemoLoginAt, language);
+  const effectiveLastLogin = liveProfile
+    ? (formatIstDateTime(liveProfile.lastLoginAt, language) ??
+      (language === 'hi' ? 'सक्रिय सत्र' : 'Active session'))
+    : formatDateTime(profile.lastDemoLoginAt, language);
 
   const [draftDisplayName, setDraftDisplayName] = useState<string | null>(null);
   const [draftContactDisplay, setDraftContactDisplay] = useState<string | null>(null);
   const displayName = draftDisplayName ?? effectiveDisplayName;
   const contactDisplay =
-    draftContactDisplay ?? liveProfile?.contactDisplay ?? profile.contactDisplay;
+    draftContactDisplay ??
+    (liveProfile
+      ? liveProfile.contactDisplay || liveProfile.email || profile.contactDisplay
+      : profile.contactDisplay);
   const setDisplayName = setDraftDisplayName;
   const setContactDisplay = setDraftContactDisplay;
   const [errors, setErrors] = useState<readonly AdminProfileValidationError[]>([]);

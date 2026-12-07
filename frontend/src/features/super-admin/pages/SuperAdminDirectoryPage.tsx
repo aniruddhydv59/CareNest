@@ -70,6 +70,7 @@ export function SuperAdminDirectoryPage({
   useDocumentTitle(copy.directoryPageTitle);
 
   const [query, setQuery] = useState<AdminDirectoryQuery>(DEFAULT_ADMIN_DIRECTORY_QUERY);
+  const [isLoadingLive, setIsLoadingLive] = useState(true);
   const [liveAdmins, setLiveAdmins] = useState<readonly DemoAdminDirectoryRecord[] | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
   const [creating, setCreating] = useState(false);
@@ -115,6 +116,8 @@ export function SuperAdminDirectoryPage({
       }
     } catch {
       // Keep existing list on network error
+    } finally {
+      setIsLoadingLive(false);
     }
   }, []);
 
@@ -246,7 +249,7 @@ export function SuperAdminDirectoryPage({
         spacing="lg"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
-          {liveAdmins === null ? (
+          {!isLoadingLive && liveAdmins === null ? (
             <Badge variant="warning" size="sm">
               {copy.detailDemoBadge}
             </Badge>

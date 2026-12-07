@@ -74,6 +74,15 @@ export class MemberVerification {
   @Prop({ type: String, enum: ['razorpay_checkout', 'upi_qr'], default: null })
   paymentMethod?: 'razorpay_checkout' | 'upi_qr' | null;
 
+  @Prop({ type: Number, default: 0 })
+  paidAmountInr?: number;
+
+  @Prop({ type: Number, default: 0 })
+  verifiedMembersCount?: number;
+
+  @Prop({ type: [String], default: [] })
+  processedPaymentRefs?: string[];
+
   createdAt?: Date;
   updatedAt?: Date;
 }

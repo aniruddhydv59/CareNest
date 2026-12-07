@@ -133,6 +133,10 @@ export const citizenApi = {
       perMemberFeeInr?: number;
       totalFeeInr?: number;
       fixedFeeInr: number;
+      paidAmountInr?: number;
+      verifiedMembersCount?: number;
+      remainingMembersCount?: number;
+      remainingFeeInr?: number;
       activeOrder?: {
         orderId: string;
         gatewayOrderId: string;

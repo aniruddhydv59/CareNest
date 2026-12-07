@@ -91,6 +91,17 @@ export class VerificationService {
     };
 
     const isTerminal = verif.status === 'verified' || verif.status === 'rejected';
+    const storedPaidInr = typeof verif.paidAmountInr === 'number' ? verif.paidAmountInr : 0;
+    const paidAmountInr =
+      verif.paymentStatus === 'payment_successful'
+        ? Math.max(storedPaidInr, fee.totalFeeInr)
+        : storedPaidInr;
+    const verifiedMembersCount = Math.min(
+      fee.totalMembersCount,
+      Math.floor(paidAmountInr / fee.perMemberFeeInr),
+    );
+    const remainingMembersCount = Math.max(0, fee.totalMembersCount - verifiedMembersCount);
+    const remainingFeeInr = Math.max(0, fee.totalFeeInr - paidAmountInr);
 
     return {
       status: isExpired && !isTerminal ? 'expired' : verif.status,
@@ -109,6 +120,10 @@ export class VerificationService {
       perMemberFeeInr: fee.perMemberFeeInr,
       totalFeeInr: fee.totalFeeInr,
       fixedFeeInr: fee.totalFeeInr,
+      paidAmountInr,
+      verifiedMembersCount,
+      remainingMembersCount,
+      remainingFeeInr,
       feePurpose: 'One-time Member Profile Verification',
     };
   }
@@ -674,16 +689,33 @@ export class VerificationService {
         return { received: true, status: 'successful', autoVerified: true };
       }
 
+      if (
+        refCandidates.length > 0 &&
+        existing?.processedPaymentRefs?.some((ref) => refCandidates.includes(ref))
+      ) {
+        return { received: true, status: 'successful', autoVerified: true };
+      }
+
       const feeBreakdown = await this.getMemberFeeBreakdown(citizenUserId.toString());
-      if (Number(entity.amount || 0) < feeBreakdown.totalFeeInr * 100) {
+      const paidNowInr = Math.floor(Number(entity.amount || 0) / 100);
+      const previousPaidInr =
+        typeof existing?.paidAmountInr === 'number' ? existing.paidAmountInr : 0;
+      const newPaidAmountInr = previousPaidInr + paidNowInr;
+      const coveredMembers = Math.min(
+        feeBreakdown.totalMembersCount,
+        Math.floor(newPaidAmountInr / feeBreakdown.perMemberFeeInr),
+      );
+      if (coveredMembers < 1) {
         this.logger.warn(
-          `[WEBHOOK_PAYMENT_PAGE] Underpaid amount (${entity.amount}) for User ${citizenUserId.toString()}; expected at least ${feeBreakdown.totalFeeInr * 100} paise.`,
+          `[WEBHOOK_PAYMENT_PAGE] Paid amount (${entity.amount}) too small for 1 member for User ${citizenUserId.toString()}.`,
         );
         return null;
       }
 
-      const now = new Date();
-      const deadlineAt = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
+      const isFullyPaid = newPaidAmountInr >= feeBreakdown.totalFeeInr;
+      const now = existing?.paidAt || new Date();
+      const deadlineAt =
+        existing?.deadlineAt || new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
       const receiptReference =
         existing?.receiptReference ||
         `REC-RZP-${Date.now().toString().slice(-6)}-${randomBytes(3).toString('hex').toUpperCase()}`;
@@ -693,20 +725,25 @@ export class VerificationService {
         {
           $set: {
             status: 'under_review',
-            paymentStatus: 'payment_successful',
+            paymentStatus: isFullyPaid ? 'payment_successful' : 'payment_pending',
             paymentMethod: 'upi_qr',
             manualUtrNumber: payId || rrn || existing?.manualUtrNumber || null,
             receiptReference,
             paidAt: now,
             deadlineAt,
+            paidAmountInr: newPaidAmountInr,
+            verifiedMembersCount: coveredMembers,
             rejectionReason: null,
           },
+          ...(refCandidates.length > 0
+            ? { $addToSet: { processedPaymentRefs: { $each: refCandidates } } }
+            : {}),
         },
         { upsert: true, new: true },
       );
 
       this.logger.log(
-        `[WEBHOOK_PAYMENT_PAGE] Auto-verified ₹50 payment (${payId || rrn}) for User ${citizenUserId.toString()}. Receipt: ${receiptReference}`,
+        `[WEBHOOK_PAYMENT_PAGE] Recorded ₹${paidNowInr} (total ₹${newPaidAmountInr}, ${coveredMembers}/${feeBreakdown.totalMembersCount} members) (${payId || rrn}) for User ${citizenUserId.toString()}. Receipt: ${receiptReference}`,
       );
       return { received: true, status: 'successful', autoVerified: true };
     } catch {
@@ -721,20 +758,42 @@ export class VerificationService {
     const userObjectId = new Types.ObjectId(userId);
     const verif = await this.verificationModel.findOne({ citizenUserId: userObjectId });
 
-    if (!verif || verif.paymentStatus !== 'payment_successful' || !verif.paidAt) {
+    const feeBreakdown = await this.getMemberFeeBreakdown(userId);
+    const storedPaidInr = typeof verif?.paidAmountInr === 'number' ? verif.paidAmountInr : 0;
+    const paidAmountInr =
+      verif?.paymentStatus === 'payment_successful'
+        ? Math.max(storedPaidInr, feeBreakdown.totalFeeInr)
+        : storedPaidInr;
+
+    if (
+      !verif ||
+      (verif.paymentStatus !== 'payment_successful' && paidAmountInr < feeBreakdown.perMemberFeeInr) ||
+      !verif.paidAt
+    ) {
       throw new NotFoundException(
         'No successful Member Profile Verification payment receipt available for this account.',
       );
     }
 
+    const verifiedMembersCount = Math.min(
+      feeBreakdown.totalMembersCount,
+      Math.floor(paidAmountInr / feeBreakdown.perMemberFeeInr),
+    );
+    const remainingMembersCount = Math.max(0, feeBreakdown.totalMembersCount - verifiedMembersCount);
+    const remainingFeeInr = Math.max(0, feeBreakdown.totalFeeInr - paidAmountInr);
+
     const user = await this.userModel.findById(userObjectId);
     const { profile } = await this.citizensService.getProfile(userId);
-    const feeBreakdown = await this.getMemberFeeBreakdown(userId);
 
     return {
       receiptNumber: verif.receiptReference,
       transactionDate: verif.paidAt,
-      amountInr: feeBreakdown.totalFeeInr,
+      amountInr: paidAmountInr,
+      totalFeeInr: feeBreakdown.totalFeeInr,
+      paidAmountInr,
+      verifiedMembersCount,
+      remainingMembersCount,
+      remainingFeeInr,
       perMemberFeeInr: feeBreakdown.perMemberFeeInr,
       familyMembersCount: feeBreakdown.familyMembersCount,
       totalMembersCount: feeBreakdown.totalMembersCount,

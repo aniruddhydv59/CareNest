@@ -50,6 +50,10 @@ interface LiveVerificationState {
   totalMembersCount?: number;
   perMemberFeeInr?: number;
   totalFeeInr?: number;
+  paidAmountInr?: number;
+  verifiedMembersCount?: number;
+  remainingMembersCount?: number;
+  remainingFeeInr?: number;
   activeOrder?: ActiveGatewayOrder | null;
 }
 
@@ -138,6 +142,10 @@ export function VerificationPaymentPage() {
           totalMembersCount: verifRes.data.totalMembersCount,
           perMemberFeeInr: verifRes.data.perMemberFeeInr,
           totalFeeInr: verifRes.data.totalFeeInr,
+          paidAmountInr: verifRes.data.paidAmountInr,
+          verifiedMembersCount: verifRes.data.verifiedMembersCount,
+          remainingMembersCount: verifRes.data.remainingMembersCount,
+          remainingFeeInr: verifRes.data.remainingFeeInr,
           activeOrder: verifRes.data.activeOrder ?? null,
         });
         setIsLoadingInitial(false);
@@ -195,6 +203,10 @@ export function VerificationPaymentPage() {
         totalMembersCount: verifRes.data.totalMembersCount,
         perMemberFeeInr: verifRes.data.perMemberFeeInr,
         totalFeeInr: verifRes.data.totalFeeInr,
+        paidAmountInr: verifRes.data.paidAmountInr,
+        verifiedMembersCount: verifRes.data.verifiedMembersCount,
+        remainingMembersCount: verifRes.data.remainingMembersCount,
+        remainingFeeInr: verifRes.data.remainingFeeInr,
         activeOrder: verifRes.data.activeOrder ?? null,
       });
 
@@ -250,6 +262,16 @@ export function VerificationPaymentPage() {
   );
   const perMemberFeeInr = verification.perMemberFeeInr ?? 50;
   const totalFeeInr = totalMembersCount * perMemberFeeInr;
+  const paidAmountInr = verification.paidAmountInr ?? 0;
+  const verifiedMembersCount =
+    verification.verifiedMembersCount ??
+    Math.min(totalMembersCount, Math.floor(paidAmountInr / perMemberFeeInr));
+  const remainingMembersCount =
+    verification.remainingMembersCount ?? Math.max(0, totalMembersCount - verifiedMembersCount);
+  const remainingFeeInr = verification.remainingFeeInr ?? Math.max(0, totalFeeInr - paidAmountInr);
+  const payableMembersCount = remainingMembersCount > 0 ? remainingMembersCount : totalMembersCount;
+  const payableFeeInr =
+    paidAmountInr > 0 && remainingFeeInr > 0 ? remainingFeeInr : totalFeeInr;
 
   function handleOpenPaymentLink(): void {
     if (isBusy || verification.paymentStatus === 'payment_successful') {
@@ -258,7 +280,7 @@ export function VerificationPaymentPage() {
     setActionError(null);
     setHasOpenedPayment(true);
     const params = new URLSearchParams();
-    params.set('amount', String(totalMembersCount));
+    params.set('amount', String(payableMembersCount));
     params.set('email', profileSummary.email?.trim() || RAZORPAY_FALLBACK_EMAIL);
     if (profileSummary.mobileNumber?.trim()) {
       params.set('phone', profileSummary.mobileNumber.trim());
@@ -473,6 +495,31 @@ export function VerificationPaymentPage() {
               </div>
 
               <Alert variant="warning">{copy.common.notInsurancePremium}</Alert>
+
+              {paidAmountInr > 0 && remainingFeeInr > 0 && (
+                <Alert
+                  variant="info"
+                  title={
+                    language === 'hi'
+                      ? `आंशिक भुगतान प्राप्त (${verifiedMembersCount}/${totalMembersCount} सदस्य कवर)`
+                      : `Partial Payment Received (${verifiedMembersCount} of ${totalMembersCount} Members Covered)`
+                  }
+                >
+                  <div className="space-y-2">
+                    <p>
+                      {language === 'hi'
+                        ? `₹${paidAmountInr}.00 का भुगतान प्राप्त हो चुका है — ${verifiedMembersCount} सदस्य सत्यापन के लिए कवर हैं। शेष ${remainingMembersCount} सदस्य के लिए ₹${remainingFeeInr}.00 भुगतान बाकी है।`
+                        : `₹${paidAmountInr}.00 has been received, covering ${verifiedMembersCount} member(s) for verification. ₹${remainingFeeInr}.00 remains for ${remainingMembersCount} member(s).`}
+                    </p>
+                    <Link
+                      to="/dashboard/verification/receipt"
+                      className="inline-flex items-center font-medium text-brand-700 underline underline-offset-4 hover:text-brand-800"
+                    >
+                      {language === 'hi' ? 'वर्तमान रसीद देखें' : 'View Partial Payment Receipt'}
+                    </Link>
+                  </div>
+                </Alert>
+              )}
             </div>
 
             <div className="space-y-2.5">
@@ -487,8 +534,8 @@ export function VerificationPaymentPage() {
                   className="w-full justify-center sm:w-auto"
                 >
                   {language === 'hi'
-                    ? `अभी ₹${totalFeeInr}.00 भुगतान करें`
-                    : `Pay ₹${totalFeeInr}.00 Now`}
+                    ? `अभी ₹${payableFeeInr}.00 भुगतान करें`
+                    : `Pay ₹${payableFeeInr}.00 Now`}
                 </Button>
                 <Button
                   type="button"
@@ -509,7 +556,7 @@ export function VerificationPaymentPage() {
               <p className="text-xs text-ink-muted">
                 {language === 'hi'
                   ? 'भुगतान करने के लिए "अभी भुगतान करें" पर क्लिक करें। भुगतान पूरा होते ही आपकी रसीद और डैशबोर्ड स्थिति अपने-आप खुल जाएगी।'
-                  : `Click "Pay ₹${totalFeeInr}.00 Now" to open the Razorpay payment page. Once payment completes, your receipt will open automatically.`}
+                  : `Click "Pay ₹${payableFeeInr}.00 Now" to open the Razorpay payment page. Once payment completes, your receipt will open automatically.`}
               </p>
             </div>
 

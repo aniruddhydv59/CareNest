@@ -62,7 +62,7 @@ interface LiveProfileSummary {
   missingFields: string[];
 }
 
-const RAZORPAY_PAYMENT_LINK = 'https://rzp.io/rzp/hgdk7kS';
+const RAZORPAY_PAYMENT_LINK = 'https://pages.razorpay.com/pl_U90r3EZBp7GpwI/view';
 const RAZORPAY_FALLBACK_EMAIL = 'Shivamrdx0000@gmail.com';
 
 /**
@@ -259,7 +259,7 @@ export function VerificationPaymentPage() {
     setActionError(null);
     setHasOpenedPayment(true);
     const params = new URLSearchParams();
-    params.set('amount', String(totalFeeInr));
+    params.set('amount', String(totalMembersCount));
     params.set('email', profileSummary.email?.trim() || RAZORPAY_FALLBACK_EMAIL);
     if (profileSummary.mobileNumber?.trim()) {
       params.set('phone', profileSummary.mobileNumber.trim());

@@ -1,7 +1,8 @@
 import { NestFactory } from '@nestjs/core';
-import { getModelToken } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import { getConnectionToken, getModelToken } from '@nestjs/mongoose';
+import { Connection, Model } from 'mongoose';
 import { AppModule } from '@/app.module';
+import { bulkUpsertInChunks, runInOptionalTransaction } from '../bulk-write.util';
 import { InsurancePlan } from '@/modules/catalog/schemas/insurance-plan.schema';
 import { HealthScheme } from '@/modules/catalog/schemas/health-scheme.schema';
 import { Hospital } from '@/modules/hospitals/schemas/hospital.schema';
@@ -22,6 +23,7 @@ async function runSeed() {
   const app = await NestFactory.createApplicationContext(AppModule);
 
   try {
+    const connection = app.get<Connection>(getConnectionToken());
     const planModel = app.get<Model<InsurancePlan>>(getModelToken(InsurancePlan.name));
     const schemeModel = app.get<Model<HealthScheme>>(getModelToken(HealthScheme.name));
     const hospitalModel = app.get<Model<Hospital>>(getModelToken(Hospital.name));
@@ -147,35 +149,55 @@ async function runSeed() {
     );
     console.log('✅ Upserted Platform Settings singleton.');
 
-    // 4. Seed Insurance Plans
-    console.log('📦 Seeding Insurance Plans...');
-    for (const plan of SEED_INSURANCE_PLANS) {
-      await planModel.findOneAndUpdate({ slug: plan.slug }, plan, {
-        upsert: true,
-        new: true,
-      });
-    }
-    console.log(`✅ Upserted ${SEED_INSURANCE_PLANS.length} insurance plans.`);
+    // 4-6. Seed Insurance Plans, Health Schemes, and Hospitals in chunked bulk writes
+    console.log('📦 Seeding Insurance Plans, Health Schemes, and Hospitals (chunked bulkWrite)...');
+    const catalogSummary = await runInOptionalTransaction(connection, async (session) => {
+      const plansResult = await bulkUpsertInChunks(
+        planModel,
+        SEED_INSURANCE_PLANS,
+        (plan) => ({
+          updateOne: {
+            filter: { slug: plan.slug },
+            update: { $set: plan },
+            upsert: true,
+          },
+        }),
+        { session },
+      );
 
-    // 5. Seed Health Schemes
-    console.log('📦 Seeding Health Schemes (owner_approved and draft)...');
-    for (const scheme of SEED_HEALTH_SCHEMES) {
-      await schemeModel.findOneAndUpdate({ slug: scheme.slug }, scheme, {
-        upsert: true,
-        new: true,
-      });
-    }
-    console.log(`✅ Upserted ${SEED_HEALTH_SCHEMES.length} health schemes.`);
+      const schemesResult = await bulkUpsertInChunks(
+        schemeModel,
+        SEED_HEALTH_SCHEMES,
+        (scheme) => ({
+          updateOne: {
+            filter: { slug: scheme.slug },
+            update: { $set: scheme },
+            upsert: true,
+          },
+        }),
+        { session },
+      );
 
-    // 6. Seed Hospitals
-    console.log('📦 Seeding Hospitals (verified real records & demo fixtures)...');
-    for (const hospital of SEED_HOSPITALS) {
-      await hospitalModel.findOneAndUpdate({ slug: hospital.slug }, hospital, {
-        upsert: true,
-        new: true,
-      });
-    }
-    console.log(`✅ Upserted ${SEED_HOSPITALS.length} hospitals.`);
+      const hospitalsResult = await bulkUpsertInChunks(
+        hospitalModel,
+        SEED_HOSPITALS,
+        (hospital) => ({
+          updateOne: {
+            filter: { slug: hospital.slug },
+            update: { $set: hospital },
+            upsert: true,
+          },
+        }),
+        { session },
+      );
+
+      return { plansResult, schemesResult, hospitalsResult };
+    });
+    console.log(
+      `✅ Bulk-upserted ${catalogSummary.plansResult.totalOperations} plans (${catalogSummary.plansResult.batches} batch), ` +
+        `${catalogSummary.schemesResult.totalOperations} schemes (${catalogSummary.schemesResult.batches} batch), ` +
+        `${catalogSummary.hospitalsResult.totalOperations} hospitals (${catalogSummary.hospitalsResult.batches} batch).`,
+    );
 
     // 7. Seed Sample Applications in Admin Scope
     const sampleApps = [
@@ -240,14 +262,23 @@ async function runSeed() {
       },
     ];
 
-    for (const appItem of sampleApps) {
-      await applicationModel.findOneAndUpdate(
-        { referenceId: appItem.referenceId },
-        appItem,
-        { upsert: true, new: true },
-      );
-    }
-    console.log(`✅ Upserted ${sampleApps.length} sample applications for South Delhi.`);
+    const appBatchSummary = await runInOptionalTransaction(connection, (session) =>
+      bulkUpsertInChunks(
+        applicationModel,
+        sampleApps,
+        (appItem) => ({
+          updateOne: {
+            filter: { referenceId: appItem.referenceId },
+            update: { $set: appItem },
+            upsert: true,
+          },
+        }),
+        { session },
+      ),
+    );
+    console.log(
+      `✅ Bulk-upserted ${appBatchSummary.totalOperations} sample applications for South Delhi (${appBatchSummary.batches} batch).`,
+    );
 
     console.log('🎉 CareNest Database seeding completed successfully!');
   } catch (err) {

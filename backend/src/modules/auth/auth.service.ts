@@ -20,6 +20,7 @@ import * as argon2 from 'argon2';
 import { User, UserDocument } from './schemas/user.schema';
 import { Session, SessionDocument } from './schemas/session.schema';
 import { ConsentLog, ConsentLogDocument, ConsentType } from './schemas/consent-log.schema';
+import { bulkUpsertInChunks } from '@/infrastructure/database/bulk-write.util';
 import {
   OTP_PROVIDER_PORT,
   OtpProviderPort,
@@ -329,28 +330,26 @@ export class AuthService implements OnModuleInit {
           guardianMobile: dto.consents.guardianMobile?.trim() || null,
         });
       }
-      await Promise.all(
-        consentEntries.map((entry) =>
-          this.consentLogModel!.findOneAndUpdate(
-            { userId: user!._id, consentType: entry.type },
-            {
-              $set: {
-                granted: entry.granted,
-                policyVersion,
-                grantedAt: now,
-                withdrawnAt: entry.granted ? null : now,
-                ipAddress: meta?.ipAddress || null,
-                userAgent: meta?.userAgent || null,
-                ...(entry.guardianName !== undefined ? { guardianName: entry.guardianName } : {}),
-                ...(entry.guardianMobile !== undefined
-                  ? { guardianMobile: entry.guardianMobile }
-                  : {}),
-              },
+      await bulkUpsertInChunks(this.consentLogModel, consentEntries, (entry) => ({
+        updateOne: {
+          filter: { userId: user!._id, consentType: entry.type },
+          update: {
+            $set: {
+              granted: entry.granted,
+              policyVersion,
+              grantedAt: now,
+              withdrawnAt: entry.granted ? null : now,
+              ipAddress: meta?.ipAddress || null,
+              userAgent: meta?.userAgent || null,
+              ...(entry.guardianName !== undefined ? { guardianName: entry.guardianName } : {}),
+              ...(entry.guardianMobile !== undefined
+                ? { guardianMobile: entry.guardianMobile }
+                : {}),
             },
-            { upsert: true, new: true },
-          ),
-        ),
-      );
+          },
+          upsert: true,
+        },
+      }));
     }
 
     return this.createSessionAndTokens(user, meta);

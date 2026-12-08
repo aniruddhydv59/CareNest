@@ -31,7 +31,7 @@ import { useLanguage } from '@/context';
 import { maskIndianMobile } from '@/features/authentication';
 import { useDocumentTitle } from '@/hooks';
 import { citizenApi, clearStoredTokens, type CitizenProfileData } from '@/services/api';
-import { cn, formatIstDateTime } from '@/utils';
+import { cn, formatIstDateTime, runOptimisticMutation } from '@/utils';
 import { useCitizenDemoStore } from '../data/citizenDemoState';
 import { CITIZEN_SETTINGS_COPY } from '../data/citizenSettingsCopy';
 
@@ -60,7 +60,10 @@ export function AccountSettingsPage() {
   >([]);
   const [isUpdatingConsent, setIsUpdatingConsent] = useState(false);
   const [isExportingData, setIsExportingData] = useState(false);
-  const [consentFeedback, setConsentFeedback] = useState<string | null>(null);
+  const [consentFeedback, setConsentFeedback] = useState<{
+    variant: 'success' | 'danger';
+    message: string;
+  } | null>(null);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [isDeletingAccount, setIsDeletingAccount] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -68,7 +71,10 @@ export function AccountSettingsPage() {
   const [nomineeRelationship, setNomineeRelationship] = useState('spouse');
   const [nomineeContact, setNomineeContact] = useState('');
   const [isSavingNominee, setIsSavingNominee] = useState(false);
-  const [nomineeFeedback, setNomineeFeedback] = useState<string | null>(null);
+  const [nomineeFeedback, setNomineeFeedback] = useState<{
+    variant: 'info' | 'success' | 'danger';
+    message: string;
+  } | null>(null);
   const [grievances, setGrievances] = useState<
     Array<{
       ticketNumber: string;
@@ -84,7 +90,10 @@ export function AccountSettingsPage() {
   const [grievanceSubject, setGrievanceSubject] = useState('');
   const [grievanceDescription, setGrievanceDescription] = useState('');
   const [isSubmittingGrievance, setIsSubmittingGrievance] = useState(false);
-  const [grievanceFeedback, setGrievanceFeedback] = useState<string | null>(null);
+  const [grievanceFeedback, setGrievanceFeedback] = useState<{
+    variant: 'info' | 'success' | 'danger';
+    message: string;
+  } | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -130,26 +139,61 @@ export function AccountSettingsPage() {
   const marketingGranted = Boolean(marketingConsent?.granted);
 
   async function handleToggleMarketingConsent(): Promise<void> {
+    if (isUpdatingConsent) return;
     setIsUpdatingConsent(true);
-    setConsentFeedback(null);
+    const next = !marketingGranted;
+    const nowIso = new Date().toISOString();
+
     try {
-      const next = !marketingGranted;
-      const res = await citizenApi.updateConsent('marketing', next);
-      if (res.success && res.data) {
-        setConsents((prev) => {
-          const rest = prev.filter((item) => item.consentType !== 'marketing');
-          return [...rest, res.data!];
-        });
-        setConsentFeedback(
-          next
-            ? language === 'hi'
-              ? 'वैकल्पिक अपडेट सहमति सक्रिय की गई।'
-              : 'Optional scheme updates consent enabled.'
-            : language === 'hi'
-              ? 'वैकल्पिक अपडेट सहमति वापस ले ली गई है।'
-              : 'Optional scheme updates consent withdrawn.',
-        );
-      }
+      await runOptimisticMutation({
+        captureSnapshot: () => consents,
+        applyOptimistic: () => {
+          setConsents((prev) => {
+            const existing = prev.find((item) => item.consentType === 'marketing');
+            const rest = prev.filter((item) => item.consentType !== 'marketing');
+            return [
+              ...rest,
+              {
+                consentType: 'marketing',
+                granted: next,
+                policyVersion: existing?.policyVersion || '2026-12-08',
+                grantedAt: next ? nowIso : existing?.grantedAt || nowIso,
+                withdrawnAt: next ? null : nowIso,
+              },
+            ];
+          });
+          setConsentFeedback({
+            variant: 'success',
+            message: next
+              ? language === 'hi'
+                ? 'वैकल्पिक अपडेट सहमति सक्रिय की गई।'
+                : 'Optional scheme updates consent enabled.'
+              : language === 'hi'
+                ? 'वैकल्पिक अपडेट सहमति वापस ले ली गई है।'
+                : 'Optional scheme updates consent withdrawn.',
+          });
+        },
+        commit: () => citizenApi.updateConsent('marketing', next),
+        isSuccess: (res) => Boolean(res.success && res.data),
+        onSuccess: (res) => {
+          if (res.data) {
+            setConsents((prev) => {
+              const rest = prev.filter((item) => item.consentType !== 'marketing');
+              return [...rest, res.data!];
+            });
+          }
+        },
+        rollback: (previousConsents, errorMessage) => {
+          setConsents(previousConsents);
+          setConsentFeedback({
+            variant: 'danger',
+            message:
+              language === 'hi'
+                ? `सहमति अपडेट विफल रही — पिछली स्थिति बहाल कर दी गई है। (${errorMessage})`
+                : `Could not update consent; restored previous setting. (${errorMessage})`,
+          });
+        },
+      });
     } finally {
       setIsUpdatingConsent(false);
     }
@@ -170,11 +214,13 @@ export function AccountSettingsPage() {
         anchor.download = `carenest-personal-data-${new Date().toISOString().slice(0, 10)}.json`;
         anchor.click();
         URL.revokeObjectURL(url);
-        setConsentFeedback(
-          language === 'hi'
-            ? 'आपका व्यक्तिगत डेटा JSON फ़ाइल के रूप में डाउनलोड हो गया है।'
-            : 'Your personal data export has been downloaded.',
-        );
+        setConsentFeedback({
+          variant: 'success',
+          message:
+            language === 'hi'
+              ? 'आपका व्यक्तिगत डेटा JSON फ़ाइल के रूप में डाउनलोड हो गया है।'
+              : 'Your personal data export has been downloaded.',
+        });
       }
     } finally {
       setIsExportingData(false);
@@ -182,49 +228,137 @@ export function AccountSettingsPage() {
   }
 
   async function handleSaveNominee(): Promise<void> {
-    setNomineeFeedback(null);
+    if (isSavingNominee) return;
     setIsSavingNominee(true);
+    const nextNominee = {
+      nomineeName,
+      nomineeRelationship,
+      nomineeContact,
+    };
+
     try {
-      const res = await citizenApi.updateNominee({
-        nomineeName,
-        nomineeRelationship,
-        nomineeContact,
+      await runOptimisticMutation({
+        captureSnapshot: () => ({
+          profile: liveProfile,
+          nomineeName: liveProfile?.nomineeName ?? '',
+          nomineeRelationship: liveProfile?.nomineeRelationship ?? 'spouse',
+          nomineeContact: liveProfile?.nomineeContact ?? '',
+        }),
+        applyOptimistic: () => {
+          setLiveProfile((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  nomineeName: nextNominee.nomineeName,
+                  nomineeRelationship: nextNominee.nomineeRelationship,
+                  nomineeContact: nextNominee.nomineeContact,
+                }
+              : prev,
+          );
+          setNomineeFeedback({
+            variant: 'success',
+            message:
+              language === 'hi'
+                ? 'डेटा अधिकार नामित व्यक्ति (DPDP धारा 14) सहेजा गया।'
+                : 'Data Rights Nominee saved successfully (DPDP Section 14).',
+          });
+        },
+        commit: () => citizenApi.updateNominee(nextNominee),
+        isSuccess: (res) => Boolean(res.success && res.data),
+        rollback: (snapshot, errorMessage) => {
+          setLiveProfile(snapshot.profile);
+          setNomineeName(snapshot.nomineeName);
+          setNomineeRelationship(snapshot.nomineeRelationship);
+          setNomineeContact(snapshot.nomineeContact);
+          setNomineeFeedback({
+            variant: 'danger',
+            message:
+              language === 'hi'
+                ? `नामित व्यक्ति सहेजा नहीं जा सका — पिछला विवरण बहाल कर दिया गया है। (${errorMessage})`
+                : `Unable to save nominee; restored previous details. (${errorMessage})`,
+          });
+        },
       });
-      if (res.success && res.data) {
-        setNomineeFeedback(
-          language === 'hi'
-            ? 'डेटा अधिकार नामित व्यक्ति (DPDP धारा 14) सहेजा गया।'
-            : 'Data Rights Nominee saved successfully (DPDP Section 14).',
-        );
-      } else {
-        setNomineeFeedback(res.error || 'Unable to save nominee.');
-      }
     } finally {
       setIsSavingNominee(false);
     }
   }
 
   async function handleSubmitGrievance(): Promise<void> {
-    setGrievanceFeedback(null);
+    if (isSubmittingGrievance) return;
     setIsSubmittingGrievance(true);
+    const draftCategory = grievanceCategory;
+    const draftSubject = grievanceSubject;
+    const draftDescription = grievanceDescription;
+    const tempTicket = `PENDING-${Date.now()}`;
+    const nowIso = new Date().toISOString();
+
     try {
-      const res = await citizenApi.createGrievance({
-        category: grievanceCategory,
-        subject: grievanceSubject,
-        description: grievanceDescription,
+      await runOptimisticMutation({
+        captureSnapshot: () => ({
+          grievances,
+          category: draftCategory,
+          subject: draftSubject,
+          description: draftDescription,
+        }),
+        applyOptimistic: () => {
+          setGrievances((prev) => [
+            {
+              ticketNumber: tempTicket,
+              category: draftCategory,
+              subject: draftSubject,
+              status: 'submitting',
+              publishedSlaDays: 7,
+              slaDeadlineAt: nowIso,
+              createdAt: nowIso,
+            },
+            ...prev,
+          ]);
+          setGrievanceSubject('');
+          setGrievanceDescription('');
+          setGrievanceFeedback({
+            variant: 'info',
+            message:
+              language === 'hi'
+                ? 'शिकायत दर्ज की जा रही है — 7 कार्य दिवसों के भीतर उत्तर दिया जाएगा।'
+                : 'Submitting grievance — we respond within 7 working days.',
+          });
+        },
+        commit: () =>
+          citizenApi.createGrievance({
+            category: draftCategory,
+            subject: draftSubject,
+            description: draftDescription,
+          }),
+        isSuccess: (res) => Boolean(res.success && res.data),
+        onSuccess: (res) => {
+          if (res.data) {
+            setGrievances((prev) =>
+              prev.map((item) => (item.ticketNumber === tempTicket ? res.data! : item)),
+            );
+            setGrievanceFeedback({
+              variant: 'success',
+              message:
+                language === 'hi'
+                  ? `शिकायत दर्ज (${res.data.ticketNumber}) — 7 कार्य दिवसों के भीतर उत्तर दिया जाएगा।`
+                  : `Grievance logged (${res.data.ticketNumber}) — we respond within 7 working days.`,
+            });
+          }
+        },
+        rollback: (snapshot, errorMessage) => {
+          setGrievances(snapshot.grievances);
+          setGrievanceCategory(snapshot.category);
+          setGrievanceSubject(snapshot.subject);
+          setGrievanceDescription(snapshot.description);
+          setGrievanceFeedback({
+            variant: 'danger',
+            message:
+              language === 'hi'
+                ? `शिकायत दर्ज नहीं हो सकी — आपका ड्राफ्ट बहाल कर दिया गया है। (${errorMessage})`
+                : `Unable to submit grievance; restored your draft. (${errorMessage})`,
+          });
+        },
       });
-      if (res.success && res.data) {
-        setGrievances((prev) => [res.data!, ...prev]);
-        setGrievanceSubject('');
-        setGrievanceDescription('');
-        setGrievanceFeedback(
-          language === 'hi'
-            ? `शिकायत दर्ज (${res.data.ticketNumber}) — 7 कार्य दिवसों के भीतर उत्तर दिया जाएगा।`
-            : `Grievance logged (${res.data.ticketNumber}) — we respond within 7 working days.`,
-        );
-      } else {
-        setGrievanceFeedback(res.error || 'Unable to submit grievance.');
-      }
     } finally {
       setIsSubmittingGrievance(false);
     }
@@ -447,7 +581,9 @@ export function AccountSettingsPage() {
           </p>
         </div>
 
-        {consentFeedback && <Alert variant="success">{consentFeedback}</Alert>}
+        {consentFeedback && (
+          <Alert variant={consentFeedback.variant}>{consentFeedback.message}</Alert>
+        )}
 
         <div className="space-y-2.5">
           {consents.length > 0 && (
@@ -566,7 +702,9 @@ export function AccountSettingsPage() {
           </p>
         </div>
 
-        {nomineeFeedback && <Alert variant="info">{nomineeFeedback}</Alert>}
+        {nomineeFeedback && (
+          <Alert variant={nomineeFeedback.variant}>{nomineeFeedback.message}</Alert>
+        )}
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <Input
@@ -621,7 +759,9 @@ export function AccountSettingsPage() {
           </Badge>
         </div>
 
-        {grievanceFeedback && <Alert variant="info">{grievanceFeedback}</Alert>}
+        {grievanceFeedback && (
+          <Alert variant={grievanceFeedback.variant}>{grievanceFeedback.message}</Alert>
+        )}
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Select

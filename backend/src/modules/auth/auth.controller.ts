@@ -37,6 +37,28 @@ export class CitizenAuthController {
     @Optional() private readonly configService?: ConfigService,
   ) {}
 
+  @Get('otp/widget-config')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Get public MSG91 browser OTP widget bootstrap config',
+    description:
+      'Returns non-secret widgetId and tokenAuth so the SPA can initialize the MSG91 OTP widget dynamically.',
+  })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Public OTP widget configuration' })
+  getOtpWidgetConfig() {
+    const tokenAuth = process.env.MSG91_TOKEN_AUTH?.trim() || null;
+    const explicitWidgetId = process.env.MSG91_WIDGET_ID?.trim() || null;
+    const fallbackWidgetId =
+      !explicitWidgetId && tokenAuth ? process.env.MSG91_OTP_TEMPLATE_ID?.trim() || null : null;
+    return {
+      success: true,
+      data: {
+        widgetId: explicitWidgetId || fallbackWidgetId,
+        tokenAuth,
+      },
+    };
+  }
+
   @Post('check-mobile')
   @Throttle({ default: { limit: 60, ttl: 60000 } })
   @HttpCode(HttpStatus.OK)

@@ -1,7 +1,9 @@
 import { authApi } from './authApi';
+import { apiFetch } from './client';
 
 declare global {
   interface Window {
+    initSendOTP?: (config: Record<string, unknown>) => void;
     sendOtp?: (
       identifier: string,
       success?: (data: unknown) => void,
@@ -137,11 +139,104 @@ function extractMsg91VerifiedToken(data: unknown): string | undefined {
   return window.__msg91_last_verified_token__;
 }
 
+let dynamicBootstrapPromise: Promise<boolean> | null = null;
+
+function loadScriptWithFallback(urls: readonly string[]): Promise<boolean> {
+  return new Promise((resolve) => {
+    let idx = 0;
+    const attempt = () => {
+      const url = urls[idx];
+      if (!url) {
+        resolve(false);
+        return;
+      }
+      const script = document.createElement('script');
+      script.src = url;
+      script.async = true;
+      script.onload = () => resolve(true);
+      script.onerror = () => {
+        idx += 1;
+        attempt();
+      };
+      document.head.appendChild(script);
+    };
+    attempt();
+  });
+}
+
+/**
+ * Dynamically bootstraps the MSG91 browser OTP widget using public widget config
+ * from the backend when build-time VITE_MSG91_* env vars were not baked into index.html.
+ */
+async function bootstrapWidgetFromBackend(): Promise<boolean> {
+  if (typeof window === 'undefined') return false;
+  if (typeof window.sendOtp === 'function') return true;
+  if (dynamicBootstrapPromise) return dynamicBootstrapPromise;
+
+  dynamicBootstrapPromise = (async () => {
+    try {
+      const res = await apiFetch<{ widgetId?: string | null; tokenAuth?: string | null }>(
+        '/auth/citizen/otp/widget-config',
+      );
+      const widgetId = res.data?.widgetId?.trim();
+      const tokenAuth = res.data?.tokenAuth?.trim();
+      if (!res.success || !widgetId || !tokenAuth) {
+        return false;
+      }
+
+      window.__msg91_init_error__ = null;
+
+      if (typeof window.initSendOTP !== 'function') {
+        const loaded = await loadScriptWithFallback([
+          'https://verify.msg91.com/otp-provider.js',
+          'https://verify.phone91.com/otp-provider.js',
+        ]);
+        if (!loaded || typeof window.initSendOTP !== 'function') {
+          window.__msg91_init_error__ = 'Unable to load MSG91 OTP script.';
+          return false;
+        }
+      }
+
+      window.initSendOTP({
+        widgetId,
+        tokenAuth,
+        exposeMethods: true,
+        useShadowDOM: false,
+        success: (data: unknown) => {
+          const token = extractMsg91VerifiedToken(data);
+          if (token) {
+            window.__msg91_last_verified_token__ = token;
+          }
+        },
+        failure: () => {
+          // Transient send/verify failures must not permanently break widget init
+        },
+      });
+      window.__msg91_widget_loaded__ = true;
+      return true;
+    } catch {
+      return false;
+    }
+  })().finally(() => {
+    dynamicBootstrapPromise = null;
+  });
+
+  return dynamicBootstrapPromise;
+}
+
 /**
  * Waits until MSG91 OTP Widget metadata (and hCaptcha, if enabled) finish initializing.
  */
 async function waitForMsg91WidgetReady(timeoutMs = WIDGET_READY_TIMEOUT_MS): Promise<boolean> {
   if (typeof window === 'undefined') return false;
+
+  if (
+    typeof window.sendOtp !== 'function' &&
+    window.__msg91_init_error__ === 'MSG91 widget credentials are not configured.'
+  ) {
+    await bootstrapWidgetFromBackend();
+  }
+
   const deadline = Date.now() + timeoutMs;
 
   while (Date.now() < deadline) {

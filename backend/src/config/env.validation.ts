@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { StructuredLoggerService } from '@/infrastructure/logger/logger.service';
 
 export const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
@@ -43,7 +44,11 @@ export function validateEnv(config: Record<string, unknown>): EnvConfig {
     const issues = parsed.error.issues
       .map((issue) => ` - [${issue.path.join('.')}]: ${issue.message}`)
       .join('\n');
-    console.error('❌ FATAL: Invalid application environment configuration:\n' + issues);
+    new StructuredLoggerService().error(
+      'Invalid application environment configuration',
+      undefined,
+      { issues },
+    );
     throw new Error('Invalid environment configuration');
   }
 

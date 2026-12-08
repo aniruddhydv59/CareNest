@@ -6,6 +6,7 @@ import type { NextFunction, Request, Response } from 'express';
 import helmet from 'helmet';
 import { AppModule } from './app.module';
 import { StructuredLoggerService } from './infrastructure/logger/logger.service';
+import { runWithRequestContext } from './infrastructure/logger/request-context';
 import { createCompressionMiddleware } from './infrastructure/http/compression.middleware';
 import { AUTH_COOKIE_NAMES, cookieParserMiddleware } from './modules/auth/auth-cookies.util';
 
@@ -44,7 +45,7 @@ async function bootstrap() {
       res.setHeader('Cache-Control', 'private, no-store');
       res.setHeader('Pragma', 'no-cache');
     }
-    next();
+    runWithRequestContext({ request_id: requestId }, () => next());
   });
 
   app.use(
@@ -153,6 +154,9 @@ async function bootstrap() {
 }
 
 bootstrap().catch((err) => {
-  console.error('❌ Failed to bootstrap CareNest backend application:', err);
+  new StructuredLoggerService().error(
+    'Failed to bootstrap CareNest backend application',
+    err instanceof Error ? err.stack : String(err),
+  );
   process.exit(1);
 });

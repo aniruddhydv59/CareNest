@@ -3,6 +3,7 @@ import { getConnectionToken, getModelToken } from '@nestjs/mongoose';
 import { Connection, Model } from 'mongoose';
 import { AppModule } from '@/app.module';
 import { bulkUpsertInChunks, runInOptionalTransaction } from '../bulk-write.util';
+import { StructuredLoggerService } from '@/infrastructure/logger/logger.service';
 import { InsurancePlan } from '@/modules/catalog/schemas/insurance-plan.schema';
 import { HealthScheme } from '@/modules/catalog/schemas/health-scheme.schema';
 import { Hospital } from '@/modules/hospitals/schemas/hospital.schema';
@@ -19,8 +20,9 @@ import {
 } from './catalog-seed.data';
 
 async function runSeed() {
-  console.log('🌱 Starting CareNest Database Seeding...');
-  const app = await NestFactory.createApplicationContext(AppModule);
+  const logger = new StructuredLoggerService();
+  logger.info('Starting CareNest Database Seeding...');
+  const app = await NestFactory.createApplicationContext(AppModule, { logger });
 
   try {
     const connection = app.get<Connection>(getConnectionToken());
@@ -34,7 +36,7 @@ async function runSeed() {
     const settingsModel = app.get<Model<PlatformSettings>>(getModelToken(PlatformSettings.name));
 
     // 0. Seed Users (Citizen, Active Admin, Inactive Admin, Super Admin)
-    console.log('👤 Seeding System Users with Argon2id credentials...');
+    logger.info('Seeding System Users with Argon2id credentials...');
     const adminEmail = process.env.ADMIN_SEED_EMAIL || 'admin.delhi@swasthbharatyojna.com';
     const inactiveAdminEmail =
       process.env.INACTIVE_ADMIN_SEED_EMAIL || 'admin.inactive@swasthbharatyojna.com';
@@ -98,7 +100,7 @@ async function runSeed() {
       },
       { upsert: true, new: true },
     );
-    console.log('✅ Upserted system users (Citizen, Active Admin, Inactive Admin, Super Admin).');
+    logger.info('Upserted system users (Citizen, Active Admin, Inactive Admin, Super Admin).');
 
     // 1. Seed Citizen Profile (7/7 Complete)
     await profileModel.findOneAndUpdate(
@@ -116,7 +118,7 @@ async function runSeed() {
       },
       { upsert: true, new: true },
     );
-    console.log('✅ Upserted 7/7 complete Citizen Profile for Rajesh Kumar.');
+    logger.info('Upserted 7/7 complete Citizen Profile for Rajesh Kumar.');
 
     // 2. Seed Admin Assignment for ADM-DL-01
     await assignmentModel.findOneAndUpdate(
@@ -129,7 +131,7 @@ async function runSeed() {
       },
       { upsert: true, new: true },
     );
-    console.log('✅ Upserted Admin Assignment (districts: south_delhi, new_delhi, pune).');
+    logger.info('Upserted Admin Assignment (districts: south_delhi, new_delhi, pune).');
 
     // 3. Seed Platform Settings Singleton
     await settingsModel.findOneAndUpdate(
@@ -147,10 +149,10 @@ async function runSeed() {
       },
       { upsert: true, new: true },
     );
-    console.log('✅ Upserted Platform Settings singleton.');
+    logger.info('Upserted Platform Settings singleton.');
 
     // 4-6. Seed Insurance Plans, Health Schemes, and Hospitals in chunked bulk writes
-    console.log('📦 Seeding Insurance Plans, Health Schemes, and Hospitals (chunked bulkWrite)...');
+    logger.info('Seeding Insurance Plans, Health Schemes, and Hospitals (chunked bulkWrite)...');
     const catalogSummary = await runInOptionalTransaction(connection, async (session) => {
       const plansResult = await bulkUpsertInChunks(
         planModel,
@@ -193,8 +195,8 @@ async function runSeed() {
 
       return { plansResult, schemesResult, hospitalsResult };
     });
-    console.log(
-      `✅ Bulk-upserted ${catalogSummary.plansResult.totalOperations} plans (${catalogSummary.plansResult.batches} batch), ` +
+    logger.info(
+      `Bulk-upserted ${catalogSummary.plansResult.totalOperations} plans (${catalogSummary.plansResult.batches} batch), ` +
         `${catalogSummary.schemesResult.totalOperations} schemes (${catalogSummary.schemesResult.batches} batch), ` +
         `${catalogSummary.hospitalsResult.totalOperations} hospitals (${catalogSummary.hospitalsResult.batches} batch).`,
     );
@@ -276,13 +278,16 @@ async function runSeed() {
         { session },
       ),
     );
-    console.log(
-      `✅ Bulk-upserted ${appBatchSummary.totalOperations} sample applications for South Delhi (${appBatchSummary.batches} batch).`,
+    logger.info(
+      `Bulk-upserted ${appBatchSummary.totalOperations} sample applications for South Delhi (${appBatchSummary.batches} batch).`,
     );
 
-    console.log('🎉 CareNest Database seeding completed successfully!');
+    logger.info('CareNest Database seeding completed successfully!');
   } catch (err) {
-    console.error('❌ Seeding failed with error:', err);
+    logger.error(
+      'Seeding failed with error',
+      err instanceof Error ? err.stack : String(err),
+    );
     process.exit(1);
   } finally {
     await app.close();

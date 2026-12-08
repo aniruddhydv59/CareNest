@@ -6,6 +6,7 @@ import type { NextFunction, Request, Response } from 'express';
 import helmet from 'helmet';
 import { AppModule } from './app.module';
 import { StructuredLoggerService } from './infrastructure/logger/logger.service';
+import { createCompressionMiddleware } from './infrastructure/http/compression.middleware';
 import { AUTH_COOKIE_NAMES, cookieParserMiddleware } from './modules/auth/auth-cookies.util';
 
 async function bootstrap() {
@@ -27,6 +28,7 @@ async function bootstrap() {
   // Trust the platform proxy (Render/Vercel) so req.ip + protocol are correct.
   app.getHttpAdapter().getInstance().set('trust proxy', 1);
   app.use(cookieParserMiddleware);
+  app.use(createCompressionMiddleware());
 
   // Request-ID correlation & no-store caching policy for private/authenticated routes
   app.use((req: Request, res: Response, next: NextFunction) => {

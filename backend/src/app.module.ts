@@ -19,6 +19,8 @@ import { GlobalHttpExceptionFilter } from '@/common/filters/global-http-exceptio
 import { RequestIdInterceptor } from '@/common/interceptors/request-id.interceptor';
 import { GlobalValidationPipe } from '@/common/pipes/global-validation.pipe';
 import { StructuredLoggerService } from '@/infrastructure/logger/logger.service';
+import { SharedRateLimitStore } from '@/infrastructure/rate-limit/shared-rate-limit.store';
+import { RateLimitGuard } from '@/infrastructure/rate-limit/rate-limit.guard';
 
 @Module({
   imports: [
@@ -74,10 +76,11 @@ import { StructuredLoggerService } from '@/infrastructure/logger/logger.service'
   ],
   providers: [
     StructuredLoggerService,
-    // Global Rate Limiting Guard
+    SharedRateLimitStore,
+    // Global Multi-Instance Shared Rate Limiting Guard
     {
       provide: APP_GUARD,
-      useClass: ThrottlerGuard,
+      useClass: RateLimitGuard,
     },
     // Global Sanitized Error Envelope Filter
     {

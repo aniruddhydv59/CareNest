@@ -16,16 +16,27 @@ import {
 } from '@/infrastructure/integrations/ports/document-storage.port';
 import { validateDocumentBufferAndHash } from './document-validation.util';
 import { GridFsDocumentStorageAdapter } from './gridfs-document-storage.adapter';
+import { CircuitBreaker } from '@/infrastructure/resilience/circuit-breaker';
 
 /**
  * S3-compatible document storage adapter (supports Supabase Storage, Cloudflare R2, and AWS S3).
- * Falls back to MongoDB GridFS for legacy 24-hex ObjectId keys and when S3 credentials are absent.
+ * Falls back to MongoDB GridFS for legacy 24-hex ObjectId keys, when S3 credentials are absent,
+ * or when the S3 circuit breaker trips due to timeouts/failures.
  */
 @Injectable()
 export class S3DocumentStorageAdapter implements DocumentStoragePort {
   private readonly logger = new Logger(S3DocumentStorageAdapter.name);
   private readonly client: S3Client | null;
   private readonly bucket: string | null;
+  private readonly circuitBreaker = new CircuitBreaker({
+    name: 'S3Storage',
+    failureThreshold: 3,
+    resetTimeoutMs: 30_000,
+    timeoutMs: 8_000,
+    slowCallDurationMs: 5_000,
+    maxConcurrent: 20,
+    halfOpenMaxCalls: 2,
+  });
 
   constructor(
     private readonly configService: ConfigService,
@@ -77,21 +88,32 @@ export class S3DocumentStorageAdapter implements DocumentStoragePort {
 
     const storageKey = `documents/${input.userId}/${Date.now()}_${crypto.randomBytes(8).toString('hex')}${ext}`;
 
-    await this.client.send(
-      new PutObjectCommand({
-        Bucket: this.bucket,
-        Key: storageKey,
-        Body: input.fileBuffer,
-        ContentType: input.mimeType,
-        Metadata: {
-          userid: input.userId,
-          sha256,
-        },
-      }),
-    );
+    return this.circuitBreaker.execute(
+      async (signal) => {
+        await this.client!.send(
+          new PutObjectCommand({
+            Bucket: this.bucket!,
+            Key: storageKey,
+            Body: input.fileBuffer,
+            ContentType: input.mimeType,
+            Metadata: {
+              userid: input.userId,
+              sha256,
+            },
+          }),
+          { abortSignal: signal },
+        );
 
-    this.logger.log(`[S3_STORAGE] Uploaded object: ${storageKey}`);
-    return { storageKey, sha256 };
+        this.logger.log(`[S3_STORAGE] Uploaded object: ${storageKey}`);
+        return { storageKey, sha256 };
+      },
+      async (err) => {
+        this.logger.warn(
+          `[S3_STORAGE] S3 upload degraded (${err instanceof Error ? err.message : String(err)}); falling back to GridFS.`,
+        );
+        return this.gridFsAdapter.upload(input);
+      },
+    );
   }
 
   async getSignedDownloadUrl(
@@ -110,18 +132,24 @@ export class S3DocumentStorageAdapter implements DocumentStoragePort {
       return null;
     }
 
-    try {
-      const response = await this.client.send(
-        new GetObjectCommand({
-          Bucket: this.bucket,
-          Key: storageKey,
-        }),
-      );
-      return (response.Body as Readable) ?? null;
-    } catch (error) {
-      this.logger.warn(`[S3_STORAGE] Failed to read ${storageKey}: ${(error as Error).message}`);
-      return null;
-    }
+    return this.circuitBreaker.execute(
+      async (signal) => {
+        const response = await this.client!.send(
+          new GetObjectCommand({
+            Bucket: this.bucket!,
+            Key: storageKey,
+          }),
+          { abortSignal: signal },
+        );
+        return (response.Body as Readable) ?? null;
+      },
+      (error) => {
+        this.logger.warn(
+          `[S3_STORAGE] Failed to read ${storageKey}: ${error instanceof Error ? error.message : String(error)}`,
+        );
+        return null;
+      },
+    );
   }
 
   async delete(storageKey: string): Promise<boolean> {
@@ -133,16 +161,18 @@ export class S3DocumentStorageAdapter implements DocumentStoragePort {
       return false;
     }
 
-    try {
-      await this.client.send(
-        new DeleteObjectCommand({
-          Bucket: this.bucket,
-          Key: storageKey,
-        }),
-      );
-      return true;
-    } catch {
-      return false;
-    }
+    return this.circuitBreaker.execute(
+      async (signal) => {
+        await this.client!.send(
+          new DeleteObjectCommand({
+            Bucket: this.bucket!,
+            Key: storageKey,
+          }),
+          { abortSignal: signal },
+        );
+        return true;
+      },
+      () => false,
+    );
   }
 }

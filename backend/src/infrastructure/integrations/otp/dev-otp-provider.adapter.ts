@@ -4,8 +4,15 @@ import {
   Injectable,
   InternalServerErrorException,
   Logger,
+  ServiceUnavailableException,
 } from '@nestjs/common';
 import * as crypto from 'crypto';
+import {
+  CircuitBreaker,
+  CircuitBreakerOpenError,
+  ConcurrencyLimitError,
+  DependencyTimeoutError,
+} from '@/infrastructure/resilience/circuit-breaker';
 import {
   OtpProviderPort,
   OtpChallenge,
@@ -37,6 +44,16 @@ export class SmsOtpProviderAdapter implements OtpProviderPort {
   private readonly logger = new Logger(SmsOtpProviderAdapter.name);
   private readonly challenges = new Map<string, StoredOtpChallenge>();
   private readonly widgetIdCache = new Map<string, boolean>();
+  private readonly circuitBreaker = new CircuitBreaker({
+    name: 'Msg91OtpGateway',
+    failureThreshold: 5,
+    resetTimeoutMs: 30_000,
+    timeoutMs: EXTERNAL_FETCH_TIMEOUT_MS,
+    slowCallDurationMs: 5_000,
+    maxConcurrent: 25,
+    halfOpenMaxCalls: 2,
+    isFailure: (err) => !(err instanceof BadRequestException),
+  });
 
   private generateSecureOtp(): string {
     return crypto.randomInt(100000, 1000000).toString();
@@ -65,30 +82,34 @@ export class SmsOtpProviderAdapter implements OtpProviderPort {
       return this.widgetIdCache.get(candidateId)!;
     }
 
-    try {
-      const headers: Record<string, string> = {};
-      if (tokenAuth) {
-        headers.tokenAuth = tokenAuth;
-      }
-      const res = await fetch(
-        `https://control.msg91.com/api/v5/widget/getWidgetProcess?widgetId=${encodeURIComponent(candidateId)}`,
-        { method: 'GET', headers, signal: AbortSignal.timeout(EXTERNAL_FETCH_TIMEOUT_MS) },
-      );
-      if (res.ok) {
-        const body = (await res.json()) as Record<string, unknown>;
-        const data = body?.data as Record<string, unknown> | undefined;
-        const isWidget = Boolean(
-          body?.status === 'success' && (data?.widget_id === candidateId || data?.widgetId === candidateId),
+    return this.circuitBreaker.execute(
+      async (signal) => {
+        const headers: Record<string, string> = {};
+        if (tokenAuth) {
+          headers.tokenAuth = tokenAuth;
+        }
+        const res = await fetch(
+          `https://control.msg91.com/api/v5/widget/getWidgetProcess?widgetId=${encodeURIComponent(candidateId)}`,
+          { method: 'GET', headers, signal },
         );
-        this.widgetIdCache.set(candidateId, isWidget);
-        return isWidget;
-      }
-    } catch (err) {
-      this.logger.warn(`Could not probe MSG91 widgetId metadata: ${err}`);
-    }
-
-    this.widgetIdCache.set(candidateId, false);
-    return false;
+        if (res.ok) {
+          const body = (await res.json()) as Record<string, unknown>;
+          const data = body?.data as Record<string, unknown> | undefined;
+          const isWidget = Boolean(
+            body?.status === 'success' && (data?.widget_id === candidateId || data?.widgetId === candidateId),
+          );
+          this.widgetIdCache.set(candidateId, isWidget);
+          return isWidget;
+        }
+        this.widgetIdCache.set(candidateId, false);
+        return false;
+      },
+      (err) => {
+        this.logger.warn(`Could not probe MSG91 widgetId metadata: ${err}`);
+        this.widgetIdCache.set(candidateId, false);
+        return false;
+      },
+    );
   }
 
   private async resolveMsg91Config(): Promise<{
@@ -131,36 +152,52 @@ export class SmsOtpProviderAdapter implements OtpProviderPort {
     const { authKey, widgetId, templateId } = await this.resolveMsg91Config();
 
     if (authKey && templateId) {
-      const response = await fetch('https://control.msg91.com/api/v5/otp', {
-        method: 'POST',
-        headers: {
-          authkey: authKey,
-          'Content-Type': 'application/json',
-        },
-        signal: AbortSignal.timeout(EXTERNAL_FETCH_TIMEOUT_MS),
-        body: JSON.stringify({
-          template_id: templateId,
-          mobile: `91${mobileNumber}`,
-          otp: otpCode,
-          otp_expiry: 5,
-        }),
-      });
-
-      const bodyText = await response.text();
-      let parsed: Record<string, unknown> | undefined;
       try {
-        parsed = JSON.parse(bodyText) as Record<string, unknown>;
-      } catch {
-        parsed = undefined;
-      }
+        return await this.circuitBreaker.execute(async (signal) => {
+          const response = await fetch('https://control.msg91.com/api/v5/otp', {
+            method: 'POST',
+            headers: {
+              authkey: authKey,
+              'Content-Type': 'application/json',
+            },
+            signal,
+            body: JSON.stringify({
+              template_id: templateId,
+              mobile: `91${mobileNumber}`,
+              otp: otpCode,
+              otp_expiry: 5,
+            }),
+          });
 
-      if (!response.ok || parsed?.type === 'error' || parsed?.hasError === true) {
-        const reason = String(parsed?.message || bodyText || response.status);
-        this.logger.error(`MSG91 SendOTP dispatch failed (${response.status}): ${reason}`);
-        throw new BadGatewayException(`MSG91 OTP dispatch failed: ${reason}`);
-      }
+          const bodyText = await response.text();
+          let parsed: Record<string, unknown> | undefined;
+          try {
+            parsed = JSON.parse(bodyText) as Record<string, unknown>;
+          } catch {
+            parsed = undefined;
+          }
 
-      return {};
+          if (!response.ok || parsed?.type === 'error' || parsed?.hasError === true) {
+            const reason = String(parsed?.message || bodyText || response.status);
+            this.logger.error(`MSG91 SendOTP dispatch failed (${response.status}): ${reason}`);
+            throw new BadGatewayException(`MSG91 OTP dispatch failed: ${reason}`);
+          }
+
+          return {};
+        });
+      } catch (err) {
+        if (
+          err instanceof CircuitBreakerOpenError ||
+          err instanceof ConcurrencyLimitError ||
+          err instanceof DependencyTimeoutError
+        ) {
+          this.logger.warn(`MSG91 SendOTP fast-failed: ${err.message}`);
+          throw new ServiceUnavailableException(
+            'SMS OTP service is temporarily degraded. Please try again shortly.',
+          );
+        }
+        throw err;
+      }
     }
 
     if (authKey && widgetId) {
@@ -181,43 +218,63 @@ export class SmsOtpProviderAdapter implements OtpProviderPort {
         requestPayload.tokenAuth = tokenAuth;
       }
 
-      const response = await fetch('https://control.msg91.com/api/v5/widget/sendOtp', {
-        method: 'POST',
-        headers,
-        signal: AbortSignal.timeout(EXTERNAL_FETCH_TIMEOUT_MS),
-        body: JSON.stringify(requestPayload),
-      });
-
-      const bodyText = await response.text();
-      let parsed: Record<string, unknown> | undefined;
       try {
-        parsed = JSON.parse(bodyText) as Record<string, unknown>;
-      } catch {
-        parsed = undefined;
+        return await this.circuitBreaker.execute(async (signal) => {
+          const response = await fetch('https://control.msg91.com/api/v5/widget/sendOtp', {
+            method: 'POST',
+            headers,
+            signal,
+            body: JSON.stringify(requestPayload),
+          });
+
+          const bodyText = await response.text();
+          let parsed: Record<string, unknown> | undefined;
+          try {
+            parsed = JSON.parse(bodyText) as Record<string, unknown>;
+          } catch {
+            parsed = undefined;
+          }
+
+          if (response.ok && parsed?.type === 'success') {
+            const dataObj = parsed?.data as Record<string, unknown> | undefined;
+            const reqId =
+              (typeof parsed?.message === 'string' && parsed.message) ||
+              (typeof dataObj?.request_id === 'string' && dataObj.request_id) ||
+              (typeof dataObj?.reqId === 'string' && dataObj.reqId) ||
+              undefined;
+            return { widgetRequestId: reqId };
+          }
+
+          const reason = String(parsed?.message || bodyText || response.status);
+          this.logger.warn(`MSG91 Widget sendOtp rejected (${response.status}): ${reason}`);
+
+          if (reason.toLowerCase().includes('ipblocked') || parsed?.code === '408') {
+            throw new BadRequestException(
+              'MSG91 SMS gateway has temporarily rate-limited your network IP (IPBlocked). Please switch to a different network (e.g. mobile hotspot) or unblock the IP in your MSG91 dashboard.',
+            );
+          }
+
+          if (response.status >= 500) {
+            throw new BadGatewayException(`MSG91 Widget gateway error (${response.status}): ${reason}`);
+          }
+
+          throw new BadRequestException(
+            `MSG91 did not send OTP (${reason}). When Captcha validation is enabled on MSG91 Widget (${widgetId}), OTPs must be requested from the browser UI or Captcha validation must be turned off in the MSG91 Widget dashboard for Postman/server API calls.`,
+          );
+        });
+      } catch (err) {
+        if (
+          err instanceof CircuitBreakerOpenError ||
+          err instanceof ConcurrencyLimitError ||
+          err instanceof DependencyTimeoutError
+        ) {
+          this.logger.warn(`MSG91 Widget sendOtp fast-failed: ${err.message}`);
+          throw new ServiceUnavailableException(
+            'SMS OTP service is temporarily degraded. Please try again shortly.',
+          );
+        }
+        throw err;
       }
-
-      if (response.ok && parsed?.type === 'success') {
-        const dataObj = parsed?.data as Record<string, unknown> | undefined;
-        const reqId =
-          (typeof parsed?.message === 'string' && parsed.message) ||
-          (typeof dataObj?.request_id === 'string' && dataObj.request_id) ||
-          (typeof dataObj?.reqId === 'string' && dataObj.reqId) ||
-          undefined;
-        return { widgetRequestId: reqId };
-      }
-
-      const reason = String(parsed?.message || bodyText || response.status);
-      this.logger.warn(`MSG91 Widget sendOtp rejected (${response.status}): ${reason}`);
-
-      if (reason.toLowerCase().includes('ipblocked') || parsed?.code === '408') {
-        throw new BadRequestException(
-          'MSG91 SMS gateway has temporarily rate-limited your network IP (IPBlocked). Please switch to a different network (e.g. mobile hotspot) or unblock the IP in your MSG91 dashboard.',
-        );
-      }
-
-      throw new BadRequestException(
-        `MSG91 did not send OTP (${reason}). When Captcha validation is enabled on MSG91 Widget (${widgetId}), OTPs must be requested from the browser UI or Captcha validation must be turned off in the MSG91 Widget dashboard for Postman/server API calls.`,
-      );
     }
 
     const twilioSid = process.env.TWILIO_ACCOUNT_SID?.trim();
@@ -318,55 +375,61 @@ export class SmsOtpProviderAdapter implements OtpProviderPort {
 
     // 1. MSG91 Widget JWT access-token verification flow
     if (trimmedCode && (trimmedCode.startsWith('eyJ') || trimmedCode.length > 20) && authKey) {
-      try {
-        const verifyRes = await fetch('https://control.msg91.com/api/v5/widget/verifyAccessToken', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            authkey: authKey,
-          },
-          signal: AbortSignal.timeout(EXTERNAL_FETCH_TIMEOUT_MS),
-          body: JSON.stringify({
-            authkey: authKey,
-            'access-token': trimmedCode,
-          }),
-        });
+      return this.circuitBreaker.execute<OtpVerificationResult>(
+        async (signal) => {
+          const verifyRes = await fetch('https://control.msg91.com/api/v5/widget/verifyAccessToken', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              authkey: authKey,
+            },
+            signal,
+            body: JSON.stringify({
+              authkey: authKey,
+              'access-token': trimmedCode,
+            }),
+          });
 
-        if (verifyRes.ok) {
-          const verifyData = (await verifyRes.json()) as Record<string, unknown>;
-          const safeStatus = String(verifyData.type || verifyData.status || '');
-          this.logger.log(`MSG91 verifyAccessToken status: ${safeStatus}`);
+          if (verifyRes.ok) {
+            const verifyData = (await verifyRes.json()) as Record<string, unknown>;
+            const safeStatus = String(verifyData.type || verifyData.status || '');
+            this.logger.log(`MSG91 verifyAccessToken status: ${safeStatus}`);
 
-          if (
-            verifyData.type === 'success' ||
-            verifyData.status === 'success' ||
-            verifyData.message === 'Valid Token' ||
-            verifyData.message === 'Success'
-          ) {
-            const mobileNumber =
-              extractIndianMobile(verifyData.mobile) ||
-              extractIndianMobile(verifyData.message);
+            if (
+              verifyData.type === 'success' ||
+              verifyData.status === 'success' ||
+              verifyData.message === 'Valid Token' ||
+              verifyData.message === 'Success'
+            ) {
+              const mobileNumber =
+                extractIndianMobile(verifyData.mobile) ||
+                extractIndianMobile(verifyData.message);
 
-            if (!mobileNumber || mobileNumber !== record.mobileNumber) {
-              this.logger.warn(
-                'MSG91 access-token verified mobile does not match OTP challenge mobile.',
-              );
-              return { verified: false };
+              if (!mobileNumber || mobileNumber !== record.mobileNumber) {
+                this.logger.warn(
+                  'MSG91 access-token verified mobile does not match OTP challenge mobile.',
+                );
+                return { verified: false };
+              }
+
+              this.challenges.delete(challengeId);
+
+              return {
+                verified: true,
+                mobileNumber,
+                purpose: record.purpose,
+              };
             }
-
-            this.challenges.delete(challengeId);
-
-            return {
-              verified: true,
-              mobileNumber,
-              purpose: record.purpose,
-            };
+          } else if (verifyRes.status >= 500) {
+            throw new BadGatewayException(`MSG91 verifyAccessToken error (${verifyRes.status})`);
           }
-        }
-      } catch (err) {
-        this.logger.error(`MSG91 verifyAccessToken error: ${err}`);
-      }
-      return { verified: false };
+          return { verified: false };
+        },
+        (err) => {
+          this.logger.error(`MSG91 verifyAccessToken error: ${err}`);
+          return { verified: false };
+        },
+      );
     }
 
     const nextAttempts = record.attemptCount + 1;

@@ -1,9 +1,17 @@
 import {
+  BadRequestException,
   Injectable,
   InternalServerErrorException,
   Logger,
+  ServiceUnavailableException,
 } from '@nestjs/common';
 import * as crypto from 'crypto';
+import {
+  CircuitBreaker,
+  CircuitBreakerOpenError,
+  ConcurrencyLimitError,
+  DependencyTimeoutError,
+} from '@/infrastructure/resilience/circuit-breaker';
 import {
   CheckoutSignatureInput,
   CheckoutSignatureVerificationResult,
@@ -38,6 +46,16 @@ export class RazorpayPaymentGatewayAdapter implements PaymentGatewayPort {
   private readonly logger = new Logger(RazorpayPaymentGatewayAdapter.name);
   private readonly apiBaseUrl = 'https://api.razorpay.com/v1';
   private readonly fetchTimeoutMs = 8000;
+  private readonly circuitBreaker = new CircuitBreaker({
+    name: 'RazorpayGateway',
+    failureThreshold: 5,
+    resetTimeoutMs: 30_000,
+    timeoutMs: this.fetchTimeoutMs,
+    slowCallDurationMs: 5_000,
+    maxConcurrent: 25,
+    halfOpenMaxCalls: 2,
+    isFailure: (err) => !(err instanceof BadRequestException),
+  });
 
   getPublicKeyId(): string | undefined {
     return process.env.RAZORPAY_KEY_ID?.trim() || undefined;
@@ -70,49 +88,68 @@ export class RazorpayPaymentGatewayAdapter implements PaymentGatewayPort {
     const amountInSubunits = Math.round(input.amountInr * 100);
     const receipt = `cn_ver_${input.userId.slice(-8)}_${Date.now()}`;
 
-    const response = await fetch(`${this.apiBaseUrl}/orders`, {
-      method: 'POST',
-      headers: {
-        Authorization: this.buildBasicAuthHeader(keyId, keySecret),
-        'Content-Type': 'application/json',
-      },
-      signal: AbortSignal.timeout(this.fetchTimeoutMs),
-      body: JSON.stringify({
-        amount: amountInSubunits,
-        currency: input.currency,
-        receipt,
-        notes: {
-          userId: input.userId,
-          purpose: 'member_profile_verification',
-        },
-      }),
-    });
+    try {
+      return await this.circuitBreaker.execute(async (signal) => {
+        const response = await fetch(`${this.apiBaseUrl}/orders`, {
+          method: 'POST',
+          headers: {
+            Authorization: this.buildBasicAuthHeader(keyId, keySecret),
+            'Content-Type': 'application/json',
+          },
+          signal,
+          body: JSON.stringify({
+            amount: amountInSubunits,
+            currency: input.currency,
+            receipt,
+            notes: {
+              userId: input.userId,
+              purpose: 'member_profile_verification',
+            },
+          }),
+        });
 
-    if (!response.ok) {
-      const errorText = await response.text();
-      this.logger.error(
-        `Razorpay order creation failed (${response.status}): ${errorText}`,
-      );
-      throw new InternalServerErrorException(
-        'Unable to create payment order with gateway',
-      );
+        if (!response.ok) {
+          const errorText = await response.text();
+          this.logger.error(
+            `Razorpay order creation failed (${response.status}): ${errorText}`,
+          );
+          if (response.status >= 400 && response.status < 500) {
+            throw new BadRequestException('Payment gateway rejected order request');
+          }
+          throw new ServiceUnavailableException(
+            'Payment gateway temporarily unavailable',
+          );
+        }
+
+        const order = (await response.json()) as RazorpayOrderResponse;
+        const normalizedStatus: 'created' | 'pending' =
+          order.status === 'created' ? 'created' : 'pending';
+
+        this.logger.log(
+          `Created Razorpay order ${order.id} for ₹${input.amountInr} ${order.currency} (User: ${input.userId})`,
+        );
+
+        return {
+          gatewayOrderId: order.id,
+          amountInr: input.amountInr,
+          currency: order.currency,
+          status: normalizedStatus,
+          gatewayKeyId: keyId,
+        };
+      });
+    } catch (err) {
+      if (
+        err instanceof CircuitBreakerOpenError ||
+        err instanceof ConcurrencyLimitError ||
+        err instanceof DependencyTimeoutError
+      ) {
+        this.logger.warn(`Razorpay createOrder fast-failed: ${err.message}`);
+        throw new ServiceUnavailableException(
+          'Payment gateway is temporarily busy or unavailable. Please retry shortly.',
+        );
+      }
+      throw err;
     }
-
-    const order = (await response.json()) as RazorpayOrderResponse;
-    const normalizedStatus: 'created' | 'pending' =
-      order.status === 'created' ? 'created' : 'pending';
-
-    this.logger.log(
-      `Created Razorpay order ${order.id} for ₹${input.amountInr} ${order.currency} (User: ${input.userId})`,
-    );
-
-    return {
-      gatewayOrderId: order.id,
-      amountInr: input.amountInr,
-      currency: order.currency,
-      status: normalizedStatus,
-      gatewayKeyId: keyId,
-    };
   }
 
   async verifyCheckoutSignature(
@@ -139,37 +176,45 @@ export class RazorpayPaymentGatewayAdapter implements PaymentGatewayPort {
       return { isValid: false };
     }
 
-    try {
-      const paymentRes = await fetch(
-        `${this.apiBaseUrl}/payments/${encodeURIComponent(input.gatewayPaymentId)}`,
-        {
-          method: 'GET',
-          headers: {
-            Authorization: this.buildBasicAuthHeader(keyId, keySecret),
+    return this.circuitBreaker.execute<CheckoutSignatureVerificationResult>(
+      async (signal) => {
+        const paymentRes = await fetch(
+          `${this.apiBaseUrl}/payments/${encodeURIComponent(input.gatewayPaymentId)}`,
+          {
+            method: 'GET',
+            headers: {
+              Authorization: this.buildBasicAuthHeader(keyId, keySecret),
+            },
+            signal,
           },
-          signal: AbortSignal.timeout(this.fetchTimeoutMs),
-        },
-      );
+        );
 
-      if (paymentRes.ok) {
-        const payment = (await paymentRes.json()) as RazorpayPaymentEntity;
-        if (payment.order_id && payment.order_id !== input.gatewayOrderId) {
-          this.logger.warn(
-            `Payment ${input.gatewayPaymentId} belongs to different order ${payment.order_id}`,
+        if (paymentRes.ok) {
+          const payment = (await paymentRes.json()) as RazorpayPaymentEntity;
+          if (payment.order_id && payment.order_id !== input.gatewayOrderId) {
+            this.logger.warn(
+              `Payment ${input.gatewayPaymentId} belongs to different order ${payment.order_id}`,
+            );
+            return { isValid: false };
+          }
+          if (payment.status === 'failed') {
+            return { isValid: true, status: 'failed' };
+          }
+        } else if (paymentRes.status >= 500) {
+          throw new ServiceUnavailableException(
+            `Razorpay payment lookup returned ${paymentRes.status}`,
           );
-          return { isValid: false };
         }
-        if (payment.status === 'failed') {
-          return { isValid: true, status: 'failed' };
-        }
-      }
-    } catch (err) {
-      this.logger.warn(
-        `Could not cross-check Razorpay payment entity; trusting verified HMAC signature: ${err instanceof Error ? err.message : String(err)}`,
-      );
-    }
 
-    return { isValid: true, status: 'successful' };
+        return { isValid: true, status: 'successful' };
+      },
+      (err) => {
+        this.logger.warn(
+          `Could not cross-check Razorpay payment entity; trusting verified HMAC signature: ${err instanceof Error ? err.message : String(err)}`,
+        );
+        return { isValid: true, status: 'successful' };
+      },
+    );
   }
 
   async fetchOrderPaymentStatus(
@@ -181,49 +226,57 @@ export class RazorpayPaymentGatewayAdapter implements PaymentGatewayPort {
       return null;
     }
 
-    try {
-      const res = await fetch(
-        `${this.apiBaseUrl}/orders/${encodeURIComponent(gatewayOrderId)}/payments`,
-        {
-          method: 'GET',
-          headers: {
-            Authorization: this.buildBasicAuthHeader(keyId, keySecret),
+    return this.circuitBreaker.execute<OrderPaymentLookupResult | null>(
+      async (signal) => {
+        const res = await fetch(
+          `${this.apiBaseUrl}/orders/${encodeURIComponent(gatewayOrderId)}/payments`,
+          {
+            method: 'GET',
+            headers: {
+              Authorization: this.buildBasicAuthHeader(keyId, keySecret),
+            },
+            signal,
           },
-          signal: AbortSignal.timeout(this.fetchTimeoutMs),
-        },
-      );
-      if (!res.ok) {
+        );
+        if (!res.ok) {
+          if (res.status >= 500) {
+            throw new ServiceUnavailableException(
+              `Razorpay order poll returned ${res.status}`,
+            );
+          }
+          return null;
+        }
+
+        const data = (await res.json()) as { items?: RazorpayPaymentEntity[] };
+        const items = Array.isArray(data.items) ? data.items : [];
+        const captured = items.find(
+          (p) => p.status === 'captured' || p.status === 'authorized',
+        );
+        if (captured) {
+          return {
+            gatewayOrderId,
+            gatewayPaymentId: captured.id,
+            status: 'successful',
+          };
+        }
+
+        const failed = items.find((p) => p.status === 'failed');
+        if (failed && items.every((p) => p.status === 'failed')) {
+          return {
+            gatewayOrderId,
+            gatewayPaymentId: failed.id,
+            status: 'failed',
+          };
+        }
         return null;
-      }
-
-      const data = (await res.json()) as { items?: RazorpayPaymentEntity[] };
-      const items = Array.isArray(data.items) ? data.items : [];
-      const captured = items.find(
-        (p) => p.status === 'captured' || p.status === 'authorized',
-      );
-      if (captured) {
-        return {
-          gatewayOrderId,
-          gatewayPaymentId: captured.id,
-          status: 'successful',
-        };
-      }
-
-      const failed = items.find((p) => p.status === 'failed');
-      if (failed && items.every((p) => p.status === 'failed')) {
-        return {
-          gatewayOrderId,
-          gatewayPaymentId: failed.id,
-          status: 'failed',
-        };
-      }
-    } catch (err) {
-      this.logger.warn(
-        `Unable to poll Razorpay order ${gatewayOrderId}: ${err instanceof Error ? err.message : String(err)}`,
-      );
-    }
-
-    return null;
+      },
+      (err) => {
+        this.logger.warn(
+          `Unable to poll Razorpay order ${gatewayOrderId}: ${err instanceof Error ? err.message : String(err)}`,
+        );
+        return null;
+      },
+    );
   }
 
   async verifyWebhook(

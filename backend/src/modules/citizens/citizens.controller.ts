@@ -294,10 +294,49 @@ export class CitizensController {
   @Get('data-export')
   @ApiOperation({
     summary: 'Export citizen personal data as JSON',
-    description: 'Returns a portable JSON export of the authenticated citizen profile, family members, documents metadata, consents, and applications.',
+    description: 'Returns a portable JSON export of the authenticated citizen profile, family members, documents metadata, consents, processors, and applications.',
   })
   async exportData(@CurrentUser() user: AuthenticatedUser) {
     const data = await this.citizensService.exportPersonalData(user.userId);
+    return { success: true, data };
+  }
+
+  @Put('nominee')
+  @ApiOperation({
+    summary: 'Record or update Data Rights Nominee (DPDP Section 14)',
+    description: 'Allows a citizen to nominate someone to exercise their data rights in case of death or incapacity.',
+  })
+  async updateNominee(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body()
+    body: {
+      nomineeName: string;
+      nomineeRelationship: string;
+      nomineeContact: string;
+    },
+  ) {
+    const data = await this.citizensService.updateNominee(user.userId, body);
+    return { success: true, data };
+  }
+
+  @Get('grievances')
+  @ApiOperation({
+    summary: 'List citizen DPDP data grievances (Section 13)',
+  })
+  async listGrievances(@CurrentUser() user: AuthenticatedUser) {
+    const data = await this.citizensService.listGrievances(user.userId);
+    return { success: true, data };
+  }
+
+  @Post('grievances')
+  @ApiOperation({
+    summary: 'Submit a DPDP data privacy / correction grievance (Section 13)',
+  })
+  async createGrievance(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() body: { category: string; subject: string; description: string },
+  ) {
+    const data = await this.citizensService.createGrievance(user.userId, body);
     return { success: true, data };
   }
 

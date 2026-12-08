@@ -11,6 +11,9 @@ export interface RegistrationConsentsInput {
   privacyAccepted?: boolean;
   marketingAccepted?: boolean;
   policyVersion?: string;
+  parentalConsentAccepted?: boolean;
+  guardianName?: string;
+  guardianMobile?: string;
 }
 
 export interface CitizenOtpVerifyInput {

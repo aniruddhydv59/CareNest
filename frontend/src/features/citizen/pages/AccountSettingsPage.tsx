@@ -7,9 +7,11 @@ import {
   Download,
   Globe,
   LogOut,
+  MessageSquareWarning,
   ShieldCheck,
   Trash2,
   User,
+  UserPlus,
 } from 'lucide-react';
 import { ROUTES } from '@/app/config/routes';
 import {
@@ -19,8 +21,11 @@ import {
   Button,
   Card,
   Grid,
+  Input,
   Modal,
   Section,
+  Select,
+  Textarea,
 } from '@/components';
 import { useLanguage } from '@/context';
 import { maskIndianMobile } from '@/features/authentication';
@@ -59,6 +64,27 @@ export function AccountSettingsPage() {
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [isDeletingAccount, setIsDeletingAccount] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [nomineeName, setNomineeName] = useState('');
+  const [nomineeRelationship, setNomineeRelationship] = useState('spouse');
+  const [nomineeContact, setNomineeContact] = useState('');
+  const [isSavingNominee, setIsSavingNominee] = useState(false);
+  const [nomineeFeedback, setNomineeFeedback] = useState<string | null>(null);
+  const [grievances, setGrievances] = useState<
+    Array<{
+      ticketNumber: string;
+      category: string;
+      subject: string;
+      status: string;
+      publishedSlaDays: number;
+      slaDeadlineAt: string;
+      createdAt: string;
+    }>
+  >([]);
+  const [grievanceCategory, setGrievanceCategory] = useState('data_correction');
+  const [grievanceSubject, setGrievanceSubject] = useState('');
+  const [grievanceDescription, setGrievanceDescription] = useState('');
+  const [isSubmittingGrievance, setIsSubmittingGrievance] = useState(false);
+  const [grievanceFeedback, setGrievanceFeedback] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -67,6 +93,15 @@ export function AccountSettingsPage() {
       .then((res) => {
         if (active && res.success && res.data?.profile) {
           setLiveProfile(res.data.profile);
+          if (res.data.profile.nomineeName) {
+            setNomineeName(res.data.profile.nomineeName);
+          }
+          if (res.data.profile.nomineeRelationship) {
+            setNomineeRelationship(res.data.profile.nomineeRelationship);
+          }
+          if (res.data.profile.nomineeContact) {
+            setNomineeContact(res.data.profile.nomineeContact);
+          }
         }
       })
       .catch(() => {});
@@ -75,6 +110,14 @@ export function AccountSettingsPage() {
       .then((res) => {
         if (active && res.success && Array.isArray(res.data)) {
           setConsents(res.data);
+        }
+      })
+      .catch(() => {});
+    citizenApi
+      .getGrievances()
+      .then((res) => {
+        if (active && res.success && Array.isArray(res.data)) {
+          setGrievances(res.data);
         }
       })
       .catch(() => {});
@@ -135,6 +178,55 @@ export function AccountSettingsPage() {
       }
     } finally {
       setIsExportingData(false);
+    }
+  }
+
+  async function handleSaveNominee(): Promise<void> {
+    setNomineeFeedback(null);
+    setIsSavingNominee(true);
+    try {
+      const res = await citizenApi.updateNominee({
+        nomineeName,
+        nomineeRelationship,
+        nomineeContact,
+      });
+      if (res.success && res.data) {
+        setNomineeFeedback(
+          language === 'hi'
+            ? 'डेटा अधिकार नामित व्यक्ति (DPDP धारा 14) सहेजा गया।'
+            : 'Data Rights Nominee saved successfully (DPDP Section 14).',
+        );
+      } else {
+        setNomineeFeedback(res.error || 'Unable to save nominee.');
+      }
+    } finally {
+      setIsSavingNominee(false);
+    }
+  }
+
+  async function handleSubmitGrievance(): Promise<void> {
+    setGrievanceFeedback(null);
+    setIsSubmittingGrievance(true);
+    try {
+      const res = await citizenApi.createGrievance({
+        category: grievanceCategory,
+        subject: grievanceSubject,
+        description: grievanceDescription,
+      });
+      if (res.success && res.data) {
+        setGrievances((prev) => [res.data!, ...prev]);
+        setGrievanceSubject('');
+        setGrievanceDescription('');
+        setGrievanceFeedback(
+          language === 'hi'
+            ? `शिकायत दर्ज (${res.data.ticketNumber}) — 7 कार्य दिवसों के भीतर उत्तर दिया जाएगा।`
+            : `Grievance logged (${res.data.ticketNumber}) — we respond within 7 working days.`,
+        );
+      } else {
+        setGrievanceFeedback(res.error || 'Unable to submit grievance.');
+      }
+    } finally {
+      setIsSubmittingGrievance(false);
     }
   }
 
@@ -441,6 +533,161 @@ export function AccountSettingsPage() {
             {language === 'hi' ? 'मेरा डेटा डाउनलोड करें (JSON)' : 'Download My Data (JSON)'}
           </Button>
         </div>
+
+        <div className="rounded-lg border border-border-subtle bg-surface-subtle p-3.5 text-xs text-ink-secondary">
+          <p className="font-semibold text-ink-primary">
+            {language === 'hi'
+              ? 'डेटा प्रोसेसर एवं साझाकरण सारांश (DPDP धारा 11)'
+              : 'Data Sharing & Processor Summary (DPDP Section 11)'}
+          </p>
+          <p className="mt-1">
+            {language === 'hi'
+              ? 'आपका डेटा केवल आवश्यक सेवाओं के लिए साझा होता है: MSG91 (OTP), Razorpay (₹50 सत्यापन शुल्क), Supabase Storage (एन्क्रिप्टेड दस्तावेज़), और MongoDB Atlas (डेटाबेस)। डेटा बेचा नहीं जाता।'
+              : 'Shared strictly with service processors: MSG91 (SMS OTP), Razorpay (₹50 verification fee), Supabase Storage (private encrypted documents), and MongoDB Atlas (database). Never sold.'}
+          </p>
+        </div>
+      </Card>
+
+      {/* D2. Data Rights Nominee (DPDP Section 14) */}
+      <Card padding="md" className="space-y-4 border-border-strong border-t-4 border-t-brand-700">
+        <div className="space-y-1 border-b border-border-subtle pb-3">
+          <div className="flex items-center gap-2">
+            <UserPlus className="h-5 w-5 text-brand-700" aria-hidden="true" />
+            <h2 className="text-base font-semibold text-ink-primary">
+              {language === 'hi'
+                ? 'डेटा अधिकार नामित व्यक्ति (DPDP धारा 14)'
+                : 'Data Rights Nominee (DPDP Section 14)'}
+            </h2>
+          </div>
+          <p className="text-sm text-ink-secondary">
+            {language === 'hi'
+              ? 'मृत्यु या अक्षमता की स्थिति में आपके डेटा अधिकारों का उपयोग करने के लिए किसी व्यक्ति को नामित करें।'
+              : 'Nominate a trusted person who can exercise your data access, correction, or deletion rights in case of incapacity or death.'}
+          </p>
+        </div>
+
+        {nomineeFeedback && <Alert variant="info">{nomineeFeedback}</Alert>}
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <Input
+            label={language === 'hi' ? 'नामित व्यक्ति का नाम' : 'Nominee Full Name'}
+            placeholder="Full Name"
+            value={nomineeName}
+            onChange={(e) => setNomineeName(e.target.value)}
+          />
+          <Select
+            label={language === 'hi' ? 'संबंध' : 'Relationship'}
+            value={nomineeRelationship}
+            onChange={(e) => setNomineeRelationship(e.target.value)}
+            options={[
+              { value: 'spouse', label: language === 'hi' ? 'जीवनसाथी' : 'Spouse' },
+              { value: 'parent', label: language === 'hi' ? 'माता-पिता' : 'Parent' },
+              { value: 'child', label: language === 'hi' ? 'संतान' : 'Child' },
+              { value: 'sibling', label: language === 'hi' ? 'भाई/बहन' : 'Sibling' },
+              { value: 'legal_representative', label: language === 'hi' ? 'कानूनी प्रतिनिधि' : 'Legal Representative' },
+            ]}
+          />
+          <Input
+            label={language === 'hi' ? 'संपर्क (मोबाइल या ईमेल)' : 'Nominee Contact (Mobile / Email)'}
+            placeholder="9876543210 or email"
+            value={nomineeContact}
+            onChange={(e) => setNomineeContact(e.target.value)}
+          />
+        </div>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          isLoading={isSavingNominee}
+          onClick={() => void handleSaveNominee()}
+        >
+          {language === 'hi' ? 'नामित व्यक्ति सहेजें' : 'Save Nominee'}
+        </Button>
+      </Card>
+
+      {/* D3. Data Grievance Redressal (DPDP Section 13) */}
+      <Card padding="md" className="space-y-4 border-border-strong border-t-4 border-t-brand-700">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-3">
+          <div className="flex items-center gap-2">
+            <MessageSquareWarning className="h-5 w-5 text-brand-700" aria-hidden="true" />
+            <h2 className="text-base font-semibold text-ink-primary">
+              {language === 'hi'
+                ? 'डेटा गोपनीयता शिकायत निवारण (DPDP धारा 13)'
+                : 'Data Privacy Grievance Redressal (DPDP Section 13)'}
+            </h2>
+          </div>
+          <Badge variant="info" size="sm">
+            {language === 'hi' ? 'उत्तर समय: 7 कार्य दिवस' : 'Published SLA: 7 Working Days'}
+          </Badge>
+        </div>
+
+        {grievanceFeedback && <Alert variant="info">{grievanceFeedback}</Alert>}
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <Select
+            label={language === 'hi' ? 'शिकायत श्रेणी' : 'Grievance Category'}
+            value={grievanceCategory}
+            onChange={(e) => setGrievanceCategory(e.target.value)}
+            options={[
+              { value: 'data_correction', label: language === 'hi' ? 'डेटा सुधार अनुरोध' : 'Data Correction Request' },
+              { value: 'consent_withdrawal', label: language === 'hi' ? 'सहमति / प्रोसेसिंग शिकायत' : 'Consent / Processing Complaint' },
+              { value: 'data_erasure', label: language === 'hi' ? 'डेटा विलोपन सहायता' : 'Data Erasure Assistance' },
+              { value: 'security_concern', label: language === 'hi' ? 'सुरक्षा / उल्लंघन चिंता' : 'Security / Breach Concern' },
+            ]}
+          />
+          <Input
+            label={language === 'hi' ? 'विषय' : 'Subject'}
+            placeholder={language === 'hi' ? 'संक्षिप्त विषय लिखें' : 'Brief subject'}
+            value={grievanceSubject}
+            onChange={(e) => setGrievanceSubject(e.target.value)}
+          />
+        </div>
+        <Textarea
+          label={language === 'hi' ? 'विवरण' : 'Details'}
+          placeholder={
+            language === 'hi'
+              ? 'अपनी डेटा गोपनीयता या सुधार संबंधी शिकायत का विवरण लिखें...'
+              : 'Describe your data privacy, correction, or consent complaint...'
+          }
+          rows={3}
+          value={grievanceDescription}
+          onChange={(e) => setGrievanceDescription(e.target.value)}
+        />
+        <Button
+          type="button"
+          variant="primary"
+          size="sm"
+          isLoading={isSubmittingGrievance}
+          onClick={() => void handleSubmitGrievance()}
+        >
+          {language === 'hi' ? 'शिकायत दर्ज करें' : 'Submit Data Grievance'}
+        </Button>
+
+        {grievances.length > 0 && (
+          <div className="space-y-2 pt-2">
+            <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
+              {language === 'hi' ? 'आपकी दर्ज शिकायतें' : 'Submitted Grievances'}
+            </p>
+            <ul className="space-y-2">
+              {grievances.map((g) => (
+                <li
+                  key={g.ticketNumber}
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border-subtle bg-surface-subtle px-3 py-2 text-xs"
+                >
+                  <div>
+                    <span className="font-mono font-semibold text-ink-primary">
+                      {g.ticketNumber}
+                    </span>{' '}
+                    <span className="text-ink-secondary">— {g.subject}</span>
+                  </div>
+                  <Badge variant="neutral" size="sm">
+                    {g.status} · {g.publishedSlaDays}d SLA
+                  </Badge>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </Card>
 
       {/* E. Permanent Account Deletion */}

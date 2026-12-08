@@ -2,7 +2,7 @@ import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document, Types } from 'mongoose';
 
 export type ConsentLogDocument = ConsentLog & Document;
-export type ConsentType = 'terms_of_service' | 'privacy_policy' | 'marketing';
+export type ConsentType = 'terms_of_service' | 'privacy_policy' | 'marketing' | 'parental_consent';
 
 @Schema({ collection: 'consent_logs', timestamps: true })
 export class ConsentLog {
@@ -11,7 +11,7 @@ export class ConsentLog {
 
   @Prop({
     required: true,
-    enum: ['terms_of_service', 'privacy_policy', 'marketing'],
+    enum: ['terms_of_service', 'privacy_policy', 'marketing', 'parental_consent'],
     index: true,
   })
   consentType: ConsentType;
@@ -33,6 +33,12 @@ export class ConsentLog {
 
   @Prop({ type: String, default: null })
   userAgent?: string | null;
+
+  @Prop({ type: String, default: null })
+  guardianName?: string | null;
+
+  @Prop({ type: String, default: null })
+  guardianMobile?: string | null;
 
   createdAt?: Date;
   updatedAt?: Date;

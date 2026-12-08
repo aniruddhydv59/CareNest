@@ -31,6 +31,21 @@ export class RegistrationConsentsDto {
   @IsOptional()
   @IsString()
   policyVersion?: string;
+
+  @ApiPropertyOptional({ example: false })
+  @IsOptional()
+  @IsBoolean()
+  parentalConsentAccepted?: boolean;
+
+  @ApiPropertyOptional({ example: 'Rajesh Kumar' })
+  @IsOptional()
+  @IsString()
+  guardianName?: string;
+
+  @ApiPropertyOptional({ example: '9876543210' })
+  @IsOptional()
+  @IsString()
+  guardianMobile?: string;
 }
 
 export class RequestOtpDto {

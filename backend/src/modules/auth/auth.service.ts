@@ -311,11 +311,24 @@ export class AuthService implements OnModuleInit {
     if (dto.consents && this.consentLogModel) {
       const now = new Date();
       const policyVersion = dto.consents.policyVersion?.trim() || '2026-12-08';
-      const consentEntries: Array<{ type: ConsentType; granted: boolean }> = [
+      const consentEntries: Array<{
+        type: ConsentType;
+        granted: boolean;
+        guardianName?: string | null;
+        guardianMobile?: string | null;
+      }> = [
         { type: 'terms_of_service', granted: Boolean(dto.consents.termsAccepted) },
         { type: 'privacy_policy', granted: Boolean(dto.consents.privacyAccepted) },
         { type: 'marketing', granted: Boolean(dto.consents.marketingAccepted) },
       ];
+      if (dto.consents.parentalConsentAccepted) {
+        consentEntries.push({
+          type: 'parental_consent',
+          granted: true,
+          guardianName: dto.consents.guardianName?.trim() || null,
+          guardianMobile: dto.consents.guardianMobile?.trim() || null,
+        });
+      }
       await Promise.all(
         consentEntries.map((entry) =>
           this.consentLogModel!.findOneAndUpdate(
@@ -328,6 +341,10 @@ export class AuthService implements OnModuleInit {
                 withdrawnAt: entry.granted ? null : now,
                 ipAddress: meta?.ipAddress || null,
                 userAgent: meta?.userAgent || null,
+                ...(entry.guardianName !== undefined ? { guardianName: entry.guardianName } : {}),
+                ...(entry.guardianMobile !== undefined
+                  ? { guardianMobile: entry.guardianMobile }
+                  : {}),
               },
             },
             { upsert: true, new: true },

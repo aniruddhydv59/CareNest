@@ -80,18 +80,20 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
       },
       {
         id: 'retention-and-security',
-        heading: '4. Data Retention & Security',
+        heading: '4. Data Retention, 1-Year Audit Logs & Security',
         paragraphs: [
-          'We retain your personal data only until you delete your account, except payment/tax ledger references where statutory retention up to 7 years is required by Indian law.',
+          'When you delete your account, your citizen profile, family roster, and uploaded documents (Supabase S3 / GridFS) are erased immediately. Under DPDP Rules (Rule 6(1)(e) and Rule 8(3)), anonymized security and audit retention logs (containing no personal contact details) are retained for 1 year and then purged, unless longer retention is required by Indian tax or payment law.',
           'All data is encrypted in transit using HTTPS/TLS, authentication uses HttpOnly/signed JWT sessions, and access to private documents is strictly restricted to the owning citizen and authorized verification officers.',
         ],
       },
       {
         id: 'user-rights',
-        heading: '5. Your Choices, Children & Account Deletion',
+        heading: '5. Your DPDP Rights: Access, Nominate, Withdraw, Delete & Children',
         paragraphs: [
-          'You may review or withdraw your consents anytime in Citizen Account Settings (/dashboard/settings). You may permanently delete your account and all uploaded documents directly in Settings or via our public web deletion page at https://swasthbharatyojna.com/delete-account.',
-          'Children: Account registration is intended for adults aged 18 and above. Details of minors (under 18) may only be added as family members by a parent or legal guardian with lawful parental consent.',
+          'Right to Access & Data Portability (Section 11): View processor sharing details and download your personal data as JSON in Account Settings (/dashboard/settings).',
+          'Right to Withdraw Consent & Delete (Sections 6 & 12): Withdraw optional consent anytime in Settings, or permanently delete your account in Settings or at https://swasthbharatyojna.com/delete-account.',
+          'Right to Nominate (Section 14): Record a Data Rights Nominee in Account Settings to exercise your data rights in case of incapacity or death.',
+          'Children (Section 9): Registration for users under 18 requires verifiable parent or legal guardian consent.',
         ],
       },
       {

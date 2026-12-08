@@ -44,6 +44,18 @@ export class CitizenProfile {
   @Prop({ type: [{ type: String }], default: [] })
   preferredHospitalIds: string[];
 
+  @Prop({ type: String, trim: true, default: null })
+  nomineeName?: string | null;
+
+  @Prop({ type: String, trim: true, default: null })
+  nomineeRelationship?: string | null;
+
+  @Prop({ type: String, trim: true, default: null })
+  nomineeContact?: string | null;
+
+  @Prop({ type: Date, default: null })
+  nomineeUpdatedAt?: Date | null;
+
   createdAt?: Date;
   updatedAt?: Date;
 }

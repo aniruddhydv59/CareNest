@@ -12,6 +12,10 @@ export interface CitizenProfileData {
   districtCode?: string;
   districtLabel?: string;
   fullAddress?: string;
+  nomineeName?: string | null;
+  nomineeRelationship?: string | null;
+  nomineeContact?: string | null;
+  nomineeUpdatedAt?: string | null;
   lastLoginAt?: string | null;
   readiness?: {
     isReady: boolean;
@@ -304,6 +308,51 @@ export const citizenApi = {
 
   async exportData() {
     return apiFetch<Record<string, unknown>>('/citizen/data-export');
+  },
+
+  async updateNominee(data: {
+    nomineeName: string;
+    nomineeRelationship: string;
+    nomineeContact: string;
+  }) {
+    return apiFetch<{
+      nomineeName: string | null;
+      nomineeRelationship: string | null;
+      nomineeContact: string | null;
+      nomineeUpdatedAt: string | null;
+    }>('/citizen/nominee', {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    });
+  },
+
+  async getGrievances() {
+    return apiFetch<
+      Array<{
+        ticketNumber: string;
+        category: string;
+        subject: string;
+        status: string;
+        publishedSlaDays: number;
+        slaDeadlineAt: string;
+        createdAt: string;
+      }>
+    >('/citizen/grievances');
+  },
+
+  async createGrievance(data: { category: string; subject: string; description: string }) {
+    return apiFetch<{
+      ticketNumber: string;
+      category: string;
+      subject: string;
+      status: string;
+      publishedSlaDays: number;
+      slaDeadlineAt: string;
+      createdAt: string;
+    }>('/citizen/grievances', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
   },
 
   async deleteAccount() {

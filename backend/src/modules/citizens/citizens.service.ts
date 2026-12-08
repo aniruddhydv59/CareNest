@@ -7,6 +7,7 @@ import {
   Optional,
 } from '@nestjs/common';
 import { InjectConnection, InjectModel } from '@nestjs/mongoose';
+import * as crypto from 'crypto';
 import { Connection, Model, Types } from 'mongoose';
 import {
   CitizenProfile,
@@ -139,6 +140,10 @@ export class CitizensService {
         districtLabel: profile.districtLabel,
         fullAddress: profile.fullAddress,
         preferredHospitalIds: profile.preferredHospitalIds,
+        nomineeName: profile.nomineeName ?? null,
+        nomineeRelationship: profile.nomineeRelationship ?? null,
+        nomineeContact: profile.nomineeContact ?? null,
+        nomineeUpdatedAt: profile.nomineeUpdatedAt ?? null,
         lastLoginAt: user?.lastLoginAt ?? null,
         updatedAt: profile.updatedAt,
       },
@@ -666,6 +671,32 @@ export class CitizensService {
     return {
       exportedAt: new Date().toISOString(),
       platform: 'CareNest (swasthbharatyojna.com)',
+      processorsAndSharing: [
+        {
+          processor: 'MongoDB Atlas',
+          purpose: 'Primary database storage for profiles, family roster, applications, and consent logs',
+          dataShared: 'Profile fields, family member metadata, application records, consent timestamps',
+          encryptedInTransit: true,
+        },
+        {
+          processor: 'Supabase Storage (S3, ap-southeast-1)',
+          purpose: 'Private encrypted object storage for citizen verification documents',
+          dataShared: 'Uploaded identity and address proof files (PDF, JPEG, PNG)',
+          encryptedInTransit: true,
+        },
+        {
+          processor: 'MSG91',
+          purpose: 'SMS OTP delivery for citizen authentication and account deletion verification',
+          dataShared: '10-digit Indian mobile number',
+          encryptedInTransit: true,
+        },
+        {
+          processor: 'Razorpay',
+          purpose: 'Processing the ₹50 per-member profile verification fee and payment receipts',
+          dataShared: 'Email address, mobile number, and verification fee amount',
+          encryptedInTransit: true,
+        },
+      ],
       account: user,
       profile,
       familyMembers,
@@ -674,6 +705,139 @@ export class CitizensService {
       verification,
       applications,
     };
+  }
+
+  /**
+   * Updates the citizen's Data Rights Nominee (DPDP Act Section 14 & Rule 14(4)).
+   */
+  async updateNominee(
+    userId: string,
+    input: {
+      nomineeName: string;
+      nomineeRelationship: string;
+      nomineeContact: string;
+    },
+  ) {
+    if (!Types.ObjectId.isValid(userId)) {
+      throw new BadRequestException('Invalid citizen user ID.');
+    }
+    const nomineeName = input.nomineeName?.trim();
+    const nomineeRelationship = input.nomineeRelationship?.trim();
+    const nomineeContact = input.nomineeContact?.trim();
+    if (!nomineeName || nomineeName.length < 2) {
+      throw new BadRequestException('Nominee full name must be at least 2 characters.');
+    }
+    if (!nomineeRelationship) {
+      throw new BadRequestException('Nominee relationship is required.');
+    }
+    if (!nomineeContact || nomineeContact.length < 5) {
+      throw new BadRequestException('Nominee mobile or email contact is required.');
+    }
+
+    const now = new Date();
+    const updated = await this.profileModel
+      .findOneAndUpdate(
+        { userId: new Types.ObjectId(userId) },
+        {
+          $set: {
+            nomineeName,
+            nomineeRelationship,
+            nomineeContact,
+            nomineeUpdatedAt: now,
+          },
+          $setOnInsert: { fullName: 'Citizen Name', preferredHospitalIds: [] },
+        },
+        { upsert: true, new: true },
+      )
+      .lean()
+      .exec();
+
+    return {
+      nomineeName: updated.nomineeName ?? null,
+      nomineeRelationship: updated.nomineeRelationship ?? null,
+      nomineeContact: updated.nomineeContact ?? null,
+      nomineeUpdatedAt: updated.nomineeUpdatedAt ?? null,
+    };
+  }
+
+  /**
+   * Submits a DPDP data privacy / correction / grievance ticket (Section 13 & Rule 9/14(3)).
+   */
+  async createGrievance(
+    userId: string,
+    input: { category: string; subject: string; description: string },
+  ) {
+    if (!Types.ObjectId.isValid(userId)) {
+      throw new BadRequestException('Invalid citizen user ID.');
+    }
+    const subject = input.subject?.trim();
+    const description = input.description?.trim();
+    const category = input.category?.trim() || 'data_privacy';
+    if (!subject || subject.length < 4) {
+      throw new BadRequestException('Grievance subject must be at least 4 characters.');
+    }
+    if (!description || description.length < 10) {
+      throw new BadRequestException('Grievance description must be at least 10 characters.');
+    }
+
+    const now = new Date();
+    const slaDeadlineAt = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+    const ticketNumber = `GRV-${Date.now().toString().slice(-6)}-${crypto
+      .randomBytes(2)
+      .toString('hex')
+      .toUpperCase()}`;
+
+    const record = {
+      ticketNumber,
+      citizenUserId: new Types.ObjectId(userId),
+      category,
+      subject,
+      description,
+      status: 'open',
+      publishedSlaDays: 7,
+      slaDeadlineAt,
+      createdAt: now,
+      updatedAt: now,
+    };
+
+    if (this.connection?.db) {
+      await this.connection.db.collection('data_grievances').insertOne(record);
+    }
+
+    return {
+      ticketNumber,
+      category,
+      subject,
+      status: 'open',
+      publishedSlaDays: 7,
+      slaDeadlineAt,
+      createdAt: now,
+    };
+  }
+
+  /**
+   * Lists the authenticated citizen's submitted DPDP data grievances.
+   */
+  async listGrievances(userId: string) {
+    if (!this.connection?.db || !Types.ObjectId.isValid(userId)) {
+      return [];
+    }
+    const items = await this.connection.db
+      .collection('data_grievances')
+      .find({ citizenUserId: new Types.ObjectId(userId) })
+      .sort({ createdAt: -1 })
+      .limit(20)
+      .toArray();
+
+    return items.map((item) => ({
+      ticketNumber: String(item.ticketNumber),
+      category: String(item.category),
+      subject: String(item.subject),
+      status: String(item.status),
+      publishedSlaDays: Number(item.publishedSlaDays || 7),
+      slaDeadlineAt: item.slaDeadlineAt,
+      createdAt: item.createdAt,
+    }));
   }
 
   /**
@@ -705,11 +869,33 @@ export class CitizensService {
     ]);
 
     if (this.connection?.db) {
+      const now = new Date();
+      const retainUntil = new Date(now.getTime() + 365 * 24 * 60 * 60 * 1000);
+      const userIdHash = crypto.createHash('sha256').update(userId).digest('hex');
+
       await Promise.all([
         this.connection.db.collection('member_verifications').deleteMany({ citizenUserId: userObjectId }),
         this.connection.db.collection('payment_orders').deleteMany({ citizenUserId: userObjectId }),
         this.connection.db.collection('applications').deleteMany({ citizenUserId: userObjectId }),
         this.connection.db.collection('sessions').deleteMany({ userId: userObjectId }),
+        this.connection.db.collection('data_grievances').deleteMany({ citizenUserId: userObjectId }),
+        this.connection.db.collection('retention_logs').insertOne({
+          userIdHash,
+          erasedAt: now,
+          retainUntil,
+          legalBasis: 'DPDP Rule 6(1)(e) & Rule 8(3) 1-year anonymized security/audit retention',
+          erasedCollections: [
+            'users',
+            'citizen_profiles',
+            'family_members',
+            'citizen_documents',
+            'consent_logs',
+            'member_verifications',
+            'applications',
+            'sessions',
+            'data_grievances',
+          ],
+        }),
       ]);
     }
 

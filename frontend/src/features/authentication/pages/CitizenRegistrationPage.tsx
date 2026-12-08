@@ -41,6 +41,19 @@ function isBeforeMinYear(dateString: string): boolean {
   return Number.isNaN(year) || year < 1900;
 }
 
+function isMinorDob(dateString?: string): boolean {
+  if (!dateString) return false;
+  const dob = new Date(`${dateString}T00:00:00`);
+  if (Number.isNaN(dob.getTime())) return false;
+  const today = new Date();
+  let age = today.getFullYear() - dob.getFullYear();
+  const m = today.getMonth() - dob.getMonth();
+  if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) {
+    age--;
+  }
+  return age < 18;
+}
+
 const citizenRegistrationSchema = z.object({
   fullName: z
     .string()
@@ -78,6 +91,9 @@ const citizenRegistrationSchema = z.object({
   termsAccepted: z.boolean().refine((v) => v === true, 'termsRequired'),
   privacyAccepted: z.boolean().refine((v) => v === true, 'privacyRequired'),
   marketingAccepted: z.boolean().optional(),
+  parentalConsentAccepted: z.boolean().optional(),
+  guardianName: z.string().trim().optional(),
+  guardianMobile: z.string().trim().optional(),
 });
 
 type CitizenRegistrationFormValues = z.infer<typeof citizenRegistrationSchema>;
@@ -131,6 +147,7 @@ export function CitizenRegistrationPage() {
     handleSubmit,
     reset,
     setValue,
+    watch,
     formState: { errors, isDirty },
   } = useForm<CitizenRegistrationFormValues>({
     resolver: zodResolver(citizenRegistrationSchema),
@@ -197,6 +214,32 @@ export function CitizenRegistrationPage() {
   async function onSubmit(values: CitizenRegistrationFormValues): Promise<void> {
     setServerErrorMessage(null);
     setAlreadyRegisteredMobile(null);
+    if (isMinorDob(values.dateOfBirth)) {
+      if (!values.guardianName || values.guardianName.trim().length < 2) {
+        setServerErrorMessage(
+          language === 'hi'
+            ? '18 वर्ष से कम आयु के लिए माता-पिता/अभिभावक का नाम आवश्यक है (DPDP धारा 9)।'
+            : 'Parent/Legal Guardian full name is required for applicants under 18 (DPDP Section 9).',
+        );
+        return;
+      }
+      if (!values.guardianMobile || !/^[6-9]\d{9}$/.test(values.guardianMobile.trim())) {
+        setServerErrorMessage(
+          language === 'hi'
+            ? 'कृपया माता-पिता/अभिभावक का मान्य 10-अंकीय मोबाइल नंबर दर्ज करें।'
+            : 'Please enter a valid 10-digit mobile number for the parent/guardian.',
+        );
+        return;
+      }
+      if (!values.parentalConsentAccepted) {
+        setServerErrorMessage(
+          language === 'hi'
+            ? '18 वर्ष से कम आयु के पंजीकरण के लिए माता-पिता/अभिभावक की सहमति आवश्यक है।'
+            : 'Verifiable parental/guardian consent is required for applicants under 18.',
+        );
+        return;
+      }
+    }
     setIsSubmitting(true);
     try {
       const res = await requestCitizenOtpWithWidget(values.mobileNumber, 'register');
@@ -213,6 +256,13 @@ export function CitizenRegistrationPage() {
             privacyAccepted: values.privacyAccepted,
             marketingAccepted: Boolean(values.marketingAccepted),
             policyVersion: '2026-12-08',
+            ...(isMinorDob(values.dateOfBirth)
+              ? {
+                  parentalConsentAccepted: Boolean(values.parentalConsentAccepted),
+                  guardianName: values.guardianName?.trim(),
+                  guardianMobile: values.guardianMobile?.trim(),
+                }
+              : {}),
           },
         };
         savePendingOtpSession(navState);
@@ -474,6 +524,48 @@ export function CitizenRegistrationPage() {
                 : 'Receive scheme updates & informational alerts (Optional — signup works without this).'}
             </span>
           </label>
+
+          {isMinorDob(watch('dateOfBirth')) && (
+            <div className="space-y-3 rounded-lg border border-status-warning-border bg-surface-card p-3.5">
+              <p className="text-xs font-semibold text-ink-primary">
+                {language === 'hi'
+                  ? 'अवयस्क आवेदक (<18 वर्ष) — माता-पिता / अभिभावक की सहमति (DPDP धारा 9)'
+                  : 'Under-18 Applicant — Verifiable Parental / Guardian Consent (DPDP Section 9)'}
+              </p>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <Input
+                  label={language === 'hi' ? 'अभिभावक का पूरा नाम' : 'Parent / Guardian Full Name'}
+                  placeholder="Full Name"
+                  required
+                  disabled={isSubmitting}
+                  {...register('guardianName')}
+                />
+                <Input
+                  label={language === 'hi' ? 'अभिभावक मोबाइल नंबर' : 'Parent / Guardian Mobile'}
+                  type="tel"
+                  inputMode="numeric"
+                  maxLength={10}
+                  placeholder="9876543210"
+                  required
+                  disabled={isSubmitting}
+                  {...register('guardianMobile')}
+                />
+              </div>
+              <label className="flex items-start gap-2.5 text-sm text-ink-primary">
+                <input
+                  type="checkbox"
+                  disabled={isSubmitting}
+                  className="mt-1 h-4 w-4 rounded border-border-control text-brand-700 focus:ring-brand-700"
+                  {...register('parentalConsentAccepted')}
+                />
+                <span>
+                  {language === 'hi'
+                    ? 'मैं माता-पिता / कानूनी अभिभावक के रूप में इस नाबालिग के डेटा प्रसंस्करण के लिए सत्यापित सहमति देता/देती हूँ (अनिवार्य)।'
+                    : 'As parent / legal guardian, I provide verifiable consent to process this minor’s data (Required).'}
+                </span>
+              </label>
+            </div>
+          )}
         </fieldset>
 
         <div className="flex flex-col gap-2.5 pt-1 sm:flex-row sm:items-center">

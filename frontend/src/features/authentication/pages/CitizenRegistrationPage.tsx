@@ -162,6 +162,10 @@ export function CitizenRegistrationPage() {
       state: '',
       district: '',
       fullAddress: '',
+      termsAccepted: false,
+      privacyAccepted: false,
+      marketingAccepted: false,
+      parentalConsentAccepted: false,
     },
   });
 

@@ -58,11 +58,12 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
           'CareNest and its integrated service SDKs collect only the personal data strictly necessary to create your account, run verification workflows, and process payments:',
         ],
         bullets: [
-          'Account & Profile Info: Full name, 10-digit mobile number, email address, date of birth, gender, state, district, and residential address.',
-          'Household Members: Name, relationship (self, spouse, child, parent, sibling), date of birth, gender, and optional contact details.',
+          'Account & Profile Info: Full name, 10-digit mobile number, email address, date of birth, gender, state, district, residential address, and saved preferred hospital IDs.',
+          'Household & Nominee Info: Family member name, relationship (self, spouse, child, parent, sibling), date of birth, gender, optional contact details; Data Rights Nominee (name, relationship, contact); and parent/guardian name & mobile for under-18 applicants.',
           'Uploaded Documents: Identity/address proof files (PDF, JPEG, PNG) stored privately in encrypted cloud storage.',
-          'Payments & Verification: Razorpay payment/order references, UTR references, and verification status.',
-          'Technical & Security Metadata: Session tokens, IP address, browser user-agent, consent timestamps (consent_logs), and security/audit logs.',
+          'Payments & Verification: Razorpay payment/order references, UTR references, and ₹50 verification status.',
+          'Support & Grievance Records: Data privacy grievance tickets (category, subject, description) and contact inquiry submissions.',
+          'Technical & Security Metadata: Session tokens, IP address, browser user-agent, consent timestamps (consent_logs), and 1-year anonymized security/audit retention logs.',
         ],
       },
       {

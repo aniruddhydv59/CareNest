@@ -47,7 +47,17 @@ pnpm-debug.log*
 Thumbs.db
 desktop.ini
 
-CLAUDE.md
-AGENTS.md
-*docs
+# AI agent instructions & memory files
+**/CLAUDE.md
+**/AGENTS.md
+**/GEMINI.md
+**/CODEX.md
+**/COPILOT.md
+.claude/
+.cursor/
+.cursorrules
+.gemini/
+.agents/
+.windsurfrules
+.github/copilot-instructions.md
 

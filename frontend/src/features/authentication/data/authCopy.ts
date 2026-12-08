@@ -216,7 +216,7 @@ export const AUTH_COPY: Record<SupportedLanguage, AuthLocaleCopy> = {
       eyebrow: 'Citizen Portal Frontend',
       heading: 'Citizen Login',
       subtitle:
-        'Enter your 10-digit Indian mobile number to continue. This preview shows client-side validation and login behavior only.',
+        'Enter your registered 10-digit Indian mobile number to sign in securely with SMS OTP verification.',
       alertTitle: 'Mode',
       alertBody:
         'No real authentication, SMS, or OTP delivery occurs on this page. After validating your mobile number, you can preview the OTP verification UI.',

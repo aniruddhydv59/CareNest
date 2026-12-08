@@ -101,8 +101,8 @@ export function SuperAdminProfilePage() {
   function handleCancel(): void {
     setErrors([]);
     setFeedback(null);
-    setDisplayName(superAdminProfile.displayName);
-    setContactDisplay(superAdminProfile.contactDisplay);
+    setDraftDisplayName(null);
+    setDraftContactDisplay(null);
   }
 
   function handleReset(): void {

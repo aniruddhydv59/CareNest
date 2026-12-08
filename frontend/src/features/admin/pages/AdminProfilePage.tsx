@@ -118,8 +118,8 @@ export function AdminProfilePage() {
   function handleCancel(): void {
     setErrors([]);
     setFeedback(null);
-    setDisplayName(profile.displayName);
-    setContactDisplay(profile.contactDisplay);
+    setDraftDisplayName(null);
+    setDraftContactDisplay(null);
   }
 
   function handleReset(): void {

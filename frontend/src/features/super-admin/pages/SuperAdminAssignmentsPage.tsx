@@ -66,20 +66,35 @@ export function SuperAdminAssignmentsPage({
       .getAdmins()
       .then((res) => {
         if (active && res.success && res.data && Array.isArray(res.data.items) && res.data.items.length > 0) {
-          const mapped: DemoAdminDirectoryRecord[] = res.data.items.map((item) => ({
-            id: item._id || item.adminCode || 'ADM-01',
-            adminCode: item.adminCode || 'ADM-01',
-            displayName: item.displayName || 'Administrator',
-            email: item.email || `${item.adminCode}@carenest.invalid`,
-            contactNumber: '+91 90000 00000',
-            status: item.status === 'active' ? 'active' : 'inactive',
-            createdAt: item.createdAt || new Date().toISOString(),
-            assignedState: 'Delhi',
-            assignedDistrict: (Array.isArray(item.assignedDistricts) ? item.assignedDistricts[0] : typeof item.assignedDistricts === 'string' ? item.assignedDistricts.split(' ')[0] : null) || 'Central Delhi',
-            assignedSchemeIds: Array.isArray(item.assignedSchemes) ? item.assignedSchemes : typeof item.assignedSchemes === 'string' && item.assignedSchemes ? item.assignedSchemes.split(' ') : [],
-            assignedSchemeLabels: {},
-            isDemoRecord: true as const,
-          }));
+          const mapped: DemoAdminDirectoryRecord[] = res.data.items.map((item) => {
+            const rawDistrict =
+              (Array.isArray(item.assignedDistricts)
+                ? item.assignedDistricts[0]
+                : typeof item.assignedDistricts === 'string'
+                  ? item.assignedDistricts.split(' ')[0]
+                  : null) || 'Central Delhi';
+            const normalizedDistrict = rawDistrict
+              .replace(/_/g, ' ')
+              .replace(/\b\w/g, (c) => c.toUpperCase());
+            return {
+              id: item._id || item.adminCode || 'ADM-01',
+              adminCode: item.adminCode || 'ADM-01',
+              displayName: item.displayName || 'Administrator',
+              email: item.email || `${item.adminCode}@swasthbharatyojna.com`,
+              contactNumber: '+91 90000 00000',
+              status: item.status === 'active' ? 'active' : 'inactive',
+              createdAt: item.createdAt || new Date().toISOString(),
+              assignedState: 'Delhi',
+              assignedDistrict: normalizedDistrict,
+              assignedSchemeIds: Array.isArray(item.assignedSchemes)
+                ? item.assignedSchemes
+                : typeof item.assignedSchemes === 'string' && item.assignedSchemes
+                  ? item.assignedSchemes.split(' ')
+                  : [],
+              assignedSchemeLabels: {},
+              isDemoRecord: true as const,
+            };
+          });
           setLiveAdmins(mapped);
         }
       })

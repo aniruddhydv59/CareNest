@@ -35,47 +35,70 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
     summary:
       'Explains how CareNest handles user-supplied household, contact, and verification details and clarifies the current scope.',
     effectiveDate: '1 November 2026',
-    lastReviewed: '25 November 2026',
-    complianceTag: 'Transparency & Clarity',
+    lastReviewed: '8 December 2026',
+    complianceTag: 'DPDP & Transparency',
     keyTakeaways: [
       'Profile, household, and verification records are securely managed under your CareNest account.',
-      'Essential communications are limited to OTP, payment, and account security workflows.',
-      'CareNest does not sell personal health or family profile data to third-party brokers.',
+      'All data is encrypted in transit (HTTPS/TLS); CareNest never sells your personal data.',
+      'You can withdraw optional consent in Settings or permanently delete your account at /delete-account.',
     ],
     sections: [
       {
         id: 'scope',
-        heading: '1. Scope & Independent Platform Notice',
+        heading: '1. Who We Are & Scope',
         paragraphs: [
-          'CareNest is an independent healthcare and insurance assistance platform that helps citizens organize household details, review health plan comparisons, and complete ₹50 Member Profile Verification.',
-          'CareNest is not a government authority or insurance company; never share one-time passwords (OTPs) or confidential banking PINs or passwords with anyone claiming to represent CareNest.',
+          'CareNest (swasthbharatyojna.com) is an independent healthcare and insurance assistance platform operated from India (Contact: Shivamrdx0000@gmail.com). CareNest helps citizens organize household details, review health plan comparisons, and complete ₹50 Member Profile Verification.',
+          'CareNest is not a government authority or insurance company; never share one-time passwords (OTPs) or banking PINs with anyone.',
         ],
       },
       {
         id: 'information-categories',
-        heading: '2. Categories of Information Collected',
+        heading: '2. Personal Data & SDKs We Collect',
         paragraphs: [
-          'CareNest collects only information strictly necessary to assist with member profile verification, household organization, and scheme documentation readiness:',
+          'CareNest and its integrated service SDKs collect only the personal data strictly necessary to create your account, run verification workflows, and process payments:',
         ],
         bullets: [
-          'Identity and contact information (name, mobile number, email, residential district, and 6-digit PIN code).',
-          'Household roster details restricted to five supported relationships: self, spouse, child, parent, and sibling.',
-          'Verification documents uploaded by citizens for profile or scheme eligibility review.',
-          'Essential workflow records tied to OTP verification, ₹50 profile verification fee receipts, and security logs.',
+          'Account & Profile Info: Full name, 10-digit mobile number, email address, date of birth, gender, state, district, and residential address.',
+          'Household Members: Name, relationship (self, spouse, child, parent, sibling), date of birth, gender, and optional contact details.',
+          'Uploaded Documents: Identity/address proof files (PDF, JPEG, PNG) stored privately in encrypted cloud storage.',
+          'Payments & Verification: Razorpay payment/order references, UTR references, and verification status.',
+          'Technical & Security Metadata: Session tokens, IP address, browser user-agent, consent timestamps (consent_logs), and security/audit logs.',
         ],
       },
       {
-        id: 'essential-communications',
-        heading: '3. Essential Communications Only',
+        id: 'sharing-and-sdks',
+        heading: '3. Why We Use Data & Third-Party Service Providers',
         paragraphs: [
-          'CareNest intentionally excludes a standalone Citizen Notifications inbox or promotional broadcast feed. Communications are strictly limited to essential OTP verification, verification fee payment status/receipts, and account security notices.',
+          'We use your data strictly to create and authenticate your account, verify member profiles, process scheme applications, and send optional scheme alerts only if you explicitly opt in. We do NOT sell your personal data.',
+          'We share data only with essential infrastructure & SDK providers under strict confidentiality:',
+        ],
+        bullets: [
+          'MSG91: Delivers SMS OTPs for secure login and registration.',
+          'Razorpay: Processes the ₹50 per-member verification fee.',
+          'Supabase Storage (S3) & MongoDB Atlas: Stores encrypted citizen profiles, consent logs, and private verification documents.',
+        ],
+      },
+      {
+        id: 'retention-and-security',
+        heading: '4. Data Retention & Security',
+        paragraphs: [
+          'We retain your personal data only until you delete your account, except payment/tax ledger references where statutory retention up to 7 years is required by Indian law.',
+          'All data is encrypted in transit using HTTPS/TLS, authentication uses HttpOnly/signed JWT sessions, and access to private documents is strictly restricted to the owning citizen and authorized verification officers.',
         ],
       },
       {
         id: 'user-rights',
-        heading: '4. Access, Correction & Deletion Rights',
+        heading: '5. Your Choices, Children & Account Deletion',
         paragraphs: [
-          'Users retain the right to review, correct, or request deletion of profile records subject to applicable legal and audit retention requirements. Inquiries regarding privacy practices may be submitted through the CareNest Contact Us page.',
+          'You may review or withdraw your consents anytime in Citizen Account Settings (/dashboard/settings). You may permanently delete your account and all uploaded documents directly in Settings or via our public web deletion page at https://swasthbharatyojna.com/delete-account.',
+          'Children: Account registration is intended for adults aged 18 and above. Details of minors (under 18) may only be added as family members by a parent or legal guardian with lawful parental consent.',
+        ],
+      },
+      {
+        id: 'grievance',
+        heading: '6. Grievance Officer & Contact',
+        paragraphs: [
+          'For privacy questions, consent withdrawal, or data deletion requests, contact our Grievance Officer: Shivam Kumar — Email: Shivamrdx0000@gmail.com | Phone: +91 9193708881. We acknowledge and reply within 7 working days. Last updated: 8 December 2026.',
         ],
       },
     ],

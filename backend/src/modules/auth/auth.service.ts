@@ -9,6 +9,7 @@ import {
   NotFoundException,
   HttpException,
   HttpStatus,
+  Optional,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
@@ -18,6 +19,7 @@ import * as crypto from 'crypto';
 import * as argon2 from 'argon2';
 import { User, UserDocument } from './schemas/user.schema';
 import { Session, SessionDocument } from './schemas/session.schema';
+import { ConsentLog, ConsentLogDocument, ConsentType } from './schemas/consent-log.schema';
 import {
   OTP_PROVIDER_PORT,
   OtpProviderPort,
@@ -61,6 +63,9 @@ export class AuthService implements OnModuleInit {
     private readonly configService: ConfigService,
     @Inject(OTP_PROVIDER_PORT)
     private readonly otpProvider: OtpProviderPort,
+    @Optional()
+    @InjectModel(ConsentLog.name)
+    private readonly consentLogModel?: Model<ConsentLogDocument>,
   ) {}
 
   /**
@@ -301,6 +306,34 @@ export class AuthService implements OnModuleInit {
         mobileNumber: verifiedMobile,
         displayName: 'Citizen',
       });
+    }
+
+    if (dto.consents && this.consentLogModel) {
+      const now = new Date();
+      const policyVersion = dto.consents.policyVersion?.trim() || '2026-12-08';
+      const consentEntries: Array<{ type: ConsentType; granted: boolean }> = [
+        { type: 'terms_of_service', granted: Boolean(dto.consents.termsAccepted) },
+        { type: 'privacy_policy', granted: Boolean(dto.consents.privacyAccepted) },
+        { type: 'marketing', granted: Boolean(dto.consents.marketingAccepted) },
+      ];
+      await Promise.all(
+        consentEntries.map((entry) =>
+          this.consentLogModel!.findOneAndUpdate(
+            { userId: user!._id, consentType: entry.type },
+            {
+              $set: {
+                granted: entry.granted,
+                policyVersion,
+                grantedAt: now,
+                withdrawnAt: entry.granted ? null : now,
+                ipAddress: meta?.ipAddress || null,
+                userAgent: meta?.userAgent || null,
+              },
+            },
+            { upsert: true, new: true },
+          ),
+        ),
+      );
     }
 
     return this.createSessionAndTokens(user, meta);

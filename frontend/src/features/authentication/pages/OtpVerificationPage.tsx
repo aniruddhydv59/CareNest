@@ -21,6 +21,7 @@ import {
   retryMsg91WidgetOtp,
   savePendingOtpSession,
   verifyMsg91WidgetOtp,
+  type RegistrationConsentsInput,
 } from '@/services/api';
 import { OtpDigitInput } from '../components/OtpDigitInput';
 import { AUTH_COPY } from '../data/authCopy';
@@ -39,6 +40,7 @@ export interface AuthOtpNavigationState {
   readonly source?: 'login' | 'register';
   /** Registration payload collected before OTP; persisted to `PUT /citizen/profile` after OTP verification. */
   readonly welcome?: AuthWelcomeNavigationState;
+  readonly consents?: RegistrationConsentsInput;
 }
 
 function maskIndianMobile(mobile: string): string {
@@ -70,7 +72,11 @@ function readOtpNavState(rawState: unknown): AuthOtpNavigationState {
     candidate?.welcome && typeof candidate.welcome === 'object'
       ? (candidate.welcome as AuthWelcomeNavigationState)
       : (stored.welcome as AuthWelcomeNavigationState | undefined);
-  return { mobileNumber, source, challengeId, msg91ReqId, welcome };
+  const consents =
+    candidate?.consents && typeof candidate.consents === 'object'
+      ? (candidate.consents as RegistrationConsentsInput)
+      : ((stored as AuthOtpNavigationState).consents as RegistrationConsentsInput | undefined);
+  return { mobileNumber, source, challengeId, msg91ReqId, welcome, consents };
 }
 
 /**
@@ -89,6 +95,7 @@ export function OtpVerificationPage() {
     challengeId: initialChallengeId,
     msg91ReqId: initialMsg91ReqId,
     welcome,
+    consents,
   } = readOtpNavState(location.state);
   const [currentChallengeId, setCurrentChallengeId] = useState<string | undefined>(initialChallengeId);
   const [currentMsg91ReqId, setCurrentMsg91ReqId] = useState<string | undefined>(initialMsg91ReqId);
@@ -184,6 +191,7 @@ export function OtpVerificationPage() {
       const res = await authApi.verifyCitizenOtp({
         challengeId: currentChallengeId,
         otpCode: codeToVerify,
+        ...(consents ? { consents } : {}),
       });
 
       if (res.success) {

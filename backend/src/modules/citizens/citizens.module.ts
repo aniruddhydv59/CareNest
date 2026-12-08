@@ -15,6 +15,7 @@ import {
 } from './schemas/citizen-document.schema';
 import { Hospital, HospitalSchema } from '@/modules/hospitals/schemas/hospital.schema';
 import { User, UserSchema } from '@/modules/auth/schemas/user.schema';
+import { ConsentLog, ConsentLogSchema } from '@/modules/auth/schemas/consent-log.schema';
 import { CitizensService } from './citizens.service';
 import { CitizensController } from './citizens.controller';
 import { DOCUMENT_STORAGE_PORT } from '@/infrastructure/integrations/ports/document-storage.port';
@@ -30,6 +31,7 @@ import { S3DocumentStorageAdapter } from '@/infrastructure/storage/s3-document-s
       { name: CitizenDocument.name, schema: CitizenDocumentSchema },
       { name: Hospital.name, schema: HospitalSchema },
       { name: User.name, schema: UserSchema },
+      { name: ConsentLog.name, schema: ConsentLogSchema },
     ]),
   ],
   controllers: [CitizensController],

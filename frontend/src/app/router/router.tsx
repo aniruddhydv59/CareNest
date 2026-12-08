@@ -33,6 +33,7 @@ import {
   CitizenRegistrationRoute,
   ContactRoute,
   DataProtectionRoute,
+  DeleteAccountRoute,
   DisclaimerRoute,
   DocumentDetailsRoute,
   EditDocumentRoute,
@@ -130,6 +131,14 @@ export const appRouter = createBrowserRouter([
       {
         path: 'faqs',
         element: <FaqsPage />,
+      },
+      {
+        path: 'privacy',
+        element: <PrivacyPolicyRoute />,
+      },
+      {
+        path: 'delete-account',
+        element: <DeleteAccountRoute />,
       },
       {
         path: 'legal',

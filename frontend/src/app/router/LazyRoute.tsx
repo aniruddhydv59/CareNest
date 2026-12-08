@@ -314,6 +314,12 @@ const LazyPrivacyPolicyPage = lazyWithRetry(() =>
   })),
 );
 
+const LazyDeleteAccountPage = lazyWithRetry(() =>
+  import('@/features/legal/pages/DeleteAccountPage').then((module) => ({
+    default: module.DeleteAccountPage,
+  })),
+);
+
 const LazyTermsAndConditionsPage = lazyWithRetry(() =>
   import('@/features/legal/pages/LegalPages').then((module) => ({
     default: module.TermsAndConditionsPage,
@@ -660,6 +666,14 @@ export function PrivacyPolicyRoute() {
   return (
     <RouteBoundary title="Loading Privacy Policy…">
       <LazyPrivacyPolicyPage />
+    </RouteBoundary>
+  );
+}
+
+export function DeleteAccountRoute() {
+  return (
+    <RouteBoundary title="Loading Account Deletion…">
+      <LazyDeleteAccountPage />
     </RouteBoundary>
   );
 }

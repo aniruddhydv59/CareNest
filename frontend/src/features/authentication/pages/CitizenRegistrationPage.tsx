@@ -75,6 +75,9 @@ const citizenRegistrationSchema = z.object({
     .trim()
     .min(1, 'addressRequired')
     .min(10, 'addressMin'),
+  termsAccepted: z.boolean().refine((v) => v === true, 'termsRequired'),
+  privacyAccepted: z.boolean().refine((v) => v === true, 'privacyRequired'),
+  marketingAccepted: z.boolean().optional(),
 });
 
 type CitizenRegistrationFormValues = z.infer<typeof citizenRegistrationSchema>;
@@ -85,6 +88,12 @@ function resolveRegistrationError(
 ): string | undefined {
   if (!errorKey) {
     return undefined;
+  }
+  if (errorKey === 'termsRequired') {
+    return 'Please accept the Terms of Service to continue.';
+  }
+  if (errorKey === 'privacyRequired') {
+    return 'Please confirm you have read the Privacy Policy to continue.';
   }
   if (errorKey in messages) {
     return messages[errorKey as RegistrationValidationErrorKey];
@@ -199,6 +208,12 @@ export function CitizenRegistrationPage() {
           msg91ReqId: res.msg91ReqId,
           source: 'register',
           welcome: buildWelcomeState(values),
+          consents: {
+            termsAccepted: values.termsAccepted,
+            privacyAccepted: values.privacyAccepted,
+            marketingAccepted: Boolean(values.marketingAccepted),
+            policyVersion: '2026-12-08',
+          },
         };
         savePendingOtpSession(navState);
         void navigate(ROUTES.auth.otpVerification, { state: navState });
@@ -383,6 +398,83 @@ export function CitizenRegistrationPage() {
           error={resolveRegistrationError(errors.fullAddress?.message, copy.validationErrors)}
           {...register('fullAddress')}
         />
+
+        {/* DPDP-Compliant Separate Unticked Consent Checkboxes */}
+        <fieldset className="space-y-3 rounded-lg border border-border-default bg-surface-subtle p-4">
+          <legend className="px-1 text-xs font-semibold uppercase tracking-wide text-ink-secondary">
+            {language === 'hi' ? 'सहमति एवं नीतियाँ' : 'Consents & Policies'}
+          </legend>
+
+          <label className="flex items-start gap-2.5 text-sm text-ink-primary">
+            <input
+              type="checkbox"
+              disabled={isSubmitting}
+              className="mt-1 h-4 w-4 rounded border-border-control text-brand-700 focus:ring-brand-700"
+              {...register('termsAccepted')}
+            />
+            <span>
+              {language === 'hi' ? 'मैं ' : 'I agree to the '}
+              <Link
+                to={ROUTES.legal.termsAndConditions}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-brand-700 underline underline-offset-4 hover:text-brand-800"
+              >
+                {language === 'hi' ? 'सेवा की शर्तें' : 'Terms of Service'}
+              </Link>
+              {language === 'hi' ? ' स्वीकार करता/करती हूँ (अनिवार्य)।' : ' (Required).'}
+            </span>
+          </label>
+          {errors.termsAccepted && (
+            <p className="text-xs text-status-danger-text" role="alert">
+              {language === 'hi'
+                ? 'कृपया जारी रखने के लिए सेवा की शर्तें स्वीकार करें।'
+                : 'Please accept the Terms of Service to continue.'}
+            </p>
+          )}
+
+          <label className="flex items-start gap-2.5 text-sm text-ink-primary">
+            <input
+              type="checkbox"
+              disabled={isSubmitting}
+              className="mt-1 h-4 w-4 rounded border-border-control text-brand-700 focus:ring-brand-700"
+              {...register('privacyAccepted')}
+            />
+            <span>
+              {language === 'hi' ? 'मैंने ' : 'I have read the '}
+              <Link
+                to="/privacy"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-brand-700 underline underline-offset-4 hover:text-brand-800"
+              >
+                {language === 'hi' ? 'गोपनीयता नीति' : 'Privacy Policy'}
+              </Link>
+              {language === 'hi' ? ' पढ़ ली है (अनिवार्य)।' : ' (Required).'}
+            </span>
+          </label>
+          {errors.privacyAccepted && (
+            <p className="text-xs text-status-danger-text" role="alert">
+              {language === 'hi'
+                ? 'कृपया जारी रखने के लिए गोपनीयता नीति की पुष्टि करें।'
+                : 'Please confirm you have read the Privacy Policy to continue.'}
+            </p>
+          )}
+
+          <label className="flex items-start gap-2.5 text-sm text-ink-secondary">
+            <input
+              type="checkbox"
+              disabled={isSubmitting}
+              className="mt-1 h-4 w-4 rounded border-border-control text-brand-700 focus:ring-brand-700"
+              {...register('marketingAccepted')}
+            />
+            <span>
+              {language === 'hi'
+                ? 'योजना अपडेट और सहायता सूचनाएँ प्राप्त करें (वैकल्पिक — इसके बिना भी पंजीकरण हो सकता है)।'
+                : 'Receive scheme updates & informational alerts (Optional — signup works without this).'}
+            </span>
+          </label>
+        </fieldset>
 
         <div className="flex flex-col gap-2.5 pt-1 sm:flex-row sm:items-center">
           <Button

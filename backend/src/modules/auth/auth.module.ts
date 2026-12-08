@@ -5,6 +5,7 @@ import { PassportModule } from '@nestjs/passport';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { User, UserSchema } from './schemas/user.schema';
 import { Session, SessionSchema } from './schemas/session.schema';
+import { ConsentLog, ConsentLogSchema } from './schemas/consent-log.schema';
 import { AuthService } from './auth.service';
 import {
   CitizenAuthController,
@@ -21,6 +22,7 @@ import { SmsOtpProviderAdapter } from '../../infrastructure/integrations/otp/dev
     MongooseModule.forFeature([
       { name: User.name, schema: UserSchema },
       { name: Session.name, schema: SessionSchema },
+      { name: ConsentLog.name, schema: ConsentLogSchema },
     ]),
     PassportModule.register({ defaultStrategy: 'jwt' }),
     JwtModule.registerAsync({

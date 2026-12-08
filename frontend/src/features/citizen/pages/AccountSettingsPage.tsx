@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import {
   ArrowRight,
   CheckCircle2,
@@ -7,6 +7,7 @@ import {
   Globe,
   LogOut,
   ShieldCheck,
+  Trash2,
   User,
 } from 'lucide-react';
 import { ROUTES } from '@/app/config/routes';
@@ -17,12 +18,13 @@ import {
   Button,
   Card,
   Grid,
+  Modal,
   Section,
 } from '@/components';
 import { useLanguage } from '@/context';
 import { maskIndianMobile } from '@/features/authentication';
 import { useDocumentTitle } from '@/hooks';
-import { citizenApi, type CitizenProfileData } from '@/services/api';
+import { citizenApi, clearStoredTokens, type CitizenProfileData } from '@/services/api';
 import { cn, formatIstDateTime } from '@/utils';
 import { useCitizenDemoStore } from '../data/citizenDemoState';
 import { CITIZEN_SETTINGS_COPY } from '../data/citizenSettingsCopy';
@@ -38,8 +40,23 @@ export function AccountSettingsPage() {
   const { profile, requestLogoutModal, simulateSessionExpiry } = useCitizenDemoStore();
 
   useDocumentTitle(st.pageTitle);
+  const navigate = useNavigate();
 
   const [liveProfile, setLiveProfile] = useState<CitizenProfileData | null>(null);
+  const [consents, setConsents] = useState<
+    Array<{
+      consentType: 'terms_of_service' | 'privacy_policy' | 'marketing';
+      granted: boolean;
+      policyVersion: string;
+      grantedAt: string;
+      withdrawnAt?: string | null;
+    }>
+  >([]);
+  const [isUpdatingConsent, setIsUpdatingConsent] = useState(false);
+  const [consentFeedback, setConsentFeedback] = useState<string | null>(null);
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [isDeletingAccount, setIsDeletingAccount] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -51,10 +68,66 @@ export function AccountSettingsPage() {
         }
       })
       .catch(() => {});
+    citizenApi
+      .getConsents()
+      .then((res) => {
+        if (active && res.success && Array.isArray(res.data)) {
+          setConsents(res.data);
+        }
+      })
+      .catch(() => {});
     return () => {
       active = false;
     };
   }, []);
+
+  const marketingConsent = consents.find((c) => c.consentType === 'marketing');
+  const marketingGranted = Boolean(marketingConsent?.granted);
+
+  async function handleToggleMarketingConsent(): Promise<void> {
+    setIsUpdatingConsent(true);
+    setConsentFeedback(null);
+    try {
+      const next = !marketingGranted;
+      const res = await citizenApi.updateConsent('marketing', next);
+      if (res.success && res.data) {
+        setConsents((prev) => {
+          const rest = prev.filter((item) => item.consentType !== 'marketing');
+          return [...rest, res.data!];
+        });
+        setConsentFeedback(
+          next
+            ? language === 'hi'
+              ? 'वैकल्पिक अपडेट सहमति सक्रिय की गई।'
+              : 'Optional scheme updates consent enabled.'
+            : language === 'hi'
+              ? 'वैकल्पिक अपडेट सहमति वापस ले ली गई है।'
+              : 'Optional scheme updates consent withdrawn.',
+        );
+      }
+    } finally {
+      setIsUpdatingConsent(false);
+    }
+  }
+
+  async function handleConfirmDeleteAccount(): Promise<void> {
+    setIsDeletingAccount(true);
+    setDeleteError(null);
+    try {
+      const res = await citizenApi.deleteAccount();
+      if (res.success) {
+        clearStoredTokens();
+        setDeleteModalOpen(false);
+        void navigate('/', { replace: true });
+      } else {
+        setDeleteError(res.error || 'Unable to delete account right now.');
+      }
+    } catch (error) {
+      setDeleteError(error instanceof Error ? error.message : 'Unable to delete account.');
+    } finally {
+      setIsDeletingAccount(false);
+    }
+  }
 
   const displayName =
     liveProfile?.fullName ||
@@ -237,6 +310,164 @@ export function AccountSettingsPage() {
 
         <p className="text-xs text-ink-muted">{st.simulateExpiryHint}</p>
       </Card>
+
+      {/* D. Privacy & Consent Preferences */}
+      <Card padding="md" className="space-y-4 border-border-strong border-t-4 border-t-brand-700">
+        <div className="space-y-1 border-b border-border-subtle pb-3">
+          <div className="flex items-center gap-2">
+            <ShieldCheck className="h-5 w-5 text-brand-700" aria-hidden="true" />
+            <h2 className="text-base font-semibold text-ink-primary">
+              {language === 'hi' ? 'गोपनीयता एवं सहमति प्रबंधन' : 'Privacy & Consent Management'}
+            </h2>
+          </div>
+          <p className="text-sm text-ink-secondary">
+            {language === 'hi'
+              ? 'अपनी दर्ज की गई सहमतियाँ देखें और वैकल्पिक अपडेट सहमति कभी भी वापस लें।'
+              : 'Review your recorded consents and withdraw optional communications consent anytime.'}
+          </p>
+        </div>
+
+        {consentFeedback && <Alert variant="success">{consentFeedback}</Alert>}
+
+        <div className="space-y-2.5">
+          {consents.length > 0 && (
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+              {consents.map((item) => (
+                <div
+                  key={item.consentType}
+                  className="rounded-lg border border-border-subtle bg-surface-subtle p-3 text-xs"
+                >
+                  <p className="font-semibold text-ink-primary">
+                    {item.consentType === 'terms_of_service'
+                      ? 'Terms of Service'
+                      : item.consentType === 'privacy_policy'
+                        ? 'Privacy Policy'
+                        : 'Optional Alerts'}
+                  </p>
+                  <p className="mt-1 text-ink-secondary">
+                    {item.granted ? 'Granted' : 'Withdrawn'} · v{item.policyVersion}
+                  </p>
+                  <p className="mt-0.5 text-ink-muted">
+                    {formatIstDateTime(item.withdrawnAt || item.grantedAt, language) ?? ''}
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border-default bg-surface-subtle p-3.5">
+            <div>
+              <p className="text-sm font-semibold text-ink-primary">
+                {language === 'hi'
+                  ? 'वैकल्पिक योजना अपडेट और सहायता सूचनाएँ'
+                  : 'Optional Scheme Updates & Alerts'}
+              </p>
+              <p className="text-xs text-ink-secondary">
+                {marketingGranted
+                  ? language === 'hi'
+                    ? 'वर्तमान में सक्रिय — आप इसे कभी भी वापस ले सकते हैं।'
+                    : 'Currently granted — you can withdraw this consent anytime.'
+                  : language === 'hi'
+                    ? 'वर्तमान में वापस ली गई / बंद है।'
+                    : 'Currently withdrawn / not opted in.'}
+              </p>
+            </div>
+            <Button
+              type="button"
+              variant={marketingGranted ? 'outline' : 'primary'}
+              size="sm"
+              isLoading={isUpdatingConsent}
+              onClick={() => void handleToggleMarketingConsent()}
+            >
+              {marketingGranted
+                ? language === 'hi'
+                  ? 'सहमति वापस लें'
+                  : 'Withdraw Consent'
+                : language === 'hi'
+                  ? 'सहमति दें'
+                  : 'Grant Consent'}
+            </Button>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap gap-4 text-xs font-medium text-brand-700">
+          <Link to="/privacy" className="underline underline-offset-4 hover:text-brand-800">
+            {language === 'hi' ? 'गोपनीयता नीति पढ़ें' : 'Read Privacy Policy'}
+          </Link>
+          <Link
+            to={ROUTES.legal.termsAndConditions}
+            className="underline underline-offset-4 hover:text-brand-800"
+          >
+            {language === 'hi' ? 'सेवा की शर्तें' : 'Terms of Service'}
+          </Link>
+        </div>
+      </Card>
+
+      {/* E. Permanent Account Deletion */}
+      <Card padding="md" className="space-y-4 border-border-strong border-t-4 border-t-status-danger-border">
+        <div className="space-y-1 border-b border-border-subtle pb-3">
+          <div className="flex items-center gap-2">
+            <Trash2 className="h-5 w-5 text-status-danger-text" aria-hidden="true" />
+            <h2 className="text-base font-semibold text-ink-primary">
+              {language === 'hi' ? 'खाता स्थायी रूप से हटाएँ' : 'Delete Account Permanently'}
+            </h2>
+          </div>
+          <p className="text-sm text-ink-secondary">
+            {language === 'hi'
+              ? 'आपका प्रोफ़ाइल, परिवार के सदस्य, अपलोड किए गए दस्तावेज़, और आवेदन डेटा स्थायी रूप से हटा दिया जाएगा।'
+              : 'Permanently deletes your account, profile, family members, uploaded documents, and application data.'}
+          </p>
+        </div>
+
+        <Button
+          type="button"
+          variant="danger"
+          leftIcon={<Trash2 className="h-4 w-4" />}
+          onClick={() => {
+            setDeleteError(null);
+            setDeleteModalOpen(true);
+          }}
+        >
+          {language === 'hi' ? 'मेरा खाता हटाएँ' : 'Delete Account'}
+        </Button>
+      </Card>
+
+      <Modal
+        isOpen={deleteModalOpen}
+        onClose={() => {
+          if (!isDeletingAccount) {
+            setDeleteModalOpen(false);
+          }
+        }}
+        title={language === 'hi' ? 'खाता स्थायी रूप से हटाएँ?' : 'Confirm Permanent Account Deletion'}
+      >
+        <div className="space-y-4">
+          <p className="text-sm text-ink-secondary">
+            {language === 'hi'
+              ? 'यह क्रिया पूर्ववत नहीं की जा सकती। आपका खाता और सभी अपलोड किए गए दस्तावेज़ स्थायी रूप से हटा दिए जाएंगे।'
+              : 'This action cannot be undone. Your CareNest account, profile, family members, and all uploaded documents will be permanently deleted.'}
+          </p>
+          {deleteError && <Alert variant="danger">{deleteError}</Alert>}
+          <div className="flex flex-wrap justify-end gap-2.5">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={isDeletingAccount}
+              onClick={() => setDeleteModalOpen(false)}
+            >
+              {language === 'hi' ? 'रद्द करें' : 'Cancel'}
+            </Button>
+            <Button
+              type="button"
+              variant="danger"
+              isLoading={isDeletingAccount}
+              onClick={() => void handleConfirmDeleteAccount()}
+            >
+              {language === 'hi' ? 'हाँ, खाता हटाएँ' : 'Yes, Delete Permanently'}
+            </Button>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 }

@@ -4,9 +4,10 @@ import {
   NotFoundException,
   ForbiddenException,
   BadRequestException,
+  Optional,
 } from '@nestjs/common';
-import { InjectModel } from '@nestjs/mongoose';
-import { Model, Types } from 'mongoose';
+import { InjectConnection, InjectModel } from '@nestjs/mongoose';
+import { Connection, Model, Types } from 'mongoose';
 import {
   CitizenProfile,
   CitizenProfileDocument,
@@ -21,6 +22,11 @@ import {
 } from './schemas/citizen-document.schema';
 import { Hospital, HospitalDocument } from '@/modules/hospitals/schemas/hospital.schema';
 import { User, UserDocument } from '@/modules/auth/schemas/user.schema';
+import {
+  ConsentLog,
+  ConsentLogDocument,
+  ConsentType,
+} from '@/modules/auth/schemas/consent-log.schema';
 import {
   DOCUMENT_STORAGE_PORT,
   DocumentStoragePort,
@@ -48,6 +54,12 @@ export class CitizensService {
     private readonly userModel: Model<UserDocument>,
     @Inject(DOCUMENT_STORAGE_PORT)
     private readonly storageAdapter: DocumentStoragePort,
+    @Optional()
+    @InjectModel(ConsentLog.name)
+    private readonly consentLogModel?: Model<ConsentLogDocument>,
+    @Optional()
+    @InjectConnection()
+    private readonly connection?: Connection,
   ) {}
 
   private normalizeIndianMobile(mobileNumber?: string | null): string | undefined {
@@ -547,5 +559,110 @@ export class CitizensService {
     );
 
     return { success: true, message: 'Removed hospital from preferences' };
+  }
+
+  /**
+   * Lists the authenticated citizen's recorded consents (DPDP compliance).
+   */
+  async getConsents(userId: string) {
+    if (!this.consentLogModel || !Types.ObjectId.isValid(userId)) {
+      return [];
+    }
+    const logs = await this.consentLogModel
+      .find({ userId: new Types.ObjectId(userId) })
+      .sort({ consentType: 1 })
+      .lean()
+      .exec();
+
+    return logs.map((log) => ({
+      consentType: log.consentType,
+      granted: Boolean(log.granted),
+      policyVersion: log.policyVersion,
+      grantedAt: log.grantedAt,
+      withdrawnAt: log.withdrawnAt ?? null,
+    }));
+  }
+
+  /**
+   * Allows a citizen to withdraw (or update) consent as easily as granting it.
+   */
+  async updateConsent(userId: string, consentType: ConsentType, granted: boolean) {
+    if (!this.consentLogModel || !Types.ObjectId.isValid(userId)) {
+      throw new BadRequestException('Consent log is unavailable.');
+    }
+
+    const now = new Date();
+    const updated = await this.consentLogModel
+      .findOneAndUpdate(
+        { userId: new Types.ObjectId(userId), consentType },
+        {
+          $set: {
+            granted,
+            withdrawnAt: granted ? null : now,
+            ...(granted ? { grantedAt: now } : {}),
+          },
+          $setOnInsert: {
+            policyVersion: '2026-12-08',
+            ...(granted ? {} : { grantedAt: now }),
+          },
+        },
+        { upsert: true, new: true },
+      )
+      .lean()
+      .exec();
+
+    return {
+      consentType: updated.consentType,
+      granted: Boolean(updated.granted),
+      policyVersion: updated.policyVersion,
+      grantedAt: updated.grantedAt,
+      withdrawnAt: updated.withdrawnAt ?? null,
+    };
+  }
+
+  /**
+   * Permanently deletes the citizen account and all associated personal data & stored documents.
+   */
+  async deleteAccount(userId: string) {
+    if (!Types.ObjectId.isValid(userId)) {
+      throw new BadRequestException('Invalid citizen user ID.');
+    }
+    const userObjectId = new Types.ObjectId(userId);
+
+    // 1. Delete uploaded binary files from S3 / GridFS
+    const docs = await this.documentModel
+      .find({ citizenUserId: userObjectId })
+      .lean()
+      .exec();
+    await Promise.allSettled(
+      docs.map((doc) =>
+        doc.storageKey ? this.storageAdapter.delete(doc.storageKey) : Promise.resolve(false),
+      ),
+    );
+
+    // 2. Delete citizen-owned records across collections
+    await Promise.all([
+      this.documentModel.deleteMany({ citizenUserId: userObjectId }),
+      this.familyModel.deleteMany({ citizenUserId: userObjectId }),
+      this.profileModel.deleteMany({ userId: userObjectId }),
+      this.consentLogModel?.deleteMany({ userId: userObjectId }),
+    ]);
+
+    if (this.connection?.db) {
+      await Promise.all([
+        this.connection.db.collection('member_verifications').deleteMany({ citizenUserId: userObjectId }),
+        this.connection.db.collection('payment_orders').deleteMany({ citizenUserId: userObjectId }),
+        this.connection.db.collection('applications').deleteMany({ citizenUserId: userObjectId }),
+        this.connection.db.collection('sessions').deleteMany({ userId: userObjectId }),
+      ]);
+    }
+
+    // 3. Delete User record
+    await this.userModel.deleteOne({ _id: userObjectId });
+
+    return {
+      success: true,
+      message: 'Your CareNest account and all personal data have been permanently deleted.',
+    };
   }
 }

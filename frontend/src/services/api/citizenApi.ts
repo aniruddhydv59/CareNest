@@ -273,4 +273,38 @@ export const citizenApi = {
       body: JSON.stringify(data),
     });
   },
+
+  async getConsents() {
+    return apiFetch<
+      Array<{
+        consentType: 'terms_of_service' | 'privacy_policy' | 'marketing';
+        granted: boolean;
+        policyVersion: string;
+        grantedAt: string;
+        withdrawnAt?: string | null;
+      }>
+    >('/citizen/consents');
+  },
+
+  async updateConsent(
+    consentType: 'terms_of_service' | 'privacy_policy' | 'marketing',
+    granted: boolean,
+  ) {
+    return apiFetch<{
+      consentType: 'terms_of_service' | 'privacy_policy' | 'marketing';
+      granted: boolean;
+      policyVersion: string;
+      grantedAt: string;
+      withdrawnAt?: string | null;
+    }>('/citizen/consents', {
+      method: 'PATCH',
+      body: JSON.stringify({ consentType, granted }),
+    });
+  },
+
+  async deleteAccount() {
+    return apiFetch<{ success: boolean; message: string }>('/citizen/account', {
+      method: 'DELETE',
+    });
+  },
 };

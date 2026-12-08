@@ -6,9 +6,17 @@ export interface CitizenOtpRequestInput {
   widgetRequestId?: string;
 }
 
+export interface RegistrationConsentsInput {
+  termsAccepted?: boolean;
+  privacyAccepted?: boolean;
+  marketingAccepted?: boolean;
+  policyVersion?: string;
+}
+
 export interface CitizenOtpVerifyInput {
   challengeId: string;
   otpCode: string;
+  consents?: RegistrationConsentsInput;
 }
 
 export interface AdminLoginInput {

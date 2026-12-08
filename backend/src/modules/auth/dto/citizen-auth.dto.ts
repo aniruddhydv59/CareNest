@@ -1,5 +1,37 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsNotEmpty, IsString, Matches, IsIn, IsOptional } from 'class-validator';
+import {
+  IsBoolean,
+  IsIn,
+  IsNotEmpty,
+  IsObject,
+  IsOptional,
+  IsString,
+  Matches,
+  ValidateNested,
+} from 'class-validator';
+import { Type } from 'class-transformer';
+
+export class RegistrationConsentsDto {
+  @ApiPropertyOptional({ example: true })
+  @IsOptional()
+  @IsBoolean()
+  termsAccepted?: boolean;
+
+  @ApiPropertyOptional({ example: true })
+  @IsOptional()
+  @IsBoolean()
+  privacyAccepted?: boolean;
+
+  @ApiPropertyOptional({ example: false })
+  @IsOptional()
+  @IsBoolean()
+  marketingAccepted?: boolean;
+
+  @ApiPropertyOptional({ example: '2026-12-08' })
+  @IsOptional()
+  @IsString()
+  policyVersion?: string;
+}
 
 export class RequestOtpDto {
   @ApiProperty({ example: '9876543210', description: '10-digit Indian mobile number starting with 6-9' })
@@ -40,4 +72,11 @@ export class VerifyOtpDto {
   @IsString()
   @IsNotEmpty()
   otpCode: string;
+
+  @ApiPropertyOptional({ type: RegistrationConsentsDto })
+  @IsOptional()
+  @IsObject()
+  @ValidateNested()
+  @Type(() => RegistrationConsentsDto)
+  consents?: RegistrationConsentsDto;
 }

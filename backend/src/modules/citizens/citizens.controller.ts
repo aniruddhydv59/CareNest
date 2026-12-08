@@ -3,15 +3,19 @@ import {
   Get,
   Put,
   Post,
+  Patch,
   Delete,
   Body,
   Param,
+  Optional,
   UseGuards,
   UseInterceptors,
   UploadedFile,
+  Req,
   Res,
   HttpStatus,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import {
   ApiTags,
   ApiOperation,
@@ -21,7 +25,9 @@ import {
   ApiBody,
 } from '@nestjs/swagger';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { Response } from 'express';
+import { Request, Response } from 'express';
+import { clearAuthCookies } from '../auth/auth-cookies.util';
+import type { ConsentType } from '../auth/schemas/consent-log.schema';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 import { RolesGuard } from '@/common/guards/roles.guard';
 import { Roles } from '@/common/decorators/roles.decorator';
@@ -41,7 +47,10 @@ import { sendDocumentDownloadResponse } from '@/infrastructure/storage/document-
 @Roles('citizen')
 @Controller('citizen')
 export class CitizensController {
-  constructor(private readonly citizensService: CitizensService) {}
+  constructor(
+    private readonly citizensService: CitizensService,
+    @Optional() private readonly configService?: ConfigService,
+  ) {}
 
   // -------------------------------------------------------------
   // PROFILE ENDPOINTS
@@ -255,6 +264,44 @@ export class CitizensController {
     @Param('hospitalId') hospitalId: string,
   ) {
     const result = await this.citizensService.removePreferredHospital(user.userId, hospitalId);
+    return result;
+  }
+
+  // -------------------------------------------------------------
+  // CONSENT MANAGEMENT & ACCOUNT DELETION (DPDP COMPLIANCE)
+  // -------------------------------------------------------------
+  @Get('consents')
+  @ApiOperation({ summary: 'Get citizen consent logs' })
+  async getConsents(@CurrentUser() user: AuthenticatedUser) {
+    const consents = await this.citizensService.getConsents(user.userId);
+    return { success: true, data: consents };
+  }
+
+  @Patch('consents')
+  @ApiOperation({ summary: 'Grant or withdraw a specific consent' })
+  async updateConsent(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() body: { consentType: ConsentType; granted: boolean },
+  ) {
+    const result = await this.citizensService.updateConsent(
+      user.userId,
+      body.consentType,
+      Boolean(body.granted),
+    );
+    return { success: true, data: result };
+  }
+
+  @Delete('account')
+  @ApiOperation({
+    summary: 'Permanently delete citizen account and all personal data',
+  })
+  async deleteAccount(
+    @CurrentUser() user: AuthenticatedUser,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const result = await this.citizensService.deleteAccount(user.userId);
+    clearAuthCookies(req, res, this.configService);
     return result;
   }
 }

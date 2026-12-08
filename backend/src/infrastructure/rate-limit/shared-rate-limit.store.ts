@@ -1,4 +1,6 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
+
+export const RATE_LIMIT_BACKEND = 'RATE_LIMIT_BACKEND';
 
 export interface RateLimitConsumeResult {
   readonly count: number;
@@ -98,7 +100,9 @@ export class SharedRateLimitStore {
   private readonly fallback = new InMemoryRateLimitBackend();
   private backend: RateLimitBackend;
 
-  constructor(backend?: RateLimitBackend) {
+  constructor(
+    @Optional() @Inject(RATE_LIMIT_BACKEND) backend?: RateLimitBackend,
+  ) {
     if (backend) {
       this.backend = backend;
       return;

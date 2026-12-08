@@ -1,8 +1,11 @@
 import { Controller, Get, HttpCode, HttpStatus, Post } from '@nestjs/common';
-import { APP_FILTER, APP_GUARD } from '@nestjs/core';
+import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR, APP_PIPE, Reflector } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
 import * as http from 'http';
 import { GlobalHttpExceptionFilter } from '@/common/filters/global-http-exception.filter';
+import { RequestIdInterceptor } from '@/common/interceptors/request-id.interceptor';
+import { GlobalValidationPipe } from '@/common/pipes/global-validation.pipe';
+import { StructuredLoggerService } from '@/infrastructure/logger/logger.service';
 import { RateLimitGuard } from './rate-limit.guard';
 import {
   InMemoryRateLimitBackend,
@@ -236,5 +239,22 @@ describe('Shared Multi-Instance RateLimitGuard', () => {
     } finally {
       await app.close();
     }
+  });
+
+  it('instantiates all AppModule infrastructure providers cleanly via NestJS DI', async () => {
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        Reflector,
+        StructuredLoggerService,
+        SharedRateLimitStore,
+        { provide: APP_GUARD, useClass: RateLimitGuard },
+        { provide: APP_FILTER, useClass: GlobalHttpExceptionFilter },
+        { provide: APP_INTERCEPTOR, useClass: RequestIdInterceptor },
+        { provide: APP_PIPE, useClass: GlobalValidationPipe },
+      ],
+    }).compile();
+
+    expect(moduleRef.get(StructuredLoggerService)).toBeInstanceOf(StructuredLoggerService);
+    expect(moduleRef.get(SharedRateLimitStore)).toBeInstanceOf(SharedRateLimitStore);
   });
 });

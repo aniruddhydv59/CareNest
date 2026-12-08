@@ -1,11 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   CheckCircle2,
-  Moon,
   Plus,
   RefreshCw,
   Search,
-  Sun,
   Trash2,
 } from 'lucide-react';
 import {
@@ -94,33 +92,17 @@ const COLOR_SWATCHES = [
 ];
 
 /**
- * Design System Showcase ("/design") displaying tokens (light/dark), typography,
+ * Design System Showcase ("/design") displaying tokens, typography,
  * spacing, radii, and every base component in all interactive and edge states.
  */
 export function DesignSystemPage() {
   useDocumentTitle('Design System | CareNest');
 
-  const [darkMode, setDarkMode] = useState(false);
   const [modalSize, setModalSize] = useState<'sm' | 'md' | 'lg' | null>(null);
   const [tableState, setTableState] = useState<'populated' | 'compact' | 'loading' | 'empty' | 'error'>('populated');
   const [inputValue, setInputValue] = useState('Rajesh Kumar');
   const [selectValue, setSelectValue] = useState('delhi');
   const [toastVisible, setToastVisible] = useState(true);
-
-  useEffect(() => {
-    const root = document.documentElement;
-    if (darkMode) {
-      root.dataset.theme = 'dark';
-      root.classList.add('dark');
-    } else {
-      delete root.dataset.theme;
-      root.classList.remove('dark');
-    }
-    return () => {
-      delete root.dataset.theme;
-      root.classList.remove('dark');
-    };
-  }, [darkMode]);
 
   return (
     <div className="space-y-8 py-6">
@@ -128,23 +110,13 @@ export function DesignSystemPage() {
         eyebrow="Design System"
         title="CareNest UI Foundations & Component States"
         headingLevel="h1"
-        description="Crisp civic-grade design tokens (light & dark mode), typography, spacing, radii, and every base component in all states."
+        description="Crisp civic-grade design tokens, typography, spacing, radii, and every base component in all states."
         surface="card"
         spacing="lg"
       >
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="brand">Public Health Civic Palette</Badge>
-            <Badge variant="info">WCAG 2.2 AA Contrast</Badge>
-          </div>
-          <Button
-            variant="outline"
-            size="sm"
-            leftIcon={darkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-            onClick={() => setDarkMode((prev) => !prev)}
-          >
-            {darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-          </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge variant="brand">Public Health Civic Palette</Badge>
+          <Badge variant="info">WCAG 2.2 AA Contrast</Badge>
         </div>
       </Section>
 

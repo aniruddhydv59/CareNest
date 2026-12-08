@@ -37,5 +37,7 @@ export { Skeleton, SkeletonText } from './Skeleton';
 export type { SkeletonProps, SkeletonTextProps, SkeletonVariant } from './Skeleton';
 export { Tab, TabList, TabPanel, Tabs } from './Tabs';
 export type { TabListProps, TabPanelProps, TabProps, TabsProps } from './Tabs';
+export { Table } from './Table';
+export type { TableColumn, TableProps } from './Table';
 export { Tooltip } from './Tooltip';
 export type { TooltipPlacement, TooltipProps } from './Tooltip';

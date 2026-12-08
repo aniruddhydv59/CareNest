@@ -320,6 +320,12 @@ const LazyDeleteAccountPage = lazyWithRetry(() =>
   })),
 );
 
+const LazyDesignSystemPage = lazyWithRetry(() =>
+  import('@/features/design/pages/DesignSystemPage').then((module) => ({
+    default: module.DesignSystemPage,
+  })),
+);
+
 const LazyTermsAndConditionsPage = lazyWithRetry(() =>
   import('@/features/legal/pages/LegalPages').then((module) => ({
     default: module.TermsAndConditionsPage,
@@ -674,6 +680,14 @@ export function DeleteAccountRoute() {
   return (
     <RouteBoundary title="Loading Account Deletion…">
       <LazyDeleteAccountPage />
+    </RouteBoundary>
+  );
+}
+
+export function DesignSystemRoute() {
+  return (
+    <RouteBoundary title="Loading Design System…">
+      <LazyDesignSystemPage />
     </RouteBoundary>
   );
 }

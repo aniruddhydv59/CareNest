@@ -141,3 +141,48 @@
   --breakpoint-xl: 80rem;
   --breakpoint-2xl: 96rem;
 }
+
+/* Dark Mode Token Overrides (activated via data-theme="dark" or .dark) */
+:root[data-theme="dark"],
+.dark {
+  --color-surface-canvas: #0b1120;
+  --color-surface-card: #111a2e;
+  --color-surface-subtle: #172238;
+  --color-surface-elevated: #162036;
+  --color-surface-muted: #1e2c47;
+  --color-surface-overlay: rgb(2 6 23 / 0.78);
+
+  --color-ink-primary: #f1f5f9;
+  --color-ink-secondary: #cbd5e1;
+  --color-ink-muted: #94a3b8;
+  --color-ink-placeholder: #64748b;
+  --color-ink-inverse: #0b1120;
+
+  --color-border-subtle: #253451;
+  --color-border-strong: #374b70;
+  --color-border-control: #64748b;
+
+  --color-brand-50: #11223d;
+  --color-brand-100: #183056;
+  --color-brand-700: #60a5fa;
+  --color-brand-800: #93c5fd;
+
+  --color-status-success-bg: #052e22;
+  --color-status-success-border: #065f46;
+  --color-status-success-text: #6ee7b7;
+
+  --color-status-warning-bg: #2e1d05;
+  --color-status-warning-border: #92400e;
+  --color-status-warning-text: #fcd34d;
+
+  --color-status-danger-bg: #2f0d12;
+  --color-status-danger-border: #991b1b;
+  --color-status-danger-text: #fca5a5;
+
+  --color-status-info-bg: #0f2344;
+  --color-status-info-border: #1e40af;
+  --color-status-info-text: #93c5fd;
+
+  --color-focus-ring: #60a5fa;
+  --color-focus-ring-danger: #f87171;
+}

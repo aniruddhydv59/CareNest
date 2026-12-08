@@ -34,6 +34,7 @@ import {
   ContactRoute,
   DataProtectionRoute,
   DeleteAccountRoute,
+  DesignSystemRoute,
   DisclaimerRoute,
   DocumentDetailsRoute,
   EditDocumentRoute,
@@ -139,6 +140,10 @@ export const appRouter = createBrowserRouter([
       {
         path: 'delete-account',
         element: <DeleteAccountRoute />,
+      },
+      {
+        path: 'design',
+        element: <DesignSystemRoute />,
       },
       {
         path: 'legal',

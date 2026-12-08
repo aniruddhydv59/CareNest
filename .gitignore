@@ -6,13 +6,17 @@
 # Build outputs
 **/dist/
 **/dist-ssr/
+**/build/
 **/*.local
 **/uploads/
+**/private-documents/
 
 # Environment & secrets
 **/.env
 **/.env.*
 !**/.env.example
+**/*.pem
+**/*.key
 
 # Test, coverage & TypeScript incremental builds
 **/coverage/
@@ -42,3 +46,8 @@ pnpm-debug.log*
 .DS_Store
 Thumbs.db
 desktop.ini
+
+CLAUDE.md
+AGENTS.md
+*docs
+

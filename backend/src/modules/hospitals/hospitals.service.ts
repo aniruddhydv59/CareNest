@@ -4,6 +4,7 @@ import { Model } from 'mongoose';
 import { Hospital, HospitalDocument } from './schemas/hospital.schema';
 import { QueryHospitalsDto } from './dto/query-hospitals.dto';
 import { escapeRegex } from '@/common/utils/regex.util';
+import { buildCursorPage, decodeCursor } from '@/common/dto/cursor-pagination.dto';
 
 @Injectable()
 export class HospitalsService implements OnModuleInit {
@@ -55,6 +56,8 @@ export class HospitalsService implements OnModuleInit {
         page: number;
         limit: number;
         totalPages: number;
+        nextCursor: string | null;
+        hasMore: boolean;
       };
       expiresAt: number;
     }
@@ -90,6 +93,8 @@ export class HospitalsService implements OnModuleInit {
       page: number;
       limit: number;
       totalPages: number;
+      nextCursor: string | null;
+      hasMore: boolean;
     }>
   >();
 
@@ -208,6 +213,7 @@ export class HospitalsService implements OnModuleInit {
       district: query.district || '',
       pinCode: query.pinCode || '',
       q: (query.search || query.q || '').trim().toLowerCase(),
+      cursor: query.cursor || '',
       page: query.page && query.page > 0 ? query.page : 1,
       limit: query.limit && query.limit > 0 ? query.limit : 10,
     });
@@ -251,19 +257,35 @@ export class HospitalsService implements OnModuleInit {
 
     const page = query.page && query.page > 0 ? query.page : 1;
     const limit = query.limit && query.limit > 0 ? query.limit : 10;
-    const skip = (page - 1) * limit;
+    const decodedCursor = query.cursor ? decodeCursor(query.cursor) : null;
 
-    const [total, records] = await Promise.all([
+    if (decodedCursor) {
+      filter._id = { $gt: decodedCursor };
+    }
+
+    const skip = decodedCursor ? 0 : (page - 1) * limit;
+    const sortOrder: Record<string, 1 | -1> = decodedCursor
+      ? { _id: 1 }
+      : { name: 1, _id: 1 };
+
+    const [total, rawRecords] = await Promise.all([
       this.hospitalModel.countDocuments(filter),
       this.hospitalModel
         .find(filter)
         .select('-__v -nameLower')
-        .sort({ name: 1 })
+        .sort(sortOrder)
         .skip(skip)
-        .limit(limit)
+        .limit(limit + 1)
         .lean()
         .exec(),
     ]);
+
+    const cursorSlice = buildCursorPage(
+      rawRecords,
+      limit,
+      (h) => (h as { _id?: { toString(): string }; slug?: string })._id?.toString() ?? h.slug,
+    );
+    const records = cursorSlice.items;
 
     const formattedRecords = records.map((h) => ({
       id: h.slug,
@@ -299,6 +321,8 @@ export class HospitalsService implements OnModuleInit {
       page,
       limit,
       totalPages: Math.ceil(total / limit) || 1,
+      nextCursor: cursorSlice.meta.nextCursor,
+      hasMore: cursorSlice.meta.hasMore,
     };
 
     if (process.env.NODE_ENV !== 'test') {

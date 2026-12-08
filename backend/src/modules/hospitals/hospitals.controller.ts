@@ -47,6 +47,8 @@ export class HospitalsController {
         page: result.page,
         limit: result.limit,
         totalPages: result.totalPages,
+        nextCursor: result.nextCursor,
+        hasMore: result.hasMore,
       },
       disclaimer: 'Hospital listings represent verified facilities only. CareNest does not claim cashless availability or insurer network endorsement.',
     };

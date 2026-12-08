@@ -86,6 +86,10 @@ function errorCodeFromStatus(status: number): string {
       return 'UNPROCESSABLE_ENTITY';
     case HttpStatus.TOO_MANY_REQUESTS:
       return 'TOO_MANY_REQUESTS';
+    case HttpStatus.BAD_GATEWAY:
+      return 'BAD_GATEWAY';
+    case HttpStatus.SERVICE_UNAVAILABLE:
+      return 'SERVICE_UNAVAILABLE';
     default:
       return 'INTERNAL_SERVER_ERROR';
   }

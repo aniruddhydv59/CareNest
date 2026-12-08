@@ -34,6 +34,11 @@ export class QueryHospitalsDto {
   @IsString()
   q?: string;
 
+  @ApiPropertyOptional({ description: 'Opaque cursor for cursor-based pagination' })
+  @IsOptional()
+  @IsString()
+  cursor?: string;
+
   @ApiPropertyOptional({ description: 'Page number', default: 1 })
   @IsOptional()
   @Type(() => Number)

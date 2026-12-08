@@ -1,5 +1,5 @@
 /**
- * Authoritative CareNest route constants aligned with the approved Phase 0 page inventory.
+ * Authoritative Swasth Bharat Yojna route constants aligned with the approved Phase 0 page inventory.
  * Admin (/admin/*) and Super Admin (/super-admin/*) remain strictly isolated namespaces.
  */
 export const ROUTES = {

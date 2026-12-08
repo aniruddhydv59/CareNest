@@ -53,14 +53,14 @@ export const MOCK_HEALTH_SCHEMES: readonly MockHealthScheme[] = [
     approvalStatus: 'owner_approved',
     ownerApprovedAt: '2026-10-12',
     coverageScope: 'Annual diagnostic panels & preventive screenings',
-    targetBeneficiaries: 'Verified CareNest household members (self, spouse, child, parent)',
+    targetBeneficiaries: 'Verified Swasth Bharat Yojna household members (self, spouse, child, parent)',
     regionScope: 'Selected participating districts (Illustrative)',
     indicativeBenefitCapInr: 15000,
     assistanceType: 'Structured guidance & documentation facilitation',
     summary:
       'Assists verified households in preparing eligibility documentation for preventive diagnostic and early-detection health screenings.',
     eligibilityCriteria: [
-      'Completed CareNest Member Profile Verification within the 30-day verification window',
+      'Completed Swasth Bharat Yojna Member Profile Verification within the 30-day verification window',
       'Valid household member entry categorized under self, spouse, child, or parent',
       'Current residential proof matching an eligible participating district',
     ],
@@ -70,7 +70,7 @@ export const MOCK_HEALTH_SCHEMES: readonly MockHealthScheme[] = [
       'Household member relationship declaration',
     ],
     importantDisclosures: [
-      'CareNest is an independent assistance platform and is not a government authority.',
+      'Swasth Bharat Yojna is an independent assistance platform and is not a government authority.',
       'Scheme representation is illustrative and verified as owner-approved within this frontend .',
       'Submitting an application does not guarantee scheme approval or benefit disbursement.',
     ],
@@ -92,7 +92,7 @@ export const MOCK_HEALTH_SCHEMES: readonly MockHealthScheme[] = [
     summary:
       'Helps families organize antenatal records, identity proofs, and dependent documents for maternal and early-childhood health support programs.',
     eligibilityCriteria: [
-      'Active verified household profile on CareNest',
+      'Active verified household profile on Swasth Bharat Yojna',
       'Beneficiary listed as self, spouse, or dependent child',
       'Clinical antenatal registration record or birth record for newborn enrollment',
     ],
@@ -102,8 +102,8 @@ export const MOCK_HEALTH_SCHEMES: readonly MockHealthScheme[] = [
       'Residential district and 6-digit PIN verification proof',
     ],
     importantDisclosures: [
-      'CareNest does not issue government maternity benefits or replace official public health registries.',
-      'All eligibility checks on CareNest are informational only.',
+      'Swasth Bharat Yojna does not issue government maternity benefits or replace official public health registries.',
+      'All eligibility checks on Swasth Bharat Yojna are informational only.',
     ],
     isDemoData: true,
   },
@@ -124,7 +124,7 @@ export const MOCK_HEALTH_SCHEMES: readonly MockHealthScheme[] = [
       'Structured support pathway for senior household members navigating diagnostic aid eligibility and periodic medical review documentation.',
     eligibilityCriteria: [
       'Beneficiary age 60 years or above with verified age proof',
-      'Registered under self or parent relationship in a verified CareNest profile',
+      'Registered under self or parent relationship in a verified Swasth Bharat Yojna profile',
       'Complete medical prescription or diagnostic recommendation from a registered physician',
     ],
     requiredDocuments: [
@@ -133,7 +133,7 @@ export const MOCK_HEALTH_SCHEMES: readonly MockHealthScheme[] = [
       'District residence proof with valid 6-digit PIN code',
     ],
     importantDisclosures: [
-      'CareNest is an independent platform; benefit approval depends on the administering program rules.',
+      'Swasth Bharat Yojna is an independent platform; benefit approval depends on the administering program rules.',
       'Listed hospitals are never automatically labelled as cashless or network providers.',
     ],
     isDemoData: true,
@@ -154,7 +154,7 @@ export const MOCK_HEALTH_SCHEMES: readonly MockHealthScheme[] = [
     summary:
       'Provides a structured checklist and timeline workflow for households organizing recurring chronic-care treatment documentation.',
     eligibilityCriteria: [
-      'Verified CareNest member profile',
+      'Verified Swasth Bharat Yojna member profile',
       'Clinical diagnosis summary from a licensed healthcare practitioner',
       'Residence within a participating district scope',
     ],
@@ -164,7 +164,7 @@ export const MOCK_HEALTH_SCHEMES: readonly MockHealthScheme[] = [
       'Previous diagnostic reports where applicable',
     ],
     importantDisclosures: [
-      'CareNest does not provide medical advice, treatment, or guaranteed funding.',
+      'Swasth Bharat Yojna does not provide medical advice, treatment, or guaranteed funding.',
       'Displayed benefit caps are illustrative figures only.',
     ],
     isDemoData: true,
@@ -196,7 +196,7 @@ export const MOCK_HEALTH_SCHEMES: readonly MockHealthScheme[] = [
     ],
     importantDisclosures: [
       'Not affiliated with or endorsed by any central or state government ministry.',
-      'Only owner-approved schemes are published as active on CareNest.',
+      'Only owner-approved schemes are published as active on Swasth Bharat Yojna.',
     ],
     isDemoData: true,
   },

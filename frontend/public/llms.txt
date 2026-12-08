@@ -1,17 +1,17 @@
-# CareNest (swasthbharatyojna.com)
+# Swasth Bharat Yojna (swasthbharatyojna.com)
 
-> CareNest is an independent healthcare and insurance assistance platform helping citizens in India explore health insurance options, discover verified hospitals across states and districts, review approved health assistance schemes, and complete member profile verification.
+> Swasth Bharat Yojna is an independent healthcare and insurance assistance platform helping citizens in India explore health insurance options, discover verified hospitals across states and districts, review approved health assistance schemes, and complete member profile verification.
 
-Note: CareNest is an independent private assistance platform and is not affiliated with any government authority. CareNest does not issue insurance policies or guarantee underwriting approval.
+Note: Swasth Bharat Yojna is an independent private assistance platform and is not affiliated with any government authority. Swasth Bharat Yojna does not issue insurance policies or guarantee underwriting approval.
 
 ## Public Pages
-- [Home](https://swasthbharatyojna.com/): Overview of CareNest healthcare & insurance assistance services
+- [Home](https://swasthbharatyojna.com/): Overview of Swasth Bharat Yojna healthcare & insurance assistance services
 - [Hospital Finder](https://swasthbharatyojna.com/hospitals): Search verified hospitals across India by state, district, PIN code, and name
 - [Health Schemes](https://swasthbharatyojna.com/schemes): Browse approved healthcare assistance schemes and eligibility criteria
 - [Insurance Plans](https://swasthbharatyojna.com/plans): Explore illustrative health insurance plan options
 - [Compare Plans](https://swasthbharatyojna.com/plans/compare): Side-by-side comparison of health insurance plans
 - [How It Works](https://swasthbharatyojna.com/how-it-works): Step-by-step guide to citizen registration, document upload, and verification
-- [About CareNest](https://swasthbharatyojna.com/about): Mission, scope, and platform disclosures
+- [About Swasth Bharat Yojna](https://swasthbharatyojna.com/about): Mission, scope, and platform disclosures
 - [FAQs](https://swasthbharatyojna.com/faqs): Frequently asked questions
 - [Contact](https://swasthbharatyojna.com/contact): Support and inquiry form
 

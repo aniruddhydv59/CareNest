@@ -2,7 +2,7 @@
 
 ## 1. Visual Direction & Healthcare Brand Philosophy
 
-CareNest's visual identity reflects **clinical clarity, institutional trust, and high legibility**:
+Swasth Bharat Yojna's visual identity reflects **clinical clarity, institutional trust, and high legibility**:
 
 - **Calm Clinical Aesthetic:** Crisp slate canvases (`#f8fafc`), high-contrast white surface cards (`#ffffff`), subtle 1px hairline borders (`#e2e8f0`), restrained clinical teal (`#0f766e`) for primary actions, and clinical steel-blue (`#1e4d6b`) for secondary hierarchy.
 - **Zero Decorative Clutter:** Avoid flashy multi-stop gradients, heavy drop shadows, neon accents, or government-website styling.

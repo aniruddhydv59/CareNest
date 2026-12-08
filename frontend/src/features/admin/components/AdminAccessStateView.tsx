@@ -56,7 +56,7 @@ export function AdminAccessStateView(props: AdminAccessStateViewProps) {
             >
               CN
             </span>
-            <span className="text-sm font-bold text-ink-primary sm:text-base">CareNest</span>
+            <span className="text-sm font-bold text-ink-primary sm:text-base">Swasth Bharat Yojna</span>
           </div>
 
           <div

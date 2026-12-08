@@ -2,7 +2,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsEmail, IsNotEmpty, IsOptional, IsString, MinLength } from 'class-validator';
 
 export class AdminLoginDto {
-  @ApiPropertyOptional({ example: 'admin.delhi@carenest.org', description: 'Admin registered email' })
+  @ApiPropertyOptional({ example: 'admin.delhi@swasthbharatyojna.com', description: 'Admin registered email' })
   @IsOptional()
   @IsEmail()
   email?: string;
@@ -20,7 +20,7 @@ export class AdminLoginDto {
 }
 
 export class SuperAdminLoginDto {
-  @ApiProperty({ example: 'superadmin@carenest.org', description: 'Super Admin official email' })
+  @ApiProperty({ example: 'superadmin@swasthbharatyojna.com', description: 'Super Admin official email' })
   @IsEmail()
   @IsNotEmpty()
   email: string;

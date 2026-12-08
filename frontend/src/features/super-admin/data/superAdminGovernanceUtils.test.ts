@@ -97,7 +97,7 @@ describe('Phase 5.7 — Audit Logs, Platform Settings & Role Profiles', () => {
         category: 'settings',
         actorLabel: 'SUP-GOV-01',
         actorRole: 'super_admin',
-        affectedEntity: 'CareNest',
+        affectedEntity: 'Swasth Bharat Yojna',
         affectedEntityId: 'CFG-DEMO-DEFAULT',
         status: 'completed',
         descriptionEn: 'display name updated in memory.',
@@ -115,7 +115,7 @@ describe('Phase 5.7 — Audit Logs, Platform Settings & Role Profiles', () => {
       const originalSnapshot = JSON.stringify(DEFAULT_DEMO_PLATFORM_SETTINGS);
 
       const valid = validatePlatformSettings({
-        platformDisplayName: 'CareNest Assist',
+        platformDisplayName: 'Swasth Bharat Yojna Assist',
         platformTagline: 'Updated frontend tagline',
         defaultLanguage: 'hi',
         sessionTimeoutMinutesInfo: 45,
@@ -124,7 +124,7 @@ describe('Phase 5.7 — Audit Logs, Platform Settings & Role Profiles', () => {
       });
       assert.equal(valid.valid, true);
       if (valid.valid) {
-        assert.equal(valid.sanitized.platformDisplayName, 'CareNest Assist');
+        assert.equal(valid.sanitized.platformDisplayName, 'Swasth Bharat Yojna Assist');
         assert.equal(valid.sanitized.defaultLanguage, 'hi');
         assert.equal(valid.sanitized.sessionTimeoutMinutesInfo, 45);
       }
@@ -152,7 +152,7 @@ describe('Phase 5.7 — Audit Logs, Platform Settings & Role Profiles', () => {
       }
 
       const secretAttempt = validatePlatformSettings({
-        platformDisplayName: 'CareNest api_key=1234',
+        platformDisplayName: 'Swasth Bharat Yojna api_key=1234',
         platformTagline: 'Valid tagline here',
         defaultLanguage: 'en',
         sessionTimeoutMinutesInfo: 30,

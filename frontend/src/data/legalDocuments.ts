@@ -33,13 +33,13 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
     title: 'Privacy Policy',
     shortTitle: 'Privacy Policy',
     summary:
-      'Explains how CareNest handles user-supplied household, contact, and verification details and clarifies the current scope.',
+      'Explains how Swasth Bharat Yojna handles user-supplied household, contact, and verification details and clarifies the current scope.',
     effectiveDate: '1 November 2026',
     lastReviewed: '8 December 2026',
     complianceTag: 'DPDP & Transparency',
     keyTakeaways: [
-      'Profile, household, and verification records are securely managed under your CareNest account.',
-      'All data is encrypted in transit (HTTPS/TLS); CareNest never sells your personal data.',
+      'Profile, household, and verification records are securely managed under your Swasth Bharat Yojna account.',
+      'All data is encrypted in transit (HTTPS/TLS); Swasth Bharat Yojna never sells your personal data.',
       'You can withdraw optional consent in Settings or permanently delete your account at /delete-account.',
     ],
     sections: [
@@ -47,15 +47,15 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
         id: 'scope',
         heading: '1. Who We Are & Scope',
         paragraphs: [
-          'CareNest (swasthbharatyojna.com) is an independent healthcare and insurance assistance platform operated from India (Contact: Shivamrdx0000@gmail.com). CareNest helps citizens organize household details, review health plan comparisons, and complete ₹50 Member Profile Verification.',
-          'CareNest is not a government authority or insurance company; never share one-time passwords (OTPs) or banking PINs with anyone.',
+          'Swasth Bharat Yojna (swasthbharatyojna.com) is an independent healthcare and insurance assistance platform operated from India (Contact: support.sbyhealthservices@gmail.com). Swasth Bharat Yojna helps citizens organize household details, review health plan comparisons, and complete ₹50 Member Profile Verification.',
+          'Swasth Bharat Yojna is not a government authority or insurance company; never share one-time passwords (OTPs) or banking PINs with anyone.',
         ],
       },
       {
         id: 'information-categories',
         heading: '2. Personal Data & SDKs We Collect',
         paragraphs: [
-          'CareNest and its integrated service SDKs collect only the personal data strictly necessary to create your account, run verification workflows, and process payments:',
+          'Swasth Bharat Yojna and its integrated service SDKs collect only the personal data strictly necessary to create your account, run verification workflows, and process payments:',
         ],
         bullets: [
           'Account & Profile Info: Full name, 10-digit mobile number, email address, date of birth, gender, state, district, residential address, and saved preferred hospital IDs.',
@@ -99,9 +99,10 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
       },
       {
         id: 'grievance',
-        heading: '6. Grievance Officer & Contact',
+        heading: '6. Operating Entity, Grievance Officer & Privacy Contact',
         paragraphs: [
-          'For privacy questions, consent withdrawal, or data deletion requests, contact our Grievance Officer: Shivam Kumar — Email: Shivamrdx0000@gmail.com | Phone: +91 9193708881. We acknowledge and reply within 7 working days. Last updated: 8 December 2026.',
+          'Platform Operator: [LEGAL ENTITY NAME — VERIFY BEFORE LAUNCH] | Registered Address: [REGISTERED OFFICE ADDRESS — VERIFY BEFORE LAUNCH] | Website: https://swasthbharatyojna.com.',
+          'For privacy questions, consent withdrawal, or data deletion requests, contact our Grievance Officer: Shivam Kumar — Email: support.sbyhealthservices@gmail.com. We acknowledge and reply within 7 working days. Last updated: 8 December 2026.',
         ],
       },
     ],
@@ -112,12 +113,12 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
     title: 'Terms and Conditions',
     shortTitle: 'Terms & Conditions',
     summary:
-      'Governs use of the CareNest independent assistance platform, verification workflow terms, and strict non-guarantee clauses.',
+      'Governs use of the Swasth Bharat Yojna independent assistance platform, verification workflow terms, and strict non-guarantee clauses.',
     effectiveDate: '1 November 2026',
     lastReviewed: '25 November 2026',
     complianceTag: 'Platform Usage & Boundaries',
     keyTakeaways: [
-      'CareNest is an independent assistance platform — not an insurer or government body.',
+      'Swasth Bharat Yojna is an independent assistance platform — not an insurer or government body.',
       'The ₹50 one-time verification fee is strictly separate from insurance premiums.',
       'No insurance approval, card issuance, or claim settlement is guaranteed.',
     ],
@@ -126,14 +127,14 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
         id: 'independent-role',
         heading: '1. Independent Platform Role',
         paragraphs: [
-          'CareNest provides structured healthcare information, illustrative plan comparisons, owner-approved scheme checklists, and verification workflow assistance. CareNest is not an insurance company, licensed underwriter, healthcare provider, or government authority.',
+          'Swasth Bharat Yojna provides structured healthcare information, illustrative plan comparisons, owner-approved scheme checklists, and verification workflow assistance. Swasth Bharat Yojna is not an insurance company, licensed underwriter, healthcare provider, or government authority.',
         ],
       },
       {
         id: 'verification-terms',
         heading: '2. Member Profile Verification & 30-Day Window',
         paragraphs: [
-          'Access to assisted scheme application workflows requires completing CareNest Member Profile Verification. A one-time ₹50 Member Profile Verification fee applies strictly to profile verification administration and is completely separate from any insurance premium.',
+          'Access to assisted scheme application workflows requires completing Swasth Bharat Yojna Member Profile Verification. A one-time ₹50 Member Profile Verification fee applies strictly to profile verification administration and is completely separate from any insurance premium.',
           'Members must complete all required verification steps within 30 days of successful registration payment. Incomplete profiles after 30 days expire and require re-initiation.',
         ],
       },
@@ -141,7 +142,7 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
         id: 'no-guarantees',
         heading: '3. Non-Guarantee of Approval, Coverage, Cards, or Claims',
         paragraphs: [
-          'All plan comparisons, eligibility checklists, and scheme summaries are informational. CareNest does not guarantee insurance underwriting approval, policy issuance, scheme enrollment, or claim settlement.',
+          'All plan comparisons, eligibility checklists, and scheme summaries are informational. Swasth Bharat Yojna does not guarantee insurance underwriting approval, policy issuance, scheme enrollment, or claim settlement.',
         ],
         bullets: [
           'Insurance card issuance is strictly conditional on required underwriting, insurer approval, and actual policy activation.',
@@ -151,9 +152,32 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
       },
       {
         id: 'acceptable-use',
-        heading: '4. User Responsibilities & Role Isolation',
+        heading: '4. Eligibility, User Responsibilities & Role Isolation',
         paragraphs: [
-          'Users must provide accurate information and must not attempt to access restricted Admin or Super Admin portals without authorization. Misrepresentation of identity or documents may result in profile rejection.',
+          'Users must be 18 years or older to register independently (under-18 applicants require verifiable parent or legal guardian details), provide accurate information, and must not attempt to access restricted Admin or Super Admin portals without authorization. Misrepresentation of identity or documents may result in profile rejection.',
+        ],
+      },
+      {
+        id: 'operator-and-relationships',
+        heading: '5. Legal Identity, Government & Insurer Relationships',
+        paragraphs: [
+          'Platform Operator: [LEGAL ENTITY NAME — VERIFY BEFORE LAUNCH] | Registered Address: [REGISTERED OFFICE ADDRESS — VERIFY BEFORE LAUNCH] | Website: https://swasthbharatyojna.com.',
+          'Swasth Bharat Yojna is not affiliated with, endorsed by, or acting on behalf of any central or state government department, ministry, or statutory authority. Swasth Bharat Yojna does not act as a licensed insurance company or claim any insurer partnership unless backed by verified, published documentation.',
+        ],
+      },
+      {
+        id: 'coverage-fees-and-claims',
+        heading: '6. Nature of Insurance Products, Fees, Cancellations, Refunds & Claims',
+        paragraphs: [
+          'Plan comparisons and scheme summaries displayed on the platform are informational only. Exact policy coverage, waiting periods, exclusions, issuance, cancellations, and claim settlements are governed exclusively by the respective insurer’s official policy documents ([INSURER POLICY DOCUMENT REFERENCE — VERIFY BEFORE LAUNCH]).',
+          'The ₹50 Member Profile Verification fee (paid via Razorpay) is strictly an administrative profile-verification fee and is not an insurance premium or policy deposit. Refund rules for the verification fee are governed by our Refund & Cancellation Policy (/legal/refund-cancellation-policy).',
+        ],
+      },
+      {
+        id: 'support-and-grievance',
+        heading: '7. Customer Support & Grievance Redressal',
+        paragraphs: [
+          'For platform support, fee inquiries, or grievance redressal, contact: Shivam Kumar — Email: support.sbyhealthservices@gmail.com. Grievances are acknowledged and addressed within 7 working days.',
         ],
       },
     ],
@@ -164,7 +188,7 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
     title: 'Platform Disclaimer',
     shortTitle: 'Disclaimer',
     summary:
-      'Explicit non-government, non-insurer, and non-medical disclosures governing all CareNest pages.',
+      'Explicit non-government, non-insurer, and non-medical disclosures governing all Swasth Bharat Yojna pages.',
     effectiveDate: '1 November 2026',
     lastReviewed: '25 November 2026',
     complianceTag: 'Non-Government & Non-Insurer Notice',
@@ -178,21 +202,21 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
         id: 'non-government-statement',
         heading: '1. Non-Government Affiliation Disclosure',
         paragraphs: [
-          'CareNest is an independent private technology platform. CareNest is not affiliated with, endorsed by, sponsored by, or acting on behalf of any central government ministry, state health department, statutory authority, or public insurance agency.',
+          'Swasth Bharat Yojna is an independent private technology platform. Swasth Bharat Yojna is not affiliated with, endorsed by, sponsored by, or acting on behalf of any central government ministry, state health department, statutory authority, or public insurance agency.',
         ],
       },
       {
         id: 'non-insurer-statement',
         heading: '2. No Unverified Insurer Partnership',
         paragraphs: [
-          'CareNest does not represent or imply any formal partnership, agency, or brokerage relationship with any insurance company unless backed by verified, explicitly documented evidence. Plan names and figures displayed in plan comparison tables are illustrative reference schedules; exact policy terms remain with the respective insurer.',
+          'Swasth Bharat Yojna does not represent or imply any formal partnership, agency, or brokerage relationship with any insurance company unless backed by verified, explicitly documented evidence. Plan names and figures displayed in plan comparison tables are illustrative reference schedules; exact policy terms remain with the respective insurer.',
         ],
       },
       {
         id: 'hospital-and-scheme-accuracy',
         heading: '3. Hospital & Scheme Information Boundaries',
         paragraphs: [
-          'Hospital directory entries are displayed as verified only after verification checks are completed. CareNest never automatically tags any listed hospital as cashless or part of an insurer network. Patients should verify cashless admission eligibility directly with the hospital and insurer before treatment.',
+          'Hospital directory entries are displayed as verified only after verification checks are completed. Swasth Bharat Yojna never automatically tags any listed hospital as cashless or part of an insurer network. Patients should verify cashless admission eligibility directly with the hospital and insurer before treatment.',
           'Health schemes are published as active only after verification and explicit owner approval.',
         ],
       },
@@ -200,7 +224,7 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
         id: 'no-medical-advice',
         heading: '4. Not Medical or Legal Advice',
         paragraphs: [
-          'Nothing on CareNest constitutes clinical medical advice, diagnosis, or legal counsel. Always consult qualified healthcare professionals for medical decisions and review official insurer policy schedules before purchasing coverage.',
+          'Nothing on Swasth Bharat Yojna constitutes clinical medical advice, diagnosis, or legal counsel. Always consult qualified healthcare professionals for medical decisions and review official insurer policy schedules before purchasing coverage.',
         ],
       },
     ],
@@ -225,14 +249,14 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
         id: 'payment-clarity',
         heading: '1. Razorpay Verification Fee Notice',
         paragraphs: [
-          'The ₹50 one-time Member Profile Verification fee is processed via Razorpay (UPI, cards, or net banking) and recorded against your CareNest citizen account upon verified payment confirmation.',
+          'The ₹50 one-time Member Profile Verification fee is processed via Razorpay (UPI, cards, or net banking) and recorded against your Swasth Bharat Yojna citizen account upon verified payment confirmation.',
         ],
       },
       {
         id: 'fee-separation',
         heading: '2. Strict Separation from Insurance Premiums',
         paragraphs: [
-          'The ₹50 one-time Member Profile Verification fee is solely an administrative profile verification charge on CareNest. It is not an insurance premium, policy deposit, or claim fee. Insurance policy cancellations and premium refunds are governed exclusively by the respective insurer’s policy terms and regulatory free-look rules.',
+          'The ₹50 one-time Member Profile Verification fee is solely an administrative profile verification charge on Swasth Bharat Yojna. It is not an insurance premium, policy deposit, or claim fee. Insurance policy cancellations and premium refunds are governed exclusively by the respective insurer’s policy terms and regulatory free-look rules.',
         ],
       },
       {
@@ -263,7 +287,7 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
     title: 'Data Protection Information',
     shortTitle: 'Data Protection',
     summary:
-      'Outlines CareNest’s data minimization, household record governance, and document handling principles.',
+      'Outlines Swasth Bharat Yojna’s data minimization, household record governance, and document handling principles.',
     effectiveDate: '1 November 2026',
     lastReviewed: '25 November 2026',
     complianceTag: 'Citizen & Household Data Standards',
@@ -277,7 +301,7 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
         id: 'data-minimization',
         heading: '1. Purpose Limitation & Data Minimization',
         paragraphs: [
-          'CareNest’s architecture collects only structured fields required for profile verification, household organization (self, spouse, child, parent, sibling), and owner-approved scheme documentation readiness.',
+          'Swasth Bharat Yojna’s architecture collects only structured fields required for profile verification, household organization (self, spouse, child, parent, sibling), and owner-approved scheme documentation readiness.',
         ],
       },
       {
@@ -296,7 +320,7 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
         id: 'document-handling',
         heading: '3. Document Verification & Retention Hygiene',
         paragraphs: [
-          'Document upload interfaces validate file type and size (PDF, JPG, PNG up to 2 MB) before recording document metadata and verification status under your CareNest account.',
+          'Document upload interfaces validate file type and size (PDF, JPG, PNG up to 2 MB) before recording document metadata and verification status under your Swasth Bharat Yojna account.',
         ],
       },
       {
@@ -314,7 +338,7 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
     title: 'Security Information',
     shortTitle: 'Security Information',
     summary:
-      'Describes CareNest’s portal isolation model, essential security communications, and responsible vulnerability disclosure practices.',
+      'Describes Swasth Bharat Yojna’s portal isolation model, essential security communications, and responsible vulnerability disclosure practices.',
     effectiveDate: '1 November 2026',
     lastReviewed: '25 November 2026',
     complianceTag: 'Role Isolation & Session Hygiene',
@@ -328,7 +352,7 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
         id: 'portal-isolation',
         heading: '1. Strict Multi-Portal Isolation',
         paragraphs: [
-          'CareNest enforces clear architectural isolation across five distinct layout boundaries: Public/Legal (`/`), Citizen Authentication (`/auth/*`), Citizen Portal (`/citizen/*`), Admin Portal (`/admin/*`), and Super Admin Portal (`/super-admin/*`).',
+          'Swasth Bharat Yojna enforces clear architectural isolation across five distinct layout boundaries: Public/Legal (`/`), Citizen Authentication (`/auth/*`), Citizen Portal (`/citizen/*`), Admin Portal (`/admin/*`), and Super Admin Portal (`/super-admin/*`).',
           'Admin and Super Admin login routes remain completely separate from Citizen authentication flows and never share navigation menus or portal chrome.',
         ],
       },
@@ -336,7 +360,7 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
         id: 'otp-and-session-hygiene',
         heading: '2. OTP, Payment & Account Security Hygiene',
         paragraphs: [
-          'Essential security workflows—such as mobile OTP verification, verification fee confirmation, and account security alerts—are surfaced directly inside their respective flows. CareNest never asks users to share OTPs over phone calls, email, or external chat apps.',
+          'Essential security workflows—such as mobile OTP verification, verification fee confirmation, and account security alerts—are surfaced directly inside their respective flows. Swasth Bharat Yojna never asks users to share OTPs over phone calls, email, or external chat apps.',
         ],
       },
       {
@@ -350,7 +374,7 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
         id: 'responsible-reporting',
         heading: '4. Reporting a Security Concern',
         paragraphs: [
-          'If you observe a UI security concern, broken access boundary, or misleading compliance disclosure, please report it via the CareNest Contact Us page selecting the "Security & Compliance" topic.',
+          'If you observe a UI security concern, broken access boundary, or misleading compliance disclosure, please report it via the Swasth Bharat Yojna Contact Us page selecting the "Security & Compliance" topic.',
         ],
       },
     ],

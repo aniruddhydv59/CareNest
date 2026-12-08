@@ -17,7 +17,7 @@ export interface LoadingStateProps {
  */
 export function LoadingState({
   title = 'Loading content',
-  description = 'Preparing requested CareNest view...',
+  description = 'Preparing requested Swasth Bharat Yojna view...',
   variant = 'spinner',
   compact = false,
   className,

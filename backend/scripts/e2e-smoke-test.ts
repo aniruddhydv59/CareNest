@@ -60,7 +60,7 @@ async function makeRequest(
 }
 
 async function runE2ESmokeTest() {
-  console.log('🚀 Starting CareNest Full-Stack End-to-End Verification Test...');
+  console.log('🚀 Starting Swasth Bharat Yojna Full-Stack End-to-End Verification Test...');
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn'] });
   app.setGlobalPrefix('api/v1');
 
@@ -297,7 +297,7 @@ async function runE2ESmokeTest() {
 
     // Summary Report
     console.log('\n========================================================');
-    console.log('         CareNest E2E Integration Test Summary           ');
+    console.log('         Swasth Bharat Yojna E2E Integration Test Summary           ');
     console.log('========================================================');
     let allPassed = true;
     for (const r of results) {

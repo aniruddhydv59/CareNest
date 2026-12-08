@@ -12,7 +12,7 @@ import {
 import { ApiPropertyOptional } from '@nestjs/swagger';
 
 export class UpdatePlatformSettingsDto {
-  @ApiPropertyOptional({ example: 'CareNest' })
+  @ApiPropertyOptional({ example: 'Swasth Bharat Yojna' })
   @IsOptional()
   @IsString()
   @Length(2, 50)
@@ -42,7 +42,7 @@ export class UpdatePlatformSettingsDto {
   @Max(120)
   sessionTimeoutMinutesInfo?: number;
 
-  @ApiPropertyOptional({ example: 'support@carenest.org' })
+  @ApiPropertyOptional({ example: 'support.sbyhealthservices@gmail.com' })
   @IsOptional()
   @IsEmail()
   supportContactEmail?: string;

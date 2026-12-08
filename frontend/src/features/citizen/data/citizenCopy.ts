@@ -124,9 +124,9 @@ export const CITIZEN_COPY: Record<SupportedLanguage, CitizenLocaleCopy> = {
       isolationNote: 'Isolated Citizen Portal — separate from Admin & Super Admin portals.',
     },
     footerNotice:
-      'CareNest is an independent healthcare and insurance assistance platform (not affiliated with any government authority).',
+      'Swasth Bharat Yojna is an independent healthcare and insurance assistance platform (not affiliated with any government authority).',
     footerNoGuarantee:
-      ' — CareNest does not issue insurance policies or guarantee coverage; underwriting remains with the insurer.',
+      ' — Swasth Bharat Yojna does not issue insurance policies or guarantee coverage; underwriting remains with the insurer.',
     overview: {
       pageTitle: 'Citizen Dashboard',
       eyebrow: 'Citizen Workspace',
@@ -135,7 +135,7 @@ export const CITIZEN_COPY: Record<SupportedLanguage, CitizenLocaleCopy> = {
         'Manage your citizen profile, household members, documents, and ₹50 Member Profile Verification workflow.',
       noticeTitle: 'Independent Assistance Platform',
       noticeBody:
-        'Your citizen records and verification progress are synced to your CareNest account. CareNest is an independent assistance platform—submitting details or paying the ₹50.00 verification fee does not issue an insurance policy or guarantee coverage.',
+        'Your citizen records and verification progress are synced to your Swasth Bharat Yojna account. Swasth Bharat Yojna is an independent assistance platform—submitting details or paying the ₹50.00 verification fee does not issue an insurance policy or guarantee coverage.',
       fallbackBannerTitle: 'Complete Your Citizen Profile',
       fallbackBannerBody:
         'Your profile details appear incomplete. Update My Profile or finish registration so your verified citizen details are saved to your account.',
@@ -146,7 +146,7 @@ export const CITIZEN_COPY: Record<SupportedLanguage, CitizenLocaleCopy> = {
         verificationSummary:
           'Complete your required profile details and proceed to the ₹50 one-time verification workflow.',
         verificationFootnote:
-          'CareNest never marks a profile as verified without completing the verification workflow.',
+          'Swasth Bharat Yojna never marks a profile as verified without completing the verification workflow.',
         paymentTitle: '₹50 Registration / Payment Status',
         paymentStatusBadge: 'Not Paid',
         paymentSummary:
@@ -186,7 +186,7 @@ export const CITIZEN_COPY: Record<SupportedLanguage, CitizenLocaleCopy> = {
       ],
       coverageBoundaryTitle: 'No Active Policy or Insurance Coverage Shown',
       coverageBoundaryBody:
-        'CareNest does not display fake policy activation, guaranteed approval, or automatic insurance cards. Insurance card issuance is always conditional on required underwriting, insurer approval, and actual policy activation.',
+        'Swasth Bharat Yojna does not display fake policy activation, guaranteed approval, or automatic insurance cards. Insurance card issuance is always conditional on required underwriting, insurer approval, and actual policy activation.',
     },
     placeholder: {
       eyebrow: 'Citizen Portal · Scheduled Module',
@@ -290,15 +290,15 @@ export const CITIZEN_COPY: Record<SupportedLanguage, CitizenLocaleCopy> = {
       isolationNote: 'अलग नागरिक पोर्टल — एडमिन और सुपर एडमिन पोर्टल से पूरी तरह पृथक।',
     },
     footerNotice:
-      'CareNest एक स्वतंत्र स्वास्थ्य और बीमा सहायता प्लेटफ़ॉर्म है (किसी सरकारी संस्था से संबद्ध नहीं)।',
+      'Swasth Bharat Yojna एक स्वतंत्र स्वास्थ्य और बीमा सहायता प्लेटफ़ॉर्म है (किसी सरकारी संस्था से संबद्ध नहीं)।',
     footerNoGuarantee:
-      'CareNest बीमा पॉलिसी जारी नहीं करता और न ही कवरेज की गारंटी देता है; अंडरराइटिंग बीमाकर्ता के पास रहती है।',
+      'Swasth Bharat Yojna बीमा पॉलिसी जारी नहीं करता और न ही कवरेज की गारंटी देता है; अंडरराइटिंग बीमाकर्ता के पास रहती है।',
     overview: {
       pageTitle: 'नागरिक डैशबोर्ड',
       eyebrow: 'नागरिक कार्यक्षेत्र',
       welcomeHeading: (name) => `नमस्ते, ${name}`,
       welcomeSubtitle:
-        'अपने नागरिक कार्यक्षेत्र, सत्यापन प्रक्रिया सारांश और CareNest सेवाओं की समीक्षा करें।',
+        'अपने नागरिक कार्यक्षेत्र, सत्यापन प्रक्रिया सारांश और Swasth Bharat Yojna सेवाओं की समीक्षा करें।',
       noticeTitle: 'सक्रिय नागरिक कार्यक्षेत्र',
       noticeBody:
         'यह डैशबोर्ड आपकी प्रोफ़ाइल, परिवार के सदस्यों, दस्तावेज़ों, स्वास्थ्य योजनाओं और सत्यापन स्थिति तक सुरक्षित पहुँच प्रदान करता है।',
@@ -312,7 +312,7 @@ export const CITIZEN_COPY: Record<SupportedLanguage, CitizenLocaleCopy> = {
         verificationSummary:
           'अपनी आवश्यक प्रोफ़ाइल जानकारी पूर्ण करें और ₹50 एकमुश्त सत्यापन प्रक्रिया पर आगे बढ़ें।',
         verificationFootnote:
-          'सत्यापन प्रक्रिया पूर्ण हुए बिना CareNest किसी प्रोफ़ाइल को सत्यापित नहीं दर्शाता।',
+          'सत्यापन प्रक्रिया पूर्ण हुए बिना Swasth Bharat Yojna किसी प्रोफ़ाइल को सत्यापित नहीं दर्शाता।',
         paymentTitle: '₹50 पंजीकरण / भुगतान स्थिति',
         paymentStatusBadge: 'भुगतान शेष',
         paymentSummary:
@@ -352,7 +352,7 @@ export const CITIZEN_COPY: Record<SupportedLanguage, CitizenLocaleCopy> = {
       ],
       coverageBoundaryTitle: 'कोई सक्रिय पॉलिसी या बीमा कवरेज नहीं दर्शाया गया',
       coverageBoundaryBody:
-        'CareNest कोई नकली पॉलिसी सक्रियण, स्वीकृति की गारंटी या स्वतः बीमा कार्ड नहीं दिखाता। बीमा कार्ड जारी होना सदैव अंडरराइटिंग, बीमाकर्ता स्वीकृति और वास्तविक पॉलिसी सक्रियण पर निर्भर करता है।',
+        'Swasth Bharat Yojna कोई नकली पॉलिसी सक्रियण, स्वीकृति की गारंटी या स्वतः बीमा कार्ड नहीं दिखाता। बीमा कार्ड जारी होना सदैव अंडरराइटिंग, बीमाकर्ता स्वीकृति और वास्तविक पॉलिसी सक्रियण पर निर्भर करता है।',
     },
     placeholder: {
       eyebrow: 'नागरिक पोर्टल · निर्धारित मॉड्यूल',

@@ -77,7 +77,7 @@ export const CITIZEN_SETTINGS_COPY: Record<SupportedLanguage, CitizenSettingsLoc
         'Review your account details, switch interface language, and manage your active session.',
       alertTitle: 'Account & Session Settings',
       alertBody:
-        'Your CareNest session uses authenticated JWT tokens. You can switch your display language or sign out safely below.',
+        'Your Swasth Bharat Yojna session uses authenticated JWT tokens. You can switch your display language or sign out safely below.',
       accountHeading: 'Account Information',
       fullNameLabel: 'Full Name',
       mobileLabel: 'Masked Mobile Number',
@@ -87,7 +87,7 @@ export const CITIZEN_SETTINGS_COPY: Record<SupportedLanguage, CitizenSettingsLoc
       manageProfileLink: 'Edit Personal Info in My Profile',
       languageHeading: 'Language Preferences',
       languageDescription:
-        'Choose your preferred CareNest interface language. Changes apply immediately without reloading the page.',
+        'Choose your preferred Swasth Bharat Yojna interface language. Changes apply immediately without reloading the page.',
       englishOption: 'English',
       hindiOption: 'हिन्दी (Hindi)',
       selectedBadge: 'Selected',
@@ -106,7 +106,7 @@ export const CITIZEN_SETTINGS_COPY: Record<SupportedLanguage, CitizenSettingsLoc
     logoutModal: {
       triggerLabel: 'Log Out',
       title: 'Log Out of Session?',
-      description: 'Confirm sign-out from the CareNest Citizen Portal.',
+      description: 'Confirm sign-out from the Swasth Bharat Yojna Citizen Portal.',
       body: 'Logging out ends your active session on this browser and returns you to Citizen Login. Your saved account data remains safe.',
       cancelButton: 'Cancel',
       confirmButton: 'Confirm Logout',
@@ -146,7 +146,7 @@ export const CITIZEN_SETTINGS_COPY: Record<SupportedLanguage, CitizenSettingsLoc
         'अपने खाते का विवरण देखें, इंटरफ़ेस भाषा बदलें, और अपना सत्र सुरक्षित रूप से प्रबंधित करें।',
       alertTitle: 'खाता और सत्र सेटिंग्स',
       alertBody:
-        'आपका CareNest सत्र प्रमाणित JWT टोकन का उपयोग करता है। आप नीचे अपनी भाषा बदल सकते हैं या सुरक्षित रूप से लॉग आउट कर सकते हैं।',
+        'आपका Swasth Bharat Yojna सत्र प्रमाणित JWT टोकन का उपयोग करता है। आप नीचे अपनी भाषा बदल सकते हैं या सुरक्षित रूप से लॉग आउट कर सकते हैं।',
       accountHeading: 'खाता जानकारी',
       fullNameLabel: 'पूरा नाम',
       mobileLabel: 'मास्क किया गया मोबाइल नंबर',
@@ -156,7 +156,7 @@ export const CITIZEN_SETTINGS_COPY: Record<SupportedLanguage, CitizenSettingsLoc
       manageProfileLink: 'मेरी प्रोफ़ाइल में व्यक्तिगत जानकारी संपादित करें',
       languageHeading: 'भाषा प्राथमिकताएँ',
       languageDescription:
-        'अपनी पसंदीदा CareNest इंटरफ़ेस भाषा चुनें। परिवर्तन बिना पेज रीलोड किए तुरंत लागू होते हैं।',
+        'अपनी पसंदीदा Swasth Bharat Yojna इंटरफ़ेस भाषा चुनें। परिवर्तन बिना पेज रीलोड किए तुरंत लागू होते हैं।',
       englishOption: 'English (अंग्रेज़ी)',
       hindiOption: 'हिन्दी',
       selectedBadge: 'चयनित',
@@ -175,7 +175,7 @@ export const CITIZEN_SETTINGS_COPY: Record<SupportedLanguage, CitizenSettingsLoc
     logoutModal: {
       triggerLabel: 'लॉग आउट',
       title: 'सत्र से लॉग आउट करें?',
-      description: 'CareNest नागरिक पोर्टल से साइन-आउट की पुष्टि करें।',
+      description: 'Swasth Bharat Yojna नागरिक पोर्टल से साइन-आउट की पुष्टि करें।',
       body: 'लॉग आउट करने पर इस ब्राउज़र में आपका सक्रिय सत्र समाप्त हो जाएगा और आप नागरिक लॉगिन पर लौट जाएँगे। आपका सहेजा गया डेटा सुरक्षित रहेगा।',
       cancelButton: 'रद्द करें',
       confirmButton: 'लॉगआउट की पुष्टि करें',

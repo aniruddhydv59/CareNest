@@ -202,8 +202,8 @@ export function mapLiveSchemeToUi(
           ? scheme.importantDisclosures
           : localizedFallback?.importantDisclosures ?? [
               language === 'hi'
-                ? 'CareNest एक स्वतंत्र गैर-सरकारी सहायता मंच है।'
-                : 'CareNest is an independent non-governmental facilitator.',
+                ? 'Swasth Bharat Yojna एक स्वतंत्र गैर-सरकारी सहायता मंच है।'
+                : 'Swasth Bharat Yojna is an independent non-governmental facilitator.',
             ],
     isDemoData: true,
   };

@@ -3,7 +3,7 @@ import { check, group, sleep } from 'k6';
 import { Rate, Trend } from 'k6/metrics';
 
 /**
- * CareNest Staging Load Test (5 Key Endpoints + Core User Flow)
+ * Swasth Bharat Yojna Staging Load Test (5 Key Endpoints + Core User Flow)
  *
  * Run 10-minute ramp-up against staging:
  *   k6 run -e BASE_URL=https://carenest-08bu.onrender.com -e PEAK_VUS=100 backend/scripts/load-test.k6.js
@@ -131,7 +131,7 @@ export function handleSummary(data) {
 
   const errPct = ((data.metrics.carenest_error_rate?.values?.rate ?? 0) * 100).toFixed(2);
   const summaryText = [
-    '=== CareNest k6 Load Test Summary ===',
+    '=== Swasth Bharat Yojna k6 Load Test Summary ===',
     `Target: ${BASE_URL} | Peak VUs: ${PEAK_VUS} (10m ramp)`,
     `Error Rate: ${errPct}%`,
     `Overall HTTP: ${fmt('http_req_duration')}`,

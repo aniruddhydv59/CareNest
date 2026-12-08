@@ -39,7 +39,7 @@ import { TransitionStatusDto } from './dto/transition-status.dto';
 import { AuthenticatedUser } from '@/common/decorators/current-user.decorator';
 
 /**
- * CareNest Non-Negotiable Allowed Workflow Transitions
+ * Swasth Bharat Yojna Non-Negotiable Allowed Workflow Transitions
  */
 export const ALLOWED_STATUS_TRANSITIONS: Record<string, string[]> = {
   submitted: ['under_review'],

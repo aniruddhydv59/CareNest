@@ -2,6 +2,8 @@ export { Avatar } from './Avatar';
 export type { AvatarProps, AvatarSize, AvatarStatus, AvatarTone } from './Avatar';
 export { Badge } from './Badge';
 export type { BadgeProps, BadgeSize, BadgeVariant } from './Badge';
+export { BrandMark } from './BrandMark';
+export type { BrandMarkProps } from './BrandMark';
 export { Breadcrumb } from './Breadcrumb';
 export type { BreadcrumbItem, BreadcrumbProps } from './Breadcrumb';
 export { Button } from './Button';

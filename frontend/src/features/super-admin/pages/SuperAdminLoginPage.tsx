@@ -124,7 +124,7 @@ export function SuperAdminLoginPage() {
               SA
             </span>
             <span className="flex flex-col leading-tight">
-              <span className="text-base font-bold tracking-tight text-ink-primary">CareNest</span>
+              <span className="text-base font-bold tracking-tight text-ink-primary">Swasth Bharat Yojna</span>
               <span className="text-xs text-ink-muted">{copy.superAdminPortal.portalTitle}</span>
             </span>
           </Link>

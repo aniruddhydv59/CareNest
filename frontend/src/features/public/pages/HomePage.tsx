@@ -3,16 +3,11 @@ import { Link } from 'react-router';
 import {
   ArrowRight,
   Building2,
-  CheckCircle2,
   ClipboardCheck,
-  Clock,
   FileSearch,
-  Globe,
   HelpCircle,
   Megaphone,
-  Scale,
   ShieldCheck,
-  UserPlus,
   Users,
 } from 'lucide-react';
 import { ROUTES } from '@/app/config/routes';
@@ -41,12 +36,13 @@ import { useDocumentTitle } from '@/hooks';
 import { formatInrCurrency } from '@/utils';
 import { PUBLIC_PAGES_COPY } from '../data/publicPagesCopy';
 import { mapLivePlanToUi, mapLiveSchemeToUi } from '../data/catalogAdapters';
+import { HomeHero } from '../components/HomeHero';
 import { catalogApi, type PlanItem, type SchemeItem } from '@/services/api';
 
 const STEP_ICONS = [FileSearch, ClipboardCheck, Users] as const;
 
 /**
- * Module A1 — CareNest Public Home Page ("/").
+ * Module A1 — Swasth Bharat Yojna Public Home Page ("/").
  */
 export function HomePage() {
   const { language } = useLanguage();
@@ -95,57 +91,6 @@ export function HomePage() {
       .map((s) => localizeScheme(s, language));
   }, [liveSchemes, language]);
 
-  const heroPhotoAlt =
-    language === 'hi'
-      ? 'एक उज्ज्वल क्लिनिक में माता, पिता और बच्चे के साथ आत्मीयता से परामर्श करती भारतीय चिकित्सक'
-      : 'Indian doctor consulting warmly with a mother, father, and child in a bright clinic';
-
-  const quickServices = [
-    {
-      label: language === 'hi' ? 'नागरिक पंजीकरण' : 'Citizen Registration',
-      to: ROUTES.auth.register,
-      Icon: UserPlus,
-    },
-    {
-      label: language === 'hi' ? 'स्वास्थ्य योजनाएँ' : 'Health Schemes',
-      to: ROUTES.public.healthSchemes,
-      Icon: ShieldCheck,
-    },
-    {
-      label: language === 'hi' ? 'अस्पताल खोजक' : 'Hospital Finder',
-      to: ROUTES.public.hospitalFinder,
-      Icon: Building2,
-    },
-    {
-      label: language === 'hi' ? 'सहायता व प्रश्न' : 'Help & FAQs',
-      to: ROUTES.public.faqs,
-      Icon: HelpCircle,
-    },
-  ] as const;
-
-  const trustHighlights = [
-    {
-      Icon: ShieldCheck,
-      title: `${formatInrCurrency(MEMBER_VERIFICATION_FEE_INR)} ${copy.feeLabel}`,
-      sub: copy.feeSub,
-    },
-    {
-      Icon: Clock,
-      title: copy.windowValue,
-      sub: copy.windowLabel,
-    },
-    {
-      Icon: CheckCircle2,
-      title: copy.badgeIndependent,
-      sub: copy.badgeNonGov,
-    },
-    {
-      Icon: Globe,
-      title: language === 'hi' ? 'द्विभाषी सहायता' : 'Bilingual Assistance',
-      sub: language === 'hi' ? 'English एवं हिन्दी उपलब्ध' : 'Available in English & हिन्दी',
-    },
-  ] as const;
-
   const schemeTileStyles = [
     'border-[#f3cfa0] bg-[#fff4e3] hover:bg-[#ffecd1]',
     'border-[#b7e2c4] bg-[#eaf8ef] hover:bg-[#dcf2e4]',
@@ -155,121 +100,7 @@ export function HomePage() {
 
   return (
     <div className="space-y-6 sm:space-y-8">
-      {/* 3-Column Portal Hero: Left Messaging + Center Family Photo + Right 2x2 Quick Services */}
-      <section
-        aria-labelledby="home-hero-heading"
-        className="rounded-lg border border-border-strong border-t-4 border-t-brand-700 bg-gradient-to-br from-[#eef4fc] via-white to-[#f1f8f3] p-5 shadow-card sm:p-6 lg:p-8"
-      >
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-12 md:items-center">
-          <div className="space-y-4 md:col-span-7 lg:col-span-5">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="brand" icon={<ShieldCheck className="h-3.5 w-3.5" />}>
-                {copy.badgeIndependent}
-              </Badge>
-              <Badge variant="info">{copy.badgeNonGov}</Badge>
-            </div>
-
-            <div className="space-y-2.5">
-              <h1
-                id="home-hero-heading"
-                className="text-2xl font-bold tracking-tight text-brand-900 sm:text-3xl"
-              >
-                {copy.heroTitle}
-              </h1>
-              <p className="text-sm leading-relaxed text-ink-secondary sm:text-base">
-                {copy.heroSubtitle}
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <Link
-                to={ROUTES.public.insurancePlans}
-                className="inline-flex min-h-11 items-center gap-2 rounded-md bg-brand-700 px-5 py-2.5 text-sm font-semibold text-ink-inverse transition-colors duration-150 hover:bg-brand-800"
-              >
-                <span>{copy.explorePlansCta}</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-              <Link
-                to={ROUTES.public.comparePlans}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-border-control bg-surface-card px-4 py-2.5 text-sm font-medium text-ink-primary transition-colors duration-150 hover:bg-surface-subtle"
-              >
-                <Scale className="h-4 w-4 text-brand-700" aria-hidden="true" />
-                <span>{copy.comparePlansCta}</span>
-              </Link>
-            </div>
-          </div>
-
-          <div className="md:col-span-5 lg:col-span-4">
-            <div className="overflow-hidden rounded-lg border border-border-strong bg-surface-card shadow-card">
-              <picture>
-                <source
-                  type="image/webp"
-                  srcSet="/images/hero-family-consultation-640.webp 640w, /images/hero-family-consultation.webp 1200w"
-                  sizes="(max-width: 767px) 100vw, (max-width: 1023px) 42vw, 400px"
-                />
-                <img
-                  src="/images/hero-family-consultation.jpg"
-                  alt={heroPhotoAlt}
-                  width={1200}
-                  height={896}
-                  loading="eager"
-                  decoding="async"
-                  fetchPriority="high"
-                  className="aspect-[4/3] w-full object-cover object-center"
-                />
-              </picture>
-            </div>
-          </div>
-
-          <div className="md:col-span-12 lg:col-span-3">
-            <Card padding="sm" className="border-border-strong bg-surface-card/95 shadow-card">
-              <h2 className="mb-3 border-b border-border-subtle pb-2 text-sm font-bold text-brand-900">
-                {language === 'hi' ? 'त्वरित सेवाएँ' : 'Quick Services'}
-              </h2>
-              <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4 lg:grid-cols-2">
-                {quickServices.map((svc) => {
-                  const Icon = svc.Icon;
-                  return (
-                    <Link
-                      key={svc.to}
-                      to={svc.to}
-                      className="flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-md border border-border-subtle bg-surface-subtle/70 p-2.5 text-center text-xs font-semibold text-brand-900 transition-colors duration-150 hover:border-brand-300 hover:bg-brand-50"
-                    >
-                      <span className="inline-flex h-8 w-8 items-center justify-center rounded-md bg-brand-700 text-ink-inverse">
-                        <Icon className="h-4 w-4" aria-hidden="true" />
-                      </span>
-                      <span className="leading-tight">{svc.label}</span>
-                    </Link>
-                  );
-                })}
-              </div>
-            </Card>
-          </div>
-        </div>
-      </section>
-
-      {/* 4-Column Portal Trust / Baseline Strip */}
-      <section
-        aria-label={copy.baselineTitle}
-        className="rounded-lg border border-border-strong bg-surface-card px-4 py-4 shadow-xs sm:px-6"
-      >
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {trustHighlights.map((item) => {
-            const Icon = item.Icon;
-            return (
-              <div key={item.title} className="flex items-start gap-3">
-                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-brand-200 bg-brand-50 text-brand-700">
-                  <Icon className="h-5 w-5" aria-hidden="true" />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-sm font-bold text-brand-900">{item.title}</p>
-                  <p className="text-xs leading-snug text-ink-secondary">{item.sub}</p>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </section>
+      <HomeHero language={language} />
 
       {/* Featured Schemes Pastel Grid (Left) + Important Notices Panel (Right) */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">

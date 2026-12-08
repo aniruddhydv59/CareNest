@@ -12,7 +12,7 @@ export interface CitizenSessionContextValue {
 export const CitizenSessionContext = createContext<CitizenSessionContextValue | null>(null);
 
 /**
- * Reads and updates the authenticated CareNest citizen session status.
+ * Reads and updates the authenticated Swasth Bharat Yojna citizen session status.
  * Persists only the minimal expiry marker in tab-scoped sessionStorage; never stores PII,
  * tokens, documents, or payments in sessionStorage or localStorage.
  */

@@ -35,7 +35,7 @@ export function mapApiApplicationToDemo(item: ApplicationItem): AdminDemoApplica
     lastUpdatedAt: lastHistoryAt || submittedAt,
     applicantAgeGroup: '25-45',
     familyMemberCount: 1,
-    submissionChannelEn: 'CareNest Web Portal',
+    submissionChannelEn: 'Swasth Bharat Yojna Web Portal',
     submissionChannelHi: 'केयरनेस्ट वेब पोर्टल',
     submittedSummaryEn: `Application submitted under ${item.schemeName}`,
     submittedSummaryHi: `${item.schemeName} के तहत आवेदन प्रस्तुत किया गया`,

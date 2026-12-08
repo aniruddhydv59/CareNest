@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-const PLATFORM_TITLE_SUFFIX = 'CareNest';
+const PLATFORM_TITLE_SUFFIX = 'Swasth Bharat Yojna';
 
 /**
  * Synchronizes the browser document title for accessibility and route context.

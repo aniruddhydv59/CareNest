@@ -23,7 +23,7 @@ export interface LegalDocumentViewProps {
 }
 
 /**
- * Shared accessible bilingual template for CareNest Legal & Information pages (Module H1–H6).
+ * Shared accessible bilingual template for Swasth Bharat Yojna Legal & Information pages (Module H1–H6).
  * Enforces <= 75ch prose readability, section jump links, and cross-document navigation.
  */
 export function LegalDocumentView({ document }: LegalDocumentViewProps) {

@@ -18,7 +18,7 @@ import {
   X,
 } from 'lucide-react';
 import { ROUTES } from '@/app/config/routes';
-import { Avatar, Badge, Button, Modal } from '@/components';
+import { Avatar, Badge, BrandMark, Button, Modal } from '@/components';
 import { useCitizenSession, useLanguage } from '@/context';
 import { CITIZEN_COPY } from '@/features/citizen/data/citizenCopy';
 import { CITIZEN_SETTINGS_COPY } from '@/features/citizen/data/citizenSettingsCopy';
@@ -702,16 +702,11 @@ export function CitizenLayout() {
         <div className="border-b border-brand-800 px-4 py-3.5">
           <Link
             to={ROUTES.citizen.dashboard}
-            className="inline-flex min-h-11 items-center gap-2.5 rounded-md"
+            className="inline-flex min-h-11 min-w-0 items-center gap-2.5 rounded-md"
           >
-            <span
-              aria-hidden="true"
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-brand-500 bg-brand-700 text-sm font-bold text-ink-inverse"
-            >
-              CN
-            </span>
-            <span className="flex flex-col leading-tight">
-              <span className="text-base font-bold tracking-tight text-ink-inverse">CareNest</span>
+            <BrandMark className="h-9 w-9 border-brand-500" />
+            <span className="flex min-w-0 flex-col leading-tight">
+              <span className="truncate text-sm font-bold tracking-tight text-ink-inverse">Swasth Bharat Yojna</span>
               <span className="text-xs font-normal text-brand-200">{copy.portalSubtitle}</span>
             </span>
           </Link>
@@ -762,12 +757,7 @@ export function CitizenLayout() {
           >
             <div className="flex items-center justify-between border-b border-brand-800 px-4 py-3">
               <div className="flex items-center gap-2.5">
-                <span
-                  aria-hidden="true"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-brand-500 bg-brand-700 text-xs font-bold text-ink-inverse"
-                >
-                  CN
-                </span>
+                <BrandMark className="h-8 w-8 border-brand-500" />
                 <span className="text-sm font-bold text-ink-inverse">{copy.portalSubtitle}</span>
               </div>
               <button

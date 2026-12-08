@@ -1,6 +1,6 @@
-# CareNest Caching Strategy
+# Swasth Bharat Yojna Caching Strategy
 
-**Scope:** CareNest (`swasthbharatyojna.com`) — React/Vite SPA on Vercel CDN + NestJS Modular Monolith on Render (behind Cloudflare) + MongoDB Atlas + Supabase S3 + MSG91 + Razorpay.  
+**Scope:** Swasth Bharat Yojna (`swasthbharatyojna.com`) — React/Vite SPA on Vercel CDN + NestJS Modular Monolith on Render (behind Cloudflare) + MongoDB Atlas + Supabase S3 + MSG91 + Razorpay.  
 **Last Updated:** 2026-12-08
 
 ---
@@ -8,7 +8,7 @@
 ## Non-Negotiable Caching Rules
 
 1. **No Shared CDN Caching for Authenticated Data:** Every response under `/api/v1/auth/*`, `/api/v1/citizen/*`, `/api/v1/admin/*`, and `/api/v1/super-admin/*` MUST send `Cache-Control: private, no-store` and `Pragma: no-cache` (enforced globally in `backend/src/main.ts`).
-2. **Tenant / Scope Isolation in Keys:** Any server or Redis cache entry holding tenant- or user-scoped data MUST include `organization_id` (or `citizenUserId` / `adminScopeHash` in CareNest's portal model) as the leading key segment:
+2. **Tenant / Scope Isolation in Keys:** Any server or Redis cache entry holding tenant- or user-scoped data MUST include `organization_id` (or `citizenUserId` / `adminScopeHash` in Swasth Bharat Yojna's portal model) as the leading key segment:
    `cache:v1:org:<organization_id>:<resource>:<variant>`
 3. **Locale & Compression Variance:** Public caches that vary by language or encoding MUST include `locale` in the internal key and `Vary: Accept-Language, Accept-Encoding` on HTTP responses.
 

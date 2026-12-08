@@ -254,7 +254,12 @@ export function ContactPage() {
               <div>
                 <dt className="text-xs text-ink-muted">{copy.supportEmailLabel}</dt>
                 <dd className="font-mono text-xs font-medium text-ink-primary">
-                  support-demo@carenest.example
+                  <a
+                    href="mailto:support.sbyhealthservices@gmail.com"
+                    className="text-brand-700 underline-offset-4 hover:underline"
+                  >
+                    support.sbyhealthservices@gmail.com
+                  </a>
                 </dd>
               </div>
               <div className="flex items-start gap-2">

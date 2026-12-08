@@ -170,7 +170,7 @@ export class ApplicationsController {
   @Patch('applications/:id/status')
   @ApiOperation({
     summary: 'Transition application workflow status',
-    description: 'Transitions status strictly following CareNest ALLOWED_STATUS_TRANSITIONS state machine.',
+    description: 'Transitions status strictly following Swasth Bharat Yojna ALLOWED_STATUS_TRANSITIONS state machine.',
   })
   @ApiParam({ name: 'id', description: 'Application ID or referenceId' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Status transitioned successfully' })

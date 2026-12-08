@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { Link, Outlet, useLocation } from 'react-router';
-import { ArrowLeft, CheckCircle2, Globe, Lock, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Globe, Lock } from 'lucide-react';
 import { ROUTES } from '@/app/config/routes';
-import { Badge, Card } from '@/components';
+import { BrandMark, Card } from '@/components';
 import { useLanguage } from '@/context';
 import { AUTH_COPY } from '@/features/authentication/data/authCopy';
 import { cn } from '@/utils';
@@ -41,16 +41,13 @@ export function AuthLayout() {
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-2.5 sm:px-6 lg:px-8">
           <Link
             to={ROUTES.public.home}
-            className="inline-flex min-h-11 items-center gap-2.5 rounded-md pr-1"
+            className="inline-flex min-h-11 min-w-0 items-center gap-2.5 rounded-md pr-1"
           >
-            <span
-              aria-hidden="true"
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-brand-800 bg-brand-700 text-sm font-bold text-ink-inverse"
-            >
-              CN
-            </span>
-            <span className="flex flex-col leading-tight">
-              <span className="text-base font-bold tracking-tight text-brand-800">CareNest</span>
+            <BrandMark className="h-9 w-9" />
+            <span className="flex min-w-0 flex-col leading-tight">
+              <span className="truncate text-sm font-bold tracking-tight text-brand-800 sm:text-base">
+                Swasth Bharat Yojna
+              </span>
               <span className="text-xs font-medium text-ink-muted">{copy.headerSubtitle}</span>
             </span>
           </Link>
@@ -122,9 +119,6 @@ export function AuthLayout() {
           >
             <Card variant="subtle" padding="md" className="space-y-5">
               <div className="space-y-2.5">
-                <Badge variant="brand" icon={<ShieldCheck className="h-3.5 w-3.5" />}>
-                  {copy.asideBadge}
-                </Badge>
                 <h2 className="text-lg font-semibold tracking-tight text-ink-primary">
                   {copy.asideTitle}
                 </h2>
@@ -164,9 +158,10 @@ export function AuthLayout() {
 
       <footer className="border-t border-border-subtle bg-surface-card">
         <div className="mx-auto flex max-w-5xl flex-col gap-3 px-4 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
-          <div className="space-y-0.5 text-xs leading-relaxed text-ink-muted">
-            <p className="font-medium text-ink-secondary">{copy.footerIndependence}</p>
-            <p>{copy.footerNonGovernment}</p>
+          <div className="text-xs leading-relaxed text-ink-muted">
+            <p className="font-medium text-ink-secondary">
+              © {new Date().getFullYear()} Swasth Bharat Yojna
+            </p>
           </div>
           <nav
             aria-label="Legal links"

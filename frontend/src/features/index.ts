@@ -10,7 +10,7 @@ import { schemesFeatureManifest } from './schemes';
 import { superAdminFeatureManifest } from './super-admin';
 
 /**
- * Authoritative Phase 0 registry of approved CareNest feature domains.
+ * Authoritative Phase 0 registry of approved Swasth Bharat Yojna feature domains.
  * Citizen Notifications is intentionally excluded per platform business rules.
  */
 export const FEATURE_MODULES: readonly FeatureModuleManifest[] = [

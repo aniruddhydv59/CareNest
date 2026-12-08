@@ -1,6 +1,6 @@
-# CareNest Threat Model (OWASP Top 10)
+# Swasth Bharat Yojna Threat Model (OWASP Top 10)
 
-**Scope:** CareNest (`swasthbharatyojna.com`) — React + TypeScript SPA (`Vercel`) & NestJS + MongoDB Atlas + Supabase S3 API (`Render`), integrating MSG91 OTP and Razorpay Checkout/Webhooks.  
+**Scope:** Swasth Bharat Yojna (`swasthbharatyojna.com`) — React + TypeScript SPA (`Vercel`) & NestJS + MongoDB Atlas + Supabase S3 API (`Render`), integrating MSG91 OTP and Razorpay Checkout/Webhooks.  
 **Last Updated:** 2026-12-08
 
 ---

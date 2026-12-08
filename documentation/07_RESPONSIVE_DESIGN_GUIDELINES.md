@@ -2,7 +2,7 @@
 
 ## 1. Mobile-First Breakpoint Strategy
 
-CareNest is engineered **mobile-first**: base CSS classes target narrow mobile screens (`320px+`), progressively enhancing layouts at Tailwind's responsive breakpoints:
+Swasth Bharat Yojna is engineered **mobile-first**: base CSS classes target narrow mobile screens (`320px+`), progressively enhancing layouts at Tailwind's responsive breakpoints:
 
 | Breakpoint | Min Width | Primary Layout Behavior |
 |---|---|---|

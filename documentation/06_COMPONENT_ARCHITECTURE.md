@@ -2,7 +2,7 @@
 
 ## 1. Layered Component Hierarchy
 
-CareNest organizes reusable UI components into clear responsibility tiers inside `src/components/` and `src/layouts/`, with domain-specific workflows kept inside `src/features/<domain>/`:
+Swasth Bharat Yojna organizes reusable UI components into clear responsibility tiers inside `src/components/` and `src/layouts/`, with domain-specific workflows kept inside `src/features/<domain>/`:
 
 | Layer | Directory | Implemented Primitives (Phase 1) | Purpose |
 |---|---|---|---|

@@ -63,8 +63,8 @@ export function RouteErrorFallback() {
         : 'Something Went Wrong';
   const description = isStaleChunk
     ? isHi
-      ? 'CareNest का नया संस्करण अभी डिप्लॉय हुआ है। नवीनतम संस्करण लोड करने के लिए पृष्ठ पुनः लोड करें।'
-      : 'A newer version of CareNest was just deployed. Reload the page to load the latest version.'
+      ? 'Swasth Bharat Yojna का नया संस्करण अभी डिप्लॉय हुआ है। नवीनतम संस्करण लोड करने के लिए पृष्ठ पुनः लोड करें।'
+      : 'A newer version of Swasth Bharat Yojna was just deployed. Reload the page to load the latest version.'
     : error instanceof Error && error.message
       ? error.message
       : isHi

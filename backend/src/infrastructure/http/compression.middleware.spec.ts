@@ -11,7 +11,7 @@ function buildTestApp() {
     success: true,
     items: Array.from({ length: 60 }, (_, index) => ({
       id: `hosp_${index + 1}`,
-      name: `CareNest Verified Hospital Center ${index + 1}`,
+      name: `Swasth Bharat Yojna Verified Hospital Center ${index + 1}`,
       district: 'South Delhi',
       state: 'Delhi',
       cashlessAvailable: true,
@@ -27,7 +27,7 @@ function buildTestApp() {
   });
 
   app.get('/large-text', (_req, res) => {
-    res.type('text/plain').send('CareNest health scheme verification text. '.repeat(60));
+    res.type('text/plain').send('Swasth Bharat Yojna health scheme verification text. '.repeat(60));
   });
 
   app.get('/binary-pdf', (_req, res) => {
@@ -145,7 +145,7 @@ describe('Compression Middleware', () => {
     expect(res.status).toBe(200);
     expect(res.headers['content-encoding']).toBe('gzip');
     expect(zlib.gunzipSync(res.body).toString('utf8')).toContain(
-      'CareNest health scheme verification text.',
+      'Swasth Bharat Yojna health scheme verification text.',
     );
   });
 

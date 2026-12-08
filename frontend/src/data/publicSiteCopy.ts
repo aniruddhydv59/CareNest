@@ -143,12 +143,12 @@ export const PUBLIC_SITE_COPY: Record<SupportedLanguage, PublicSiteLocaleCopy> =
     },
     simulationBanner: {
       ariaLabel: 'Platform disclosure',
-      modeLabel: 'Independent Platform',
+      modeLabel: 'Healthcare Assistance Portal',
       disclaimerText: `${PLATFORM_DISCLOSURES.independentPlatform} ${PLATFORM_DISCLOSURES.noGovernmentAffiliation} ${PLATFORM_DISCLOSURES.separateVerificationFee}`,
     },
     errorBoundary: {
       title: 'Application Display Error',
-      body: 'CareNest encountered an unexpected interface error. No user data or transactions were affected.',
+      body: 'Swasth Bharat Yojna encountered an unexpected interface error. No user data or transactions were affected.',
       retryButton: 'Try reloading view',
     },
     notFound: {
@@ -157,7 +157,7 @@ export const PUBLIC_SITE_COPY: Record<SupportedLanguage, PublicSiteLocaleCopy> =
       heading: 'We Could Not Find That Page',
       requestedPathLabel: 'Requested path:',
       description:
-        'The page you are looking for does not exist or may have moved. Use the options below to continue navigating CareNest.',
+        'The page you are looking for does not exist or may have moved. Use the options below to continue navigating Swasth Bharat Yojna.',
       returnHome: 'Return to Home',
       goBack: 'Go Back',
       returnCitizenDashboard: 'Return to Citizen Dashboard',
@@ -177,21 +177,21 @@ export const PUBLIC_SITE_COPY: Record<SupportedLanguage, PublicSiteLocaleCopy> =
       onThisPage: 'On This Page',
       allDocuments: 'All Legal Documents',
       keyTakeaways: 'Key Takeaways',
-      noticeTitle: 'Independent Platform Notice',
-      contactLink: 'Contact CareNest',
+      noticeTitle: 'Platform Information Notice',
+      contactLink: 'Contact Swasth Bharat Yojna',
       noticeSuffix: 'with compliance or privacy questions.',
     },
   },
   hi: {
     disclosures: {
       independentPlatform:
-        'CareNest एक स्वतंत्र स्वास्थ्य देखभाल और बीमा सहायता प्लेटफ़ॉर्म है।',
+        'Swasth Bharat Yojna एक स्वतंत्र स्वास्थ्य देखभाल और बीमा सहायता प्लेटफ़ॉर्म है।',
       noGovernmentAffiliation:
-        'CareNest किसी भी सरकारी प्राधिकरण या सार्वजनिक एजेंसी से संबद्ध, समर्थित या उसकी ओर से कार्यरत नहीं है।',
+        'Swasth Bharat Yojna किसी भी सरकारी प्राधिकरण या सार्वजनिक एजेंसी से संबद्ध, समर्थित या उसकी ओर से कार्यरत नहीं है।',
       noUnverifiedInsurerPartnership:
-        'CareNest बिना सत्यापित प्रमाण के किसी भी बीमाकर्ता साझेदारी का दावा या संकेत नहीं करता।',
+        'Swasth Bharat Yojna बिना सत्यापित प्रमाण के किसी भी बीमाकर्ता साझेदारी का दावा या संकेत नहीं करता।',
       noOutcomeGuarantee:
-        'CareNest बीमा स्वीकृति, पॉलिसी कवरेज या दावा निपटान की कोई गारंटी नहीं देता।',
+        'Swasth Bharat Yojna बीमा स्वीकृति, पॉलिसी कवरेज या दावा निपटान की कोई गारंटी नहीं देता।',
       separateVerificationFee:
         '₹50 का एकमुश्त सदस्य प्रोफ़ाइल सत्यापन शुल्क बीमा प्रीमियम भुगतान से पूरी तरह अलग है।',
       verificationDeadline:
@@ -199,7 +199,7 @@ export const PUBLIC_SITE_COPY: Record<SupportedLanguage, PublicSiteLocaleCopy> =
       conditionalCardIssuance:
         'बीमा कार्ड जारी होना आवश्यक अंडरराइटिंग, बीमाकर्ता स्वीकृति और वास्तविक पॉलिसी सक्रियण पर निर्भर करता है।',
       verifiedHospitalsOnly:
-        'केवल सत्यापित अस्पताल जानकारी ही सत्यापित रूप में दिखाई जाती है; CareNest सूचीबद्ध अस्पतालों को स्वतः कैशलेस या नेटवर्क अस्पताल नहीं बताता।',
+        'केवल सत्यापित अस्पताल जानकारी ही सत्यापित रूप में दिखाई जाती है; Swasth Bharat Yojna सूचीबद्ध अस्पतालों को स्वतः कैशलेस या नेटवर्क अस्पताल नहीं बताता।',
       ownerApprovedSchemesOnly:
         'सक्रिय रूप में दिखाए जाने से पहले योजना रिकॉर्ड का सत्यापित और स्वामी-अनुमोदित होना आवश्यक है।',
       noStandaloneNotifications:
@@ -251,11 +251,11 @@ export const PUBLIC_SITE_COPY: Record<SupportedLanguage, PublicSiteLocaleCopy> =
       ariaLabel: 'प्लेटफ़ॉर्म प्रकटीकरण',
       modeLabel: 'स्वतंत्र प्लेटफ़ॉर्म',
       disclaimerText:
-        'CareNest एक स्वतंत्र स्वास्थ्य देखभाल और बीमा सहायता प्लेटफ़ॉर्म है। हम किसी भी सरकारी प्राधिकरण से संबद्ध नहीं हैं और ₹50 का सदस्य प्रोफ़ाइल सत्यापन शुल्क बीमा प्रीमियम से अलग है।',
+        'Swasth Bharat Yojna एक स्वतंत्र स्वास्थ्य देखभाल और बीमा सहायता प्लेटफ़ॉर्म है। हम किसी भी सरकारी प्राधिकरण से संबद्ध नहीं हैं और ₹50 का सदस्य प्रोफ़ाइल सत्यापन शुल्क बीमा प्रीमियम से अलग है।',
     },
     errorBoundary: {
       title: 'एप्लिकेशन प्रदर्शन त्रुटि',
-      body: 'CareNest में एक अनपेक्षित इंटरफ़ेस त्रुटि हुई। कोई भी उपयोगकर्ता डेटा या लेनदेन प्रभावित नहीं हुआ है।',
+      body: 'Swasth Bharat Yojna में एक अनपेक्षित इंटरफ़ेस त्रुटि हुई। कोई भी उपयोगकर्ता डेटा या लेनदेन प्रभावित नहीं हुआ है।',
       retryButton: 'दृश्य पुनः लोड करने का प्रयास करें',
     },
     notFound: {
@@ -264,7 +264,7 @@ export const PUBLIC_SITE_COPY: Record<SupportedLanguage, PublicSiteLocaleCopy> =
       heading: 'यह पृष्ठ उपलब्ध नहीं है',
       requestedPathLabel: 'अनुरोधित पथ:',
       description:
-        'आप जो पृष्ठ खोज रहे हैं वह मौजूद नहीं है या स्थानांतरित हो गया है। CareNest पर आगे बढ़ने के लिए नीचे दिए गए विकल्पों का उपयोग करें।',
+        'आप जो पृष्ठ खोज रहे हैं वह मौजूद नहीं है या स्थानांतरित हो गया है। Swasth Bharat Yojna पर आगे बढ़ने के लिए नीचे दिए गए विकल्पों का उपयोग करें।',
       returnHome: 'होम पर लौटें',
       goBack: 'पीछे जाएँ',
       returnCitizenDashboard: 'नागरिक डैशबोर्ड पर लौटें',
@@ -285,7 +285,7 @@ export const PUBLIC_SITE_COPY: Record<SupportedLanguage, PublicSiteLocaleCopy> =
       allDocuments: 'सभी कानूनी दस्तावेज़',
       keyTakeaways: 'मुख्य बिंदु',
       noticeTitle: 'स्वतंत्र प्लेटफ़ॉर्म सूचना',
-      contactLink: 'CareNest से संपर्क करें',
+      contactLink: 'Swasth Bharat Yojna से संपर्क करें',
       noticeSuffix: '— अनुपालन या गोपनीयता प्रश्नों के लिए।',
     },
   },

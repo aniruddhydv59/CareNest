@@ -21,7 +21,7 @@ import {
 
 async function runSeed() {
   const logger = new StructuredLoggerService();
-  logger.info('Starting CareNest Database Seeding...');
+  logger.info('Starting Swasth Bharat Yojna Database Seeding...');
   const app = await NestFactory.createApplicationContext(AppModule, { logger });
 
   try {
@@ -138,12 +138,12 @@ async function runSeed() {
       { key: 'default' },
       {
         key: 'default',
-        platformDisplayName: 'CareNest',
+        platformDisplayName: 'Swasth Bharat Yojna',
         platformTagline: 'Independent Public Health Assistance Platform',
         defaultLanguage: 'en',
         supportedLanguages: ['en', 'hi'],
         sessionTimeoutMinutesInfo: 15,
-        supportContactEmail: process.env.SUPPORT_CONTACT_EMAIL || 'support@swasthbharatyojna.com',
+        supportContactEmail: process.env.SUPPORT_CONTACT_EMAIL || 'support.sbyhealthservices@gmail.com',
         supportContactPhone: '+91 1800 123 4567',
         updatedBySuperAdminId: superAdmin._id,
       },
@@ -282,7 +282,7 @@ async function runSeed() {
       `Bulk-upserted ${appBatchSummary.totalOperations} sample applications for South Delhi (${appBatchSummary.batches} batch).`,
     );
 
-    logger.info('CareNest Database seeding completed successfully!');
+    logger.info('Swasth Bharat Yojna Database seeding completed successfully!');
   } catch (err) {
     logger.error(
       'Seeding failed with error',

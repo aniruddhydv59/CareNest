@@ -39,7 +39,7 @@ export class InMemoryRateLimitBackend implements RateLimitBackend {
 
 /**
  * Shared Upstash Redis REST backend so rate-limit counters stay consistent
- * across multiple CareNest server instances with zero TCP connection pooling overhead.
+ * across multiple Swasth Bharat Yojna server instances with zero TCP connection pooling overhead.
  */
 export class UpstashRedisRateLimitBackend implements RateLimitBackend {
   private readonly logger = new Logger(UpstashRedisRateLimitBackend.name);

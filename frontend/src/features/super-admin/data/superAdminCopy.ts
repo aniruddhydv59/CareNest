@@ -114,7 +114,7 @@ export const SUPER_ADMIN_COPY: Record<SupportedLanguage, SuperAdminLocaleCopy> =
     dashboardEyebrow: 'Super Admin Portal · Platform-Wide Governance Overview',
     dashboardHeading: 'Super Admin Dashboard',
     dashboardSubtitle:
-      'Platform-wide operational summary derived strictly from CareNest frontend datasets.',
+      'Platform-wide operational summary derived strictly from Swasth Bharat Yojna frontend datasets.',
     disclosureTitle: 'Frontend Metrics Only Not Real Platform Statistics',
     disclosureBody:
       'All Admin counts, application metrics, charts, and activity items below are derived from fictional frontend records. approvals do NOT represent official scheme approval or insurance coverage.',
@@ -247,7 +247,7 @@ export const SUPER_ADMIN_COPY: Record<SupportedLanguage, SuperAdminLocaleCopy> =
     dashboardEyebrow: 'सुपर एडमिन पोर्टल · प्लेटफ़ॉर्म-स्तरीय गवर्नेंस अवलोकन',
     dashboardHeading: 'सुपर एडमिन डैशबोर्ड',
     dashboardSubtitle:
-      'CareNest फ्रंटएंड प्रदर्शन डेटासेट से सीधे गणना किया गया प्लेटफ़ॉर्म-व्यापी संचालन सारांश।',
+      'Swasth Bharat Yojna फ्रंटएंड प्रदर्शन डेटासेट से सीधे गणना किया गया प्लेटफ़ॉर्म-व्यापी संचालन सारांश।',
     disclosureTitle: 'केवल फ्रंटएंड प्रदर्शन आँकड़े — वास्तविक प्लेटफ़ॉर्म आँकड़े नहीं',
     disclosureBody:
       'नीचे दी गई सभी एडमिन संख्याएँ, आवेदन मेट्रिक्स, चार्ट और गतिविधियाँ काल्पनिक फ्रंटएंड प्रदर्शन रिकॉर्ड से ली गई हैं। स्वीकृति आधिकारिक योजना स्वीकृति या बीमा कवरेज नहीं दर्शाती।',

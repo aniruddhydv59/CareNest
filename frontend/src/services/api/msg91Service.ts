@@ -341,7 +341,7 @@ export async function retryMsg91WidgetOtp(
  * Shared Login/Registration OTP dispatch flow:
  * 1) Awaits browser MSG91 widget SMS delivery first (so real SMS + captcha complete cleanly).
  * 2) Falls back to backend dispatch only if widget wasn't loaded (e.g. server SendOTP mode).
- * 3) Registers the CareNest backend challengeId and never proceeds if neither dispatched an SMS.
+ * 3) Registers the Swasth Bharat Yojna backend challengeId and never proceeds if neither dispatched an SMS.
  */
 export async function requestCitizenOtpWithWidget(
   mobileNumber: string,

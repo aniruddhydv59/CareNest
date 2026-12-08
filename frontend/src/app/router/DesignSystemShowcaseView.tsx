@@ -153,7 +153,7 @@ const RELATIONSHIP_OPTIONS: readonly SelectOption[] = FAMILY_RELATIONSHIPS.map((
 
 /**
  * Internal Phase 1 UI Foundation & Design System showcase route ("/__design-system").
- * Strictly an engineering preview surface — NOT a CareNest product page.
+ * Strictly an engineering preview surface — NOT a Swasth Bharat Yojna product page.
  */
 export function DesignSystemShowcaseView() {
   useDocumentTitle('Design System & UI Foundation Preview');
@@ -230,7 +230,7 @@ export function DesignSystemShowcaseView() {
           spacing="md"
           headingLevel="h1"
           eyebrow="Internal Component Preview — Phase 1 Only"
-          title="CareNest Design System & UI Foundation"
+          title="Swasth Bharat Yojna Design System & UI Foundation"
           description="Clinical tokens, typography, layout primitives, accessible form controls, navigation primitives, and required UI states. This route is strictly an internal foundation preview and not a product page."
           actions={
             <Link
@@ -408,7 +408,7 @@ export function DesignSystemShowcaseView() {
           <Modal
             isOpen={isModalOpen}
             onClose={() => setIsModalOpen(false)}
-            title="CareNest Accessible Dialog Primitive"
+            title="Swasth Bharat Yojna Accessible Dialog Primitive"
             description="Keyboard Tab stays trapped inside this dialog and returns to the trigger button on Escape or close."
             footer={
               <>
@@ -444,7 +444,7 @@ export function DesignSystemShowcaseView() {
                 placeholder="e.g. 560001"
                 required
                 leftIcon={<Search className="h-4 w-4" />}
-                hint="Validated via CareNest isValidIndianPinCode helper."
+                hint="Validated via Swasth Bharat Yojna isValidIndianPinCode helper."
                 error={errors.pinCode?.message}
                 {...register('pinCode')}
               />
@@ -476,7 +476,7 @@ export function DesignSystemShowcaseView() {
               <RadioGroup
                 name="communication-channel-preview"
                 legend="Essential Communication Channel (Card Variant)"
-                hint="CareNest permits only essential OTP, payment, and security communications."
+                hint="Swasth Bharat Yojna permits only essential OTP, payment, and security communications."
                 variant="card"
                 value={selectedDeliveryMode}
                 onChange={setSelectedDeliveryMode}
@@ -594,7 +594,7 @@ export function DesignSystemShowcaseView() {
                   <Stack direction="horizontal" gap="md" align="center" wrap>
                     <Avatar name="Ananya Sharma" size="sm" status="verified" />
                     <Avatar name="Rohan Verma" size="md" tone="secondary" status="pending" />
-                    <Avatar name="CareNest Admin" size="lg" tone="neutral" status="offline" />
+                    <Avatar name="Swasth Bharat Yojna Admin" size="lg" tone="neutral" status="offline" />
                     <Avatar name="Dr Meera Nair" size="xl" tone="brand" />
                   </Stack>
                 </Stack>

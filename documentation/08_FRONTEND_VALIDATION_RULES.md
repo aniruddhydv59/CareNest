@@ -1,8 +1,8 @@
 # 08 — Frontend Validation Rules
 
-All CareNest forms use **React Hook Form** integrated with **Zod** (`@hookform/resolvers/zod`) for declarative, strictly typed client-side validation.
+All Swasth Bharat Yojna forms use **React Hook Form** integrated with **Zod** (`@hookform/resolvers/zod`) for declarative, strictly typed client-side validation.
 
-> **Important:** Because CareNest is strictly a frontend application, Zod schemas validate format, completeness, and business-rule constraints in the browser only. They do not represent server-side verification or real identity checks.
+> **Important:** Because Swasth Bharat Yojna is strictly a frontend application, Zod schemas validate format, completeness, and business-rule constraints in the browser only. They do not represent server-side verification or real identity checks.
 
 ---
 
@@ -51,7 +51,7 @@ All CareNest forms use **React Hook Form** integrated with **Zod** (`@hookform/r
 ### F. Scheme & Application Forms (`/citizen/applications/*`)
 - **Selected Family Member:** Required valid member ID.
 - **Owner-Approved Guard:** Application initiation blocked on frontend if scheme status !== `'owner_approved'`.
-- **Declaration Checkbox:** Required acknowledgment that CareNest does not guarantee insurance approval, coverage, or claim settlement.
+- **Declaration Checkbox:** Required acknowledgment that Swasth Bharat Yojna does not guarantee insurance approval, coverage, or claim settlement.
 
 ### G. Admin & Super Admin Governance Forms (`/admin/*`, `/super-admin/*`)
 - **Admin Decision Form:** Decision enum (`'approve' | 'reject' | 'request_correction' | 'request_documents'`); remarks mandatory (`min 10 chars`) for rejection, correction, or document requests.

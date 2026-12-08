@@ -1,5 +1,5 @@
 /**
- * Pure, UI-independent session and role-guard utilities for the CareNest Admin & Super Admin
+ * Pure, UI-independent session and role-guard utilities for the Swasth Bharat Yojna Admin & Super Admin
  * portals (Phase 5.1). Strictly frontend demonstration state — never production security.
  */
 

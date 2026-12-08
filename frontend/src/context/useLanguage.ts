@@ -11,7 +11,7 @@ export interface LanguageContextValue {
 export const LanguageContext = createContext<LanguageContextValue | null>(null);
 
 /**
- * Reads and updates the active CareNest interface language ('en' | 'hi').
+ * Reads and updates the active Swasth Bharat Yojna interface language ('en' | 'hi').
  */
 export function useLanguage(): LanguageContextValue {
   const context = useContext(LanguageContext);

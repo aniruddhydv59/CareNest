@@ -27,7 +27,7 @@ import {
  */
 export function DeleteAccountPage() {
   const { language } = useLanguage();
-  useDocumentTitle(language === 'hi' ? 'खाता हटाएँ | CareNest' : 'Delete Account | CareNest');
+  useDocumentTitle(language === 'hi' ? 'खाता हटाएँ | Swasth Bharat Yojna' : 'Delete Account | Swasth Bharat Yojna');
 
   const storedUser = getStoredUser() as { role?: string } | null;
   const isLoggedInCitizen = Boolean(getStoredAccessToken() && storedUser?.role === 'citizen');
@@ -151,12 +151,12 @@ export function DeleteAccountPage() {
     <div className="mx-auto max-w-3xl space-y-6 py-4">
       <Section
         eyebrow={language === 'hi' ? 'डेटा एवं गोपनीयता' : 'Data & Privacy'}
-        title={language === 'hi' ? 'CareNest खाता हटाएँ' : 'Delete Your CareNest Account'}
+        title={language === 'hi' ? 'Swasth Bharat Yojna खाता हटाएँ' : 'Delete Your Swasth Bharat Yojna Account'}
         headingLevel="h1"
         description={
           language === 'hi'
-            ? 'आप अपना CareNest खाता और उससे जुड़ा सारा व्यक्तिगत डेटा स्थायी रूप से हटा सकते हैं।'
-            : 'Permanently delete your CareNest account, profile, family members, and uploaded documents.'
+            ? 'आप अपना Swasth Bharat Yojna खाता और उससे जुड़ा सारा व्यक्तिगत डेटा स्थायी रूप से हटा सकते हैं।'
+            : 'Permanently delete your Swasth Bharat Yojna account, profile, family members, and uploaded documents.'
         }
         surface="card"
         spacing="lg"
@@ -201,8 +201,8 @@ export function DeleteAccountPage() {
           </div>
           <p className="text-sm text-ink-secondary">
             {language === 'hi'
-              ? 'आपका CareNest खाता और सभी व्यक्तिगत डेटा हटा दिया गया है।'
-              : 'Your CareNest account and all associated personal data have been permanently deleted.'}
+              ? 'आपका Swasth Bharat Yojna खाता और सभी व्यक्तिगत डेटा हटा दिया गया है।'
+              : 'Your Swasth Bharat Yojna account and all associated personal data have been permanently deleted.'}
           </p>
           <Link to="/" className="inline-flex text-sm font-semibold text-brand-700 underline">
             {language === 'hi' ? 'होम पेज पर जाएँ' : 'Return to Home'}
@@ -315,9 +315,16 @@ export function DeleteAccountPage() {
       )}
 
       <p className="text-xs text-ink-muted">
+        {language === 'hi' ? 'सहायता / शिकायत संपर्क: ' : 'Privacy & Grievance Contact: '}
+        <a
+          href="mailto:support.sbyhealthservices@gmail.com"
+          className="font-medium text-brand-700 underline-offset-4 hover:underline"
+        >
+          support.sbyhealthservices@gmail.com
+        </a>
         {language === 'hi'
-          ? 'सहायता / शिकायत संपर्क: Shivamrdx0000@gmail.com | +91 9193708881 (7 कार्य दिवसों के भीतर उत्तर)।'
-          : 'Privacy & Grievance Contact: Shivamrdx0000@gmail.com | +91 9193708881 (Response within 7 working days).'}
+          ? ' (7 कार्य दिवसों के भीतर उत्तर)।'
+          : ' (Response within 7 working days).'}
       </p>
     </div>
   );

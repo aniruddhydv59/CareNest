@@ -27,8 +27,8 @@ describe('HospitalsService', () => {
 
   const mockDemoFixture = {
     slug: 'demo-pending-hospital',
-    name: 'CareNest Demo Clinic',
-    nameLower: 'carenest demo clinic',
+    name: 'Swasth Bharat Yojna Demo Clinic',
+    nameLower: 'swasth bharat yojna demo clinic',
     verificationStatus: 'pending',
     recordKind: 'demo_fixture',
   };

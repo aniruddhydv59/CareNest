@@ -1,7 +1,7 @@
-# CareNest Production REST API Backend
+# Swasth Bharat Yojna Production REST API Backend
 
 > **Independent Public Health Assistance Platform API**
-> Built strictly in accordance with CareNest Handoff Specifications and 14 Non-Negotiable Business Rules.
+> Built strictly in accordance with Swasth Bharat Yojna Handoff Specifications and 14 Non-Negotiable Business Rules.
 
 ---
 
@@ -142,7 +142,7 @@ npm run build
 
 ## 🛡️ The 14 Non-Negotiable Business Rules Enforced
 
-1. **Independent Identity:** CareNest never represents government or insurer authority.
+1. **Independent Identity:** Swasth Bharat Yojna never represents government or insurer authority.
 2. **Fixed ₹50 Verification Fee:** Strictly separate from insurance premiums.
 3. **Server-Derived 30-Day Window:** Computed on the server (`paidAt + 30 days`); no client overrides.
 4. **Family Relationships:** Strictly limited to `spouse`, `child`, `parent` (`self` is profile).

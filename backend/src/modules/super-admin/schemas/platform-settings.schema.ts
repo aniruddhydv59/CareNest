@@ -8,7 +8,7 @@ export class PlatformSettings {
   @Prop({ type: String, required: true, unique: true, default: 'default', index: true })
   key!: string;
 
-  @Prop({ type: String, required: true, default: 'CareNest' })
+  @Prop({ type: String, required: true, default: 'Swasth Bharat Yojna' })
   platformDisplayName!: string;
 
   @Prop({
@@ -27,7 +27,7 @@ export class PlatformSettings {
   @Prop({ type: Number, required: true, default: 15 })
   sessionTimeoutMinutesInfo!: number;
 
-  @Prop({ type: String, required: true, default: 'support@carenest.org' })
+  @Prop({ type: String, required: true, default: 'support.sbyhealthservices@gmail.com' })
   supportContactEmail!: string;
 
   @Prop({ type: String, required: true, default: '+91 1800 123 4567' })

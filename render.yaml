@@ -1,4 +1,4 @@
-# Render Blueprint — CareNest NestJS backend.
+# Render Blueprint — Swasth Bharat Yojna NestJS backend.
 # Apply: Render Dashboard -> New -> Blueprint, point at this repo. Service rootDir = backend.
 # Secrets marked `sync: false` are NOT stored here; set them in the Render dashboard.
 # MongoDB: use MongoDB Atlas (Render has no managed MongoDB) and set MONGODB_URI.

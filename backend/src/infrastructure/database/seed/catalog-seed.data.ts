@@ -31,7 +31,7 @@ export const SEED_INSURANCE_PLANS = [
     ],
     underwritingNotes: [
       'Final premium, loadings, and policy issuance depend strictly on insurer medical underwriting.',
-      'CareNest does not guarantee approval, coverage activation, or claim settlement.',
+      'Swasth Bharat Yojna does not guarantee approval, coverage activation, or claim settlement.',
       'Insurance card issuance is conditional on underwriting completion and active policy issuance.',
     ],
     isActive: true,
@@ -69,7 +69,7 @@ export const SEED_INSURANCE_PLANS = [
     ],
     underwritingNotes: [
       'Medical tele-underwriting and standard disclosures required prior to quotation confirmation.',
-      'CareNest does not underwrite or issue policies directly.',
+      'Swasth Bharat Yojna does not underwrite or issue policies directly.',
     ],
     isActive: true,
     isDemoData: true,
@@ -160,14 +160,14 @@ export const SEED_HEALTH_SCHEMES = [
     approvalStatus: 'owner_approved',
     ownerApprovedAt: new Date('2026-10-12'),
     coverageScope: 'Annual diagnostic panels & preventive screenings',
-    targetBeneficiaries: 'Verified CareNest household members (self, spouse, child, parent)',
+    targetBeneficiaries: 'Verified Swasth Bharat Yojna household members (self, spouse, child, parent)',
     regionScope: 'Selected participating districts (Illustrative)',
     indicativeBenefitCapInr: 15000,
     assistanceType: 'Structured guidance & documentation facilitation',
     summary:
       'Assists verified households in preparing eligibility documentation for preventive diagnostic and early-detection health screenings.',
     eligibilityCriteria: [
-      'Completed CareNest Member Profile Verification within the 30-day verification window',
+      'Completed Swasth Bharat Yojna Member Profile Verification within the 30-day verification window',
       'Valid household member entry categorized under self, spouse, child, or parent',
       'Current residential proof matching an eligible participating district',
     ],
@@ -177,7 +177,7 @@ export const SEED_HEALTH_SCHEMES = [
       'Household member relationship declaration',
     ],
     importantDisclosures: [
-      'CareNest is an independent assistance platform and is not a government authority.',
+      'Swasth Bharat Yojna is an independent assistance platform and is not a government authority.',
       'Scheme representation is illustrative and verified as owner-approved within this demo.',
       'Submitting an application does not guarantee scheme approval or benefit disbursement.',
     ],
@@ -199,18 +199,18 @@ export const SEED_HEALTH_SCHEMES = [
     summary:
       'Helps families organize antenatal records, identity proofs, and dependent documents for maternal and early-childhood health support programs.',
     eligibilityCriteria: [
-      'Active verified household profile on CareNest',
+      'Active verified household profile on Swasth Bharat Yojna',
       'Beneficiary listed as self, spouse, or dependent child',
       'Clinical antenatal registration record or birth record for newborn enrollment',
     ],
     requiredDocuments: [
       'Identity and age verification document of beneficiary',
       'Hospital/clinical registration card or Mother & Child protection record',
-      'CareNest Member Profile Verification receipt reference',
+      'Swasth Bharat Yojna Member Profile Verification receipt reference',
     ],
     importantDisclosures: [
       'Assistance is educational and administrative in nature.',
-      'CareNest does not disburse public welfare funds or grant clinical approvals.',
+      'Swasth Bharat Yojna does not disburse public welfare funds or grant clinical approvals.',
     ],
     isDemoData: true,
   },
@@ -538,8 +538,8 @@ export const SEED_HOSPITALS = [
   },
   {
     slug: 'demo-unverified-facility',
-    name: 'CareNest Demonstration Unverified Facility',
-    nameLower: 'carenest demonstration unverified facility',
+    name: 'Swasth Bharat Yojna Demonstration Unverified Facility',
+    nameLower: 'swasth bharat yojna demonstration unverified facility',
     address: 'Plot 99, Demonstration Test Zone, New Delhi',
     state: 'Delhi',
     district: 'New Delhi',

@@ -66,7 +66,7 @@ interface LiveProfileSummary {
 }
 
 const RAZORPAY_PAYMENT_LINK = 'https://pages.razorpay.com/pl_U90r3EZBp7GpwI/view';
-const RAZORPAY_FALLBACK_EMAIL = 'Shivamrdx0000@gmail.com';
+const RAZORPAY_FALLBACK_EMAIL = 'support.sbyhealthservices@gmail.com';
 
 /**
  * Module C11 — ₹50.00 Member Profile Verification Payment Page ("/dashboard/verification/payment").

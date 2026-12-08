@@ -69,7 +69,7 @@ export class CatalogController {
       success: true,
       count: plans.length,
       data: plans,
-      disclaimer: 'CareNest provides informational plan details only and does not issue policies or guarantee underwriting approval.',
+      disclaimer: 'Swasth Bharat Yojna provides informational plan details only and does not issue policies or guarantee underwriting approval.',
     };
   }
 
@@ -104,7 +104,7 @@ export class CatalogController {
       success: true,
       count: schemes.length,
       data: schemes,
-      disclaimer: 'CareNest is an independent assistance platform. Submitting an application does not guarantee scheme benefit approval.',
+      disclaimer: 'Swasth Bharat Yojna is an independent assistance platform. Submitting an application does not guarantee scheme benefit approval.',
     };
   }
 
@@ -150,7 +150,7 @@ export class ContactController {
 
     return {
       success: true,
-      message: 'Thank you for reaching out to CareNest. Your inquiry has been received.',
+      message: 'Thank you for reaching out to Swasth Bharat Yojna. Your inquiry has been received.',
       data: result,
     };
   }

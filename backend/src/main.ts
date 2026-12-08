@@ -66,7 +66,7 @@ async function bootstrap() {
       if (corsOrigins.includes(origin) || corsOrigins.includes('*')) {
         return callback(null, true);
       }
-      return callback(new Error(`Origin ${origin} not allowed by CareNest CORS policy`), false);
+      return callback(new Error(`Origin ${origin} not allowed by Swasth Bharat Yojna CORS policy`), false);
     },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
@@ -94,9 +94,9 @@ async function bootstrap() {
 
   // Swagger OpenAPI Documentation
   const swaggerConfig = new DocumentBuilder()
-    .setTitle('CareNest API')
+    .setTitle('Swasth Bharat Yojna API')
     .setDescription(
-      'CareNest Independent Healthcare & Insurance Assistance Platform — Modular Monolith REST API Documentation',
+      'Swasth Bharat Yojna Independent Healthcare & Insurance Assistance Platform — Modular Monolith REST API Documentation',
     )
     .setVersion('0.1.0')
     .addTag('Health', 'Liveness & readiness probes')
@@ -122,7 +122,7 @@ async function bootstrap() {
 
   const document = SwaggerModule.createDocument(app, swaggerConfig);
   SwaggerModule.setup('api/docs', app, document, {
-    customSiteTitle: 'CareNest API Documentation',
+    customSiteTitle: 'Swasth Bharat Yojna API Documentation',
     swaggerOptions: {
       persistAuthorization: true,
       docExpansion: 'list',
@@ -147,7 +147,7 @@ async function bootstrap() {
   });
 
   logger.log(
-    `🚀 CareNest Backend successfully started on port ${port} [${process.env.NODE_ENV || 'development'}]`,
+    `🚀 Swasth Bharat Yojna Backend successfully started on port ${port} [${process.env.NODE_ENV || 'development'}]`,
   );
   logger.log(`📚 Swagger OpenAPI Documentation available at: http://localhost:${port}/api/docs`);
   logger.log(`❤️  Health Probe available at: http://localhost:${port}/${apiPrefix}/health`);
@@ -155,7 +155,7 @@ async function bootstrap() {
 
 bootstrap().catch((err) => {
   new StructuredLoggerService().error(
-    'Failed to bootstrap CareNest backend application',
+    'Failed to bootstrap Swasth Bharat Yojna backend application',
     err instanceof Error ? err.stack : String(err),
   );
   process.exit(1);

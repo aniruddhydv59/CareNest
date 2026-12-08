@@ -35,7 +35,7 @@ export interface AdminAssignmentScope {
 }
 
 /**
- * CareNest explicitly omits a standalone Citizen Notifications module.
+ * Swasth Bharat Yojna explicitly omits a standalone Citizen Notifications module.
  * Only essential communications tied to core workflows are supported.
  */
 export type EssentialCommunicationType = 'otp' | 'payment' | 'security';

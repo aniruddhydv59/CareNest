@@ -126,7 +126,7 @@ export function AdminLoginPage() {
               CN
             </span>
             <span className="flex flex-col leading-tight">
-              <span className="text-base font-bold tracking-tight text-ink-primary">CareNest</span>
+              <span className="text-base font-bold tracking-tight text-ink-primary">Swasth Bharat Yojna</span>
               <span className="text-xs text-ink-muted">{copy.adminPortal.portalTitle}</span>
             </span>
           </Link>

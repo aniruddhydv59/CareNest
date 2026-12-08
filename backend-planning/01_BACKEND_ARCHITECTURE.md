@@ -1,11 +1,11 @@
-# A. CareNest Backend Architecture Specification
+# A. Swasth Bharat Yojna Backend Architecture Specification
 
 ## 1. Architectural Style
 
 - **Modular Monolith** built on **NestJS + TypeScript**, backed by **MongoDB Atlas + Mongoose**.
 - Global REST prefix: `/api/v1`.
 - OpenAPI / Swagger documentation exposed at `/api/docs` (disabled or basic-auth gated in production if required by client).
-- Strictly preserves all approved CareNest business rules, portal role isolation (`citizen`, `admin`, `super_admin`), and client-owned external integration boundaries (MSG91 OTP, Razorpay payments, hosting).
+- Strictly preserves all approved Swasth Bharat Yojna business rules, portal role isolation (`citizen`, `admin`, `super_admin`), and client-owned external integration boundaries (MSG91 OTP, Razorpay payments, hosting).
 
 ## 2. NestJS Folder Structure
 

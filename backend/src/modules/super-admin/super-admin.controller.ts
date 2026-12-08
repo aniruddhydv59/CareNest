@@ -139,7 +139,7 @@ export class SuperAdminController {
   @Get('settings')
   @ApiOperation({
     summary: 'Get platform singleton settings',
-    description: 'Retrieves CareNest platform disclosures, languages, and contact parameters.',
+    description: 'Retrieves Swasth Bharat Yojna platform disclosures, languages, and contact parameters.',
   })
   @ApiResponse({ status: HttpStatus.OK, description: 'Settings retrieved' })
   async getPlatformSettings() {

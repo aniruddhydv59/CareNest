@@ -2,9 +2,9 @@
 
 ## 1. Platform Identity & Mission
 
-**CareNest** is an independent healthcare and insurance assistance platform frontend designed to help citizens explore insurance options, manage household member profiles, complete member profile verification workflows, discover verified hospital information, and submit or track assistance applications.
+**Swasth Bharat Yojna** is an independent healthcare and insurance assistance platform frontend designed to help citizens explore insurance options, manage household member profiles, complete member profile verification workflows, discover verified hospital information, and submit or track assistance applications.
 
-> **Independence Disclosure:** CareNest is an independent healthcare and insurance assistance platform. It is **not** affiliated with, endorsed by, or acting on behalf of any government authority, public agency, or insurance regulator.
+> **Independence Disclosure:** Swasth Bharat Yojna is an independent healthcare and insurance assistance platform. It is **not** affiliated with, endorsed by, or acting on behalf of any government authority, public agency, or insurance regulator.
 
 ---
 
@@ -12,7 +12,7 @@
 
 | Persona | Portal Scope | Primary Goals |
 |---|---|---|
-| **Public Visitor** | Public Website & Legal Pages | Understand CareNest workflows, compare informational insurance plans, review verified scheme summaries, search verified hospitals, and read legal/compliance terms. |
+| **Public Visitor** | Public Website & Legal Pages | Understand Swasth Bharat Yojna workflows, compare informational insurance plans, review verified scheme summaries, search verified hospitals, and read legal/compliance terms. |
 | **Citizen** | Citizen Auth & Citizen Dashboard | Register/login via mobile OTP simulation, manage family members (`self`, `spouse`, `child`, `parent`), upload documents, complete the ₹50 Member Profile Verification fee simulation within 30 days, submit/track scheme applications, view policies/cards (when conditionally issued), and manage preferred hospitals or support tickets. |
 | **Admin** | Separate Admin Portal | Review assigned applications and member verification queues strictly scoped to assigned **District + Scheme**, request additional documents, and record approve/reject/correction decisions. |
 | **Super Admin** | Separate Super Admin Portal | Manage admins and District + Scheme assignments, govern scheme verification and owner approval, verify hospital records, oversee applications/payments/audit logs, and configure platform settings. |
@@ -23,7 +23,7 @@
 
 All Phase 0–7 implementations must preserve these 14 platform rules without exception:
 
-1. **Independent Platform:** CareNest is an independent healthcare and insurance assistance platform.
+1. **Independent Platform:** Swasth Bharat Yojna is an independent healthcare and insurance assistance platform.
 2. **No Government Affiliation:** Never imply government affiliation, endorsement, or official agency status.
 3. **No Unverified Insurer Partnerships:** Never represent or imply an insurer partnership without verified evidence.
 4. **No Outcome Guarantees:** Never guarantee insurance approval, policy coverage, or claim settlement.
@@ -42,7 +42,7 @@ All Phase 0–7 implementations must preserve these 14 platform rules without ex
 
 ## 4. Strict Frontend-Only Scope & Simulation Policy
 
-CareNest Phase 0+ delivers **exclusively a client-side React frontend**:
+Swasth Bharat Yojna Phase 0+ delivers **exclusively a client-side React frontend**:
 
 - **Out of Scope:** Backend APIs, databases, real SMS/OTP delivery, real payment gateways, real insurer underwriting, real policy/card issuance, real document storage/submission, and production hosting.
 - **Simulation Labelling:** Every authentication, OTP, ₹50 payment, receipt, and status-transition flow uses local mock state clearly labelled as a **Frontend-Only Simulation**.

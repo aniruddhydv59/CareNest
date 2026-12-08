@@ -163,7 +163,7 @@ export function VerificationReceiptPage() {
                 CN
               </span>
               <div>
-                <p className="text-base font-bold text-ink-primary">CareNest</p>
+                <p className="text-base font-bold text-ink-primary">Swasth Bharat Yojna</p>
                 <p className="text-xs text-ink-muted">{copy.common.badge}</p>
               </div>
             </div>

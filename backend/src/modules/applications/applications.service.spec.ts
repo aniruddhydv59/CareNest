@@ -15,7 +15,7 @@ describe('ApplicationsService', () => {
   const mockAdminUser = {
     userId: '507f1f77bcf86cd799439001',
     role: 'admin' as const,
-    email: 'admin.pune@carenest.org',
+    email: 'admin.pune@swasthbharatyojna.com',
     sessionId: 'session_mock_1',
   };
 

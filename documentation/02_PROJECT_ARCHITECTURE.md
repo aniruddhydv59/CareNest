@@ -2,13 +2,13 @@
 
 ## 1. System Boundary & Frontend-Only Architecture
 
-CareNest is structured as an isolated client-side workspace under `CareNest/` with two top-level directories:
+Swasth Bharat Yojna is structured as an isolated client-side workspace under `Swasth Bharat Yojna/` with two top-level directories:
 
-- **`CareNest/documentation/`**: Authoritative 10-part specification suite (`01_PROJECT_OVERVIEW.md` through `10_FINAL_HANDOVER_CHECKLIST.md`).
-- **`CareNest/frontend/`**: Standalone React + TypeScript single-page application (SPA) built with Vite and Tailwind CSS v4.
+- **`Swasth Bharat Yojna/documentation/`**: Authoritative 10-part specification suite (`01_PROJECT_OVERVIEW.md` through `10_FINAL_HANDOVER_CHECKLIST.md`).
+- **`Swasth Bharat Yojna/frontend/`**: Standalone React + TypeScript single-page application (SPA) built with Vite and Tailwind CSS v4.
 
 ### Frontend-Only Simulation Boundary
-CareNest executes **exclusively in the browser**:
+Swasth Bharat Yojna executes **exclusively in the browser**:
 
 - **No Backend or Persistence Server:** There are no backend APIs, database connections, live SMS/OTP gateways, payment processors, or insurer underwriting engines.
 - **Explicit Simulation Metadata Layer:** All simulation notices and environment boundaries live in `src/data/simulationMetadata.ts` (`SIMULATION_CONFIG`), surfaced via `src/context/useSimulation.ts` (`SimulationContext`, `useSimulation`), `src/context/SimulationContext.tsx` (`SimulationProvider`), and `src/components/common/SimulationBanner.tsx` (`SimulationBanner`).
@@ -55,7 +55,7 @@ CareNest executes **exclusively in the browser**:
 ## 3. Directory Structure & Layer Responsibilities
 
 ```text
-CareNest/
+Swasth Bharat Yojna/
 ├── documentation/
 │   ├── 01_PROJECT_OVERVIEW.md
 │   ├── 02_PROJECT_ARCHITECTURE.md
@@ -68,7 +68,7 @@ CareNest/
 │   ├── 09_DEVELOPMENT_ROADMAP.md
 │   └── 10_FINAL_HANDOVER_CHECKLIST.md
 └── frontend/
-    ├── index.html                        # SPA entry HTML with CareNest favicon & mount #root
+    ├── index.html                        # SPA entry HTML with Swasth Bharat Yojna favicon & mount #root
     ├── package.json                      # Scripts, dependencies, devDependencies
     ├── eslint.config.js                  # ESLint flat config (browser src + node configs)
     ├── tsconfig.json                     # Solution-style TS project references
@@ -223,7 +223,7 @@ All 14 non-negotiable business rules in `01_PROJECT_OVERVIEW.md` are encoded in 
 
 ## 9. Quality Gates & Verification Commands
 
-Run all commands from `CareNest/frontend/`:
+Run all commands from `Swasth Bharat Yojna/frontend/`:
 
 | Command | Purpose | Phase 0 Exit Gate |
 |---|---|---|

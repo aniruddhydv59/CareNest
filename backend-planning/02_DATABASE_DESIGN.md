@@ -1,4 +1,4 @@
-# B. CareNest Database Design (MongoDB Atlas + Mongoose)
+# B. Swasth Bharat Yojna Database Design (MongoDB Atlas + Mongoose)
 
 All timestamps use UTC (`timestamps: true` -> `createdAt`, `updatedAt`). Collections avoid storing raw OTPs, raw payment card/UPI details, or unmasked secrets.
 

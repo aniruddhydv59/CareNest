@@ -15,7 +15,7 @@ export interface FormFieldProps {
 }
 
 /**
- * Shared accessible label, hint, and alert-role error wrapper for CareNest form inputs.
+ * Shared accessible label, hint, and alert-role error wrapper for Swasth Bharat Yojna form inputs.
  */
 export function FormField({
   id,

@@ -78,7 +78,7 @@ export const MOCK_INSURANCE_PLANS: readonly MockInsurancePlan[] = [
     ],
     underwritingNotes: [
       'Final premium, loadings, and policy issuance depend strictly on insurer medical underwriting.',
-      'CareNest does not guarantee approval, coverage activation, or claim settlement.',
+      'Swasth Bharat Yojna does not guarantee approval, coverage activation, or claim settlement.',
       'Insurance card issuance is conditional on underwriting completion and active policy issuance.',
     ],
     isDemoData: true,
@@ -116,7 +116,7 @@ export const MOCK_INSURANCE_PLANS: readonly MockInsurancePlan[] = [
     underwritingNotes: [
       'Applicants above age 45 may require pre-policy medical tele-screening or clinical tests.',
       'Illustrative rates exclude statutory taxes and optional rider charges.',
-      'Separate from CareNest’s ₹50 one-time Member Profile Verification fee.',
+      'Separate from Swasth Bharat Yojna’s ₹50 one-time Member Profile Verification fee.',
     ],
     isDemoData: true,
   },
@@ -152,7 +152,7 @@ export const MOCK_INSURANCE_PLANS: readonly MockInsurancePlan[] = [
     ],
     underwritingNotes: [
       'Actual insurer terms, sub-limits, and waiting periods govern any issued policy.',
-      'CareNest provides informational comparison only and is not an insurance underwriter.',
+      'Swasth Bharat Yojna provides informational comparison only and is not an insurance underwriter.',
     ],
     isDemoData: true,
   },
@@ -260,7 +260,7 @@ export const MOCK_INSURANCE_PLANS: readonly MockInsurancePlan[] = [
     ],
     underwritingNotes: [
       'Benefit triggers require confirmed specialist diagnosis matching insurer clinical definitions.',
-      'CareNest does not adjudicate medical diagnoses or guarantee claim payouts.',
+      'Swasth Bharat Yojna does not adjudicate medical diagnoses or guarantee claim payouts.',
     ],
     isDemoData: true,
   },

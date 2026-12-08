@@ -5,27 +5,27 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="CareNest is an independent healthcare and insurance assistance platform helping citizens explore insurance options, complete member profile verification, and search verified hospital information."
+      content="Swasth Bharat Yojna is an independent healthcare and insurance assistance platform helping citizens explore insurance options, complete member profile verification, and search verified hospital information."
     />
     <link rel="icon" type="image/svg+xml" href="/icons/carenest-favicon.svg" />
     <link rel="canonical" href="https://swasthbharatyojna.com/" />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="CareNest" />
+    <meta property="og:site_name" content="Swasth Bharat Yojna" />
     <meta property="og:url" content="https://swasthbharatyojna.com/" />
-    <meta property="og:title" content="CareNest — Healthcare &amp; Insurance Assistance Platform" />
+    <meta property="og:title" content="Swasth Bharat Yojna — Healthcare &amp; Insurance Assistance Platform" />
     <meta
       property="og:description"
-      content="Explore health insurance options, search verified hospitals across India, and complete CareNest member profile verification."
+      content="Explore health insurance options, search verified hospitals across India, and complete Swasth Bharat Yojna member profile verification."
     />
     <meta property="og:image" content="https://swasthbharatyojna.com/images/hero-family-consultation.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="CareNest — Healthcare &amp; Insurance Assistance Platform" />
+    <meta name="twitter:title" content="Swasth Bharat Yojna — Healthcare &amp; Insurance Assistance Platform" />
     <meta
       name="twitter:description"
-      content="Explore health insurance options, search verified hospitals across India, and complete CareNest member profile verification."
+      content="Explore health insurance options, search verified hospitals across India, and complete Swasth Bharat Yojna member profile verification."
     />
     <meta name="twitter:image" content="https://swasthbharatyojna.com/images/hero-family-consultation.jpg" />
-    <title>CareNest — Healthcare &amp; Insurance Assistance Platform</title>
+    <title>Swasth Bharat Yojna — Healthcare &amp; Insurance Assistance Platform</title>
   </head>
   <body>
     <div id="root"></div>
@@ -35,9 +35,11 @@
       window.__msg91_init_error__ = null;
       var envWidgetId = "%VITE_MSG91_WIDGET_ID%";
       var envTokenAuth = "%VITE_MSG91_TOKEN_AUTH%";
+      var resolvedWidgetId = envWidgetId.indexOf("%VITE_") === 0 ? "" : envWidgetId.trim();
+      var resolvedTokenAuth = envTokenAuth.indexOf("%VITE_") === 0 ? "" : envTokenAuth.trim();
       var configuration = {
-        widgetId: envWidgetId.indexOf("%VITE_") === 0 || !envWidgetId ? "366c6568714a323032323936" : envWidgetId,
-        tokenAuth: envTokenAuth.indexOf("%VITE_") === 0 || !envTokenAuth ? "596752T4OKzzMhNKHK6b13c8acP1" : envTokenAuth,
+        widgetId: resolvedWidgetId,
+        tokenAuth: resolvedTokenAuth,
         exposeMethods: true,
         useShadowDOM: false,
         success: function(data) {
@@ -57,33 +59,37 @@
         }
       };
 
-      (function loadOtpScript(urls) {
-        var i = 0;
-        function attempt() {
-          var s = document.createElement('script');
-          s.src = urls[i];
-          s.async = true;
-          s.onload = function() {
-            if (typeof window.initSendOTP === 'function') {
-              window.initSendOTP(configuration);
-              window.__msg91_widget_loaded__ = true;
-            }
-          };
-          s.onerror = function() {
-            i++;
-            if (i < urls.length) {
-              attempt();
-            } else {
-              window.__msg91_init_error__ = 'Unable to load MSG91 OTP script.';
-            }
-          };
-          document.head.appendChild(s);
-        }
-        attempt();
-      })([
-        'https://verify.msg91.com/otp-provider.js',
-        'https://verify.phone91.com/otp-provider.js'
-      ]);
+      if (!resolvedWidgetId || !resolvedTokenAuth) {
+        window.__msg91_init_error__ = 'MSG91 widget credentials are not configured.';
+      } else {
+        (function loadOtpScript(urls) {
+          var i = 0;
+          function attempt() {
+            var s = document.createElement('script');
+            s.src = urls[i];
+            s.async = true;
+            s.onload = function() {
+              if (typeof window.initSendOTP === 'function') {
+                window.initSendOTP(configuration);
+                window.__msg91_widget_loaded__ = true;
+              }
+            };
+            s.onerror = function() {
+              i++;
+              if (i < urls.length) {
+                attempt();
+              } else {
+                window.__msg91_init_error__ = 'Unable to load MSG91 OTP script.';
+              }
+            };
+            document.head.appendChild(s);
+          }
+          attempt();
+        })([
+          'https://verify.msg91.com/otp-provider.js',
+          'https://verify.phone91.com/otp-provider.js'
+        ]);
+      }
     </script>
 
     <script type="module" src="/src/main.tsx"></script>

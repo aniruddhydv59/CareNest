@@ -181,12 +181,12 @@ export const AUTH_COPY: Record<SupportedLanguage, AuthLocaleCopy> = {
     asideBadge: 'Independent Assistance Platform',
     asideTitle: 'Simple, Transparent Citizen Access',
     asideDescription:
-      'Preview the CareNest citizen sign-in, OTP verification, and registration steps with clear disclosures and zero hidden actions.',
+      'Preview the Swasth Bharat Yojna citizen sign-in, OTP verification, and registration steps with clear disclosures and zero hidden actions.',
     asidePoints: [
       {
-        title: 'Not a Government Portal',
+        title: 'Verified Healthcare Support',
         detail:
-          'CareNest is an independent healthcare and insurance assistance platform with no government affiliation.',
+          'Swasth Bharat Yojna helps families explore health insurance options, verify member profiles, and search verified hospitals.',
       },
       {
         title: 'Essential Communications Only',
@@ -202,7 +202,7 @@ export const AUTH_COPY: Record<SupportedLanguage, AuthLocaleCopy> = {
     asideIsolationNote:
       'Citizen access is completely isolated from staff Admin and Super Admin portals.',
     footerIndependence:
-      'CareNest is an independent healthcare and insurance assistance platform.',
+      'Swasth Bharat Yojna is an independent healthcare and insurance assistance platform.',
     footerNonGovernment:
       'Not affiliated with, endorsed by, or acting on behalf of any government authority or insurer.',
     footerLinks: {
@@ -251,7 +251,7 @@ export const AUTH_COPY: Record<SupportedLanguage, AuthLocaleCopy> = {
       proceedToOtpButton: 'Continue to OTP UI',
       editNumberButton: 'Use Another Mobile Number',
       howItWorksLink: 'How Verification Works',
-      newUserPrompt: 'New to CareNest?',
+      newUserPrompt: 'New to Swasth Bharat Yojna?',
       registerLink: 'Citizen Registration',
       helpPrompt: 'Need assistance?',
       faqsLink: 'Read FAQs',
@@ -305,10 +305,10 @@ export const AUTH_COPY: Record<SupportedLanguage, AuthLocaleCopy> = {
       eyebrow: 'Citizen Portal · Registration',
       heading: 'Citizen Registration',
       subtitle:
-        'Complete your citizen registration details below to create your CareNest profile and continue to document upload.',
+        'Complete your citizen registration details below to create your Swasth Bharat Yojna profile and continue to document upload.',
       alertTitle: 'Secure Citizen Registration',
       alertBody:
-        'Your registration details are securely saved to your CareNest account. After verification, you can upload documents, add family members, and complete verification payment.',
+        'Your registration details are securely saved to your Swasth Bharat Yojna account. After verification, you can upload documents, add family members, and complete verification payment.',
       fields: {
         fullNameLabel: 'Full Name',
         fullNamePlaceholder: 'e.g., Priya Nair',
@@ -366,8 +366,8 @@ export const AUTH_COPY: Record<SupportedLanguage, AuthLocaleCopy> = {
     welcome: {
       pageTitle: 'Registration Complete',
       eyebrow: 'Citizen Portal Welcome',
-      headingWithName: (name) => `Welcome to CareNest, ${name}`,
-      headingFallback: 'Welcome to CareNest (Frontend)',
+      headingWithName: (name) => `Welcome to Swasth Bharat Yojna, ${name}`,
+      headingFallback: 'Welcome to Swasth Bharat Yojna (Frontend)',
       subtitle:
         'Your registration form inputs passed client-side validation in Mode.',
       notice:
@@ -397,12 +397,12 @@ export const AUTH_COPY: Record<SupportedLanguage, AuthLocaleCopy> = {
     asideBadge: 'स्वतंत्र सहायता प्लेटफ़ॉर्म',
     asideTitle: 'सरल और पारदर्शी नागरिक प्रवेश',
     asideDescription:
-      'स्पष्ट जानकारी और सुरक्षित फ्रंटएंड अनुभव के साथ CareNest नागरिक लॉगिन, OTP सत्यापन और पंजीकरण प्रक्रिया देखें।',
+      'स्पष्ट जानकारी और सुरक्षित फ्रंटएंड अनुभव के साथ Swasth Bharat Yojna नागरिक लॉगिन, OTP सत्यापन और पंजीकरण प्रक्रिया देखें।',
     asidePoints: [
       {
-        title: 'सरकारी पोर्टल नहीं',
+        title: 'सत्यापित स्वास्थ्य सहायता',
         detail:
-          'CareNest एक स्वतंत्र स्वास्थ्य और बीमा सहायता प्लेटफ़ॉर्म है; इसका किसी सरकारी संस्था से कोई संबंध नहीं है।',
+          'Swasth Bharat Yojna परिवारों को स्वास्थ्य बीमा विकल्प देखने, प्रोफ़ाइल सत्यापित करने और सत्यापित अस्पताल खोजने में सहायता करता है।',
       },
       {
         title: 'केवल आवश्यक सूचनाएँ',
@@ -418,7 +418,7 @@ export const AUTH_COPY: Record<SupportedLanguage, AuthLocaleCopy> = {
     asideIsolationNote:
       'नागरिक प्रवेश स्टाफ़ एडमिन और सुपर एडमिन पोर्टल से पूरी तरह अलग रखा गया है।',
     footerIndependence:
-      'CareNest एक स्वतंत्र स्वास्थ्य और बीमा सहायता प्लेटफ़ॉर्म है।',
+      'Swasth Bharat Yojna एक स्वतंत्र स्वास्थ्य और बीमा सहायता प्लेटफ़ॉर्म है।',
     footerNonGovernment:
       'यह किसी भी सरकारी प्राधिकरण या बीमा कंपनी से संबद्ध या समर्थित नहीं है।',
     footerLinks: {
@@ -467,7 +467,7 @@ export const AUTH_COPY: Record<SupportedLanguage, AuthLocaleCopy> = {
       proceedToOtpButton: 'OTP स्क्रीन पर जाएँ',
       editNumberButton: 'दूसरा मोबाइल नंबर दर्ज करें',
       howItWorksLink: 'सत्यापन प्रक्रिया जानें',
-      newUserPrompt: 'CareNest पर नए हैं?',
+      newUserPrompt: 'Swasth Bharat Yojna पर नए हैं?',
       registerLink: 'नागरिक पंजीकरण',
       helpPrompt: 'सहायता चाहिए?',
       faqsLink: 'अक्सर पूछे जाने वाले प्रश्न',
@@ -521,10 +521,10 @@ export const AUTH_COPY: Record<SupportedLanguage, AuthLocaleCopy> = {
       eyebrow: 'नागरिक पोर्टल · पंजीकरण',
       heading: 'नागरिक पंजीकरण',
       subtitle:
-        'अपनी CareNest प्रोफ़ाइल बनाने और दस्तावेज़ अपलोड करने के लिए नीचे दिए गए नागरिक पंजीकरण विवरण भरें।',
+        'अपनी Swasth Bharat Yojna प्रोफ़ाइल बनाने और दस्तावेज़ अपलोड करने के लिए नीचे दिए गए नागरिक पंजीकरण विवरण भरें।',
       alertTitle: 'सुरक्षित नागरिक पंजीकरण',
       alertBody:
-        'आपका पंजीकरण विवरण आपके CareNest खाते में सुरक्षित रूप से सहेजा जाता है। सत्यापन के बाद आप दस्तावेज़ अपलोड कर सकते हैं, परिवार के सदस्य जोड़ सकते हैं और भुगतान पूरा कर सकते हैं।',
+        'आपका पंजीकरण विवरण आपके Swasth Bharat Yojna खाते में सुरक्षित रूप से सहेजा जाता है। सत्यापन के बाद आप दस्तावेज़ अपलोड कर सकते हैं, परिवार के सदस्य जोड़ सकते हैं और भुगतान पूरा कर सकते हैं।',
       fields: {
         fullNameLabel: 'पूरा नाम',
         fullNamePlaceholder: 'जैसे: प्रिया नायर',
@@ -582,8 +582,8 @@ export const AUTH_COPY: Record<SupportedLanguage, AuthLocaleCopy> = {
     welcome: {
       pageTitle: 'पंजीकरण पूर्ण',
       eyebrow: 'नागरिक पोर्टल स्वागत',
-      headingWithName: (name) => `CareNest में स्वागत है, ${name}`,
-      headingFallback: 'CareNest में स्वागत है (फ्रंटएंड)',
+      headingWithName: (name) => `Swasth Bharat Yojna में स्वागत है, ${name}`,
+      headingFallback: 'Swasth Bharat Yojna में स्वागत है (फ्रंटएंड)',
       subtitle:
         'आपके पंजीकरण फ़ॉर्म विवरण ने केवल-फ्रंटएंड मोड में क्लाइंट-साइड सत्यापन पास कर लिया है।',
       notice:

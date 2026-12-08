@@ -27,7 +27,7 @@ Use this verification checklist at the end of every phase and prior to final pro
 ---
 
 ## 3. Mandatory Business Rule Compliance (All 14 Rules)
-- [ ] **Rule 1–2:** CareNest clearly presented as an independent healthcare and insurance assistance platform with zero implied government affiliation.
+- [ ] **Rule 1–2:** Swasth Bharat Yojna clearly presented as an independent healthcare and insurance assistance platform with zero implied government affiliation.
 - [ ] **Rule 3–4:** No unverified insurer partnership claims; no guarantee of insurance approval, coverage, or claim settlement.
 - [ ] **Rule 5–6:** ₹50 one-time Member Profile Verification fee clearly separated from insurance premiums, with 30-day completion deadline visible.
 - [ ] **Rule 7:** Insurance card issuance displayed strictly as conditional on underwriting, insurer approval, and policy activation.

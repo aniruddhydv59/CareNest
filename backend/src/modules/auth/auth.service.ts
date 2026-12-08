@@ -170,7 +170,7 @@ export class AuthService implements OnModuleInit {
       user: {
         id: user._id.toString(),
         role: user.role,
-        displayName: user.displayName || 'CareNest User',
+        displayName: user.displayName || 'Swasth Bharat Yojna User',
         mobileNumber: user.mobileNumber || undefined,
         email: user.email || undefined,
         adminCode: user.adminCode || undefined,

@@ -177,10 +177,10 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
       editButton: 'Edit Profile',
       noticeTitle: 'Citizen Profile & Readiness',
       noticeBody:
-        'Profile information shown here is saved in your CareNest account. Keep your state, district, and contact details updated for accurate hospital and scheme recommendations.',
+        'Profile information shown here is saved in your Swasth Bharat Yojna account. Keep your state, district, and contact details updated for accurate hospital and scheme recommendations.',
       updatedBannerTitle: 'Profile Updated',
       updatedBannerBody:
-        'Your profile changes have been saved to your CareNest account.',
+        'Your profile changes have been saved to your Swasth Bharat Yojna account.',
       completionHeading: 'Profile Completion',
       completionSummary: (filled, total, pct) => `${filled} of ${total} profile fields filled (${pct}%)`,
       completionNote:
@@ -206,10 +206,10 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
       eyebrow: 'Citizen Portal · Edit Profile',
       heading: 'Edit Profile',
       subtitle:
-        'Update your citizen profile fields. Changes are saved to your CareNest account.',
+        'Update your citizen profile fields. Changes are saved to your Swasth Bharat Yojna account.',
       noticeTitle: 'Profile Update Notice',
       noticeBody:
-        'Saving changes updates your citizen profile in your CareNest account.',
+        'Saving changes updates your citizen profile in your Swasth Bharat Yojna account.',
       saveButton: 'Save Changes',
       savingLabel: 'Saving changes…',
       cancelButton: 'Cancel',
@@ -227,7 +227,7 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
       addButton: 'Add Family Member',
       noticeTitle: 'Household Roster',
       noticeBody:
-        'Family members added here are saved to your CareNest account for verification and scheme applications. Listing a family member does not automatically grant insurance coverage or policy activation.',
+        'Family members added here are saved to your Swasth Bharat Yojna account for verification and scheme applications. Listing a family member does not automatically grant insurance coverage or policy activation.',
       primarySelfHeading: 'Primary Member (Self)',
       primarySelfNote:
         'Self is managed in My Profile and cannot be added again as a duplicate family member.',
@@ -247,7 +247,7 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
       savedBannerBody: 'Your family member details were updated.',
       coverageNoticeTitle: 'No Implied Insurance Coverage',
       coverageNoticeBody:
-        'CareNest does not imply active policies, verified member status, or guaranteed eligibility for listed family members.',
+        'Swasth Bharat Yojna does not imply active policies, verified member status, or guaranteed eligibility for listed family members.',
     },
     familyForm: {
       addPageTitle: 'Add Family Member',
@@ -259,7 +259,7 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
       addSubtitle:
         'Add a Spouse, Child, Parent, or Sibling to your household roster. Multiple children, parents, and siblings are supported.',
       editSubtitle:
-        'Update this family member’s details in your CareNest account.',
+        'Update this family member’s details in your Swasth Bharat Yojna account.',
       selfRuleNotice:
         'Self is your primary citizen profile (managed under My Profile) and cannot be added as a duplicate family member.',
       fields: {
@@ -306,7 +306,7 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
       backToFamily: 'Back to Family Members',
       noticeTitle: 'Household Record',
       noticeBody:
-        'This record is saved in your CareNest account. Verification status depends on document review and payment.',
+        'This record is saved in your Swasth Bharat Yojna account. Verification status depends on document review and payment.',
       infoHeading: 'Member Information',
       dobLabel: 'Date of Birth',
       genderLabel: 'Gender',
@@ -320,7 +320,7 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
       modalDescription: (name) =>
         `Confirm removal of ${name} from your household list.`,
       modalBody:
-        'This will remove the member from your CareNest account. You can add them again anytime.',
+        'This will remove the member from your Swasth Bharat Yojna account. You can add them again anytime.',
       modalCancelButton: 'Cancel',
       modalConfirmButton: 'Remove Member',
     },
@@ -354,10 +354,10 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
       editButton: 'प्रोफ़ाइल संपादित करें',
       noticeTitle: 'नागरिक प्रोफ़ाइल और तैयारी',
       noticeBody:
-        'यहाँ दिखाया गया प्रोफ़ाइल विवरण आपके CareNest खाते में सहेजा गया है। सटीक अस्पताल और योजना सुझावों के लिए अपना राज्य, ज़िला और पता अपडेट रखें।',
+        'यहाँ दिखाया गया प्रोफ़ाइल विवरण आपके Swasth Bharat Yojna खाते में सहेजा गया है। सटीक अस्पताल और योजना सुझावों के लिए अपना राज्य, ज़िला और पता अपडेट रखें।',
       updatedBannerTitle: 'प्रोफ़ाइल अपडेट हो गई',
       updatedBannerBody:
-        'आपके प्रोफ़ाइल परिवर्तन आपके CareNest खाते में सहेजे गए हैं।',
+        'आपके प्रोफ़ाइल परिवर्तन आपके Swasth Bharat Yojna खाते में सहेजे गए हैं।',
       completionHeading: 'प्रोफ़ाइल पूर्णता',
       completionSummary: (filled, total, pct) => `${total} में से ${filled} विवरण भरे गए (${pct}%)`,
       completionNote:
@@ -383,10 +383,10 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
       eyebrow: 'नागरिक पोर्टल · प्रोफ़ाइल संपादन',
       heading: 'प्रोफ़ाइल संपादित करें',
       subtitle:
-        'अपनी नागरिक प्रोफ़ाइल विवरण अपडेट करें। परिवर्तन आपके CareNest खाते में सहेजे जाते हैं।',
+        'अपनी नागरिक प्रोफ़ाइल विवरण अपडेट करें। परिवर्तन आपके Swasth Bharat Yojna खाते में सहेजे जाते हैं।',
       noticeTitle: 'प्रोफ़ाइल अपडेट सूचना',
       noticeBody:
-        'परिवर्तन सहेजने पर आपकी नागरिक प्रोफ़ाइल CareNest खाते में अपडेट हो जाती है।',
+        'परिवर्तन सहेजने पर आपकी नागरिक प्रोफ़ाइल Swasth Bharat Yojna खाते में अपडेट हो जाती है।',
       saveButton: 'परिवर्तन सहेजें',
       savingLabel: 'परिवर्तन सहेजे जा रहे हैं…',
       cancelButton: 'रद्द करें',
@@ -404,7 +404,7 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
       addButton: 'परिवार का सदस्य जोड़ें',
       noticeTitle: 'परिवार सूची',
       noticeBody:
-        'यहाँ जोड़े गए सदस्य सत्यापन और योजना आवेदनों के लिए आपके CareNest खाते में सहेजे जाते हैं। किसी सदस्य को जोड़ने से स्वतः बीमा कवरेज या पॉलिसी सक्रिय नहीं होती।',
+        'यहाँ जोड़े गए सदस्य सत्यापन और योजना आवेदनों के लिए आपके Swasth Bharat Yojna खाते में सहेजे जाते हैं। किसी सदस्य को जोड़ने से स्वतः बीमा कवरेज या पॉलिसी सक्रिय नहीं होती।',
       primarySelfHeading: 'प्राथमिक सदस्य (स्वयं)',
       primarySelfNote:
         'स्वयं को मेरी प्रोफ़ाइल में प्रबंधित किया जाता है और इसे दोबारा परिवार के सदस्य के रूप में नहीं जोड़ा जा सकता।',
@@ -423,7 +423,7 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
       savedBannerBody: 'आपके परिवार सदस्य का विवरण अपडेट हो गया।',
       coverageNoticeTitle: 'कोई निहित बीमा कवरेज नहीं',
       coverageNoticeBody:
-        'CareNest सूचीबद्ध परिवार के सदस्यों के लिए किसी सक्रिय पॉलिसी, सत्यापित स्थिति या गारंटीकृत पात्रता का दावा नहीं करता।',
+        'Swasth Bharat Yojna सूचीबद्ध परिवार के सदस्यों के लिए किसी सक्रिय पॉलिसी, सत्यापित स्थिति या गारंटीकृत पात्रता का दावा नहीं करता।',
     },
     familyForm: {
       addPageTitle: 'परिवार का सदस्य जोड़ें',
@@ -435,7 +435,7 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
       addSubtitle:
         'अपनी परिवार सूची में जीवनसाथी, बच्चा, माता-पिता या भाई-बहन जोड़ें। एक से अधिक बच्चे, माता-पिता और भाई-बहन समर्थित हैं।',
       editSubtitle:
-        'अपने CareNest खाते में इस परिवार सदस्य का विवरण अपडेट करें।',
+        'अपने Swasth Bharat Yojna खाते में इस परिवार सदस्य का विवरण अपडेट करें।',
       selfRuleNotice:
         'स्वयं आपकी प्राथमिक नागरिक प्रोफ़ाइल है (मेरी प्रोफ़ाइल में प्रबंधित) और इसे दोबारा नहीं जोड़ा जा सकता।',
       fields: {
@@ -482,7 +482,7 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
       backToFamily: 'परिवार के सदस्यों पर लौटें',
       noticeTitle: 'परिवार रिकॉर्ड',
       noticeBody:
-        'यह रिकॉर्ड आपके CareNest खाते में सहेजा गया है। सत्यापन स्थिति दस्तावेज़ समीक्षा और भुगतान पर निर्भर करती है।',
+        'यह रिकॉर्ड आपके Swasth Bharat Yojna खाते में सहेजा गया है। सत्यापन स्थिति दस्तावेज़ समीक्षा और भुगतान पर निर्भर करती है।',
       infoHeading: 'सदस्य जानकारी',
       dobLabel: 'जन्म तिथि',
       genderLabel: 'लिंग',
@@ -495,7 +495,7 @@ export const PROFILE_FAMILY_COPY: Record<SupportedLanguage, ProfileFamilyLocaleC
       modalTitle: 'परिवार का सदस्य हटाएँ?',
       modalDescription: (name) => `परिवार सूची से ${name} को हटाने की पुष्टि करें।`,
       modalBody:
-        'इससे यह सदस्य आपके CareNest खाते से हट जाएगा। आप इन्हें कभी भी फिर से जोड़ सकते हैं।',
+        'इससे यह सदस्य आपके Swasth Bharat Yojna खाते से हट जाएगा। आप इन्हें कभी भी फिर से जोड़ सकते हैं।',
       modalCancelButton: 'रद्द करें',
       modalConfirmButton: 'सदस्य हटाएँ',
     },

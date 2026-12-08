@@ -35,12 +35,12 @@ export const DEFAULT_AUDIT_LOG_QUERY: AuditLogQuery = {
  * Never persisted to browser storage; resets automatically on Super Admin logout or session expiry.
  */
 export const DEFAULT_DEMO_PLATFORM_SETTINGS: DemoPlatformSettings = {
-  platformDisplayName: 'CareNest',
+  platformDisplayName: 'Swasth Bharat Yojna',
   platformTagline: 'Independent Healthcare & Insurance Assistance Platform (Frontend)',
   defaultLanguage: 'en',
   supportedLanguages: ['en', 'hi'],
   sessionTimeoutMinutesInfo: 30,
-  supportContactEmail: 'support@demo.carenest.invalid',
+  supportContactEmail: 'support.sbyhealthservices@gmail.com',
   supportContactPhone: '+91 1800-000-0000',
   environmentLabel: 'Production',
 } as const;

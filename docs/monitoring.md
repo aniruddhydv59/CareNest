@@ -1,6 +1,6 @@
-# CareNest Monitoring & Alerting Specification
+# Swasth Bharat Yojna Monitoring & Alerting Specification
 
-**Scope:** CareNest (`swasthbharatyojna.com` on Vercel + `carenest-08bu.onrender.com` on Render + MongoDB Atlas + Supabase S3 + MSG91 + Razorpay).  
+**Scope:** Swasth Bharat Yojna (`swasthbharatyojna.com` on Vercel + `carenest-08bu.onrender.com` on Render + MongoDB Atlas + Supabase S3 + MSG91 + Razorpay).  
 **Philosophy:** Alert **only** on conditions that require a human to act. Transient blips self-heal via retries, `CircuitBreaker`, and `stale-while-revalidate`.
 
 ---

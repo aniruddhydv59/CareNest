@@ -2,7 +2,7 @@ import type { Hospital, HospitalLocationReference } from './hospitalModel';
 
 /**
  * Demonstration-only State -> District -> 6-digit PIN reference table for Phase 4.1.
- * Internally consistent geographic relationships aligned with existing CareNest demo states.
+ * Internally consistent geographic relationships aligned with existing Swasth Bharat Yojna demo states.
  * Not an exhaustive national postal directory.
  */
 export const HOSPITAL_LOCATIONS: readonly HospitalLocationReference[] = [
@@ -124,7 +124,7 @@ const FIXTURE_REJECTED_DETAILS = {
 /**
  * Authoritative public source of genuine verified hospital records.
  *
- * Intentionally empty in frontend-only mode: CareNest never fabricates real-world
+ * Intentionally empty in frontend-only mode: Swasth Bharat Yojna never fabricates real-world
  * hospitals, verification evidence, phone numbers, or coordinates.
  * Future backend integration may populate this with genuinely verified records only.
  */
@@ -143,7 +143,7 @@ export const PUBLIC_VERIFIED_HOSPITALS_SOURCE: readonly Hospital[] = [] as const
 export const HOSPITAL_FIXTURES: readonly Hospital[] = [
   {
     id: 'hosp-demo-dl-001',
-    name: 'CareNest General Hospital Central Delhi',
+    name: 'Swasth Bharat Yojna General Hospital Central Delhi',
     address: 'Plot 14, Civic Block, Central Delhi',
     state: 'Delhi',
     district: 'Central Delhi',
@@ -153,7 +153,7 @@ export const HOSPITAL_FIXTURES: readonly Hospital[] = [
   },
   {
     id: 'hosp-demo-dl-002',
-    name: 'CareNest Community Care Centre New Delhi',
+    name: 'Swasth Bharat Yojna Community Care Centre New Delhi',
     address: 'Block B, Health Enclave, New Delhi',
     state: 'Delhi',
     district: 'New Delhi',
@@ -163,7 +163,7 @@ export const HOSPITAL_FIXTURES: readonly Hospital[] = [
   },
   {
     id: 'hosp-demo-ka-001',
-    name: 'CareNest Multispecialty Clinic Bengaluru Urban',
+    name: 'Swasth Bharat Yojna Multispecialty Clinic Bengaluru Urban',
     address: 'No. 28, Residency Road, Bengaluru Urban',
     state: 'Karnataka',
     district: 'Bengaluru Urban',
@@ -173,7 +173,7 @@ export const HOSPITAL_FIXTURES: readonly Hospital[] = [
   },
   {
     id: 'hosp-demo-mh-001',
-    name: 'CareNest Care Hospital Pune',
+    name: 'Swasth Bharat Yojna Care Hospital Pune',
     address: 'Sector 4, Medical Square, Pune',
     state: 'Maharashtra',
     district: 'Pune',
@@ -183,7 +183,7 @@ export const HOSPITAL_FIXTURES: readonly Hospital[] = [
   },
   {
     id: 'hosp-demo-rj-001',
-    name: 'CareNest Medical Centre Jaipur',
+    name: 'Swasth Bharat Yojna Medical Centre Jaipur',
     address: 'Lane 7, Health Park, Jaipur',
     state: 'Rajasthan',
     district: 'Jaipur',
@@ -193,7 +193,7 @@ export const HOSPITAL_FIXTURES: readonly Hospital[] = [
   },
   {
     id: 'hosp-demo-tn-001',
-    name: 'CareNest Health Facility Chennai',
+    name: 'Swasth Bharat Yojna Health Facility Chennai',
     address: 'No. 19, Avenue, Chennai',
     state: 'Tamil Nadu',
     district: 'Chennai',
@@ -203,7 +203,7 @@ export const HOSPITAL_FIXTURES: readonly Hospital[] = [
   },
   {
     id: 'hosp-demo-up-001',
-    name: 'CareNest District Care Hospital Lucknow',
+    name: 'Swasth Bharat Yojna District Care Hospital Lucknow',
     address: 'Plot 9, Gomti Block, Lucknow',
     state: 'Uttar Pradesh',
     district: 'Lucknow',
@@ -213,7 +213,7 @@ export const HOSPITAL_FIXTURES: readonly Hospital[] = [
   },
   {
     id: 'hosp-demo-rejected-001',
-    name: 'CareNest Rejected Submission Mumbai Suburban',
+    name: 'Swasth Bharat Yojna Rejected Submission Mumbai Suburban',
     address: 'Plot 3, Unverified Wing, Mumbai Suburban',
     state: 'Maharashtra',
     district: 'Mumbai Suburban',

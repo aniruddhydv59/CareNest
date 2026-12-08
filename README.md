@@ -1,4 +1,4 @@
-# CareNest — Independent Healthcare & Insurance Assistance Platform
+# Swasth Bharat Yojna — Independent Healthcare & Insurance Assistance Platform
 
 ![Database MongoDB Atlas](https://img.shields.io/badge/Database-MongoDB%20Atlas-47A248?style=flat&logo=mongodb)
 [![SMS Gateway MSG91](https://img.shields.io/badge/SMS-MSG91-blue?style=flat)](https://msg91.com)
@@ -7,7 +7,7 @@
 [![React](https://img.shields.io/badge/Frontend-React%2019%20+%20Vite-61DAFB?style=flat&logo=react)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-Strict%20Mode-3178C6?style=flat&logo=typescript)](https://www.typescriptlang.org/)
 
-CareNest is a full-stack, bilingual (English / हिन्दी) healthcare assistance platform. It empowers citizens to complete verified member profiles, discover accredited hospitals, and prepare eligibility documentation for public health schemes and insurance assistance.
+Swasth Bharat Yojna is a full-stack, bilingual (English / हिन्दी) healthcare assistance platform. It empowers citizens to complete verified member profiles, discover accredited hospitals, and prepare eligibility documentation for public health schemes and insurance assistance.
 
 ---
 
@@ -39,7 +39,7 @@ CareNest is a full-stack, bilingual (English / हिन्दी) healthcare as
 ## 🏗️ System Architecture & Tech Stack
 
 ```
-CareNest Monorepo
+Swasth Bharat Yojna Monorepo
 ├── frontend/             # React 19 + TypeScript + Vite + Tailwind CSS + React Router v7
 ├── backend/              # NestJS 11 Modular Monolith + Mongoose + Passport JWT + Argon2id
 ├── documentation/        # Product Specifications, Handoffs & Design System docs
@@ -59,7 +59,7 @@ CareNest Monorepo
 
 ## 🔒 14 Core Non-Negotiable Business Rules
 
-1. **Independent Assistance Platform:** Clear disclosure that CareNest is not a government agency or insurance company.
+1. **Independent Assistance Platform:** Clear disclosure that Swasth Bharat Yojna is not a government agency or insurance company.
 2. **Fixed ₹50 Member Verification Fee:** Non-insurance verification assistance fee.
 3. **Server-Derived 30-Day Window:** Verified window calculated strictly as `paidAt + 30 days`.
 4. **Strict Household Relationships:** Family members restricted to `self`, `spouse`, `child`, `parent`.
@@ -85,8 +85,8 @@ CareNest Monorepo
 
 ### 2. Clone Repository
 ```bash
-git clone https://github.com/ajitkumarsaini02/CareNest.git
-cd CareNest
+git clone https://github.com/ajitkumarsaini02/Swasth Bharat Yojna.git
+cd Swasth Bharat Yojna
 ```
 
 ### 3. Backend Setup
@@ -196,5 +196,5 @@ npm --prefix backend run build
 
 ## 📄 License & Attribution
 
-Designed and engineered for **CareNest Independent Health Assistance**. All rights reserved.
+Designed and engineered for **Swasth Bharat Yojna Independent Health Assistance**. All rights reserved.
 Developed strictly following privacy standards, government disclaimers, and data protection principles.

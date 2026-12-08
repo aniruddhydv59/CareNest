@@ -50,7 +50,7 @@ export class HospitalsController {
         nextCursor: result.nextCursor,
         hasMore: result.hasMore,
       },
-      disclaimer: 'Hospital listings represent verified facilities only. CareNest does not claim cashless availability or insurer network endorsement.',
+      disclaimer: 'Hospital listings represent verified facilities only. Swasth Bharat Yojna does not claim cashless availability or insurer network endorsement.',
     };
   }
 

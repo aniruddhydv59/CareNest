@@ -67,7 +67,7 @@ export function CitizenApplicationsPage() {
   const location = useLocation();
   const isHi = language === 'hi';
 
-  useDocumentTitle(isHi ? 'मेरे आवेदन — CareNest नागरिक पोर्टल' : 'My Applications — CareNest Citizen Portal');
+  useDocumentTitle(isHi ? 'मेरे आवेदन — Swasth Bharat Yojna नागरिक पोर्टल' : 'My Applications — Swasth Bharat Yojna Citizen Portal');
 
   const navState =
     location.state && typeof location.state === 'object'
@@ -336,8 +336,8 @@ export function CitizenApplicationsPage() {
       {/* Disclosures Alert */}
       <Alert variant="info" role="status" title={isHi ? 'पारदर्शी समीक्षा प्रणाली' : 'Transparent Administrative Review'}>
         {isHi
-          ? 'CareNest एक स्वतंत्र नागरिक सहायता मंच है। आपके द्वारा जमा किए गए आवेदन संबंधित जिला अधिकारियों द्वारा आधिकारिक दिशानिर्देशों के तहत जांचे जाते हैं। किसी भी समय स्थिति या अधिकारी टिप्पणी यहां देखी जा सकती है।'
-          : 'CareNest provides clear tracking for citizen assistance. Scheme eligibility verification is processed according to established state guidelines. Real-time timeline remarks are updated automatically.'}
+          ? 'Swasth Bharat Yojna एक स्वतंत्र नागरिक सहायता मंच है। आपके द्वारा जमा किए गए आवेदन संबंधित जिला अधिकारियों द्वारा आधिकारिक दिशानिर्देशों के तहत जांचे जाते हैं। किसी भी समय स्थिति या अधिकारी टिप्पणी यहां देखी जा सकती है।'
+          : 'Swasth Bharat Yojna provides clear tracking for citizen assistance. Scheme eligibility verification is processed according to established state guidelines. Real-time timeline remarks are updated automatically.'}
       </Alert>
 
       {/* Filter Tabs */}

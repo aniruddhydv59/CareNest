@@ -1,6 +1,6 @@
-# CareNest Architecture Proposal
+# Swasth Bharat Yojna Architecture Proposal
 
-> **Source Basis:** `/docs/system-design.md` was not present in the repository, so this architecture is grounded in `backend-planning/01_BACKEND_ARCHITECTURE.md`, `documentation/02_PROJECT_ARCHITECTURE.md`, and the current CareNest codebase (`swasthbharatyojna.com`).
+> **Source Basis:** `/docs/system-design.md` was not present in the repository, so this architecture is grounded in `backend-planning/01_BACKEND_ARCHITECTURE.md`, `documentation/02_PROJECT_ARCHITECTURE.md`, and the current Swasth Bharat Yojna codebase (`swasthbharatyojna.com`).
 
 **Design Goals:** Solo/small-team maintainability, minimal ops burden, fast local & production debugging, and a **Modular Monolith** over distributed services.
 
@@ -38,19 +38,19 @@ flowchart LR
 
 | Layer | Chosen Stack | Rejected Alternative | Why Rejected |
 | :--- | :--- | :--- | :--- |
-| **Frontend** | **React 19 + TypeScript (strict) + Vite + Tailwind CSS v4 + Zod** on Vercel | **Next.js (App Router SSR)** | Most CareNest value is behind authenticated citizen/admin portals; full SSR adds server hydration complexity, Edge/Node runtime split, and higher hosting ops for minimal SEO gain on a small team. |
+| **Frontend** | **React 19 + TypeScript (strict) + Vite + Tailwind CSS v4 + Zod** on Vercel | **Next.js (App Router SSR)** | Most Swasth Bharat Yojna value is behind authenticated citizen/admin portals; full SSR adds server hydration complexity, Edge/Node runtime split, and higher hosting ops for minimal SEO gain on a small team. |
 | **Backend** | **NestJS Modular Monolith (TypeScript + Express)** on Render | **Microservices or Serverless Lambdas** | Microservices multiply deployment pipelines, network failure modes, and distributed debugging overhead. Serverless cold starts + connection-pool exhaustion with MongoDB hurt predictable latency. |
 | **Database** | **MongoDB Atlas (`carenest`) + Mongoose** | **Self-hosted PostgreSQL or DynamoDB** | Self-hosted Postgres increases backup/failover ops; DynamoDB's single-table access patterns slow down rapid schema iteration across applications, hospitals, and DPDP consent logs. |
 | **File Storage** | **Supabase Storage S3 (`ap-southeast-1`)** with GridFS fallback | **Local Disk Only or Custom MinIO** | Render's local disk is ephemeral across deploys; running self-hosted MinIO adds storage ops burden for a solo/small team. |
 | **Auth** | **MSG91 OTP (Citizens) + Argon2id + JWT `HttpOnly` Cookies (Staff)** | **Auth0 / Firebase Auth** | Per-MAU pricing and vendor lock-in for Indian mobile OTP flows; custom JWT + Argon2id keeps DPDP data residency and role-isolation rules transparent in one codebase. |
-| **Payments** | **Razorpay Checkout + HMAC Webhooks** | **Stripe** | CareNest serves Indian citizens paying ₹50 in INR via UPI/cards/netbanking; Razorpay provides native UPI and lower domestic friction. |
+| **Payments** | **Razorpay Checkout + HMAC Webhooks** | **Stripe** | Swasth Bharat Yojna serves Indian citizens paying ₹50 in INR via UPI/cards/netbanking; Razorpay provides native UPI and lower domestic friction. |
 
 ---
 
 ## 3. Repository Folder Structure
 
 ```text
-CareNest/
+Swasth Bharat Yojna/
 ├── docs/
 │   ├── architecture.md              # This modular-monolith architecture spec
 │   ├── security/threat-model.md     # OWASP Top 10 threat model

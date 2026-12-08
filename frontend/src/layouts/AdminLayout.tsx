@@ -184,15 +184,15 @@ export function AdminLayout() {
         className="hidden w-64 shrink-0 flex-col border-r border-brand-800 bg-brand-900 text-ink-inverse lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:flex"
       >
         <div className="border-b border-brand-800 px-4 py-3.5">
-          <Link to="/admin/dashboard" className="inline-flex min-h-11 items-center gap-2.5 rounded-md">
+          <Link to="/admin/dashboard" className="inline-flex min-h-11 min-w-0 items-center gap-2.5 rounded-md">
             <span
               aria-hidden="true"
               className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-brand-500 bg-brand-700 text-sm font-bold text-ink-inverse"
             >
               AD
             </span>
-            <span className="flex flex-col leading-tight">
-              <span className="text-base font-bold tracking-tight text-ink-inverse">CareNest</span>
+            <span className="flex min-w-0 flex-col leading-tight">
+              <span className="truncate text-sm font-bold tracking-tight text-ink-inverse">Swasth Bharat Yojna</span>
               <span className="text-xs font-normal text-brand-200">
                 {copy.adminPortal.portalTitle}
               </span>

@@ -17,7 +17,7 @@ export function DesignSystemShowcaseRoute() {
         <LoadingState
           variant="skeleton"
           title="Loading UI Foundation Preview"
-          description="Preparing CareNest design tokens and interactive component showcase..."
+          description="Preparing Swasth Bharat Yojna design tokens and interactive component showcase..."
         />
       }
     >

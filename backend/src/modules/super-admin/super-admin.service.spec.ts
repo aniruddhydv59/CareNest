@@ -15,7 +15,7 @@ describe('SuperAdminService', () => {
   const mockSuperAdmin = {
     userId: '507f1f77bcf86cd799439099',
     role: 'super_admin' as const,
-    email: 'superadmin@carenest.org',
+    email: 'superadmin@swasthbharatyojna.com',
     sessionId: 'session_super_1',
   };
 
@@ -25,7 +25,7 @@ describe('SuperAdminService', () => {
   const mockAdminUser = {
     _id: mockAdminObjectId,
     role: 'admin',
-    email: 'admin.pune@carenest.org',
+    email: 'admin.pune@swasthbharatyojna.com',
     displayName: 'Pune District Admin',
     status: 'active',
     save: jest.fn().mockResolvedValue(true),
@@ -141,7 +141,7 @@ describe('SuperAdminService', () => {
         select: jest.fn().mockReturnValue({
           lean: jest.fn().mockReturnValue({
             exec: jest.fn().mockResolvedValue([
-              { _id: otherAdminId, displayName: 'Other Admin', email: 'other@carenest.org' },
+              { _id: otherAdminId, displayName: 'Other Admin', email: 'other@swasthbharatyojna.com' },
             ]),
           }),
         }),
@@ -181,7 +181,7 @@ describe('SuperAdminService', () => {
         select: jest.fn().mockReturnValue({
           lean: jest.fn().mockReturnValue({
             exec: jest.fn().mockResolvedValue([
-              { _id: otherAdminId, displayName: 'Other Admin', email: 'other@carenest.org' },
+              { _id: otherAdminId, displayName: 'Other Admin', email: 'other@swasthbharatyojna.com' },
             ]),
           }),
         }),
@@ -227,7 +227,7 @@ describe('SuperAdminService', () => {
     });
   });
 
-  describe('updatePlatformSettings (CareNest Rule 1 Compliance)', () => {
+  describe('updatePlatformSettings (Swasth Bharat Yojna Rule 1 Compliance)', () => {
     it('should reject branding or tagline claiming government or insurer authority', async () => {
       await expect(
         service.updatePlatformSettings(
@@ -251,20 +251,20 @@ describe('SuperAdminService', () => {
     it('should accept valid assistance platform settings and write audit log', async () => {
       const mockUpdated = {
         _id: new Types.ObjectId(),
-        platformDisplayName: 'CareNest Health Navigator',
+        platformDisplayName: 'Swasth Bharat Yojna Health Navigator',
         platformTagline: 'Independent Citizen Health Assistance Platform',
       };
       mockSettingsModel.findOneAndUpdate.mockResolvedValue(mockUpdated);
 
       const result = await service.updatePlatformSettings(
         {
-          platformDisplayName: 'CareNest Health Navigator',
+          platformDisplayName: 'Swasth Bharat Yojna Health Navigator',
           platformTagline: 'Independent Citizen Health Assistance Platform',
         },
         mockSuperAdmin,
       );
 
-      expect(result.platformDisplayName).toBe('CareNest Health Navigator');
+      expect(result.platformDisplayName).toBe('Swasth Bharat Yojna Health Navigator');
       expect(mockAuditService.record).toHaveBeenCalledWith(
         expect.objectContaining({
           category: 'settings',
@@ -279,7 +279,7 @@ describe('SuperAdminService', () => {
       const superUser = {
         _id: new Types.ObjectId(mockSuperAdmin.userId),
         role: 'super_admin',
-        email: 'superadmin@carenest.org',
+        email: 'superadmin@swasthbharatyojna.com',
         displayName: 'Old Name',
         contactDisplay: '',
         save: jest.fn().mockResolvedValue(true),

@@ -1,11 +1,11 @@
 # 09 — Development Roadmap
 
-CareNest follows a strictly gated, phase-by-phase frontend engineering plan. Each phase requires verification and stakeholder approval before advancing.
+Swasth Bharat Yojna follows a strictly gated, phase-by-phase frontend engineering plan. Each phase requires verification and stakeholder approval before advancing.
 
 ---
 
 ## Phase 0 — Fresh Project Initialization *(Completed & Approved)*
-- **Scope:** Workspace verification, isolated `CareNest/frontend` and `CareNest/documentation` scaffolding, exact dependency installation, strict TypeScript + Tailwind v4 + ESLint setup, 5 isolated layout shells, domain manifests, exhaustive route registry, and full 10-document planning suite.
+- **Scope:** Workspace verification, isolated `Swasth Bharat Yojna/frontend` and `Swasth Bharat Yojna/documentation` scaffolding, exact dependency installation, strict TypeScript + Tailwind v4 + ESLint setup, 5 isolated layout shells, domain manifests, exhaustive route registry, and full 10-document planning suite.
 - **Exit Criteria:** `npm run typecheck`, `npm run lint`, `npm run build`, and Vite dev server HTTP 200 startup check all pass cleanly. Zero website pages built prematurely.
 
 ---

@@ -214,7 +214,7 @@ export function SuperAdminLayout() {
         <div className="border-b border-brand-800 px-4 py-3">
           <Link
             to="/super-admin/dashboard"
-            className="inline-flex min-h-10 items-center gap-2.5 rounded-md"
+            className="inline-flex min-h-10 min-w-0 items-center gap-2.5 rounded-md"
           >
             <span
               aria-hidden="true"
@@ -222,8 +222,8 @@ export function SuperAdminLayout() {
             >
               SA
             </span>
-            <span className="flex flex-col leading-tight">
-              <span className="text-base font-bold tracking-tight text-ink-inverse">CareNest</span>
+            <span className="flex min-w-0 flex-col leading-tight">
+              <span className="truncate text-sm font-bold tracking-tight text-ink-inverse">Swasth Bharat Yojna</span>
               <span className="text-xs font-normal text-brand-200">
                 {copy.superAdminPortal.portalTitle}
               </span>

@@ -1,7 +1,7 @@
 {
   "name": "carenest-backend",
   "version": "0.1.0",
-  "description": "CareNest Modular Monolith Backend API",
+  "description": "Swasth Bharat Yojna Modular Monolith Backend API",
   "private": true,
   "scripts": {
     "build": "nest build",

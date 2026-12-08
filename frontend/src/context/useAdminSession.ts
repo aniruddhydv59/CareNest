@@ -14,7 +14,7 @@ export interface AdminSessionContextValue {
 export const AdminSessionContext = createContext<AdminSessionContextValue | null>(null);
 
 /**
- * Reads and updates the isolated CareNest Admin / Super Admin session status.
+ * Reads and updates the isolated Swasth Bharat Yojna Admin / Super Admin session status.
  * Completely separate from CitizenSessionContext; never stores PII or credentials.
  */
 export function useAdminSession(): AdminSessionContextValue {

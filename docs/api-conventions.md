@@ -1,4 +1,4 @@
-# CareNest API Conventions
+# Swasth Bharat Yojna API Conventions
 
 **Base URL:** `/api/v1` (configured globally in `backend/src/main.ts`)  
 **Last Updated:** 2026-12-08

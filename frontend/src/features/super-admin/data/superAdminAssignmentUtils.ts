@@ -30,7 +30,7 @@ export const DEFAULT_ASSIGNMENT_OVERVIEW_FILTER: AssignmentOverviewFilterQuery =
 };
 
 /**
- * Returns the approved State -> District hierarchy directly from CareNest's shared reference dataset.
+ * Returns the approved State -> District hierarchy directly from Swasth Bharat Yojna's shared reference dataset.
  */
 export function getApprovedStatesAndDistricts(): readonly StateDistrictEntry[] {
   return INDIAN_STATES;

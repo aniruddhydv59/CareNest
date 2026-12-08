@@ -670,7 +670,7 @@ export class CitizensService {
 
     return {
       exportedAt: new Date().toISOString(),
-      platform: 'CareNest (swasthbharatyojna.com)',
+      platform: 'Swasth Bharat Yojna (swasthbharatyojna.com)',
       processorsAndSharing: [
         {
           processor: 'MongoDB Atlas',
@@ -904,7 +904,7 @@ export class CitizensService {
 
     return {
       success: true,
-      message: 'Your CareNest account and all personal data have been permanently deleted.',
+      message: 'Your Swasth Bharat Yojna account and all personal data have been permanently deleted.',
     };
   }
 }

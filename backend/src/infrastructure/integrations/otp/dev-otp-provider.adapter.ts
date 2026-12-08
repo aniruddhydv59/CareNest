@@ -286,7 +286,7 @@ export class SmsOtpProviderAdapter implements OtpProviderPort {
       const formBody = new URLSearchParams({
         To: `+91${mobileNumber}`,
         From: twilioFrom,
-        Body: `Your CareNest verification code is ${otpCode}. Valid for 5 minutes. Do not share this code with anyone.`,
+        Body: `Your Swasth Bharat Yojna verification code is ${otpCode}. Valid for 5 minutes. Do not share this code with anyone.`,
       });
 
       const response = await fetch(

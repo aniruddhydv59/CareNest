@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { Globe, Menu, X } from 'lucide-react';
 import { ROUTES } from '@/app/config/routes';
+import { BrandMark } from '@/components';
 import { useAdminSession, useCitizenSession, useLanguage } from '@/context';
 import { PUBLIC_SITE_COPY } from '@/data';
 import { useEscapeKey } from '@/hooks';
@@ -14,7 +15,7 @@ interface PublicNavItem {
 }
 
 /**
- * Isolated public layout shell for CareNest Public Website (Module A) and Legal pages (Module H).
+ * Isolated public layout shell for Swasth Bharat Yojna Public Website (Module A) and Legal pages (Module H).
  * Provides global EN/HI language switching, responsive navigation (mobile drawer < lg, horizontal nav lg+),
  * and compliance footer.
  */
@@ -85,17 +86,6 @@ export function PublicLayout() {
       : [
           { label: layoutCopy.footer.citizenLogin, to: citizenPortalTarget },
           { label: layoutCopy.footer.citizenRegister, to: ROUTES.auth.register },
-          {
-            label: layoutCopy.footer.adminPortal,
-            to: adminSessionStatus === 'admin' ? ROUTES.admin.dashboard : ROUTES.admin.login,
-          },
-          {
-            label: layoutCopy.footer.superAdminPortal,
-            to:
-              adminSessionStatus === 'super_admin'
-                ? ROUTES.superAdmin.dashboard
-                : ROUTES.superAdmin.login,
-          },
         ];
 
   const languageSwitcher = (
@@ -149,17 +139,12 @@ export function PublicLayout() {
           <Link
             to={ROUTES.public.home}
             onClick={() => setMobileMenuOpen(false)}
-            className="inline-flex min-h-11 items-center gap-2.5 rounded-md pr-1"
+            className="inline-flex min-h-11 min-w-0 items-center gap-2.5 rounded-md pr-1"
           >
-            <span
-              aria-hidden="true"
-              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-brand-800 bg-brand-700 text-sm font-bold tracking-tight text-ink-inverse"
-            >
-              CN
-            </span>
-            <span className="flex flex-col leading-tight">
-              <span className="text-base font-bold tracking-tight text-brand-800 sm:text-lg">
-                CareNest
+            <BrandMark className="h-9 w-9 sm:h-10 sm:w-10" />
+            <span className="flex min-w-0 flex-col leading-tight">
+              <span className="truncate text-sm font-bold tracking-tight text-brand-800 sm:text-lg">
+                Swasth Bharat Yojna
               </span>
               <span className="hidden text-xs font-medium text-ink-muted sm:inline">
                 {layoutCopy.brandSubtitle}
@@ -311,18 +296,21 @@ export function PublicLayout() {
           <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
             <div className="space-y-3">
               <div className="flex items-center gap-2.5">
-                <span
-                  aria-hidden="true"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-brand-500 bg-brand-700 text-xs font-bold text-ink-inverse"
-                >
-                  CN
-                </span>
+                <BrandMark className="h-8 w-8 border-brand-500" />
                 <span className="text-base font-bold tracking-tight text-ink-inverse">
-                  CareNest
+                  Swasth Bharat Yojna
                 </span>
               </div>
               <p className="text-xs leading-relaxed text-brand-100">
-                {disclosures.independentPlatform} {layoutCopy.footer.descriptionTail}
+                {layoutCopy.footer.descriptionTail}
+              </p>
+              <p className="text-xs text-brand-100">
+                <a
+                  href="mailto:support.sbyhealthservices@gmail.com"
+                  className="font-medium text-ink-inverse underline-offset-4 hover:underline"
+                >
+                  support.sbyhealthservices@gmail.com
+                </a>
               </p>
             </div>
 
@@ -383,9 +371,10 @@ export function PublicLayout() {
         </div>
 
         <div className="border-t border-brand-800 bg-brand-950">
-          <div className="mx-auto max-w-7xl space-y-1.5 px-4 py-4 text-xs leading-relaxed text-brand-200 sm:px-6 lg:px-8">
-            <p className="font-medium text-ink-inverse">{disclosures.independentPlatform}</p>
-            <p>{disclosures.noGovernmentAffiliation}</p>
+          <div className="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-4 text-xs leading-relaxed text-brand-200 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+            <p className="font-medium text-ink-inverse">
+              © {new Date().getFullYear()} Swasth Bharat Yojna. All rights reserved.
+            </p>
             <p>{disclosures.noOutcomeGuarantee}</p>
           </div>
         </div>

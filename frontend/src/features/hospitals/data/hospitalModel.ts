@@ -15,7 +15,7 @@ export type HospitalRecordKind = 'real_verified' | 'demo_fixture';
 
 /**
  * Explicit compliance and provenance metadata attached to every hospital record.
- * CareNest never automatically labels listed hospitals as insurer-network or cashless.
+ * Swasth Bharat Yojna never automatically labels listed hospitals as insurer-network or cashless.
  */
 export interface HospitalVerifiedDetails {
   readonly recordKind: HospitalRecordKind;

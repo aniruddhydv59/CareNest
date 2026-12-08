@@ -439,12 +439,12 @@ export class SuperAdminService {
     if (!settings) {
       settings = await this.settingsModel.create({
         key: 'default',
-        platformDisplayName: 'CareNest',
+        platformDisplayName: 'Swasth Bharat Yojna',
         platformTagline: 'Independent Public Health Assistance Platform',
         defaultLanguage: 'en',
         supportedLanguages: ['en', 'hi'],
         sessionTimeoutMinutesInfo: 15,
-        supportContactEmail: 'support@carenest.org',
+        supportContactEmail: 'support.sbyhealthservices@gmail.com',
         supportContactPhone: '+91 1800 123 4567',
       });
     }
@@ -458,7 +458,7 @@ export class SuperAdminService {
     dto: UpdatePlatformSettingsDto,
     superAdmin: AuthenticatedUser,
   ) {
-    // CareNest Non-Negotiable Rule 1: Never represent government/insurer authority
+    // Swasth Bharat Yojna Non-Negotiable Rule 1: Never represent government/insurer authority
     const forbiddenClaims =
       /\b(official government|ministry of health|government portal|ayushman card issuer|official insurer|cashless guarantee|guaranteed cashless|claim settled)\b/i;
 

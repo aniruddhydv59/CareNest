@@ -65,9 +65,9 @@ export const ADMIN_DASHBOARD_COPY: Record<SupportedLanguage, AdminDashboardLocal
     heading: 'Admin Dashboard',
     subtitle:
       'Summary of citizen applications scoped strictly to your read-only District and Scheme assignment.',
-    disclosureTitle: 'CareNest Assistance Queue',
+    disclosureTitle: 'Swasth Bharat Yojna Assistance Queue',
     disclosureBody:
-      'All counts, charts, and activity items below are derived from scoped citizen applications. CareNest approvals represent assistance review status and do not replace official insurer underwriting.',
+      'All counts, charts, and activity items below are derived from scoped citizen applications. Swasth Bharat Yojna approvals represent assistance review status and do not replace official insurer underwriting.',
     scopeLabel: 'Read-Only Assignment Scope',
     readOnlyScopeBadge: 'Read-Only Scope',
     assignedDistrictLabel: 'Assigned District',

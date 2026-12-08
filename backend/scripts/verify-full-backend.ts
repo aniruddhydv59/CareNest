@@ -3,7 +3,7 @@ import { INestApplication } from '@nestjs/common';
 import { AppModule } from '../src/app.module';
 
 async function runE2E() {
-  console.log('🚀 Booting CareNest Backend for Live E2E Integration Suite...');
+  console.log('🚀 Booting Swasth Bharat Yojna Backend for Live E2E Integration Suite...');
   const app: INestApplication = await NestFactory.create(AppModule, { logger: ['error', 'warn'] });
   app.setGlobalPrefix('api/v1');
   await app.listen(4001);

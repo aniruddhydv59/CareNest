@@ -43,10 +43,10 @@ export function normalizeHospitalApiRecord(item: HospitalItem): Hospital {
         item.verifiedDetails?.verificationEvidenceRef ?? item.verificationEvidenceRef,
       verificationSummary:
         item.verifiedDetails?.verificationSummary ??
-        'Verified public hospital record on CareNest directory.',
+        'Verified public hospital record on Swasth Bharat Yojna directory.',
       verificationSummaryHi:
         item.verifiedDetails?.verificationSummaryHi ??
-        'CareNest डायरेक्टरी पर सत्यापित सार्वजनिक अस्पताल रिकॉर्ड।',
+        'Swasth Bharat Yojna डायरेक्टरी पर सत्यापित सार्वजनिक अस्पताल रिकॉर्ड।',
       insurerNetworkClaimed: false,
       cashlessClaimed: false,
     },

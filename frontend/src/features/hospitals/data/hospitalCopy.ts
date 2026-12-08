@@ -133,9 +133,9 @@ export const HOSPITAL_COPY: Record<SupportedLanguage, HospitalLocaleCopy> = {
     fixtureNotVerifiedLabel: 'Fixture Not a Verified Hospital',
     disclosures: {
       independentPlatform:
-        'CareNest is an independent healthcare and insurance assistance platform.',
+        'Swasth Bharat Yojna is an independent healthcare and insurance assistance platform.',
       noInsurerNetworkImplication:
-        'Hospital listing on CareNest does not mean insurer-network approval.',
+        'Hospital listing on Swasth Bharat Yojna does not mean insurer-network approval.',
       noCashlessImplication:
         'Hospital listing does not mean cashless treatment availability.',
       preferredNoCoverageImplication:
@@ -172,7 +172,7 @@ export const HOSPITAL_COPY: Record<SupportedLanguage, HospitalLocaleCopy> = {
       eyebrow: 'Public Directory · Verified Listings Only',
       heading: 'Hospital Finder',
       subtitle:
-        'Search genuinely verified CareNest hospital records by hospital name, State, District, or 6-digit Indian PIN code.',
+        'Search genuinely verified Swasth Bharat Yojna hospital records by hospital name, State, District, or 6-digit Indian PIN code.',
       languageGroupLabel: 'Select display language',
       trustNoticeTitle: 'Verification & Coverage Transparency Notice',
       filterCardTitle: 'Search & Filter Verified Hospitals',
@@ -196,7 +196,7 @@ export const HOSPITAL_COPY: Record<SupportedLanguage, HospitalLocaleCopy> = {
         `Showing ${shown} of ${total} verified hospital${total === 1 ? '' : 's'}`,
       emptyVerifiedTitle: 'Verified Hospital Listings Not Currently Available',
       emptyVerifiedDescription:
-        'No genuinely verified real-world hospital records are published in this phase. CareNest never displays fictional fixtures as verified hospitals.',
+        'No genuinely verified real-world hospital records are published in this phase. Swasth Bharat Yojna never displays fictional fixtures as verified hospitals.',
       noMatchesTitle: 'No Verified Hospitals Match Your Filters',
       noMatchesDescription:
         'Try broadening your hospital name, changing State or District, or clearing all filters.',
@@ -230,16 +230,16 @@ export const HOSPITAL_COPY: Record<SupportedLanguage, HospitalLocaleCopy> = {
       directionsButton: 'Get Directions on Google Maps',
       coordinatesLabel: 'Verified Coordinates',
       mapUnavailable:
-        'Verified map coordinates are not available for this hospital record. CareNest does not estimate or fabricate coordinates from street addresses.',
+        'Verified map coordinates are not available for this hospital record. Swasth Bharat Yojna does not estimate or fabricate coordinates from street addresses.',
       infoSectionTitle: 'Verification Information & Disclosures',
       verificationSummaryLabel: 'Verification Summary',
       verificationDistinctionTitle: 'Hospital Verification vs. Insurer Network Approval',
       verificationDistinctionBody:
-        'CareNest hospital verification confirms basic directory record details only. It does NOT mean insurer-network empanelment, cashless treatment availability, or insurance coverage.',
+        'Swasth Bharat Yojna hospital verification confirms basic directory record details only. It does NOT mean insurer-network empanelment, cashless treatment availability, or insurance coverage.',
       unavailablePageTitle: 'Hospital Details Unavailable',
       unavailableHeading: 'Hospital Details Not Available',
       unavailableDescription:
-        'The requested hospital record could not be found or is not currently available in CareNest’s verified public hospital directory.',
+        'The requested hospital record could not be found or is not currently available in Swasth Bharat Yojna’s verified public hospital directory.',
     },
     preferred: {
       pageTitle: 'My Preferred Hospitals',
@@ -278,9 +278,9 @@ export const HOSPITAL_COPY: Record<SupportedLanguage, HospitalLocaleCopy> = {
     fixtureNotVerifiedLabel: 'फ़िक्स्चर सत्यापित अस्पताल नहीं',
     disclosures: {
       independentPlatform:
-        'CareNest एक स्वतंत्र स्वास्थ्य और बीमा सहायता प्लेटफ़ॉर्म है।',
+        'Swasth Bharat Yojna एक स्वतंत्र स्वास्थ्य और बीमा सहायता प्लेटफ़ॉर्म है।',
       noInsurerNetworkImplication:
-        'CareNest पर अस्पताल सूचीबद्ध होने का अर्थ बीमाकर्ता-नेटवर्क स्वीकृति नहीं है।',
+        'Swasth Bharat Yojna पर अस्पताल सूचीबद्ध होने का अर्थ बीमाकर्ता-नेटवर्क स्वीकृति नहीं है।',
       noCashlessImplication:
         'अस्पताल सूचीबद्ध होने का अर्थ कैशलेस उपचार की उपलब्धता नहीं है।',
       preferredNoCoverageImplication:
@@ -317,7 +317,7 @@ export const HOSPITAL_COPY: Record<SupportedLanguage, HospitalLocaleCopy> = {
       eyebrow: 'सार्वजनिक निर्देशिका · केवल सत्यापित सूची',
       heading: 'अस्पताल खोजक',
       subtitle:
-        'अस्पताल के नाम, राज्य, जिला या 6-अंकीय भारतीय पिन कोड द्वारा CareNest के वास्तविक सत्यापित अस्पताल रिकॉर्ड खोजें।',
+        'अस्पताल के नाम, राज्य, जिला या 6-अंकीय भारतीय पिन कोड द्वारा Swasth Bharat Yojna के वास्तविक सत्यापित अस्पताल रिकॉर्ड खोजें।',
       languageGroupLabel: 'प्रदर्शन भाषा चुनें',
       trustNoticeTitle: 'सत्यापन और कवरेज पारदर्शिता सूचना',
       filterCardTitle: 'सत्यापित अस्पताल खोजें और फ़िल्टर करें',
@@ -341,7 +341,7 @@ export const HOSPITAL_COPY: Record<SupportedLanguage, HospitalLocaleCopy> = {
         `कुल ${total} में से ${shown} सत्यापित अस्पताल दिखाए जा रहे हैं`,
       emptyVerifiedTitle: 'सत्यापित अस्पताल सूचियाँ अभी उपलब्ध नहीं हैं',
       emptyVerifiedDescription:
-        'इस केवल-फ्रंटएंड चरण में कोई वास्तविक सत्यापित अस्पताल रिकॉर्ड प्रकाशित नहीं हैं। CareNest कभी भी काल्पनिक फ़िक्स्चर को सत्यापित अस्पताल के रूप में नहीं दिखाता।',
+        'इस केवल-फ्रंटएंड चरण में कोई वास्तविक सत्यापित अस्पताल रिकॉर्ड प्रकाशित नहीं हैं। Swasth Bharat Yojna कभी भी काल्पनिक फ़िक्स्चर को सत्यापित अस्पताल के रूप में नहीं दिखाता।',
       noMatchesTitle: 'आपके फ़िल्टर से कोई सत्यापित अस्पताल मेल नहीं खाता',
       noMatchesDescription:
         'अस्पताल का नाम बदलकर, राज्य/जिला समायोजित करके या सभी फ़िल्टर साफ़ करके पुनः प्रयास करें।',
@@ -375,16 +375,16 @@ export const HOSPITAL_COPY: Record<SupportedLanguage, HospitalLocaleCopy> = {
       directionsButton: 'Google Maps पर दिशा-निर्देश देखें',
       coordinatesLabel: 'सत्यापित निर्देशांक',
       mapUnavailable:
-        'इस अस्पताल रिकॉर्ड के लिए सत्यापित मानचित्र निर्देशांक उपलब्ध नहीं हैं। CareNest पते के आधार पर काल्पनिक निर्देशांक नहीं बनाता।',
+        'इस अस्पताल रिकॉर्ड के लिए सत्यापित मानचित्र निर्देशांक उपलब्ध नहीं हैं। Swasth Bharat Yojna पते के आधार पर काल्पनिक निर्देशांक नहीं बनाता।',
       infoSectionTitle: 'सत्यापन जानकारी और स्पष्टीकरण',
       verificationSummaryLabel: 'सत्यापन सारांश',
       verificationDistinctionTitle: 'अस्पताल सत्यापन बनाम बीमाकर्ता नेटवर्क स्वीकृति',
       verificationDistinctionBody:
-        'CareNest अस्पताल सत्यापन केवल बुनियादी निर्देशिका विवरण की पुष्टि करता है। इसका अर्थ बीमाकर्ता-नेटवर्क पैनल, कैशलेस उपचार उपलब्धता या बीमा कवरेज नहीं है।',
+        'Swasth Bharat Yojna अस्पताल सत्यापन केवल बुनियादी निर्देशिका विवरण की पुष्टि करता है। इसका अर्थ बीमाकर्ता-नेटवर्क पैनल, कैशलेस उपचार उपलब्धता या बीमा कवरेज नहीं है।',
       unavailablePageTitle: 'अस्पताल विवरण अनुपलब्ध',
       unavailableHeading: 'अस्पताल विवरण उपलब्ध नहीं है',
       unavailableDescription:
-        'अनुरोधित अस्पताल रिकॉर्ड नहीं मिला या वर्तमान में CareNest की सत्यापित सार्वजनिक अस्पताल निर्देशिका में उपलब्ध नहीं है।',
+        'अनुरोधित अस्पताल रिकॉर्ड नहीं मिला या वर्तमान में Swasth Bharat Yojna की सत्यापित सार्वजनिक अस्पताल निर्देशिका में उपलब्ध नहीं है।',
     },
     preferred: {
       pageTitle: 'मेरे पसंदीदा अस्पताल',

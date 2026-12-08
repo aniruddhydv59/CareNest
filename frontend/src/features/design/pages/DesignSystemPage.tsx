@@ -96,7 +96,7 @@ const COLOR_SWATCHES = [
  * spacing, radii, and every base component in all interactive and edge states.
  */
 export function DesignSystemPage() {
-  useDocumentTitle('Design System | CareNest');
+  useDocumentTitle('Design System | Swasth Bharat Yojna');
 
   const [modalSize, setModalSize] = useState<'sm' | 'md' | 'lg' | null>(null);
   const [tableState, setTableState] = useState<'populated' | 'compact' | 'loading' | 'empty' | 'error'>('populated');
@@ -108,7 +108,7 @@ export function DesignSystemPage() {
     <div className="space-y-8 py-6">
       <Section
         eyebrow="Design System"
-        title="CareNest UI Foundations & Component States"
+        title="Swasth Bharat Yojna UI Foundations & Component States"
         headingLevel="h1"
         description="Crisp civic-grade design tokens, typography, spacing, radii, and every base component in all states."
         surface="card"
@@ -246,7 +246,7 @@ export function DesignSystemPage() {
               <Toast
                 variant="success"
                 title="Profile Saved"
-                description="Changes synced with CareNest server."
+                description="Changes synced with Swasth Bharat Yojna server."
                 onDismiss={() => setToastVisible(false)}
               />
             )}

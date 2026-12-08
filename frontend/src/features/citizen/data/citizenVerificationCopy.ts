@@ -189,7 +189,7 @@ export const CITIZEN_VERIFICATION_COPY: Record<SupportedLanguage, CitizenVerific
       supportingDocsTitle: 'Uploaded Supporting Documents',
       supportingDocsLocalCount: (count) => `${count} document(s) uploaded`,
       supportingDocsDistinction:
-        'Documents listed here are stored in your CareNest account for verification review.',
+        'Documents listed here are stored in your Swasth Bharat Yojna account for verification review.',
       manageDocsLink: 'Manage My Documents',
       feeCardTitle: '₹50.00 One-Time Platform Verification Fee',
       amountLabel: 'Amount',
@@ -216,7 +216,7 @@ export const CITIZEN_VERIFICATION_COPY: Record<SupportedLanguage, CitizenVerific
         },
         {
           title: '3. Verification Review',
-          detail: 'Your profile and documents are queued for CareNest verification review.',
+          detail: 'Your profile and documents are queued for Swasth Bharat Yojna verification review.',
         },
       ],
       timelineNoGuarantee:
@@ -369,7 +369,7 @@ export const CITIZEN_VERIFICATION_COPY: Record<SupportedLanguage, CitizenVerific
       supportingDocsTitle: 'अपलोड किए गए सहायक दस्तावेज़',
       supportingDocsLocalCount: (count) => `${count} दस्तावेज़ अपलोड किए गए`,
       supportingDocsDistinction:
-        'यहाँ दिखाए गए दस्तावेज़ सत्यापन समीक्षा के लिए आपके CareNest खाते में सहेजे गए हैं।',
+        'यहाँ दिखाए गए दस्तावेज़ सत्यापन समीक्षा के लिए आपके Swasth Bharat Yojna खाते में सहेजे गए हैं।',
       manageDocsLink: 'मेरे दस्तावेज़ प्रबंधित करें',
       feeCardTitle: '₹50.00 एकमुश्त प्लेटफ़ॉर्म सत्यापन शुल्क',
       amountLabel: 'राशि',
@@ -396,7 +396,7 @@ export const CITIZEN_VERIFICATION_COPY: Record<SupportedLanguage, CitizenVerific
         },
         {
           title: '3. सत्यापन समीक्षा',
-          detail: 'आपकी प्रोफ़ाइल और दस्तावेज़ CareNest सत्यापन समीक्षा के लिए कतार में हैं।',
+          detail: 'आपकी प्रोफ़ाइल और दस्तावेज़ Swasth Bharat Yojna सत्यापन समीक्षा के लिए कतार में हैं।',
         },
       ],
       timelineNoGuarantee:
@@ -467,7 +467,7 @@ export const CITIZEN_VERIFICATION_COPY: Record<SupportedLanguage, CitizenVerific
       heading: 'भुगतान रसीद',
       simulatedWatermark: 'प्लेटफ़ॉर्म शुल्क रसीद — बीमा पॉलिसी नहीं',
       notTaxInvoiceNotice:
-        'यह रसीद आपके CareNest प्लेटफ़ॉर्म सत्यापन शुल्क भुगतान की पुष्टि करती है। यह बीमा पॉलिसी नहीं है।',
+        'यह रसीद आपके Swasth Bharat Yojna प्लेटफ़ॉर्म सत्यापन शुल्क भुगतान की पुष्टि करती है। यह बीमा पॉलिसी नहीं है।',
       referenceLabel: 'संदर्भ संख्या',
       memberNameLabel: 'सदस्य का नाम',
       feeNameLabel: 'शुल्क नाम',

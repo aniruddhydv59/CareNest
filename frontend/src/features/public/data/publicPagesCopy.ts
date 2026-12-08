@@ -68,7 +68,7 @@ export interface PublicPagesLocaleCopy {
     readonly eyebrow: string;
     readonly title: string;
     readonly description: string;
-    readonly badges: readonly [string, string, string];
+    readonly badges: readonly string[];
     readonly intro: string;
     readonly disclosureTitle: string;
     readonly providesTitle: string;
@@ -322,7 +322,7 @@ export const PUBLIC_PAGES_COPY: Record<SupportedLanguage, PublicPagesLocaleCopy>
       windowSub: 'From successful registration verification payment',
       howItWorksLink: 'Read the full How It Works guide',
       workflowEyebrow: 'Simple Guided Process',
-      workflowTitle: 'How CareNest Works',
+      workflowTitle: 'How Swasth Bharat Yojna Works',
       workflowDesc:
         'A structured, step-by-step assistance pathway designed for clarity across household members.',
       workflowLink: 'Detailed Walkthrough',
@@ -362,7 +362,7 @@ export const PUBLIC_PAGES_COPY: Record<SupportedLanguage, PublicPagesLocaleCopy>
       hospitalBadge: 'Verified Directory',
       hospitalTitle: 'Verified Hospital Finder',
       hospitalDesc:
-        'Search verified hospital records by State → District → 6-digit PIN Code or Hospital Name. CareNest never automatically labels listed hospitals as cashless or insurer-network.',
+        'Search verified hospital records by State → District → 6-digit PIN Code or Hospital Name. Swasth Bharat Yojna never automatically labels listed hospitals as cashless or insurer-network.',
       hospitalCta: 'Search Verified Hospitals',
       faqBadge: 'Plain-Language Help',
       faqTitle: 'Questions About Fees, Deadlines, or Cards?',
@@ -371,12 +371,12 @@ export const PUBLIC_PAGES_COPY: Record<SupportedLanguage, PublicPagesLocaleCopy>
       faqCta: 'Browse FAQs',
       contactCta: 'Contact Us',
       commitmentsTitle: 'Platform Independence & Compliance Commitments',
-      commitmentsDesc: 'Core governance principles reflected across every CareNest workflow.',
+      commitmentsDesc: 'Core governance principles reflected across every Swasth Bharat Yojna workflow.',
       commitments: [
         {
           title: 'Independent & Non-Government',
           detail:
-            'CareNest is not affiliated with, endorsed by, or acting on behalf of any government authority or public agency.',
+            'Swasth Bharat Yojna is not affiliated with, endorsed by, or acting on behalf of any government authority or public agency.',
         },
         {
           title: 'Clear Verification Fee Boundary',
@@ -394,7 +394,7 @@ export const PUBLIC_PAGES_COPY: Record<SupportedLanguage, PublicPagesLocaleCopy>
         },
       ],
       legalAlertTitle: 'Review Full Legal & Security Disclosures',
-      legalAlertPrefix: 'CareNest publishes complete plain-language policies covering',
+      legalAlertPrefix: 'Swasth Bharat Yojna publishes complete plain-language policies covering',
       legalAlertComma: ',',
       legalAlertAnd: ', and',
     },
@@ -402,21 +402,21 @@ export const PUBLIC_PAGES_COPY: Record<SupportedLanguage, PublicPagesLocaleCopy>
       pageTitle: 'About Us',
       breadcrumb: 'About Us',
       eyebrow: 'Who We Are',
-      title: 'About CareNest',
+      title: 'About Swasth Bharat Yojna',
       description:
         'An independent healthcare and insurance assistance platform built around clinical clarity, honest disclosures, and structured family support.',
-      badges: ['Independent Platform', 'Non-Government', 'WCAG 2.2 AA Focused'],
+      badges: ['WCAG 2.2 AA Focused'],
       intro:
-        'Navigating health coverage, family documentation, and eligibility checklists can feel overwhelming—especially when fee structures, waiting periods, and hospital rules are buried in fine print. CareNest organizes these workflows into calm, accessible steps so families know exactly what is required and what is not guaranteed before they proceed.',
+        'Navigating health coverage, family documentation, and eligibility checklists can feel overwhelming—especially when fee structures, waiting periods, and hospital rules are buried in fine print. Swasth Bharat Yojna organizes these workflows into calm, accessible steps so families know exactly what is required and what is not guaranteed before they proceed.',
       disclosureTitle: 'Independence & Non-Affiliation Disclosure',
-      providesTitle: 'What CareNest Provides',
+      providesTitle: 'What Swasth Bharat Yojna Provides',
       providesItems: [
         'Provides clear, side-by-side informational comparison of illustrative health coverage options.',
         'Presents only verified and owner-approved health schemes with plain-language document checklists.',
         'Guides families through structured Member Profile Verification (self, spouse, child, parent, sibling).',
         'Enforces strict portal separation across Public, Citizen, Admin, and Super Admin workflows.',
       ],
-      notTitle: 'Explicit Boundaries (What CareNest Is Not)',
+      notTitle: 'Explicit Boundaries (What Swasth Bharat Yojna Is Not)',
       notItems: [
         'Not a government portal, ministry, statutory authority, or public insurance agency.',
         'Not an insurance company or underwriter; does not guarantee approval, coverage, or claim settlement.',
@@ -461,7 +461,7 @@ export const PUBLIC_PAGES_COPY: Record<SupportedLanguage, PublicPagesLocaleCopy>
       pageTitle: 'How It Works',
       breadcrumb: 'How It Works',
       eyebrow: 'Step-by-Step Guide',
-      title: 'How CareNest Works',
+      title: 'How Swasth Bharat Yojna Works',
       description: `Understand the end-to-end citizen assistance lifecycle, the ${formatInrCurrency(MEMBER_VERIFICATION_FEE_INR)} Member Profile Verification fee, and the ${VERIFICATION_DEADLINE_DAYS}-day completion window.`,
       badges: [
         `${formatInrCurrency(MEMBER_VERIFICATION_FEE_INR)} One-Time Verification Fee`,
@@ -503,8 +503,8 @@ export const PUBLIC_PAGES_COPY: Record<SupportedLanguage, PublicPagesLocaleCopy>
       ],
       feeVsPremiumTitle: `${formatInrCurrency(MEMBER_VERIFICATION_FEE_INR)} Verification Fee vs. Insurance Premiums`,
       feeVsPremiumDesc:
-        'CareNest strictly separates platform profile verification from insurance policy purchase.',
-      feeBadge: 'CareNest Workflow Fee',
+        'Swasth Bharat Yojna strictly separates platform profile verification from insurance policy purchase.',
+      feeBadge: 'Swasth Bharat Yojna Workflow Fee',
       feeOneTime: `${formatInrCurrency(MEMBER_VERIFICATION_FEE_INR)} One-Time`,
       feeCardTitle: 'Member Profile Verification Fee',
       feeBullets: [
@@ -518,7 +518,7 @@ export const PUBLIC_PAGES_COPY: Record<SupportedLanguage, PublicPagesLocaleCopy>
       premiumBullets: [
         'Determined solely by insurer underwriting, age, sum insured, and policy terms.',
         'Paid directly toward an approved insurance policy—never bundled with ₹50.',
-        'Refunds follow insurer free-look rules, separate from CareNest’s verification fee policy.',
+        'Refunds follow insurer free-look rules, separate from Swasth Bharat Yojna’s verification fee policy.',
       ],
       commsAlertTitle: 'Essential Communications Boundary',
       ctaTitle: 'Ready to Compare Options?',
@@ -556,7 +556,7 @@ export const PUBLIC_PAGES_COPY: Record<SupportedLanguage, PublicPagesLocaleCopy>
       disclosureTitle: 'Important Underwriting Disclosure',
       notFoundTitle: 'Insurance Plan Not Found',
       notFoundPageTitle: 'Plan Not Found',
-      notFoundDesc: 'The requested illustrative plan ID does not exist in the CareNest catalogue.',
+      notFoundDesc: 'The requested illustrative plan ID does not exist in the Swasth Bharat Yojna catalogue.',
       backToPlans: 'Back to Insurance Plans',
       requestedIdLabel: 'Requested planId:',
       compareWithAnother: 'Compare with Another Plan',
@@ -652,7 +652,7 @@ export const PUBLIC_PAGES_COPY: Record<SupportedLanguage, PublicPagesLocaleCopy>
       pageTitle: 'Contact Us',
       breadcrumb: 'Contact Us',
       eyebrow: 'Assistance & Inquiries',
-      title: 'Contact CareNest',
+      title: 'Contact Swasth Bharat Yojna',
       description:
         'Submit a client-side validated inquiry about our platform workflow, disclosures, or verification rules.',
       successTitle: 'Inquiry Recorded Locally',
@@ -697,7 +697,7 @@ export const PUBLIC_PAGES_COPY: Record<SupportedLanguage, PublicPagesLocaleCopy>
       securityLink: 'Security & Responsible Reporting',
       emergencyAlertTitle: 'No Emergency Medical Dispatch',
       emergencyAlertBody:
-        'CareNest is not an emergency medical service. For medical emergencies, contact local emergency services immediately.',
+        'Swasth Bharat Yojna is not an emergency medical service. For medical emergencies, contact local emergency services immediately.',
       errors: {
         fullNameMin: 'Enter your full name (at least 2 characters).',
         emailInvalid: 'Enter a valid email address.',
@@ -759,7 +759,7 @@ export const PUBLIC_PAGES_COPY: Record<SupportedLanguage, PublicPagesLocaleCopy>
       windowSub: 'पंजीकरण सत्यापन भुगतान सफल होने से',
       howItWorksLink: 'पूरी कार्यप्रणाली गाइड पढ़ें',
       workflowEyebrow: 'सरल मार्गदर्शित प्रक्रिया',
-      workflowTitle: 'CareNest कैसे काम करता है',
+      workflowTitle: 'Swasth Bharat Yojna कैसे काम करता है',
       workflowDesc: 'परिवार के सभी सदस्यों के लिए स्पष्टता के साथ चरण-दर-चरण सहायता मार्ग।',
       workflowLink: 'विस्तृत जानकारी',
       stepPrefix: 'चरण',
@@ -798,7 +798,7 @@ export const PUBLIC_PAGES_COPY: Record<SupportedLanguage, PublicPagesLocaleCopy>
       hospitalBadge: 'सत्यापित निर्देशिका',
       hospitalTitle: 'सत्यापित अस्पताल खोजक',
       hospitalDesc:
-        'राज्य → जिला → 6-अंकीय पिन कोड या अस्पताल नाम से सत्यापित अस्पताल खोजें। CareNest बिना प्रमाण के अस्पतालों को स्वतः कैशलेस या नेटवर्क नहीं बताता।',
+        'राज्य → जिला → 6-अंकीय पिन कोड या अस्पताल नाम से सत्यापित अस्पताल खोजें। Swasth Bharat Yojna बिना प्रमाण के अस्पतालों को स्वतः कैशलेस या नेटवर्क नहीं बताता।',
       hospitalCta: 'सत्यापित अस्पताल खोजें',
       faqBadge: 'सरल सहायता',
       faqTitle: 'शुल्क, समयसीमा या कार्ड के बारे में प्रश्न?',
@@ -807,12 +807,12 @@ export const PUBLIC_PAGES_COPY: Record<SupportedLanguage, PublicPagesLocaleCopy>
       faqCta: 'सामान्य प्रश्न पढ़ें',
       contactCta: 'संपर्क करें',
       commitmentsTitle: 'प्लेटफ़ॉर्म स्वतंत्रता और अनुपालन प्रतिबद्धताएँ',
-      commitmentsDesc: 'CareNest की प्रत्येक प्रक्रिया में लागू मुख्य गवर्नेंस सिद्धांत।',
+      commitmentsDesc: 'Swasth Bharat Yojna की प्रत्येक प्रक्रिया में लागू मुख्य गवर्नेंस सिद्धांत।',
       commitments: [
         {
           title: 'स्वतंत्र एवं गैर-सरकारी',
           detail:
-            'CareNest किसी भी सरकारी प्राधिकरण या सार्वजनिक एजेंसी से संबद्ध, समर्थित या उसकी ओर से कार्यरत नहीं है।',
+            'Swasth Bharat Yojna किसी भी सरकारी प्राधिकरण या सार्वजनिक एजेंसी से संबद्ध, समर्थित या उसकी ओर से कार्यरत नहीं है।',
         },
         {
           title: 'स्पष्ट सत्यापन शुल्क सीमा',
@@ -829,7 +829,7 @@ export const PUBLIC_PAGES_COPY: Record<SupportedLanguage, PublicPagesLocaleCopy>
         },
       ],
       legalAlertTitle: 'पूर्ण कानूनी और सुरक्षा प्रकटीकरण देखें',
-      legalAlertPrefix: 'CareNest इन विषयों पर स्पष्ट नीतियाँ प्रकाशित करता है:',
+      legalAlertPrefix: 'Swasth Bharat Yojna इन विषयों पर स्पष्ट नीतियाँ प्रकाशित करता है:',
       legalAlertComma: ',',
       legalAlertAnd: ' और',
     },
@@ -837,21 +837,21 @@ export const PUBLIC_PAGES_COPY: Record<SupportedLanguage, PublicPagesLocaleCopy>
       pageTitle: 'हमारे बारे में',
       breadcrumb: 'हमारे बारे में',
       eyebrow: 'हम कौन हैं',
-      title: 'CareNest के बारे में',
+      title: 'Swasth Bharat Yojna के बारे में',
       description:
         'स्पष्टता, ईमानदार प्रकटीकरण और व्यवस्थित पारिवारिक सहायता पर आधारित एक स्वतंत्र स्वास्थ्य देखभाल और बीमा सहायता प्लेटफ़ॉर्म।',
-      badges: ['स्वतंत्र प्लेटफ़ॉर्म', 'गैर-सरकारी', 'WCAG 2.2 AA केंद्रित'],
+      badges: ['WCAG 2.2 AA केंद्रित'],
       intro:
-        'स्वास्थ्य कवरेज, पारिवारिक दस्तावेज़ और पात्रता चेकलिस्ट को समझना कठिन हो सकता है—विशेषकर जब शुल्क और प्रतीक्षा अवधि बारीक अक्षरों में छिपी हों। CareNest इन चरणों को सरल और सुलभ बनाता है ताकि परिवार आगे बढ़ने से पहले हर नियम को स्पष्ट रूप से जान सकें।',
+        'स्वास्थ्य कवरेज, पारिवारिक दस्तावेज़ और पात्रता चेकलिस्ट को समझना कठिन हो सकता है—विशेषकर जब शुल्क और प्रतीक्षा अवधि बारीक अक्षरों में छिपी हों। Swasth Bharat Yojna इन चरणों को सरल और सुलभ बनाता है ताकि परिवार आगे बढ़ने से पहले हर नियम को स्पष्ट रूप से जान सकें।',
       disclosureTitle: 'स्वतंत्रता और गैर-संबद्धता प्रकटीकरण',
-      providesTitle: 'CareNest क्या प्रदान करता है',
+      providesTitle: 'Swasth Bharat Yojna क्या प्रदान करता है',
       providesItems: [
         'उदाहरणात्मक स्वास्थ्य कवरेज विकल्पों की स्पष्ट, आमने-सामने सूचनात्मक तुलना।',
         'सरल दस्तावेज़ चेकलिस्ट के साथ केवल सत्यापित और स्वामी-अनुमोदित स्वास्थ्य योजनाएँ।',
         'परिवारों के लिए व्यवस्थित सदस्य प्रोफ़ाइल सत्यापन मार्गदर्शन (स्वयं, जीवनसाथी, बच्चा, माता-पिता, भाई-बहन)।',
         'सार्वजनिक, नागरिक, एडमिन और सुपर एडमिन पोर्टल के बीच सख्त पृथक्करण।',
       ],
-      notTitle: 'स्पष्ट सीमाएँ (CareNest क्या नहीं है)',
+      notTitle: 'स्पष्ट सीमाएँ (Swasth Bharat Yojna क्या नहीं है)',
       notItems: [
         'कोई सरकारी पोर्टल, मंत्रालय, वैधानिक प्राधिकरण या सार्वजनिक बीमा एजेंसी नहीं।',
         'कोई बीमा कंपनी या अंडरराइटर नहीं; स्वीकृति, कवरेज या दावा निपटान की गारंटी नहीं देता।',
@@ -891,7 +891,7 @@ export const PUBLIC_PAGES_COPY: Record<SupportedLanguage, PublicPagesLocaleCopy>
       pageTitle: 'यह कैसे काम करता है',
       breadcrumb: 'यह कैसे काम करता है',
       eyebrow: 'चरण-दर-चरण मार्गदर्शिका',
-      title: 'CareNest कैसे काम करता है',
+      title: 'Swasth Bharat Yojna कैसे काम करता है',
       description: `नागरिक सहायता जीवनचक्र, ${formatInrCurrency(MEMBER_VERIFICATION_FEE_INR)} सदस्य प्रोफ़ाइल सत्यापन शुल्क और ${VERIFICATION_DEADLINE_DAYS}-दिन की पूर्णता अवधि को समझें।`,
       badges: [
         `${formatInrCurrency(MEMBER_VERIFICATION_FEE_INR)} एकमुश्त सत्यापन शुल्क`,
@@ -932,8 +932,8 @@ export const PUBLIC_PAGES_COPY: Record<SupportedLanguage, PublicPagesLocaleCopy>
         },
       ],
       feeVsPremiumTitle: `${formatInrCurrency(MEMBER_VERIFICATION_FEE_INR)} सत्यापन शुल्क बनाम बीमा प्रीमियम`,
-      feeVsPremiumDesc: 'CareNest प्लेटफ़ॉर्म प्रोफ़ाइल सत्यापन को बीमा पॉलिसी खरीद से पूरी तरह अलग रखता है।',
-      feeBadge: 'CareNest प्रक्रिया शुल्क',
+      feeVsPremiumDesc: 'Swasth Bharat Yojna प्लेटफ़ॉर्म प्रोफ़ाइल सत्यापन को बीमा पॉलिसी खरीद से पूरी तरह अलग रखता है।',
+      feeBadge: 'Swasth Bharat Yojna प्रक्रिया शुल्क',
       feeOneTime: `${formatInrCurrency(MEMBER_VERIFICATION_FEE_INR)} एकमुश्त`,
       feeCardTitle: 'सदस्य प्रोफ़ाइल सत्यापन शुल्क',
       feeBullets: [
@@ -947,7 +947,7 @@ export const PUBLIC_PAGES_COPY: Record<SupportedLanguage, PublicPagesLocaleCopy>
       premiumBullets: [
         'केवल बीमाकर्ता अंडरराइटिंग, आयु, बीमा राशि और पॉलिसी शर्तों द्वारा निर्धारित।',
         'सीधे अनुमोदित बीमा पॉलिसी के लिए भुगतान किया जाता है—₹50 के साथ कभी नहीं जोड़ा जाता।',
-        'धनवापसी बीमाकर्ता के नियमों का पालन करती है, जो CareNest के सत्यापन शुल्क से अलग है।',
+        'धनवापसी बीमाकर्ता के नियमों का पालन करती है, जो Swasth Bharat Yojna के सत्यापन शुल्क से अलग है।',
       ],
       commsAlertTitle: 'आवश्यक संचार सीमा',
       ctaTitle: 'विकल्पों की तुलना करने के लिए तैयार हैं?',
@@ -984,7 +984,7 @@ export const PUBLIC_PAGES_COPY: Record<SupportedLanguage, PublicPagesLocaleCopy>
       disclosureTitle: 'महत्वपूर्ण अंडरराइटिंग प्रकटीकरण',
       notFoundTitle: 'बीमा प्लान नहीं मिला',
       notFoundPageTitle: 'प्लान नहीं मिला',
-      notFoundDesc: 'अनुरोधित उदाहरणात्मक प्लान आईडी CareNest सूची में मौजूद नहीं है।',
+      notFoundDesc: 'अनुरोधित उदाहरणात्मक प्लान आईडी Swasth Bharat Yojna सूची में मौजूद नहीं है।',
       backToPlans: 'बीमा प्लान पर लौटें',
       requestedIdLabel: 'अनुरोधित planId:',
       compareWithAnother: 'अन्य प्लान से तुलना करें',
@@ -1080,7 +1080,7 @@ export const PUBLIC_PAGES_COPY: Record<SupportedLanguage, PublicPagesLocaleCopy>
       pageTitle: 'संपर्क करें',
       breadcrumb: 'संपर्क करें',
       eyebrow: 'सहायता और पूछताछ',
-      title: 'CareNest से संपर्क करें',
+      title: 'Swasth Bharat Yojna से संपर्क करें',
       description:
         'प्लेटफ़ॉर्म प्रक्रिया, प्रकटीकरण या सत्यापन नियमों के बारे में अपनी पूछताछ भेजें।',
       successTitle: 'पूछताछ सफलतापूर्वक दर्ज की गई',
@@ -1110,7 +1110,7 @@ export const PUBLIC_PAGES_COPY: Record<SupportedLanguage, PublicPagesLocaleCopy>
       messageLabel: 'संदेश',
       messagePlaceholder: 'प्लान, स्वास्थ्य योजनाओं या सत्यापन नियमों के बारे में अपना प्रश्न लिखें...',
       messageHint: 'न्यूनतम 15 अक्षर दर्ज करें।',
-      ackLabel: 'मैं समझता/समझती हूँ कि CareNest एक स्वतंत्र सहायता मंच है।',
+      ackLabel: 'मैं समझता/समझती हूँ कि Swasth Bharat Yojna एक स्वतंत्र सहायता मंच है।',
       ackDesc: 'कृपया इस फ़ॉर्म में संवेदनशील चिकित्सा या वित्तीय जानकारी न भेजें।',
       submitButton: 'पूछताछ जमा करें',
       clearButton: 'फ़ॉर्म साफ़ करें',
@@ -1124,7 +1124,7 @@ export const PUBLIC_PAGES_COPY: Record<SupportedLanguage, PublicPagesLocaleCopy>
       securityLink: 'सुरक्षा और जिम्मेदार रिपोर्टिंग',
       emergencyAlertTitle: 'कोई आपातकालीन चिकित्सा सेवा नहीं',
       emergencyAlertBody:
-        'CareNest कोई आपातकालीन चिकित्सा सेवा नहीं है। चिकित्सा आपात स्थिति में तुरंत स्थानीय आपातकालीन सेवाओं से संपर्क करें।',
+        'Swasth Bharat Yojna कोई आपातकालीन चिकित्सा सेवा नहीं है। चिकित्सा आपात स्थिति में तुरंत स्थानीय आपातकालीन सेवाओं से संपर्क करें।',
       errors: {
         fullNameMin: 'अपना पूरा नाम दर्ज करें (कम से कम 2 अक्षर)।',
         emailInvalid: 'एक मान्य ईमेल पता दर्ज करें।',

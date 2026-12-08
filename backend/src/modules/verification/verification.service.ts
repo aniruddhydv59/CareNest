@@ -544,7 +544,7 @@ export class VerificationService {
       totalMembersCount: feeBreakdown.totalMembersCount,
       currency: 'INR',
       status: 'pending',
-      purpose: 'CareNest Member Profile Verification',
+      purpose: 'Swasth Bharat Yojna Member Profile Verification',
     };
   }
 
@@ -810,7 +810,7 @@ export class VerificationService {
         'This receipt confirms payment of the one-time ₹50.00 Member Profile Verification fee only.',
         'This fee is strictly separate from any insurance premiums.',
         'Payment of this fee does not guarantee insurance underwriting approval, policy issuance, or insurance card issuance.',
-        'CareNest is an independent assistance platform and is not affiliated with any government or regulatory body.',
+        'Swasth Bharat Yojna is an independent assistance platform and is not affiliated with any government or regulatory body.',
       ],
     };
   }

@@ -261,7 +261,7 @@ export class CatalogService implements OnModuleInit {
         const heading =
           locale === 'hi'
             ? 'केयरनेस्ट स्वास्थ्य योजनाएँ एवं बीमा सुरक्षा निर्देशिका'
-            : 'CareNest Health Schemes & Insurance Directory';
+            : 'Swasth Bharat Yojna Health Schemes & Insurance Directory';
         const subheading =
           locale === 'hi'
             ? `${schemes.length} सत्यापित योजनाएँ · ${plans.length} सूचनात्मक बीमा प्लान`

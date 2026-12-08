@@ -156,11 +156,11 @@ export const CITIZEN_DOCUMENTS_COPY: Record<SupportedLanguage, CitizenDocumentsL
       eyebrow: 'Citizen Portal · Document Manager',
       heading: 'My Documents',
       subtitle:
-        'Upload and organize documents for yourself and family members. Files are securely saved in your CareNest account.',
+        'Upload and organize documents for yourself and family members. Files are securely saved in your Swasth Bharat Yojna account.',
       uploadButton: 'Upload Document',
       noticeTitle: 'Document Upload & Storage',
       noticeBody:
-        'Uploaded PDF, JPG, and PNG documents (max 2 MB each) are securely stored in your CareNest account for application review.',
+        'Uploaded PDF, JPG, and PNG documents (max 2 MB each) are securely stored in your Swasth Bharat Yojna account for application review.',
       summaryTotalLabel: 'Documents',
       summaryCategoriesLabel: 'Categories Used',
       summaryLocalFilesLabel: 'Files Ready',
@@ -176,7 +176,7 @@ export const CITIZEN_DOCUMENTS_COPY: Record<SupportedLanguage, CitizenDocumentsL
       resultsCount: (shown, total) => `Showing ${shown} of ${total} documents`,
       emptyTitle: 'No documents added yet',
       emptyDescription:
-        'Upload a PDF, JPG, or PNG file (up to 2 MB) to attach it to your CareNest profile or applications.',
+        'Upload a PDF, JPG, or PNG file (up to 2 MB) to attach it to your Swasth Bharat Yojna profile or applications.',
       emptyAction: 'Upload First Document',
       filteredEmptyTitle: 'No matching documents',
       filteredEmptyDescription:
@@ -189,10 +189,10 @@ export const CITIZEN_DOCUMENTS_COPY: Record<SupportedLanguage, CitizenDocumentsL
       deleteButton: 'Delete',
       addedBannerTitle: 'Document Uploaded',
       addedBannerBody:
-        'Your document was validated and saved securely to your CareNest account.',
+        'Your document was validated and saved securely to your Swasth Bharat Yojna account.',
       deletedBannerTitle: 'Document Removed',
       deletedBannerBody:
-        'The document was removed from your CareNest account.',
+        'The document was removed from your Swasth Bharat Yojna account.',
     },
     form: {
       uploadPageTitle: 'Upload Document',
@@ -202,12 +202,12 @@ export const CITIZEN_DOCUMENTS_COPY: Record<SupportedLanguage, CitizenDocumentsL
       uploadHeading: 'Upload Document',
       editHeading: 'Edit or Replace Document',
       uploadSubtitle:
-        'Upload a PDF, JPG/JPEG, or PNG file (max 2 MB) to save it in your CareNest account.',
+        'Upload a PDF, JPG/JPEG, or PNG file (max 2 MB) to save it in your Swasth Bharat Yojna account.',
       editSubtitle:
         'Update document metadata or optionally replace the uploaded file.',
       simulationNoticeTitle: 'Secure Document Upload',
       simulationNoticeBody:
-        'Uploaded PDF, JPG, and PNG documents (max 2 MB) are securely stored on CareNest servers for verification review.',
+        'Uploaded PDF, JPG, and PNG documents (max 2 MB) are securely stored on Swasth Bharat Yojna servers for verification review.',
       categoryLabel: 'Document Category',
       categoryPlaceholder: 'Select document category',
       nameLabel: 'Document Name',
@@ -254,7 +254,7 @@ export const CITIZEN_DOCUMENTS_COPY: Record<SupportedLanguage, CitizenDocumentsL
       backToDocuments: 'Back to My Documents',
       noticeTitle: 'Stored Document (Verification Pending)',
       noticeBody:
-        'This document is securely stored on CareNest servers and linked to your profile for verification review.',
+        'This document is securely stored on Swasth Bharat Yojna servers and linked to your profile for verification review.',
       updatedBannerTitle: 'Document Updated',
       updatedBannerBody: 'Document details were updated.',
       metadataHeading: 'Document Metadata',
@@ -279,7 +279,7 @@ export const CITIZEN_DOCUMENTS_COPY: Record<SupportedLanguage, CitizenDocumentsL
     deleteModal: {
       title: 'Delete Document?',
       description: (name) => `Confirm removal of "${name}".`,
-      body: 'This removes the document from your CareNest account.',
+      body: 'This removes the document from your Swasth Bharat Yojna account.',
       cancelButton: 'Cancel',
       confirmButton: 'Delete Document',
     },
@@ -309,11 +309,11 @@ export const CITIZEN_DOCUMENTS_COPY: Record<SupportedLanguage, CitizenDocumentsL
       eyebrow: 'नागरिक पोर्टल · दस्तावेज़ प्रबंधक',
       heading: 'मेरे दस्तावेज़',
       subtitle:
-        'अपने और परिवार के सदस्यों के दस्तावेज़ अपलोड और व्यवस्थित करें। फ़ाइलें आपके CareNest खाते में सुरक्षित सहेजी जाती हैं।',
+        'अपने और परिवार के सदस्यों के दस्तावेज़ अपलोड और व्यवस्थित करें। फ़ाइलें आपके Swasth Bharat Yojna खाते में सुरक्षित सहेजी जाती हैं।',
       uploadButton: 'दस्तावेज़ अपलोड करें',
       noticeTitle: 'दस्तावेज़ अपलोड व संग्रहण',
       noticeBody:
-        'अपलोड किए गए PDF, JPG और PNG दस्तावेज़ (अधिकतम 2 MB) आवेदन समीक्षा के लिए आपके CareNest खाते में सुरक्षित रूप से सहेजे जाते हैं।',
+        'अपलोड किए गए PDF, JPG और PNG दस्तावेज़ (अधिकतम 2 MB) आवेदन समीक्षा के लिए आपके Swasth Bharat Yojna खाते में सुरक्षित रूप से सहेजे जाते हैं।',
       summaryTotalLabel: 'दस्तावेज़',
       summaryCategoriesLabel: 'उपयोग की गई श्रेणियाँ',
       summaryLocalFilesLabel: 'फ़ाइलें तैयार',
@@ -329,7 +329,7 @@ export const CITIZEN_DOCUMENTS_COPY: Record<SupportedLanguage, CitizenDocumentsL
       resultsCount: (shown, total) => `${total} में से ${shown} दस्तावेज़ दिखाए जा रहे हैं`,
       emptyTitle: 'अभी कोई दस्तावेज़ नहीं जोड़ा गया है',
       emptyDescription:
-        'अपनी CareNest प्रोफ़ाइल या आवेदनों के लिए PDF, JPG या PNG फ़ाइल (अधिकतम 2 MB) अपलोड करें।',
+        'अपनी Swasth Bharat Yojna प्रोफ़ाइल या आवेदनों के लिए PDF, JPG या PNG फ़ाइल (अधिकतम 2 MB) अपलोड करें।',
       emptyAction: 'पहला दस्तावेज़ अपलोड करें',
       filteredEmptyTitle: 'कोई मेल खाने वाला दस्तावेज़ नहीं',
       filteredEmptyDescription:
@@ -342,10 +342,10 @@ export const CITIZEN_DOCUMENTS_COPY: Record<SupportedLanguage, CitizenDocumentsL
       deleteButton: 'हटाएँ',
       addedBannerTitle: 'दस्तावेज़ अपलोड हो गया',
       addedBannerBody:
-        'आपकी फ़ाइल जाँची गई और आपके CareNest खाते में सुरक्षित रूप से सहेजी गई।',
+        'आपकी फ़ाइल जाँची गई और आपके Swasth Bharat Yojna खाते में सुरक्षित रूप से सहेजी गई।',
       deletedBannerTitle: 'दस्तावेज़ हटाया गया',
       deletedBannerBody:
-        'दस्तावेज़ आपके CareNest खाते से हटा दिया गया है।',
+        'दस्तावेज़ आपके Swasth Bharat Yojna खाते से हटा दिया गया है।',
     },
     form: {
       uploadPageTitle: 'दस्तावेज़ अपलोड करें',
@@ -355,12 +355,12 @@ export const CITIZEN_DOCUMENTS_COPY: Record<SupportedLanguage, CitizenDocumentsL
       uploadHeading: 'दस्तावेज़ अपलोड करें',
       editHeading: 'दस्तावेज़ संपादित करें या बदलें',
       uploadSubtitle:
-        'अपने CareNest खाते में सहेजने के लिए PDF, JPG/JPEG या PNG फ़ाइल (अधिकतम 2 MB) अपलोड करें।',
+        'अपने Swasth Bharat Yojna खाते में सहेजने के लिए PDF, JPG/JPEG या PNG फ़ाइल (अधिकतम 2 MB) अपलोड करें।',
       editSubtitle:
         'दस्तावेज़ विवरण अपडेट करें या वैकल्पिक रूप से अपलोड की गई फ़ाइल बदलें।',
       simulationNoticeTitle: 'सुरक्षित दस्तावेज़ अपलोड',
       simulationNoticeBody:
-        'अपलोड किए गए PDF, JPG और PNG दस्तावेज़ (अधिकतम 2 MB) सत्यापन समीक्षा के लिए CareNest सर्वर पर सुरक्षित रूप से सहेजे जाते हैं।',
+        'अपलोड किए गए PDF, JPG और PNG दस्तावेज़ (अधिकतम 2 MB) सत्यापन समीक्षा के लिए Swasth Bharat Yojna सर्वर पर सुरक्षित रूप से सहेजे जाते हैं।',
       categoryLabel: 'दस्तावेज़ श्रेणी',
       categoryPlaceholder: 'दस्तावेज़ श्रेणी चुनें',
       nameLabel: 'दस्तावेज़ का नाम',
@@ -407,7 +407,7 @@ export const CITIZEN_DOCUMENTS_COPY: Record<SupportedLanguage, CitizenDocumentsL
       backToDocuments: 'मेरे दस्तावेज़ों पर लौटें',
       noticeTitle: 'सहेजा गया दस्तावेज़ (सत्यापन लंबित)',
       noticeBody:
-        'यह दस्तावेज़ CareNest सर्वर पर सुरक्षित रूप से सहेजा गया है और सत्यापन समीक्षा के लिए आपकी प्रोफ़ाइल से जुड़ा है।',
+        'यह दस्तावेज़ Swasth Bharat Yojna सर्वर पर सुरक्षित रूप से सहेजा गया है और सत्यापन समीक्षा के लिए आपकी प्रोफ़ाइल से जुड़ा है।',
       updatedBannerTitle: 'दस्तावेज़ अपडेट हुआ',
       updatedBannerBody: 'दस्तावेज़ विवरण अपडेट हो गया है।',
       metadataHeading: 'दस्तावेज़ मेटाडेटा',
@@ -432,7 +432,7 @@ export const CITIZEN_DOCUMENTS_COPY: Record<SupportedLanguage, CitizenDocumentsL
     deleteModal: {
       title: 'दस्तावेज़ हटाएँ?',
       description: (name) => `"${name}" को हटाने की पुष्टि करें।`,
-      body: 'यह दस्तावेज़ आपके CareNest खाते से हटा दिया जाएगा।',
+      body: 'यह दस्तावेज़ आपके Swasth Bharat Yojna खाते से हटा दिया जाएगा।',
       cancelButton: 'रद्द करें',
       confirmButton: 'दस्तावेज़ हटाएँ',
     },

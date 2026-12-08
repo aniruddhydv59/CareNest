@@ -211,7 +211,7 @@ export function AccountSettingsPage() {
         const url = URL.createObjectURL(blob);
         const anchor = document.createElement('a');
         anchor.href = url;
-        anchor.download = `carenest-personal-data-${new Date().toISOString().slice(0, 10)}.json`;
+        anchor.download = `swasth-bharat-yojna-personal-data-${new Date().toISOString().slice(0, 10)}.json`;
         anchor.click();
         URL.revokeObjectURL(url);
         setConsentFeedback({
@@ -872,7 +872,7 @@ export function AccountSettingsPage() {
           <p className="text-sm text-ink-secondary">
             {language === 'hi'
               ? 'यह क्रिया पूर्ववत नहीं की जा सकती। आपका खाता और सभी अपलोड किए गए दस्तावेज़ स्थायी रूप से हटा दिए जाएंगे।'
-              : 'This action cannot be undone. Your CareNest account, profile, family members, and all uploaded documents will be permanently deleted.'}
+              : 'This action cannot be undone. Your Swasth Bharat Yojna account, profile, family members, and all uploaded documents will be permanently deleted.'}
           </p>
           {deleteError && <Alert variant="danger">{deleteError}</Alert>}
           <div className="flex flex-wrap justify-end gap-2.5">

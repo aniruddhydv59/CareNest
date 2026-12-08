@@ -34,8 +34,8 @@ export const MOCK_SUPER_ADMIN_DIRECTORY: readonly DemoAdminDirectoryRecord[] = [
     assignedSchemeIds: ['CN-DEMO-SCH-01'],
     assignedSchemeLabels: {
       'CN-DEMO-SCH-01': {
-        en: 'CareNest Family Health Support',
-        hi: 'CareNest परिवार स्वास्थ्य सहायता',
+        en: 'Swasth Bharat Yojna Family Health Support',
+        hi: 'Swasth Bharat Yojna परिवार स्वास्थ्य सहायता',
       },
     },
     createdAt: '2026-01-18T11:30:00.000Z',
@@ -54,8 +54,8 @@ export const MOCK_SUPER_ADMIN_DIRECTORY: readonly DemoAdminDirectoryRecord[] = [
     assignedSchemeIds: ['CN-DEMO-SCH-99'],
     assignedSchemeLabels: {
       'CN-DEMO-SCH-99': {
-        en: 'CareNest Regional Assistance',
-        hi: 'CareNest क्षेत्रीय सहायता',
+        en: 'Swasth Bharat Yojna Regional Assistance',
+        hi: 'Swasth Bharat Yojna क्षेत्रीय सहायता',
       },
     },
     createdAt: '2026-02-02T08:45:00.000Z',
@@ -74,8 +74,8 @@ export const MOCK_SUPER_ADMIN_DIRECTORY: readonly DemoAdminDirectoryRecord[] = [
     assignedSchemeIds: ['CN-DEMO-SCH-02'],
     assignedSchemeLabels: {
       'CN-DEMO-SCH-02': {
-        en: 'CareNest Maternal Care Assistance',
-        hi: 'CareNest मातृत्व देखभाल सहायता',
+        en: 'Swasth Bharat Yojna Maternal Care Assistance',
+        hi: 'Swasth Bharat Yojna मातृत्व देखभाल सहायता',
       },
     },
     createdAt: '2026-02-10T10:15:00.000Z',
@@ -94,8 +94,8 @@ export const MOCK_SUPER_ADMIN_DIRECTORY: readonly DemoAdminDirectoryRecord[] = [
     assignedSchemeIds: ['CN-DEMO-SCH-01'],
     assignedSchemeLabels: {
       'CN-DEMO-SCH-01': {
-        en: 'CareNest Family Health Support',
-        hi: 'CareNest परिवार स्वास्थ्य सहायता',
+        en: 'Swasth Bharat Yojna Family Health Support',
+        hi: 'Swasth Bharat Yojna परिवार स्वास्थ्य सहायता',
       },
     },
     createdAt: '2026-01-25T13:00:00.000Z',
@@ -114,8 +114,8 @@ export const MOCK_SUPER_ADMIN_DIRECTORY: readonly DemoAdminDirectoryRecord[] = [
     assignedSchemeIds: ['CN-DEMO-SCH-02'],
     assignedSchemeLabels: {
       'CN-DEMO-SCH-02': {
-        en: 'CareNest Maternal Care Assistance',
-        hi: 'CareNest मातृत्व देखभाल सहायता',
+        en: 'Swasth Bharat Yojna Maternal Care Assistance',
+        hi: 'Swasth Bharat Yojna मातृत्व देखभाल सहायता',
       },
     },
     createdAt: '2026-02-20T09:30:00.000Z',

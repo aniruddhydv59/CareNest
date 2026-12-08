@@ -109,7 +109,7 @@ export interface AdminPortalLocaleCopy {
 }
 
 /**
- * Bilingual English & Hindi copy for CareNest Phase 5.1 Admin & Super Admin Foundation.
+ * Bilingual English & Hindi copy for Swasth Bharat Yojna Phase 5.1 Admin & Super Admin Foundation.
  * Reuses the existing LanguageProvider / SupportedLanguage system.
  */
 export const ADMIN_PORTAL_COPY: Record<SupportedLanguage, AdminPortalLocaleCopy> = {
@@ -132,7 +132,7 @@ export const ADMIN_PORTAL_COPY: Record<SupportedLanguage, AdminPortalLocaleCopy>
       closeMenuLabel: 'Close portal navigation menu',
       skipToWorkspace: 'Skip to portal workspace',
       footerNotice:
-        'CareNest Administrative Portal — separate from Citizen Portal. Role-based access and audit logging are enforced.',
+        'Swasth Bharat Yojna Administrative Portal — separate from Citizen Portal. Role-based access and audit logging are enforced.',
     },
     adminPortal: {
       portalTitle: 'Admin Portal',
@@ -170,7 +170,7 @@ export const ADMIN_PORTAL_COPY: Record<SupportedLanguage, AdminPortalLocaleCopy>
     },
     login: {
       adminPageTitle: 'Admin Portal Login',
-      adminEyebrow: 'CareNest Operations · Separate Admin Entry',
+      adminEyebrow: 'Swasth Bharat Yojna Operations · Separate Admin Entry',
       adminHeading: 'Admin Portal Login',
       adminSubtitle:
         'Sign in to the frontend Admin Portal (District + Scheme operational scope) .',
@@ -178,7 +178,7 @@ export const ADMIN_PORTAL_COPY: Record<SupportedLanguage, AdminPortalLocaleCopy>
       adminIdPlaceholder: 'e.g. ADM-DL-01',
       adminSubmitButton: 'Enter Admin Portal',
       superAdminPageTitle: 'Super Admin Portal Login',
-      superAdminEyebrow: 'CareNest Governance · Separate Super Admin Entry',
+      superAdminEyebrow: 'Swasth Bharat Yojna Governance · Separate Super Admin Entry',
       superAdminHeading: 'Super Admin Portal Login',
       superAdminSubtitle:
         'Sign in to the frontend Super Admin Portal (platform-level governance oversight) .',
@@ -187,7 +187,7 @@ export const ADMIN_PORTAL_COPY: Record<SupportedLanguage, AdminPortalLocaleCopy>
       superAdminSubmitButton: 'Enter Super Admin Portal',
       passcodeLabel: 'Access Passcode',
       passcodePlaceholder: 'Enter your passcode',
-      passcodeHint: 'Verified securely against the CareNest authentication service.',
+      passcodeHint: 'Verified securely against the Swasth Bharat Yojna authentication service.',
       alertTitle: 'Administrative Authentication',
       alertBody:
         'Sign in with your authorized Staff ID or email and passcode to access your role-scoped workspace.',
@@ -208,7 +208,7 @@ export const ADMIN_PORTAL_COPY: Record<SupportedLanguage, AdminPortalLocaleCopy>
       },
     },
     accessStates: {
-      accessDeniedPageTitle: 'Access Denied | CareNest',
+      accessDeniedPageTitle: 'Access Denied | Swasth Bharat Yojna',
       accessDeniedBadge: '403 Role Boundary Enforced',
       accessDeniedHeading: 'Access Denied — Restricted Role Area',
       accessDeniedAdminToSuperBody:
@@ -217,7 +217,7 @@ export const ADMIN_PORTAL_COPY: Record<SupportedLanguage, AdminPortalLocaleCopy>
         'Your current session is signed in as Super Admin Governance. Admin-only operational routes are isolated from Super Admin sessions.',
       returnToActivePortal: 'Return to My Active Portal',
       signOutToSwitchRole: 'Log Out to Switch Role',
-      sessionExpiredPageTitle: 'Administrative Session Expired | CareNest',
+      sessionExpiredPageTitle: 'Administrative Session Expired | Swasth Bharat Yojna',
       sessionExpiredBadge: 'Session Expired',
       sessionExpiredHeading: 'Administrative Session Expired',
       sessionExpiredBody:
@@ -252,7 +252,7 @@ export const ADMIN_PORTAL_COPY: Record<SupportedLanguage, AdminPortalLocaleCopy>
       closeMenuLabel: 'पोर्टल नेविगेशन मेनू बंद करें',
       skipToWorkspace: 'पोर्टल कार्यक्षेत्र पर जाएँ',
       footerNotice:
-        'CareNest प्रशासनिक पोर्टल — नागरिक पोर्टल से पृथक। भूमिका-आधारित पहुँच और ऑडिट लॉगिंग सक्रिय है।',
+        'Swasth Bharat Yojna प्रशासनिक पोर्टल — नागरिक पोर्टल से पृथक। भूमिका-आधारित पहुँच और ऑडिट लॉगिंग सक्रिय है।',
     },
     adminPortal: {
       portalTitle: 'एडमिन पोर्टल',
@@ -290,7 +290,7 @@ export const ADMIN_PORTAL_COPY: Record<SupportedLanguage, AdminPortalLocaleCopy>
     },
     login: {
       adminPageTitle: 'एडमिन पोर्टल लॉगिन',
-      adminEyebrow: 'CareNest संचालन · पृथक एडमिन प्रवेश',
+      adminEyebrow: 'Swasth Bharat Yojna संचालन · पृथक एडमिन प्रवेश',
       adminHeading: 'एडमिन पोर्टल लॉगिन',
       adminSubtitle:
         'अपने जिला + योजना संचालन कार्यक्षेत्र में प्रवेश करने के लिए लॉग इन करें।',
@@ -298,7 +298,7 @@ export const ADMIN_PORTAL_COPY: Record<SupportedLanguage, AdminPortalLocaleCopy>
       adminIdPlaceholder: 'उदा. ADM-DL-01',
       adminSubmitButton: 'एडमिन पोर्टल में प्रवेश करें',
       superAdminPageTitle: 'सुपर एडमिन पोर्टल लॉगिन',
-      superAdminEyebrow: 'CareNest गवर्नेंस · पृथक सुपर एडमिन प्रवेश',
+      superAdminEyebrow: 'Swasth Bharat Yojna गवर्नेंस · पृथक सुपर एडमिन प्रवेश',
       superAdminHeading: 'सुपर एडमिन पोर्टल लॉगिन',
       superAdminSubtitle:
         'प्लेटफ़ॉर्म-स्तरीय गवर्नेंस और निगरानी कार्यक्षेत्र में प्रवेश करने के लिए लॉग इन करें।',
@@ -307,7 +307,7 @@ export const ADMIN_PORTAL_COPY: Record<SupportedLanguage, AdminPortalLocaleCopy>
       superAdminSubmitButton: 'सुपर एडमिन पोर्टल में प्रवेश करें',
       passcodeLabel: 'एक्सेस पासकोड',
       passcodePlaceholder: 'अपना पासकोड दर्ज करें',
-      passcodeHint: 'CareNest प्रमाणीकरण सेवा द्वारा सुरक्षित रूप से सत्यापित।',
+      passcodeHint: 'Swasth Bharat Yojna प्रमाणीकरण सेवा द्वारा सुरक्षित रूप से सत्यापित।',
       alertTitle: 'प्रशासनिक प्रमाणीकरण',
       alertBody:
         'अपने कार्यक्षेत्र में प्रवेश करने के लिए अधिकृत स्टाफ आईडी या ईमेल और पासकोड से साइन इन करें।',
@@ -328,7 +328,7 @@ export const ADMIN_PORTAL_COPY: Record<SupportedLanguage, AdminPortalLocaleCopy>
       },
     },
     accessStates: {
-      accessDeniedPageTitle: 'प्रवेश अस्वीकृत | CareNest',
+      accessDeniedPageTitle: 'प्रवेश अस्वीकृत | Swasth Bharat Yojna',
       accessDeniedBadge: '403 भूमिका सीमा लागू',
       accessDeniedHeading: 'प्रवेश अस्वीकृत — प्रतिबंधित भूमिका क्षेत्र',
       accessDeniedAdminToSuperBody:
@@ -337,7 +337,7 @@ export const ADMIN_PORTAL_COPY: Record<SupportedLanguage, AdminPortalLocaleCopy>
         'आपका वर्तमान सत्र सुपर एडमिन गवर्नेंस के रूप में सक्रिय है। केवल-एडमिन संचालन रूट सुपर एडमिन सत्र से पृथक हैं।',
       returnToActivePortal: 'अपने सक्रिय पोर्टल पर लौटें',
       signOutToSwitchRole: 'भूमिका बदलने के लिए लॉग आउट करें',
-      sessionExpiredPageTitle: 'प्रशासनिक सत्र समाप्त | CareNest',
+      sessionExpiredPageTitle: 'प्रशासनिक सत्र समाप्त | Swasth Bharat Yojna',
       sessionExpiredBadge: 'सत्र समाप्त',
       sessionExpiredHeading: 'प्रशासनिक सत्र समाप्त हो गया',
       sessionExpiredBody:

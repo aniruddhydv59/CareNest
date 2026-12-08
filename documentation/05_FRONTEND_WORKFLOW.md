@@ -1,6 +1,6 @@
 # 05 — Frontend Workflow
 
-This document maps end-to-end client-side user journeys across CareNest portals. All state changes execute in local browser memory/mock stores and are strictly labelled as **Frontend-Only Simulations**.
+This document maps end-to-end client-side user journeys across Swasth Bharat Yojna portals. All state changes execute in local browser memory/mock stores and are strictly labelled as **Frontend-Only Simulations**.
 
 ---
 
@@ -91,7 +91,7 @@ This document maps end-to-end client-side user journeys across CareNest portals.
 
 ## 9. Essential Communications Boundary
 
-CareNest excludes any standalone Citizen Notifications inbox or feed. Essential communications occur solely inline within:
+Swasth Bharat Yojna excludes any standalone Citizen Notifications inbox or feed. Essential communications occur solely inline within:
 - **OTP:** Simulated verification step during Citizen Auth and sensitive security changes.
 - **Payment:** Inline status and receipt confirmation for the simulated ₹50 verification fee.
 - **Security:** Account/password/session security notices in Account Settings and Admin/Super Admin security settings.

@@ -253,12 +253,12 @@ export const SUPER_ADMIN_GOVERNANCE_COPY: Record<
       environmentSectionTitle: 'Environment & Data Disclosure',
       environmentLabel: 'Active Environment Mode',
       environmentDisclosure:
-        'CareNest Super Admin governance settings are active for platform configuration.',
+        'Swasth Bharat Yojna Super Admin governance settings are active for platform configuration.',
       saveButton: 'Save Settings',
       resetButton: 'Reset to Defaults',
       saveModalTitle: 'Confirm Settings Update',
       saveModalBody:
-        'Save these updated platform settings to the CareNest governance database?',
+        'Save these updated platform settings to the Swasth Bharat Yojna governance database?',
       saveModalConfirm: 'Confirm Save',
       resetModalTitle: 'Reset Platform Settings to Defaults',
       resetModalBody:
@@ -427,7 +427,7 @@ export const SUPER_ADMIN_GOVERNANCE_COPY: Record<
       environmentSectionTitle: 'वातावरण और डेटा प्रकटीकरण',
       environmentLabel: 'सक्रिय वातावरण मोड',
       environmentDisclosure:
-        'CareNest केवल फ्रंटएंड मोड में चल रहा है। कोई वास्तविक नागरिक डेटा या क्रेडेंशियल सहेजा नहीं जाता।',
+        'Swasth Bharat Yojna केवल फ्रंटएंड मोड में चल रहा है। कोई वास्तविक नागरिक डेटा या क्रेडेंशियल सहेजा नहीं जाता।',
       saveButton: 'सेटिंग्स सहेजें',
       resetButton: 'डिफ़ॉल्ट पर रीसेट करें',
       saveModalTitle: 'सेटिंग्स अपडेट की पुष्टि करें',

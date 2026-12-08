@@ -100,7 +100,7 @@ function getFileExtension(fileName: string): string {
 }
 
 /**
- * Validates a local File object against CareNest Phase 3.5 rules:
+ * Validates a local File object against Swasth Bharat Yojna Phase 3.5 rules:
  * PDF, JPG/JPEG, PNG only; non-empty; maximum 5 MB.
  */
 export function validateDocumentFile(file: File | null | undefined): DocumentFileValidationResult {

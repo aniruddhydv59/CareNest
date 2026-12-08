@@ -1,3 +1,4 @@
+import { Test } from '@nestjs/testing';
 import { Writable } from 'stream';
 import { StructuredLoggerService } from './logger.service';
 import { runWithRequestContext, updateRequestContext } from './request-context';
@@ -77,5 +78,14 @@ describe('StructuredLoggerService', () => {
 
     expect(lines).toHaveLength(3);
     expect(lines.map((l) => JSON.parse(l).level)).toEqual(['info', 'warn', 'error']);
+  });
+
+  it('instantiates cleanly via NestJS DI container without LOGGER_DESTINATION provider', async () => {
+    const moduleRef = await Test.createTestingModule({
+      providers: [StructuredLoggerService],
+    }).compile();
+
+    const logger = moduleRef.get(StructuredLoggerService);
+    expect(logger).toBeInstanceOf(StructuredLoggerService);
   });
 });

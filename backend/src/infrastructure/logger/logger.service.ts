@@ -1,13 +1,17 @@
-import { Injectable, LoggerService as NestLoggerService } from '@nestjs/common';
+import { Inject, Injectable, LoggerService as NestLoggerService, Optional } from '@nestjs/common';
 import pino from 'pino';
 import { maskSensitiveFields } from '@/common/utils/pii-masker';
 import { getRequestContext } from './request-context';
+
+export const LOGGER_DESTINATION = 'LOGGER_DESTINATION';
 
 @Injectable()
 export class StructuredLoggerService implements NestLoggerService {
   private readonly logger: pino.Logger;
 
-  constructor(destination?: pino.DestinationStream) {
+  constructor(
+    @Optional() @Inject(LOGGER_DESTINATION) destination?: pino.DestinationStream,
+  ) {
     const isProd = process.env.NODE_ENV === 'production';
     this.logger = pino(
       {

@@ -54,6 +54,10 @@ export class GlobalHttpExceptionFilter implements ExceptionFilter {
           : exception.message;
     }
 
+    if (status === HttpStatus.TOO_MANY_REQUESTS && !response.getHeader('Retry-After')) {
+      response.setHeader('Retry-After', '60');
+    }
+
     response.status(status).json({
       success: false,
       statusCode: status,

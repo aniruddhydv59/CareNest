@@ -291,6 +291,16 @@ export class CitizensController {
     return { success: true, data: result };
   }
 
+  @Get('data-export')
+  @ApiOperation({
+    summary: 'Export citizen personal data as JSON',
+    description: 'Returns a portable JSON export of the authenticated citizen profile, family members, documents metadata, consents, and applications.',
+  })
+  async exportData(@CurrentUser() user: AuthenticatedUser) {
+    const data = await this.citizensService.exportPersonalData(user.userId);
+    return { success: true, data };
+  }
+
   @Delete('account')
   @ApiOperation({
     summary: 'Permanently delete citizen account and all personal data',

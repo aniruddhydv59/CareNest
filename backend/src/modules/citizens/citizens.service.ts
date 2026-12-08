@@ -621,6 +621,62 @@ export class CitizensService {
   }
 
   /**
+   * Exports all personal data held for the authenticated citizen (DPDP / Layer 10d compliance).
+   */
+  async exportPersonalData(userId: string) {
+    if (!Types.ObjectId.isValid(userId)) {
+      throw new BadRequestException('Invalid citizen user ID.');
+    }
+    const userObjectId = new Types.ObjectId(userId);
+
+    const [user, profile, familyMembers, documents, consents, verification, applications] =
+      await Promise.all([
+        this.userModel
+          .findById(userObjectId)
+          .select('-passwordHash -__v')
+          .lean()
+          .exec(),
+        this.profileModel.findOne({ userId: userObjectId }).select('-__v').lean().exec(),
+        this.familyModel
+          .find({ citizenUserId: userObjectId, deletedAt: null })
+          .select('-__v')
+          .lean()
+          .exec(),
+        this.documentModel
+          .find({ citizenUserId: userObjectId, deletedAt: null })
+          .select('-storageKey -__v')
+          .lean()
+          .exec(),
+        this.consentLogModel
+          ? this.consentLogModel.find({ userId: userObjectId }).select('-__v').lean().exec()
+          : Promise.resolve([]),
+        this.connection?.db
+          ? this.connection.db
+              .collection('member_verifications')
+              .findOne({ citizenUserId: userObjectId })
+          : Promise.resolve(null),
+        this.connection?.db
+          ? this.connection.db
+              .collection('applications')
+              .find({ citizenUserId: userObjectId })
+              .toArray()
+          : Promise.resolve([]),
+      ]);
+
+    return {
+      exportedAt: new Date().toISOString(),
+      platform: 'CareNest (swasthbharatyojna.com)',
+      account: user,
+      profile,
+      familyMembers,
+      documents,
+      consents,
+      verification,
+      applications,
+    };
+  }
+
+  /**
    * Permanently deletes the citizen account and all associated personal data & stored documents.
    */
   async deleteAccount(userId: string) {

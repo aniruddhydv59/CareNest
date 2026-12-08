@@ -302,6 +302,10 @@ export const citizenApi = {
     });
   },
 
+  async exportData() {
+    return apiFetch<Record<string, unknown>>('/citizen/data-export');
+  },
+
   async deleteAccount() {
     return apiFetch<{ success: boolean; message: string }>('/citizen/account', {
       method: 'DELETE',

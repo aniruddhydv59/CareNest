@@ -4,6 +4,7 @@ import {
   ArrowRight,
   CheckCircle2,
   Clock,
+  Download,
   Globe,
   LogOut,
   ShieldCheck,
@@ -53,6 +54,7 @@ export function AccountSettingsPage() {
     }>
   >([]);
   const [isUpdatingConsent, setIsUpdatingConsent] = useState(false);
+  const [isExportingData, setIsExportingData] = useState(false);
   const [consentFeedback, setConsentFeedback] = useState<string | null>(null);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [isDeletingAccount, setIsDeletingAccount] = useState(false);
@@ -107,6 +109,32 @@ export function AccountSettingsPage() {
       }
     } finally {
       setIsUpdatingConsent(false);
+    }
+  }
+
+  async function handleExportMyData(): Promise<void> {
+    setIsExportingData(true);
+    setConsentFeedback(null);
+    try {
+      const res = await citizenApi.exportData();
+      if (res.success && res.data) {
+        const blob = new Blob([JSON.stringify(res.data, null, 2)], {
+          type: 'application/json',
+        });
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement('a');
+        anchor.href = url;
+        anchor.download = `carenest-personal-data-${new Date().toISOString().slice(0, 10)}.json`;
+        anchor.click();
+        URL.revokeObjectURL(url);
+        setConsentFeedback(
+          language === 'hi'
+            ? 'आपका व्यक्तिगत डेटा JSON फ़ाइल के रूप में डाउनलोड हो गया है।'
+            : 'Your personal data export has been downloaded.',
+        );
+      }
+    } finally {
+      setIsExportingData(false);
     }
   }
 
@@ -390,16 +418,28 @@ export function AccountSettingsPage() {
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-4 text-xs font-medium text-brand-700">
-          <Link to="/privacy" className="underline underline-offset-4 hover:text-brand-800">
-            {language === 'hi' ? 'गोपनीयता नीति पढ़ें' : 'Read Privacy Policy'}
-          </Link>
-          <Link
-            to={ROUTES.legal.termsAndConditions}
-            className="underline underline-offset-4 hover:text-brand-800"
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <div className="flex flex-wrap gap-4 text-xs font-medium text-brand-700">
+            <Link to="/privacy" className="underline underline-offset-4 hover:text-brand-800">
+              {language === 'hi' ? 'गोपनीयता नीति पढ़ें' : 'Read Privacy Policy'}
+            </Link>
+            <Link
+              to={ROUTES.legal.termsAndConditions}
+              className="underline underline-offset-4 hover:text-brand-800"
+            >
+              {language === 'hi' ? 'सेवा की शर्तें' : 'Terms of Service'}
+            </Link>
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            isLoading={isExportingData}
+            leftIcon={<Download className="h-4 w-4" />}
+            onClick={() => void handleExportMyData()}
           >
-            {language === 'hi' ? 'सेवा की शर्तें' : 'Terms of Service'}
-          </Link>
+            {language === 'hi' ? 'मेरा डेटा डाउनलोड करें (JSON)' : 'Download My Data (JSON)'}
+          </Button>
         </div>
       </Card>
 

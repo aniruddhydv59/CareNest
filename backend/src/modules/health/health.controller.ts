@@ -8,6 +8,21 @@ import { Connection } from 'mongoose';
 export class HealthController {
   constructor(@InjectConnection() private readonly connection: Connection) {}
 
+  @Get('live')
+  @ApiOperation({
+    summary: 'Lightweight process liveness probe',
+    description: 'Confirms the Node.js process is alive without querying external dependencies.',
+  })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Process is live' })
+  live() {
+    return {
+      status: 'ok',
+      service: 'carenest-backend',
+      uptimeSeconds: Number(process.uptime().toFixed(1)),
+      timestamp: new Date().toISOString(),
+    };
+  }
+
   @Get()
   @ApiOperation({
     summary: 'Check API and database health status',

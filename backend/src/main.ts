@@ -1,6 +1,8 @@
 import { NestFactory } from '@nestjs/core';
 import { ConfigService } from '@nestjs/config';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import * as crypto from 'crypto';
+import type { NextFunction, Request, Response } from 'express';
 import helmet from 'helmet';
 import { AppModule } from './app.module';
 import { StructuredLoggerService } from './infrastructure/logger/logger.service';
@@ -25,6 +27,23 @@ async function bootstrap() {
   // Trust the platform proxy (Render/Vercel) so req.ip + protocol are correct.
   app.getHttpAdapter().getInstance().set('trust proxy', 1);
   app.use(cookieParserMiddleware);
+
+  // Request-ID correlation & no-store caching policy for private/authenticated routes
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    const incomingId = req.headers['x-request-id'];
+    const requestId =
+      typeof incomingId === 'string' && incomingId.trim().length > 0
+        ? incomingId.trim()
+        : `req_${crypto.randomUUID()}`;
+    req.headers['x-request-id'] = requestId;
+    res.setHeader('X-Request-Id', requestId);
+
+    if (/^\/api\/v1\/(auth|citizen|admin|super-admin)\b/.test(req.path)) {
+      res.setHeader('Cache-Control', 'private, no-store');
+      res.setHeader('Pragma', 'no-cache');
+    }
+    next();
+  });
 
   app.use(
     helmet({

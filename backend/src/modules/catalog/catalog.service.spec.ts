@@ -191,4 +191,36 @@ describe('CatalogService', () => {
       ).resolves.toBeDefined();
     });
   });
+
+  describe('getPublicCatalogFragment', () => {
+    it('caches locale-specific HTML fragments with a dynamic session hole and reduces DB queries', async () => {
+      mockPlanModel.find.mockClear();
+      mockSchemeModel.find.mockClear();
+
+      const enMiss = await service.getPublicCatalogFragment('en');
+      expect(enMiss.cacheStatus).toBe('MISS');
+      expect(enMiss.value).toContain('lang="en"');
+      expect(enMiss.value).toContain('data-carenest-hole="citizen-session"');
+      expect(enMiss.value).toContain('Family Shield Essential');
+      expect(enMiss.value).toContain('Community Preventive Screening Assistance');
+
+      const findCallsAfterFirst = mockPlanModel.find.mock.calls.length;
+
+      const enHit = await service.getPublicCatalogFragment('en-US');
+      expect(enHit.cacheStatus).toBe('HIT');
+      expect(enHit.eTag).toBe(enMiss.eTag);
+      expect(mockPlanModel.find.mock.calls.length).toBe(findCallsAfterFirst);
+
+      // Hindi locale uses an isolated cache entry
+      const hiMiss = await service.getPublicCatalogFragment('hi');
+      expect(hiMiss.cacheStatus).toBe('MISS');
+      expect(hiMiss.value).toContain('lang="hi"');
+      expect(hiMiss.eTag).not.toBe(enMiss.eTag);
+
+      // Invalidation clears cached fragments
+      expect(service.invalidateCatalogCache()).toBe(2);
+      const enAfterInvalidate = await service.getPublicCatalogFragment('en');
+      expect(enAfterInvalidate.cacheStatus).toBe('MISS');
+    });
+  });
 });

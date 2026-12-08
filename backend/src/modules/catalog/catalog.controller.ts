@@ -7,11 +7,12 @@ import {
   Param,
   Query,
   Req,
+  Res,
   HttpStatus,
 } from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags, ApiParam } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
-import { Request } from 'express';
+import type { Request, Response } from 'express';
 import { CatalogService } from './catalog.service';
 import { QueryPlansDto } from './dto/query-plans.dto';
 import { QuerySchemesDto } from './dto/query-schemes.dto';
@@ -21,6 +22,39 @@ import { CreateContactInquiryDto } from './dto/create-contact-inquiry.dto';
 @Controller('catalog')
 export class CatalogController {
   constructor(private readonly catalogService: CatalogService) {}
+
+  @Get('public-fragment')
+  @ApiOperation({
+    summary: 'Get cached locale-aware public catalog HTML fragment',
+    description:
+      'Serves a cached server-rendered HTML fragment for public plans and schemes keyed by locale (en/hi), with a dynamic client-side hydration hole for personalized session UI.',
+  })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Cached public HTML fragment' })
+  @ApiResponse({ status: HttpStatus.NOT_MODIFIED, description: 'Client ETag matched' })
+  async getPublicFragment(
+    @Query('lang') lang: string | undefined,
+    @Req() req: Request,
+    @Res() res: Response,
+  ) {
+    const requestedLocale =
+      lang ||
+      (typeof req.headers['accept-language'] === 'string'
+        ? req.headers['accept-language']
+        : undefined);
+    const fragment = await this.catalogService.getPublicCatalogFragment(requestedLocale);
+
+    res.setHeader('Cache-Control', 'public, max-age=300, stale-while-revalidate=600');
+    res.setHeader('Vary', 'Accept-Language, Accept-Encoding');
+    res.setHeader('ETag', fragment.eTag);
+    res.setHeader('X-Cache', fragment.cacheStatus);
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+
+    if (req.headers['if-none-match'] === fragment.eTag) {
+      return res.status(HttpStatus.NOT_MODIFIED).end();
+    }
+
+    return res.status(HttpStatus.OK).send(fragment.value);
+  }
 
   @Get('plans')
   @Header('Cache-Control', 'public, max-age=300, stale-while-revalidate=600')

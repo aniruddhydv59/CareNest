@@ -54,7 +54,7 @@ export const DEFAULT_DEMO_SUPER_ADMIN_PROFILE: DemoSuperAdminProfile = {
   superAdminCode: 'SUP-GOV-01',
   role: 'super_admin',
   displayName: 'Platform Governance Lead',
-  email: 'superadmin@demo.carenest.invalid',
+  email: 'superadmin@swasthbharatyojna.com',
   contactDisplay: '+91 90000 00099 (Desk)',
   governanceScopeEn: 'Platform-Wide Oversight',
   governanceScopeHi: 'प्लेटफ़ॉर्म-व्यापी निगरानी',

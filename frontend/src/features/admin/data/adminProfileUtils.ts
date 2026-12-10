@@ -40,7 +40,7 @@ export const DEFAULT_DEMO_ADMIN_PROFILE: DemoAdminOwnProfile = {
   adminCode: ADMIN_ASSIGNMENT_SCOPE.adminId,
   role: 'admin',
   displayName: 'Admin New Delhi Desk',
-  email: 'adm-dl-01@demo.carenest.invalid',
+  email: 'adm-dl-01@swasthbharatyojna.com',
   contactDisplay: '+91 90000 00001 (Desk)',
   accountStatus: 'active',
   assignedState: ADMIN_ASSIGNMENT_SCOPE.assignedState,

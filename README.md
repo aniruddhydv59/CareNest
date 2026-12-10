@@ -15,13 +15,13 @@ Swasth Bharat Yojna is a full-stack, bilingual (English / हिन्दी) he
 
 | Component | Platform | Live URL |
 | :--- | :--- | :--- |
-| **Frontend Web App** | **Vercel** | [https://carenest-teal.vercel.app](https://carenest-teal.vercel.app) |
+| **Frontend Web App** | **Vercel** | [https://swasthbharatyojna.com](https://swasthbharatyojna.com) |
 | **Backend REST API** | **Render** | [https://carenest-08bu.onrender.com](https://carenest-08bu.onrender.com) |
 | **API Base URL** | **Render** | `https://carenest-08bu.onrender.com/api/v1` |
 | **OpenAPI / Swagger** | **Render** | [https://carenest-08bu.onrender.com/api/docs](https://carenest-08bu.onrender.com/api/docs) |
 | **Health Probe** | **Render** | [https://carenest-08bu.onrender.com/api/v1/health](https://carenest-08bu.onrender.com/api/v1/health) |
 
-> Frontend (Vercel) calls the backend (Render) — set `VITE_API_BASE_URL=https://carenest-08bu.onrender.com/api/v1` in Vercel project environment variables, and `CORS_ORIGIN=https://carenest-teal.vercel.app` on Render.
+> Frontend (Vercel) calls the backend (Render) — set `VITE_API_BASE_URL=https://carenest-08bu.onrender.com/api/v1` in Vercel project environment variables, and `CORS_ORIGIN=https://swasthbharatyojna.com,https://www.swasthbharatyojna.com` on Render.
 
 ---
 
@@ -85,8 +85,8 @@ Swasth Bharat Yojna Monorepo
 
 ### 2. Clone Repository
 ```bash
-git clone https://github.com/ajitkumarsaini02/Swasth Bharat Yojna.git
-cd Swasth Bharat Yojna
+git clone https://github.com/aniruddhydv59/CareNest.git
+cd CareNest
 ```
 
 ### 3. Backend Setup
@@ -123,7 +123,7 @@ Open **`http://localhost:5173`** in your browser. (Vite automatically proxies `/
 | :--- | :--- | :--- | :--- |
 | **Citizen Portal** | `/login` or `/auth/register` | Mobile Number (10-digit) | Live MSG91 4-digit SMS OTP |
 | **District Admin** | `/admin/login` | `ADM-DL-01` | *Configured during seed script* |
-| **Super Admin** | `/super-admin/login` | `superadmin@carenest.invalid` | *Configured during seed script* |
+| **Super Admin** | `/super-admin/login` | `superadmin@swasthbharatyojna.com` | *Configured during seed script* |
 
 ---
 

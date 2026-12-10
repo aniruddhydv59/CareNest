@@ -15,7 +15,7 @@ Swasth Bharat Yojna is a full-stack, bilingual (English / हिन्दी) he
 
 | Component | Platform | Live URL |
 | :--- | :--- | :--- |
-| **Frontend Web App** | **Vercel** | [https://swasthbharatyojna.com](https://swasthbharatyojna.com) |
+| **Frontend Web App** | **Vercel** | [https://www.swasthbharatyojna.com/](https://www.swasthbharatyojna.com/) |
 | **Backend REST API** | **Render** | [https://carenest-08bu.onrender.com](https://carenest-08bu.onrender.com) |
 | **API Base URL** | **Render** | `https://carenest-08bu.onrender.com/api/v1` |
 | **OpenAPI / Swagger** | **Render** | [https://carenest-08bu.onrender.com/api/docs](https://carenest-08bu.onrender.com/api/docs) |

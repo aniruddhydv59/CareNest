@@ -133,6 +133,17 @@ export function PublicLayout() {
 
       <header className="sticky top-0 z-30 border-b border-border-strong bg-surface-card">
         <div className="portal-accent-strip" aria-hidden="true" />
+        <div
+          className="top-ticker-wrapper w-full overflow-hidden bg-brand-900 py-1.5 text-xs font-medium text-ink-inverse"
+          role="region"
+          aria-label={language === 'hi' ? 'महत्वपूर्ण घोषणा' : 'Important announcement'}
+        >
+          <p className="top-ticker-track">
+            {language === 'hi'
+              ? 'पहले 1,00,000 उपयोगकर्ताओं के पास ₹5 लाख तक का निःशुल्क बीमा कवरेज प्राप्त करने का अवसर है। मात्र ₹50 के पंजीकरण शुल्क के साथ शीघ्र पंजीकरण करें; पंजीकरण के बाद, पहले 1,00,000 उपयोगकर्ताओं को यह ₹5 लाख का बीमा कवरेज जीवन भर के लिए प्राप्त होगा।'
+              : 'The first 100,000 users have the opportunity to secure free insurance coverage worth ₹5 lakh. Register as soon as possible for a registration fee of just ₹50; once registered, these first 100,000 users will receive this ₹5 lakh insurance coverage for life.'}
+          </p>
+        </div>
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
           <Link
             to={ROUTES.public.home}

@@ -180,7 +180,11 @@ export const catalogApi = {
       message: data.message,
       language: data.language || 'en',
     };
-    return apiFetch('/contact', {
+    return apiFetch<{
+      inquiryId: string;
+      status?: string;
+      emailNotificationSent?: boolean;
+    }>('/contact', {
       method: 'POST',
       body: JSON.stringify(payload),
     });

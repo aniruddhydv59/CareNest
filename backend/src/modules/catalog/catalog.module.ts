@@ -11,6 +11,7 @@ import {
 import { CatalogService } from './catalog.service';
 import { CatalogController, ContactController } from './catalog.controller';
 import { PublicFragmentCacheService } from '@/infrastructure/cache/public-fragment-cache.service';
+import { ContactMailService } from '@/infrastructure/mail/contact-mail.service';
 
 @Module({
   imports: [
@@ -20,7 +21,7 @@ import { PublicFragmentCacheService } from '@/infrastructure/cache/public-fragme
     ]),
   ],
   controllers: [CatalogController, ContactController],
-  providers: [CatalogService, PublicFragmentCacheService],
+  providers: [CatalogService, PublicFragmentCacheService, ContactMailService],
   exports: [CatalogService, PublicFragmentCacheService],
 })
 export class CatalogModule {}

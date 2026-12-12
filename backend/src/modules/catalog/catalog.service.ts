@@ -6,6 +6,7 @@ import {
   normalizeFragmentLocale,
   type SupportedLocale,
 } from '@/infrastructure/cache/public-fragment-cache.service';
+import { ContactMailService } from '@/infrastructure/mail/contact-mail.service';
 import {
   InsurancePlan,
   InsurancePlanDocument,
@@ -41,6 +42,7 @@ export class CatalogService implements OnModuleInit {
     @InjectModel(ContactInquiry.name)
     private readonly contactModel: Model<ContactInquiryDocument>,
     @Optional() fragmentCache?: PublicFragmentCacheService,
+    @Optional() private readonly contactMailService?: ContactMailService,
   ) {
     this.cache = fragmentCache ?? new PublicFragmentCacheService();
   }
@@ -201,6 +203,18 @@ export class CatalogService implements OnModuleInit {
       userAgent: meta?.userAgent,
     });
 
+    const mailResult = this.contactMailService
+      ? await this.contactMailService.sendInquiryNotification({
+          inquiryId: created._id.toString(),
+          fullName: created.fullName,
+          email: created.email,
+          mobileNumber: created.mobileNumber,
+          topic: created.topic,
+          message: created.message,
+          createdAt: created.createdAt,
+        })
+      : { sent: false, reason: 'mail_service_unavailable' };
+
     return {
       inquiryId: created._id.toString(),
       fullName: created.fullName,
@@ -208,6 +222,7 @@ export class CatalogService implements OnModuleInit {
       topic: created.topic,
       createdAt: created.createdAt,
       status: created.status,
+      emailNotificationSent: mailResult.sent,
     };
   }
 }

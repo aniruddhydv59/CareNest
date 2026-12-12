@@ -47,7 +47,8 @@ export function ContactPage() {
 
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
   const [submittedName, setSubmittedName] = useState<string>('');
-  const [submissionCount, setSubmissionCount] = useState(0);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const contactFormSchema = useMemo(
     () =>
@@ -94,13 +95,10 @@ export function ContactPage() {
   });
 
   async function onSubmit(values: ContactFormValues): Promise<void> {
-    const nextSequence = submissionCount + 1;
-    setSubmissionCount(nextSequence);
-    setSubmittedName(values.fullName);
-    setSubmittedRef(`CN-INQ-${String(100000 + nextSequence)}`);
-
+    setSubmitError(null);
+    setIsSubmitting(true);
     try {
-      await catalogApi.submitContact({
+      const res = await catalogApi.submitContact({
         name: values.fullName,
         email: values.email || undefined,
         mobile: values.mobileNumber || undefined,
@@ -108,14 +106,34 @@ export function ContactPage() {
         message: values.message,
         language,
       });
+
+      if (!res.success || !res.data?.inquiryId) {
+        setSubmitError(
+          res.error ||
+            (language === 'hi'
+              ? 'पूछताछ भेजने में समस्या आई। कृपया पुनः प्रयास करें।'
+              : 'Unable to submit your inquiry right now. Please try again.'),
+        );
+        return;
+      }
+
+      setSubmittedName(values.fullName);
+      setSubmittedRef(res.data.inquiryId);
     } catch {
-      // Graceful local submission
+      setSubmitError(
+        language === 'hi'
+          ? 'पूछताछ भेजने में समस्या आई। कृपया पुनः प्रयास करें।'
+          : 'Unable to submit your inquiry right now. Please try again.',
+      );
+    } finally {
+      setIsSubmitting(false);
     }
   }
 
   function handleReset(): void {
     setSubmittedRef(null);
     setSubmittedName('');
+    setSubmitError(null);
     reset();
   }
 
@@ -231,8 +249,19 @@ export function ContactPage() {
                   {...register('acknowledgeSimulation')}
                 />
 
+                {submitError && (
+                  <Alert variant="danger" title={language === 'hi' ? 'सबमिशन त्रुटि' : 'Submission Error'}>
+                    {submitError}
+                  </Alert>
+                )}
+
                 <div className="flex flex-wrap items-center gap-3 pt-1">
-                  <Button type="submit" variant="primary" leftIcon={<Send className="h-4 w-4" />}>
+                  <Button
+                    type="submit"
+                    variant="primary"
+                    disabled={isSubmitting}
+                    leftIcon={<Send className="h-4 w-4" />}
+                  >
                     {copy.submitButton}
                   </Button>
                   <Button type="button" variant="outline" onClick={() => reset()}>

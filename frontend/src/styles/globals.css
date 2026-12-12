@@ -77,3 +77,24 @@
     animation: none !important;
   }
 }
+
+/* Top announcement marquee ticker (right-to-left) */
+@keyframes top-ticker-scroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-100%);
+  }
+}
+
+.top-ticker-track {
+  display: inline-block;
+  white-space: nowrap;
+  padding-left: 100%;
+  animation: top-ticker-scroll 28s linear infinite;
+}
+
+.top-ticker-wrapper:hover .top-ticker-track {
+  animation-play-state: paused;
+}

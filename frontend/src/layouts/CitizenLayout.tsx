@@ -11,7 +11,6 @@ import {
   LogOut,
   Menu,
   Settings,
-  ShieldAlert,
   ShieldCheck,
   User,
   Users,
@@ -607,12 +606,6 @@ export function CitizenLayout() {
       to: '/dashboard/applications',
       label: copy.navItems.applications,
       icon: ClipboardList,
-    },
-    {
-      id: 'schemes',
-      to: '/schemes',
-      label: copy.navItems.schemes,
-      icon: ShieldAlert,
     },
     {
       id: 'hospitals',

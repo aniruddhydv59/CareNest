@@ -52,7 +52,6 @@ export function PublicLayout() {
   const primaryNavItems: readonly PublicNavItem[] = [
     { label: layoutCopy.nav.home, to: ROUTES.public.home, end: true },
     { label: layoutCopy.nav.plans, to: ROUTES.public.insurancePlans },
-    { label: layoutCopy.nav.schemes, to: ROUTES.public.healthSchemes },
     { label: layoutCopy.nav.howItWorks, to: ROUTES.public.howItWorks },
     { label: layoutCopy.nav.about, to: ROUTES.public.about },
     { label: layoutCopy.nav.faqs, to: ROUTES.public.faqs },
@@ -65,7 +64,6 @@ export function PublicLayout() {
     { label: layoutCopy.nav.howItWorks, to: ROUTES.public.howItWorks },
     { label: layoutCopy.footer.insurancePlans, to: ROUTES.public.insurancePlans },
     { label: layoutCopy.comparePlansCta, to: ROUTES.public.comparePlans },
-    { label: layoutCopy.footer.healthSchemes, to: ROUTES.public.healthSchemes },
     { label: layoutCopy.hospitalFinderLabel, to: ROUTES.public.hospitalFinder },
     { label: layoutCopy.nav.faqs, to: ROUTES.public.faqs },
     { label: layoutCopy.footer.contactUs, to: ROUTES.public.contact },

@@ -4,12 +4,10 @@ import {
   AboutPage,
   ComparePlansPage,
   FaqsPage,
-  HealthSchemesPage,
   HomePage,
   HowItWorksPage,
   InsurancePlansPage,
   PlanDetailsPage,
-  SchemeDetailsPage,
 } from '@/features/public';
 import {
   AdminLayout,
@@ -104,14 +102,6 @@ export const appRouter = createBrowserRouter([
       {
         path: 'plans/:planId',
         element: <PlanDetailsPage />,
-      },
-      {
-        path: 'schemes',
-        element: <HealthSchemesPage />,
-      },
-      {
-        path: 'schemes/:schemeId',
-        element: <SchemeDetailsPage />,
       },
       {
         path: 'hospitals',
@@ -301,10 +291,6 @@ export const appRouter = createBrowserRouter([
         element: <CitizenApplicationsRoute />,
       },
       {
-        path: 'schemes',
-        element: <HealthSchemesPage />,
-      },
-      {
         path: 'hospitals',
         element: <HospitalFinderRoute />,
       },
@@ -401,10 +387,6 @@ export const appRouter = createBrowserRouter([
       {
         path: 'applications',
         element: <CitizenApplicationsRoute />,
-      },
-      {
-        path: 'schemes',
-        element: <HealthSchemesPage />,
       },
       {
         path: 'hospitals',
@@ -547,10 +529,6 @@ export const appRouter = createBrowserRouter([
       {
         path: 'assignments',
         element: <SuperAdminAssignmentsRoute />,
-      },
-      {
-        path: 'schemes',
-        element: <Navigate to="/schemes" replace />,
       },
       {
         path: 'hospitals',

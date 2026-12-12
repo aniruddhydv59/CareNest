@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link, useLocation } from 'react-router';
-import { catalogApi, citizenApi } from '@/services/api';
+import { citizenApi } from '@/services/api';
 import {
   AlertCircle,
   ArrowRight,
@@ -76,7 +76,7 @@ export function CitizenApplicationsPage() {
 
   const [activeFilter, setActiveFilter] = useState<'all' | 'submitted' | 'under_review' | 'approved'>('all');
   const [liveApplications, setLiveApplications] = useState<CitizenApplicationItem[]>([]);
-  const [schemeOptions, setSchemeOptions] = useState<SchemeOptionItem[]>(() =>
+  const [schemeOptions] = useState<SchemeOptionItem[]>(() =>
     getOwnerApprovedSchemes().map((s) => ({ slug: s.id, name: s.name })),
   );
 
@@ -135,17 +135,7 @@ export function CitizenApplicationsPage() {
 
   useEffect(() => {
     void loadApplications();
-    catalogApi.getSchemes().then((res) => {
-      if (res.success && Array.isArray(res.data) && res.data.length > 0) {
-        const liveOpts = res.data.map((s) => ({
-          slug: s.slug,
-          name: isHi && s.nameHi ? s.nameHi : s.name,
-        }));
-        setSchemeOptions(liveOpts);
-        setSelectedSchemeId((prev) => prev || liveOpts[0]?.slug || '');
-      }
-    });
-  }, [loadApplications, isHi]);
+  }, [loadApplications]);
 
   const defaultApplications: readonly CitizenApplicationItem[] = useMemo(() => {
     const applicant = profile.isFallbackSession ? (isHi ? 'नागरिक' : 'Citizen') : profile.fullName;

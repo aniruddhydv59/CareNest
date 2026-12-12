@@ -15,7 +15,6 @@ import { Throttle } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
 import { CatalogService } from './catalog.service';
 import { QueryPlansDto } from './dto/query-plans.dto';
-import { QuerySchemesDto } from './dto/query-schemes.dto';
 import { CreateContactInquiryDto } from './dto/create-contact-inquiry.dto';
 
 @ApiTags('Public Catalog')
@@ -88,41 +87,6 @@ export class CatalogController {
       success: true,
       data: plan,
       disclaimer: 'Insurance card and policy issuance are strictly conditional on insurer medical underwriting and active policy activation.',
-    };
-  }
-
-  @Get('schemes')
-  @Header('Cache-Control', 'public, max-age=300, stale-while-revalidate=600')
-  @ApiOperation({
-    summary: 'Browse verified & owner-approved health schemes',
-    description: 'Returns only verified and owner-approved schemes. Draft/pending schemes are strictly excluded.',
-  })
-  @ApiResponse({ status: HttpStatus.OK, description: 'Schemes list retrieved' })
-  async getSchemes(@Query() query: QuerySchemesDto) {
-    const schemes = await this.catalogService.findSchemes(query);
-    return {
-      success: true,
-      count: schemes.length,
-      data: schemes,
-      disclaimer: 'Swasth Bharat Yojna is an independent assistance platform. Submitting an application does not guarantee scheme benefit approval.',
-    };
-  }
-
-  @Get('schemes/:id')
-  @Header('Cache-Control', 'public, max-age=300, stale-while-revalidate=600')
-  @ApiOperation({
-    summary: 'Get health scheme details',
-    description: 'Returns criteria, required documents, and assistance scope for an owner-approved scheme.',
-  })
-  @ApiParam({ name: 'id', description: 'Scheme slug or code (e.g. care-preventive-family)' })
-  @ApiResponse({ status: HttpStatus.OK, description: 'Scheme details retrieved' })
-  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Scheme not found or unapproved' })
-  async getSchemeById(@Param('id') id: string) {
-    const scheme = await this.catalogService.findSchemeById(id);
-    return {
-      success: true,
-      data: scheme,
-      disclaimer: 'Scheme assistance is facilitated independently and is not an official government agency decision.',
     };
   }
 }

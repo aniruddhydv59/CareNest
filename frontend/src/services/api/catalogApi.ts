@@ -36,33 +36,6 @@ export interface PlanItem {
   isDemoData?: boolean;
 }
 
-export interface SchemeItem {
-  _id?: string;
-  id?: string;
-  slug: string;
-  code?: string;
-  name: string;
-  nameHi?: string;
-  category: string;
-  categoryLabel?: string;
-  coverageScope?: string;
-  coverageAmount?: number;
-  indicativeBenefitCapInr?: number;
-  beneficiaryType?: string;
-  targetBeneficiaries?: string;
-  regionScope?: string;
-  assistanceType?: string;
-  ownerApprovedAt?: string | null;
-  approvalStatus: 'owner_approved' | 'draft';
-  summary?: string;
-  eligibilityCriteria?: string[];
-  requiredDocuments?: string[];
-  importantDisclosures?: string[];
-  featuresEn?: string[];
-  featuresHi?: string[];
-  officialPortalUrl?: string;
-}
-
 export interface HospitalVerifiedDetailsItem {
   recordKind: 'real_verified' | 'demo_fixture';
   isDemoRecord: boolean;
@@ -148,15 +121,6 @@ export const catalogApi = {
 
   async getPlanBySlug(slug: string) {
     return cachedCatalogGet<PlanItem>(`/catalog/plans/${encodeURIComponent(slug)}`);
-  },
-
-  async getSchemes(category?: string) {
-    const query = category ? `?category=${encodeURIComponent(category)}` : '';
-    return cachedCatalogGet<SchemeItem[]>(`/catalog/schemes${query}`);
-  },
-
-  async getSchemeBySlug(slug: string) {
-    return cachedCatalogGet<SchemeItem>(`/catalog/schemes/${encodeURIComponent(slug)}`);
   },
 
   async getHospitals(params: {

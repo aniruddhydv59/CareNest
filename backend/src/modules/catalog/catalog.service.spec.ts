@@ -3,7 +3,6 @@ import { getModelToken } from '@nestjs/mongoose';
 import { NotFoundException } from '@nestjs/common';
 import { CatalogService } from './catalog.service';
 import { InsurancePlan } from './schemas/insurance-plan.schema';
-import { HealthScheme } from './schemas/health-scheme.schema';
 import { ContactInquiry } from './schemas/contact-inquiry.schema';
 
 describe('CatalogService', () => {
@@ -110,10 +109,6 @@ describe('CatalogService', () => {
           useValue: mockPlanModel,
         },
         {
-          provide: getModelToken(HealthScheme.name),
-          useValue: mockSchemeModel,
-        },
-        {
           provide: getModelToken(ContactInquiry.name),
           useValue: mockContactModel,
         },
@@ -147,27 +142,6 @@ describe('CatalogService', () => {
     });
   });
 
-  describe('findSchemes (Owner-Approved Rule)', () => {
-    it('should strictly filter to owner_approved schemes only', async () => {
-      const schemes = await service.findSchemes({});
-      expect(schemes).toHaveLength(1);
-      expect(schemes[0].slug).toBe('care-preventive-family');
-      expect(schemes[0].approvalStatus).toBe('owner_approved');
-    });
-
-    it('should return owner-approved scheme by slug', async () => {
-      const scheme = await service.findSchemeById('care-preventive-family');
-      expect(scheme).toBeDefined();
-      expect(scheme.approvalStatus).toBe('owner_approved');
-    });
-
-    it('should reject draft or unapproved schemes with NotFoundException', async () => {
-      await expect(
-        service.findSchemeById('unapproved-draft-scheme'),
-      ).rejects.toThrow(NotFoundException);
-    });
-  });
-
   describe('createContactInquiry', () => {
     it('should create inquiry with received status', async () => {
       const result = await service.createContactInquiry({
@@ -183,26 +157,21 @@ describe('CatalogService', () => {
     });
   });
 
-  describe('search & region regex safety', () => {
-    it('should escape special regex characters in plan and scheme queries without throwing', async () => {
+  describe('search regex safety', () => {
+    it('should escape special regex characters in plan queries without throwing', async () => {
       await expect(service.findPlans({ search: 'c++ (shield[5l' })).resolves.toBeDefined();
-      await expect(
-        service.findSchemes({ region: 'delhi[central', search: 'care*(test' }),
-      ).resolves.toBeDefined();
     });
   });
 
   describe('getPublicCatalogFragment', () => {
     it('caches locale-specific HTML fragments with a dynamic session hole and reduces DB queries', async () => {
       mockPlanModel.find.mockClear();
-      mockSchemeModel.find.mockClear();
 
       const enMiss = await service.getPublicCatalogFragment('en');
       expect(enMiss.cacheStatus).toBe('MISS');
       expect(enMiss.value).toContain('lang="en"');
       expect(enMiss.value).toContain('data-carenest-hole="citizen-session"');
       expect(enMiss.value).toContain('Family Shield Essential');
-      expect(enMiss.value).toContain('Community Preventive Screening Assistance');
 
       const findCallsAfterFirst = mockPlanModel.find.mock.calls.length;
 

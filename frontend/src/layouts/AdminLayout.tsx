@@ -10,7 +10,6 @@ import {
   Lock,
   LogOut,
   Menu,
-  ShieldAlert,
   UserCheck,
   X,
 } from 'lucide-react';
@@ -101,12 +100,6 @@ export function AdminLayout() {
       to: '/admin/applications',
       label: copy.adminPortal.nav.applications,
       icon: FileStack,
-    },
-    {
-      id: 'schemes',
-      to: '/schemes',
-      label: copy.adminPortal.nav.schemes,
-      icon: ShieldAlert,
     },
     {
       id: 'hospitals',

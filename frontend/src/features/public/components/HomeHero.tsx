@@ -217,7 +217,7 @@ export function HomeHero({ language }: HomeHeroProps) {
                 />
               </Link>
               <Link
-                to={ROUTES.public.healthSchemes}
+                to={ROUTES.public.insurancePlans}
                 className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/30 bg-white/12 px-6 py-3 text-sm font-semibold text-white backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:text-base"
               >
                 <Info className="h-4 w-4 text-emerald-200" aria-hidden="true" />

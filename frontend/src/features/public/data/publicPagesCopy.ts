@@ -374,18 +374,9 @@ export const PUBLIC_PAGES_COPY: Record<SupportedLanguage, PublicPagesLocaleCopy>
       commitmentsDesc: 'Core governance principles reflected across every Swasth Bharat Yojna workflow.',
       commitments: [
         {
-          title: 'Independent & Non-Government',
-          detail:
-            'Swasth Bharat Yojna is not affiliated with, endorsed by, or acting on behalf of any government authority or public agency.',
-        },
-        {
           title: 'Clear Verification Fee Boundary',
           detail:
             'The ₹50 one-time Member Profile Verification workflow is strictly separate from insurance premium payments.',
-        },
-        {
-          title: 'Owner-Approved Schemes Only',
-          detail: 'Scheme records must be verified and owner-approved before being represented as active.',
         },
         {
           title: 'Conditional Card Issuance',

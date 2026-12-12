@@ -5,7 +5,6 @@ import { AppModule } from '@/app.module';
 import { bulkUpsertInChunks, runInOptionalTransaction } from '../bulk-write.util';
 import { StructuredLoggerService } from '@/infrastructure/logger/logger.service';
 import { InsurancePlan } from '@/modules/catalog/schemas/insurance-plan.schema';
-import { HealthScheme } from '@/modules/catalog/schemas/health-scheme.schema';
 import { Hospital } from '@/modules/hospitals/schemas/hospital.schema';
 import { User } from '@/modules/auth/schemas/user.schema';
 import { CitizenProfile } from '@/modules/citizens/schemas/citizen-profile.schema';
@@ -15,7 +14,6 @@ import { PlatformSettings } from '@/modules/super-admin/schemas/platform-setting
 import * as argon2 from 'argon2';
 import {
   SEED_INSURANCE_PLANS,
-  SEED_HEALTH_SCHEMES,
   SEED_HOSPITALS,
 } from './catalog-seed.data';
 
@@ -27,7 +25,6 @@ async function runSeed() {
   try {
     const connection = app.get<Connection>(getConnectionToken());
     const planModel = app.get<Model<InsurancePlan>>(getModelToken(InsurancePlan.name));
-    const schemeModel = app.get<Model<HealthScheme>>(getModelToken(HealthScheme.name));
     const hospitalModel = app.get<Model<Hospital>>(getModelToken(Hospital.name));
     const userModel = app.get<Model<User>>(getModelToken(User.name));
     const profileModel = app.get<Model<CitizenProfile>>(getModelToken(CitizenProfile.name));
@@ -151,8 +148,8 @@ async function runSeed() {
     );
     logger.info('Upserted Platform Settings singleton.');
 
-    // 4-6. Seed Insurance Plans, Health Schemes, and Hospitals in chunked bulk writes
-    logger.info('Seeding Insurance Plans, Health Schemes, and Hospitals (chunked bulkWrite)...');
+    // 4-5. Seed Insurance Plans and Hospitals in chunked bulk writes
+    logger.info('Seeding Insurance Plans and Hospitals (chunked bulkWrite)...');
     const catalogSummary = await runInOptionalTransaction(connection, async (session) => {
       const plansResult = await bulkUpsertInChunks(
         planModel,
@@ -161,19 +158,6 @@ async function runSeed() {
           updateOne: {
             filter: { slug: plan.slug },
             update: { $set: plan },
-            upsert: true,
-          },
-        }),
-        { session },
-      );
-
-      const schemesResult = await bulkUpsertInChunks(
-        schemeModel,
-        SEED_HEALTH_SCHEMES,
-        (scheme) => ({
-          updateOne: {
-            filter: { slug: scheme.slug },
-            update: { $set: scheme },
             upsert: true,
           },
         }),
@@ -193,11 +177,10 @@ async function runSeed() {
         { session },
       );
 
-      return { plansResult, schemesResult, hospitalsResult };
+      return { plansResult, hospitalsResult };
     });
     logger.info(
       `Bulk-upserted ${catalogSummary.plansResult.totalOperations} plans (${catalogSummary.plansResult.batches} batch), ` +
-        `${catalogSummary.schemesResult.totalOperations} schemes (${catalogSummary.schemesResult.batches} batch), ` +
         `${catalogSummary.hospitalsResult.totalOperations} hospitals (${catalogSummary.hospitalsResult.batches} batch).`,
     );
 

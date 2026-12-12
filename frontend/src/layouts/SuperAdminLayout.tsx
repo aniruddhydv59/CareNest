@@ -13,7 +13,6 @@ import {
   Menu,
   ScrollText,
   Settings,
-  ShieldAlert,
   ShieldCheck,
   Users,
   X,
@@ -117,12 +116,6 @@ export function SuperAdminLayout() {
       to: '/super-admin/applications',
       label: copy.superAdminPortal.nav.applications,
       icon: FileSearch,
-    },
-    {
-      id: 'schemes',
-      to: '/schemes',
-      label: copy.superAdminPortal.nav.schemes,
-      icon: ShieldAlert,
     },
     {
       id: 'hospitals',

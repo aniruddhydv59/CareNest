@@ -19,7 +19,7 @@ const CITIZEN_TOKEN = __ENV.CITIZEN_TOKEN || '';
 const errorRate = new Rate('carenest_error_rate');
 const healthLatency = new Trend('ep_health_ms', true);
 const fragmentLatency = new Trend('ep_public_fragment_ms', true);
-const schemesLatency = new Trend('ep_schemes_ms', true);
+const plansLatency = new Trend('ep_plans_ms', true);
 const locationsLatency = new Trend('ep_locations_ms', true);
 const hospitalsLatency = new Trend('ep_hospitals_ms', true);
 const coreFlowLatency = new Trend('core_user_flow_ms', true);
@@ -63,8 +63,8 @@ export default function () {
     });
     record(rFrag, fragmentLatency, 'public-fragment');
 
-    const rSchemes = http.get(`${BASE_URL}/api/v1/catalog/schemes`, { headers: jsonHeaders });
-    record(rSchemes, schemesLatency, 'schemes');
+    const rPlans = http.get(`${BASE_URL}/api/v1/catalog/plans`, { headers: jsonHeaders });
+    record(rPlans, plansLatency, 'plans');
 
     const rLocations = http.get(`${BASE_URL}/api/v1/hospitals/locations`, { headers: jsonHeaders });
     record(rLocations, locationsLatency, 'locations');
@@ -137,7 +137,7 @@ export function handleSummary(data) {
     `Overall HTTP: ${fmt('http_req_duration')}`,
     `  1. /health:          ${fmt('ep_health_ms')}`,
     `  2. /public-fragment: ${fmt('ep_public_fragment_ms')}`,
-    `  3. /catalog/schemes: ${fmt('ep_schemes_ms')}`,
+    `  3. /catalog/plans:   ${fmt('ep_plans_ms')}`,
     `  4. /hospitals/locs:  ${fmt('ep_locations_ms')}`,
     `  5. /hospitals:       ${fmt('ep_hospitals_ms')}`,
     `  Core User Flow:      ${fmt('core_user_flow_ms')}`,

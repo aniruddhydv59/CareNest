@@ -32,9 +32,7 @@ export const publicFeatureManifest: FeatureModuleManifest = {
 export { AboutPage } from './pages/AboutPage';
 export { ComparePlansPage } from './pages/ComparePlansPage';
 export { FaqsPage } from './pages/FaqsPage';
-export { HealthSchemesPage } from './pages/HealthSchemesPage';
 export { HomePage } from './pages/HomePage';
 export { HowItWorksPage } from './pages/HowItWorksPage';
 export { InsurancePlansPage } from './pages/InsurancePlansPage';
 export { PlanDetailsPage } from './pages/PlanDetailsPage';
-export { SchemeDetailsPage } from './pages/SchemeDetailsPage';

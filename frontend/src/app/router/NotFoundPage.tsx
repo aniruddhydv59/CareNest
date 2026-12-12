@@ -116,12 +116,6 @@ export function NotFoundPage({ layoutScope, pageTitleOverride }: NotFoundPagePro
                 {copy.plansLink}
               </Link>
               <Link
-                to={ROUTES.public.healthSchemes}
-                className="text-brand-700 hover:underline"
-              >
-                {copy.schemesLink}
-              </Link>
-              <Link
                 to={ROUTES.public.contact}
                 className="text-brand-700 hover:underline"
               >

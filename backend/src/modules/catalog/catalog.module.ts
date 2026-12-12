@@ -5,10 +5,6 @@ import {
   InsurancePlanSchema,
 } from './schemas/insurance-plan.schema';
 import {
-  HealthScheme,
-  HealthSchemeSchema,
-} from './schemas/health-scheme.schema';
-import {
   ContactInquiry,
   ContactInquirySchema,
 } from './schemas/contact-inquiry.schema';
@@ -20,7 +16,6 @@ import { PublicFragmentCacheService } from '@/infrastructure/cache/public-fragme
   imports: [
     MongooseModule.forFeature([
       { name: InsurancePlan.name, schema: InsurancePlanSchema },
-      { name: HealthScheme.name, schema: HealthSchemeSchema },
       { name: ContactInquiry.name, schema: ContactInquirySchema },
     ]),
   ],

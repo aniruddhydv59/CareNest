@@ -14,6 +14,36 @@ interface PublicNavItem {
   readonly end?: boolean;
 }
 
+function NewStarburstBadge() {
+  return (
+    <svg
+      viewBox="0 0 48 30"
+      className="inline-block h-6 w-11 shrink-0"
+      aria-hidden="true"
+    >
+      <polygon
+        points="24.0,1.0 25.8,5.9 29.1,1.4 29.3,6.3 34.0,2.4 32.5,7.2 38.3,4.1 35.3,8.5 42.0,6.3 37.5,10.1 44.7,8.9 39.1,12.0 46.4,11.9 39.9,14.0 47.0,15.0 39.9,16.0 46.4,18.1 39.1,18.0 44.7,21.1 37.5,19.9 42.0,23.7 35.3,21.5 38.3,25.9 32.5,22.8 34.0,27.6 29.3,23.7 29.1,28.6 25.8,24.1 24.0,29.0 22.2,24.1 18.9,28.6 18.7,23.7 14.0,27.6 15.5,22.8 9.7,25.9 12.7,21.5 6.0,23.7 10.5,19.9 3.3,21.1 8.9,18.0 1.6,18.1 8.1,16.0 1.0,15.0 8.1,14.0 1.6,11.9 8.9,12.0 3.3,8.9 10.5,10.1 6.0,6.3 12.7,8.5 9.7,4.1 15.5,7.2 14.0,2.4 18.7,6.3 18.9,1.4 22.2,5.9"
+        fill="#FACC15"
+        stroke="#EAB308"
+        strokeWidth="0.6"
+        strokeLinejoin="round"
+      />
+      <text
+        x="24"
+        y="19.5"
+        textAnchor="middle"
+        fill="#B91C1C"
+        fontFamily="Arial, Helvetica, sans-serif"
+        fontSize="12.5"
+        fontWeight="900"
+        letterSpacing="0.2"
+      >
+        NEW
+      </text>
+    </svg>
+  );
+}
+
 /**
  * Isolated public layout shell for Swasth Bharat Yojna Public Website (Module A) and Legal pages (Module H).
  * Provides global EN/HI language switching, responsive navigation (mobile drawer < lg, horizontal nav lg+),
@@ -134,14 +164,18 @@ export function PublicLayout() {
       <header className="sticky top-0 z-30 border-b border-border-strong bg-surface-card">
         <div className="portal-accent-strip" aria-hidden="true" />
         <div
-          className="top-ticker-wrapper w-full overflow-hidden bg-brand-700 py-2 text-sm font-medium text-red-500"
+          className="top-ticker-wrapper w-full overflow-hidden border-b-[3px] border-brand-700 bg-white py-2 font-sans text-[15px] font-normal tracking-normal text-red-700"
           role="region"
           aria-label={language === 'hi' ? 'महत्वपूर्ण घोषणा' : 'Important announcement'}
         >
-          <p className="top-ticker-track">
-            {language === 'hi'
-              ? 'पहले 1,00,000 उपयोगकर्ताओं के पास ₹5 लाख तक का निःशुल्क बीमा कवरेज प्राप्त करने का अवसर है। मात्र ₹50 के पंजीकरण शुल्क के साथ शीघ्र पंजीकरण करें; पंजीकरण के बाद, पहले 1,00,000 उपयोगकर्ताओं को यह ₹5 लाख का बीमा कवरेज जीवन भर के लिए प्राप्त होगा।'
-              : 'The first 100,000 users have the opportunity to secure free insurance coverage worth ₹5 lakh. Register as soon as possible for a registration fee of just ₹50; once registered, these first 100,000 users will receive this ₹5 lakh insurance coverage for life.'}
+          <p className="top-ticker-track inline-flex items-center gap-2.5">
+            <NewStarburstBadge />
+            <span>
+              {language === 'hi'
+                ? 'पहले 1,00,000 उपयोगकर्ताओं के पास ₹5 लाख तक का निःशुल्क बीमा कवरेज प्राप्त करने का अवसर है। मात्र ₹50 के पंजीकरण शुल्क के साथ शीघ्र पंजीकरण करें; पंजीकरण के बाद, पहले 1,00,000 उपयोगकर्ताओं को यह ₹5 लाख का बीमा कवरेज जीवन भर के लिए प्राप्त होगा।'
+                : 'The first 100,000 users have the opportunity to secure free insurance coverage worth ₹5 lakh. Register as soon as possible for a registration fee of just ₹50; once registered, these first 100,000 users will receive this ₹5 lakh insurance coverage for life.'}
+            </span>
+            <NewStarburstBadge />
           </p>
         </div>
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-8">

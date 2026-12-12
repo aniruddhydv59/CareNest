@@ -134,7 +134,7 @@ export function PublicLayout() {
       <header className="sticky top-0 z-30 border-b border-border-strong bg-surface-card">
         <div className="portal-accent-strip" aria-hidden="true" />
         <div
-          className="top-ticker-wrapper w-full overflow-hidden bg-red-700 py-2.5 text-sm font-semibold tracking-wide text-white sm:text-base"
+          className="top-ticker-wrapper w-full overflow-hidden bg-brand-700 py-2.5 text-sm font-bold tracking-wide text-red-500 sm:text-base"
           role="region"
           aria-label={language === 'hi' ? 'महत्वपूर्ण घोषणा' : 'Important announcement'}
         >

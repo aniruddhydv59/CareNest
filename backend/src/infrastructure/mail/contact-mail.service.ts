@@ -75,64 +75,49 @@ function buildAdminEmailHtml(
 <!DOCTYPE html>
 <html lang="en">
 <head><meta charset="UTF-8" /></head>
-<body style="margin:0;padding:0;background-color:#f1f5f9;font-family:'Segoe UI',Arial,Helvetica,sans-serif;color:#0f172a;">
-  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#f1f5f9;padding:28px 16px;">
+<body style="margin:0;padding:0;background-color:#f8fafc;font-family:Arial,Helvetica,sans-serif;color:#0f172a;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#f8fafc;padding:24px 12px;">
     <tr>
       <td align="center">
-        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;background-color:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #cbd5e1;">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:580px;background-color:#ffffff;border-radius:8px;border:1px solid #cbd5e1;border-top:4px solid #1e3a8a;">
           <tr>
-            <td style="height:4px;background:linear-gradient(90deg,#f59e0b 0%,#ffffff 50%,#16a34a 100%);"></td>
-          </tr>
-          <tr>
-            <td style="background-color:#0f2547;padding:24px 28px;">
-              <p style="margin:0;font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#fcd34d;">Swasth Bharat Yojna • Support Desk</p>
-              <h1 style="margin:6px 0 0;font-size:20px;font-weight:700;color:#ffffff;">New Citizen Inquiry Received</h1>
+            <td style="padding:20px 24px;border-bottom:1px solid #e2e8f0;">
+              <p style="margin:0;font-size:12px;font-weight:700;color:#1e3a8a;">Swasth Bharat Yojna — Support Desk</p>
+              <h1 style="margin:6px 0 0;font-size:18px;font-weight:700;color:#0f172a;">New Citizen Inquiry (${safeId})</h1>
             </td>
           </tr>
           <tr>
-            <td style="padding:24px 28px;">
-              <div style="margin-bottom:20px;">
-                <span style="display:inline-block;background-color:#eff6ff;color:#1e40af;border:1px solid #bfdbfe;border-radius:9999px;padding:4px 12px;font-size:12px;font-weight:600;">
-                  Reference ID: ${safeId}
-                </span>
-              </div>
-
-              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;background-color:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;">
+            <td style="padding:20px 24px;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;background-color:#f8fafc;border:1px solid #e2e8f0;">
                 <tr>
-                  <td style="padding:10px 14px;font-size:12px;font-weight:600;color:#475569;width:130px;border-bottom:1px solid #e2e8f0;">Full Name</td>
-                  <td style="padding:10px 14px;font-size:14px;font-weight:600;color:#0f172a;border-bottom:1px solid #e2e8f0;">${safeName}</td>
+                  <td style="padding:9px 12px;font-size:12px;font-weight:600;color:#475569;width:120px;border-bottom:1px solid #e2e8f0;">Full Name</td>
+                  <td style="padding:9px 12px;font-size:14px;font-weight:600;color:#0f172a;border-bottom:1px solid #e2e8f0;">${safeName}</td>
                 </tr>
                 <tr>
-                  <td style="padding:10px 14px;font-size:12px;font-weight:600;color:#475569;border-bottom:1px solid #e2e8f0;">Email</td>
-                  <td style="padding:10px 14px;font-size:14px;color:#1d4ed8;border-bottom:1px solid #e2e8f0;"><a href="mailto:${safeEmail}" style="color:#1d4ed8;text-decoration:none;">${safeEmail}</a></td>
+                  <td style="padding:9px 12px;font-size:12px;font-weight:600;color:#475569;border-bottom:1px solid #e2e8f0;">Email</td>
+                  <td style="padding:9px 12px;font-size:14px;color:#1d4ed8;border-bottom:1px solid #e2e8f0;"><a href="mailto:${safeEmail}" style="color:#1d4ed8;text-decoration:none;">${safeEmail}</a></td>
                 </tr>
                 <tr>
-                  <td style="padding:10px 14px;font-size:12px;font-weight:600;color:#475569;border-bottom:1px solid #e2e8f0;">Mobile</td>
-                  <td style="padding:10px 14px;font-size:14px;color:#0f172a;border-bottom:1px solid #e2e8f0;">${safeMobile}</td>
+                  <td style="padding:9px 12px;font-size:12px;font-weight:600;color:#475569;border-bottom:1px solid #e2e8f0;">Mobile</td>
+                  <td style="padding:9px 12px;font-size:14px;color:#0f172a;border-bottom:1px solid #e2e8f0;">${safeMobile}</td>
                 </tr>
                 <tr>
-                  <td style="padding:10px 14px;font-size:12px;font-weight:600;color:#475569;border-bottom:1px solid #e2e8f0;">Topic</td>
-                  <td style="padding:10px 14px;font-size:14px;font-weight:600;color:#0f172a;border-bottom:1px solid #e2e8f0;">${safeTopic}</td>
+                  <td style="padding:9px 12px;font-size:12px;font-weight:600;color:#475569;border-bottom:1px solid #e2e8f0;">Topic</td>
+                  <td style="padding:9px 12px;font-size:14px;color:#0f172a;border-bottom:1px solid #e2e8f0;">${safeTopic}</td>
                 </tr>
                 <tr>
-                  <td style="padding:10px 14px;font-size:12px;font-weight:600;color:#475569;">Received (IST)</td>
-                  <td style="padding:10px 14px;font-size:13px;color:#334155;">${escapeHtml(formattedTime)}</td>
+                  <td style="padding:9px 12px;font-size:12px;font-weight:600;color:#475569;">Received (IST)</td>
+                  <td style="padding:9px 12px;font-size:13px;color:#334155;">${escapeHtml(formattedTime)}</td>
                 </tr>
               </table>
 
-              <p style="margin:20px 0 8px;font-size:12px;font-weight:700;letter-spacing:0.6px;text-transform:uppercase;color:#475569;">Citizen Message</p>
-              <div style="background-color:#fffbeb;border-left:4px solid #f59e0b;border-radius:6px;padding:14px 16px;font-size:14px;line-height:1.6;color:#1e293b;white-space:pre-wrap;">${safeMessage}</div>
-
-              <div style="margin-top:24px;">
-                <a href="mailto:${safeEmail}?subject=${encodeURIComponent(`Re: Swasth Bharat Yojna Inquiry (${payload.inquiryId})`)}" style="display:inline-block;background-color:#1e3a8a;color:#ffffff;font-size:14px;font-weight:600;text-decoration:none;padding:10px 20px;border-radius:8px;">
-                  Reply to ${safeName}
-                </a>
-              </div>
+              <p style="margin:18px 0 6px;font-size:12px;font-weight:700;color:#475569;">Message</p>
+              <div style="background-color:#f8fafc;border-left:3px solid #1e3a8a;padding:12px 14px;font-size:14px;line-height:1.6;color:#1e293b;white-space:pre-wrap;">${safeMessage}</div>
             </td>
           </tr>
           <tr>
-            <td style="background-color:#f8fafc;padding:14px 28px;border-top:1px solid #e2e8f0;font-size:12px;color:#64748b;">
-              Swasth Bharat Yojna (swasthbharatyojna.com) • Automated Support Notification
+            <td style="background-color:#f8fafc;padding:12px 24px;border-top:1px solid #e2e8f0;font-size:12px;color:#64748b;">
+              Reply directly to this email to respond to ${safeName} (${safeEmail}).
             </td>
           </tr>
         </table>
@@ -159,59 +144,53 @@ function buildUserConfirmationHtml(
 <!DOCTYPE html>
 <html lang="en">
 <head><meta charset="UTF-8" /></head>
-<body style="margin:0;padding:0;background-color:#f1f5f9;font-family:'Segoe UI',Arial,Helvetica,sans-serif;color:#0f172a;">
-  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#f1f5f9;padding:28px 16px;">
+<body style="margin:0;padding:0;background-color:#f8fafc;font-family:Arial,Helvetica,sans-serif;color:#0f172a;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#f8fafc;padding:24px 12px;">
     <tr>
       <td align="center">
-        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;background-color:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #cbd5e1;">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:580px;background-color:#ffffff;border-radius:8px;border:1px solid #cbd5e1;border-top:4px solid #1e3a8a;">
           <tr>
-            <td style="height:4px;background:linear-gradient(90deg,#f59e0b 0%,#ffffff 50%,#16a34a 100%);"></td>
-          </tr>
-          <tr>
-            <td style="background-color:#0f2547;padding:24px 28px;">
-              <p style="margin:0;font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#fcd34d;">Swasth Bharat Yojna • Citizen Support</p>
-              <h1 style="margin:6px 0 0;font-size:20px;font-weight:700;color:#ffffff;">We Have Received Your Inquiry</h1>
+            <td style="padding:20px 24px;border-bottom:1px solid #e2e8f0;">
+              <p style="margin:0;font-size:12px;font-weight:700;color:#1e3a8a;">Swasth Bharat Yojna — Citizen Support</p>
+              <h1 style="margin:6px 0 0;font-size:18px;font-weight:700;color:#0f172a;">Inquiry Confirmation</h1>
             </td>
           </tr>
           <tr>
-            <td style="padding:24px 28px;">
-              <p style="margin:0 0 12px;font-size:15px;line-height:1.6;color:#0f172a;">
+            <td style="padding:20px 24px;">
+              <p style="margin:0 0 12px;font-size:14px;line-height:1.6;color:#0f172a;">
                 Dear <strong>${safeName}</strong>,
               </p>
-              <p style="margin:0 0 18px;font-size:14px;line-height:1.6;color:#334155;">
-                Thank you for contacting <strong>Swasth Bharat Yojna</strong>. Your inquiry has been logged with our support desk, and our team will review and respond to you shortly.
+              <p style="margin:0 0 16px;font-size:14px;line-height:1.6;color:#334155;">
+                Thank you for contacting Swasth Bharat Yojna. We have received your inquiry and our support team will review and respond to you shortly.
               </p>
 
-              <div style="background-color:#ecfdf5;border:1px solid #a7f3d0;border-radius:8px;padding:12px 16px;margin-bottom:20px;">
-                <p style="margin:0;font-size:12px;font-weight:700;color:#065f46;text-transform:uppercase;letter-spacing:0.6px;">Inquiry Confirmation</p>
-                <p style="margin:4px 0 0;font-size:14px;color:#064e3b;">
-                  Reference ID: <strong>${safeId}</strong>
-                </p>
-              </div>
-
-              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;background-color:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;background-color:#f8fafc;border:1px solid #e2e8f0;">
                 <tr>
-                  <td style="padding:10px 14px;font-size:12px;font-weight:600;color:#475569;width:130px;border-bottom:1px solid #e2e8f0;">Topic</td>
-                  <td style="padding:10px 14px;font-size:14px;font-weight:600;color:#0f172a;border-bottom:1px solid #e2e8f0;">${safeTopic}</td>
+                  <td style="padding:9px 12px;font-size:12px;font-weight:600;color:#475569;width:120px;border-bottom:1px solid #e2e8f0;">Reference ID</td>
+                  <td style="padding:9px 12px;font-size:14px;font-weight:700;color:#065f46;border-bottom:1px solid #e2e8f0;">${safeId}</td>
                 </tr>
                 <tr>
-                  <td style="padding:10px 14px;font-size:12px;font-weight:600;color:#475569;">Submitted (IST)</td>
-                  <td style="padding:10px 14px;font-size:13px;color:#334155;">${escapeHtml(formattedTime)}</td>
+                  <td style="padding:9px 12px;font-size:12px;font-weight:600;color:#475569;border-bottom:1px solid #e2e8f0;">Topic</td>
+                  <td style="padding:9px 12px;font-size:14px;color:#0f172a;border-bottom:1px solid #e2e8f0;">${safeTopic}</td>
+                </tr>
+                <tr>
+                  <td style="padding:9px 12px;font-size:12px;font-weight:600;color:#475569;">Submitted (IST)</td>
+                  <td style="padding:9px 12px;font-size:13px;color:#334155;">${escapeHtml(formattedTime)}</td>
                 </tr>
               </table>
 
-              <p style="margin:18px 0 8px;font-size:12px;font-weight:700;letter-spacing:0.6px;text-transform:uppercase;color:#475569;">Your Message</p>
-              <div style="background-color:#f8fafc;border-left:4px solid #1e3a8a;border-radius:6px;padding:12px 16px;font-size:13px;line-height:1.6;color:#334155;white-space:pre-wrap;">${safeMessage}</div>
+              <p style="margin:16px 0 6px;font-size:12px;font-weight:700;color:#475569;">Your Message</p>
+              <div style="background-color:#f8fafc;border-left:3px solid #1e3a8a;padding:12px 14px;font-size:13px;line-height:1.6;color:#334155;white-space:pre-wrap;">${safeMessage}</div>
 
-              <p style="margin:20px 0 0;font-size:13px;line-height:1.6;color:#475569;">
+              <p style="margin:18px 0 0;font-size:13px;line-height:1.6;color:#475569;">
                 Support Hours: Monday–Saturday, 9:00 AM – 6:00 PM IST.<br />
-                For further assistance, reply to this email or write to <a href="mailto:${safeSupport}" style="color:#1d4ed8;text-decoration:none;font-weight:600;">${safeSupport}</a>.
+                Support Email: <a href="mailto:${safeSupport}" style="color:#1d4ed8;text-decoration:none;">${safeSupport}</a>
               </p>
             </td>
           </tr>
           <tr>
-            <td style="background-color:#f8fafc;padding:14px 28px;border-top:1px solid #e2e8f0;font-size:12px;color:#64748b;">
-              Swasth Bharat Yojna (swasthbharatyojna.com) • Independent Healthcare &amp; Insurance Assistance Platform
+            <td style="background-color:#f8fafc;padding:12px 24px;border-top:1px solid #e2e8f0;font-size:12px;color:#64748b;">
+              Swasth Bharat Yojna — Independent Healthcare &amp; Insurance Assistance Platform
             </td>
           </tr>
         </table>

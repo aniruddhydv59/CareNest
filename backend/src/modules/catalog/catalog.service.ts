@@ -223,6 +223,7 @@ export class CatalogService implements OnModuleInit {
       createdAt: created.createdAt,
       status: created.status,
       emailNotificationSent: mailResult.sent,
+      userConfirmationSent: mailResult.userConfirmationSent ?? false,
     };
   }
 }

@@ -18,9 +18,9 @@ export function BrandMark({ className }: BrandMarkProps) {
       )}
     >
       <img
-        src="/images/sby-logo.jpg"
+        src="/icons/sby-logo.svg"
         alt=""
-        className="h-full w-full scale-[1.14] object-cover"
+        className="h-full w-full object-contain"
       />
     </span>
   );

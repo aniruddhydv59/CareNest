@@ -118,7 +118,6 @@ export interface PublicPagesLocaleCopy {
     readonly searchLabel: string;
     readonly searchPlaceholder: string;
     readonly categoryLabel: string;
-    readonly showingCount: (count: number) => string;
     readonly compareLimitNotice: string;
     readonly compareSelected: (count: number) => string;
     readonly emptyTitle: string;
@@ -526,7 +525,6 @@ export const PUBLIC_PAGES_COPY: Record<SupportedLanguage, PublicPagesLocaleCopy>
       searchLabel: 'Search Plans',
       searchPlaceholder: 'Search by plan name, code, or summary...',
       categoryLabel: 'Category',
-      showingCount: (count) => `Showing ${count} illustrative plan(s)`,
       compareLimitNotice: 'Maximum 3 plans can be compared at once.',
       compareSelected: (count) => `Compare Selected (${count})`,
       emptyTitle: 'No matching plans found',
@@ -948,7 +946,6 @@ export const PUBLIC_PAGES_COPY: Record<SupportedLanguage, PublicPagesLocaleCopy>
       searchLabel: 'प्लान खोजें',
       searchPlaceholder: 'प्लान नाम, कोड या सारांश से खोजें...',
       categoryLabel: 'श्रेणी',
-      showingCount: (count) => `${count} उदाहरणात्मक प्लान दिखाए जा रहे हैं`,
       compareLimitNotice: 'एक साथ अधिकतम 3 प्लान की तुलना की जा सकती है।',
       compareSelected: (count) => `चयनित की तुलना करें (${count})`,
       emptyTitle: 'कोई मेल खाने वाला प्लान नहीं मिला',

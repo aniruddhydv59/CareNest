@@ -152,26 +152,20 @@ export function InsurancePlansPage() {
       </Section>
 
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p role="status" aria-live="polite" className="text-sm text-ink-secondary">
-          {copy.showingCount(filteredPlans.length)}
-        </p>
-
-        <div className="flex flex-wrap items-center gap-2">
+      {compareIds.length > 0 && (
+        <div className="flex flex-wrap items-center justify-end gap-2">
           {compareIds.length >= MAX_COMPARE_PLANS && (
             <span className="text-xs text-ink-muted">{copy.compareLimitNotice}</span>
           )}
-          {compareIds.length > 0 && (
-            <Link
-              to={`${ROUTES.public.comparePlans}?ids=${compareIds.join(',')}`}
-              className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-brand-700 px-4 text-sm font-medium text-ink-inverse hover:bg-brand-800"
-            >
-              <Scale className="h-4 w-4" aria-hidden="true" />
-              <span>{copy.compareSelected(compareIds.length)}</span>
-            </Link>
-          )}
+          <Link
+            to={`${ROUTES.public.comparePlans}?ids=${compareIds.join(',')}`}
+            className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-brand-700 px-4 text-sm font-medium text-ink-inverse hover:bg-brand-800"
+          >
+            <Scale className="h-4 w-4" aria-hidden="true" />
+            <span>{copy.compareSelected(compareIds.length)}</span>
+          </Link>
         </div>
-      </div>
+      )}
 
       {filteredPlans.length === 0 ? (
         <EmptyState

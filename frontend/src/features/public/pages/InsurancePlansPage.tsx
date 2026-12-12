@@ -33,8 +33,6 @@ import { PUBLIC_PAGES_COPY } from '../data/publicPagesCopy';
 import { mapLivePlanToUi } from '../data/catalogAdapters';
 import { catalogApi, type PlanItem } from '@/services/api';
 
-type SortOption = 'premium_asc' | 'premium_desc' | 'sum_desc';
-
 const MAX_COMPARE_PLANS = 3;
 
 /**
@@ -50,7 +48,6 @@ export function InsurancePlansPage() {
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<'all' | InsurancePlanCategory>('all');
-  const [sortBy, setSortBy] = useState<SortOption>('premium_asc');
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const [livePlans, setLivePlans] = useState<PlanItem[]>([]);
 
@@ -84,7 +81,7 @@ export function InsurancePlansPage() {
 
   const filteredPlans = useMemo(() => {
     const normalized = searchQuery.trim().toLowerCase();
-    const matches = localizedPlans.filter((plan) => {
+    return localizedPlans.filter((plan) => {
       const matchesCategory = selectedCategory === 'all' || plan.category === selectedCategory;
       const matchesQuery =
         normalized.length === 0 ||
@@ -94,17 +91,7 @@ export function InsurancePlansPage() {
         plan.categoryLabel.toLowerCase().includes(normalized);
       return matchesCategory && matchesQuery;
     });
-
-    return [...matches].sort((a, b) => {
-      if (sortBy === 'premium_asc') {
-        return a.indicativeAnnualPremiumInr - b.indicativeAnnualPremiumInr;
-      }
-      if (sortBy === 'premium_desc') {
-        return b.indicativeAnnualPremiumInr - a.indicativeAnnualPremiumInr;
-      }
-      return b.sumInsuredInr - a.sumInsuredInr;
-    });
-  }, [localizedPlans, searchQuery, selectedCategory, sortBy]);
+  }, [localizedPlans, searchQuery, selectedCategory]);
 
   function toggleCompare(planId: string): void {
     setCompareIds((current) => {
@@ -121,7 +108,6 @@ export function InsurancePlansPage() {
   function resetFilters(): void {
     setSearchQuery('');
     setSelectedCategory('all');
-    setSortBy('premium_asc');
   }
 
   return (
@@ -143,7 +129,7 @@ export function InsurancePlansPage() {
         className="border-t-4 border-t-brand-700 border-border-strong"
       >
         <div className="grid grid-cols-1 gap-4 md:grid-cols-12">
-          <div className="md:col-span-5">
+          <div className="md:col-span-8">
             <Input
               label={copy.searchLabel}
               placeholder={copy.searchPlaceholder}
@@ -152,7 +138,7 @@ export function InsurancePlansPage() {
               leftIcon={<Search className="h-4 w-4" />}
             />
           </div>
-          <div className="md:col-span-3">
+          <div className="md:col-span-4">
             <Select
               label={copy.categoryLabel}
               value={selectedCategory}
@@ -160,14 +146,6 @@ export function InsurancePlansPage() {
                 setSelectedCategory(event.target.value as 'all' | InsurancePlanCategory)
               }
               options={categoryOptions}
-            />
-          </div>
-          <div className="md:col-span-4">
-            <Select
-              label={copy.sortLabel}
-              value={sortBy}
-              onChange={(event) => setSortBy(event.target.value as SortOption)}
-              options={copy.sortOptions}
             />
           </div>
         </div>

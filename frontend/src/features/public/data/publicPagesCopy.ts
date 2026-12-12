@@ -118,8 +118,6 @@ export interface PublicPagesLocaleCopy {
     readonly searchLabel: string;
     readonly searchPlaceholder: string;
     readonly categoryLabel: string;
-    readonly sortLabel: string;
-    readonly sortOptions: readonly { readonly value: 'premium_asc' | 'premium_desc' | 'sum_desc'; readonly label: string }[];
     readonly showingCount: (count: number) => string;
     readonly compareLimitNotice: string;
     readonly compareSelected: (count: number) => string;
@@ -528,12 +526,6 @@ export const PUBLIC_PAGES_COPY: Record<SupportedLanguage, PublicPagesLocaleCopy>
       searchLabel: 'Search Plans',
       searchPlaceholder: 'Search by plan name, code, or summary...',
       categoryLabel: 'Category',
-      sortLabel: 'Sort By',
-      sortOptions: [
-        { value: 'premium_asc', label: 'Indicative Premium: Low to High' },
-        { value: 'premium_desc', label: 'Indicative Premium: High to Low' },
-        { value: 'sum_desc', label: 'Sum Insured: High to Low' },
-      ],
       showingCount: (count) => `Showing ${count} illustrative plan(s)`,
       compareLimitNotice: 'Maximum 3 plans can be compared at once.',
       compareSelected: (count) => `Compare Selected (${count})`,
@@ -956,12 +948,6 @@ export const PUBLIC_PAGES_COPY: Record<SupportedLanguage, PublicPagesLocaleCopy>
       searchLabel: 'प्लान खोजें',
       searchPlaceholder: 'प्लान नाम, कोड या सारांश से खोजें...',
       categoryLabel: 'श्रेणी',
-      sortLabel: 'क्रमबद्ध करें',
-      sortOptions: [
-        { value: 'premium_asc', label: 'सांकेतिक प्रीमियम: कम से अधिक' },
-        { value: 'premium_desc', label: 'सांकेतिक प्रीमियम: अधिक से कम' },
-        { value: 'sum_desc', label: 'बीमा राशि: अधिक से कम' },
-      ],
       showingCount: (count) => `${count} उदाहरणात्मक प्लान दिखाए जा रहे हैं`,
       compareLimitNotice: 'एक साथ अधिकतम 3 प्लान की तुलना की जा सकती है।',
       compareSelected: (count) => `चयनित की तुलना करें (${count})`,

@@ -18,7 +18,7 @@ import {
   X,
 } from 'lucide-react';
 import { ROUTES } from '@/app/config/routes';
-import { Badge, Button, Modal } from '@/components';
+import { Badge, BrandMark, Button, Modal } from '@/components';
 import { evaluateAdminRouteAccess, useAdminSession, useLanguage } from '@/context';
 import { ADMIN_PORTAL_COPY } from '@/data/adminPortalCopy';
 import { AdminAccessStateView } from '@/features/admin/components/AdminAccessStateView';
@@ -209,12 +209,7 @@ export function SuperAdminLayout() {
             to="/super-admin/dashboard"
             className="inline-flex min-h-10 min-w-0 items-center gap-2.5 rounded-md"
           >
-            <span
-              aria-hidden="true"
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-status-danger-border/40 bg-status-danger-accent text-sm font-bold text-ink-inverse"
-            >
-              SA
-            </span>
+            <BrandMark className="h-9 w-9 border-brand-500" />
             <span className="flex min-w-0 flex-col leading-tight">
               <span className="truncate text-sm font-bold tracking-tight text-ink-inverse">Swasth Bharat Yojna</span>
               <span className="text-xs font-normal text-brand-200">

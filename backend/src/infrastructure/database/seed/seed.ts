@@ -151,6 +151,7 @@ async function runSeed() {
     // 4-5. Seed Insurance Plans and Hospitals in chunked bulk writes
     logger.info('Seeding Insurance Plans and Hospitals (chunked bulkWrite)...');
     const catalogSummary = await runInOptionalTransaction(connection, async (session) => {
+      await planModel.deleteMany({ slug: { $ne: 'free-5l-2yr' } }, { session });
       const plansResult = await bulkUpsertInChunks(
         planModel,
         SEED_INSURANCE_PLANS,

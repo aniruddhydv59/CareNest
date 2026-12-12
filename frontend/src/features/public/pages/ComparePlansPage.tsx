@@ -24,7 +24,7 @@ import { PUBLIC_PAGES_COPY } from '../data/publicPagesCopy';
 import { mapLivePlanToUi } from '../data/catalogAdapters';
 import { catalogApi, type PlanItem } from '@/services/api';
 
-const DEFAULT_COMPARE_IDS = ['family-shield-5l', 'family-comprehensive-10l'];
+const DEFAULT_COMPARE_IDS = ['free-5l-2yr'];
 const MAX_COMPARE_COUNT = 3;
 
 function parseInitialIds(
@@ -47,7 +47,7 @@ function parseInitialIds(
     const fallback = availableIds.find((id) => id !== uniqueValid[0]);
     return fallback ? [uniqueValid[0]!, fallback] : uniqueValid;
   }
-  return DEFAULT_COMPARE_IDS;
+  return availableIds.slice(0, 2);
 }
 
 /**

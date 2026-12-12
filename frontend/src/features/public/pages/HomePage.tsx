@@ -105,6 +105,14 @@ export function HomePage() {
                 {copy.feeLabel}: {formatInrCurrency(MEMBER_VERIFICATION_FEE_INR)} ({copy.windowValue})
               </span>
             </li>
+            <li className="flex items-start gap-2">
+              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent-saffron" aria-hidden="true" />
+              <span>
+                {language === 'hi'
+                  ? 'अगले 2 वर्षों के लिए 5 लाख का पूर्ण बीमा कवरेज और 2 वर्षों के बाद बिना किसी शुल्क के नवीनीकरण उपलब्ध होगा।'
+                  : '5 lakh full insurance coverage for next 2 years and after 2 years it will be renewable without any charges.'}
+              </span>
+            </li>
           </ul>
 
           <div className="pt-1">

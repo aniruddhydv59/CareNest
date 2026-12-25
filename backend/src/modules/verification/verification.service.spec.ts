@@ -1,6 +1,11 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { getModelToken } from '@nestjs/mongoose';
-import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  NotFoundException,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import { Types } from 'mongoose';
 import { VerificationService } from './verification.service';
 import { MemberVerification } from './schemas/member-verification.schema';
@@ -20,6 +25,7 @@ describe('VerificationService', () => {
     create: jest.fn(),
     findByIdAndUpdate: jest.fn(),
     findOneAndUpdate: jest.fn(),
+    countDocuments: jest.fn().mockResolvedValue(0),
   };
 
   const mockOrderModel = {
@@ -392,6 +398,42 @@ describe('VerificationService', () => {
         amountInr: 50,
         currency: 'INR',
       });
+    });
+  });
+
+  describe('daily 500-user payment limit', () => {
+    it('flags paymentLimitReached in getVerificationStatus when 500 users paid in last 24h', async () => {
+      mockVerificationModel.findOne.mockResolvedValue({
+        citizenUserId: mockUserObjectId,
+        status: 'not_started',
+        paymentStatus: 'not_started',
+        attemptCount: 0,
+      });
+      mockVerificationModel.countDocuments.mockResolvedValueOnce(500);
+
+      const status = await service.getVerificationStatus(mockUserId);
+      expect(status).toMatchObject({
+        dailyPaymentLimit: 500,
+        dailyPaidUsersCount: 500,
+        paymentLimitReached: true,
+      });
+      expect((status as { paymentBlockedMessage?: string | null }).paymentBlockedMessage).toContain('24 hours');
+    });
+
+    it('throws ServiceUnavailableException on createPaymentOrder when 500 users/day limit is reached', async () => {
+      mockCitizensService.getProfile.mockResolvedValue({
+        readiness: { isReady: true, completedCount: 7 },
+      });
+      mockVerificationModel.findOne.mockResolvedValue({
+        citizenUserId: mockUserObjectId,
+        status: 'not_started',
+        paymentStatus: 'not_started',
+      });
+      mockVerificationModel.countDocuments.mockResolvedValueOnce(500);
+
+      await expect(
+        service.createPaymentOrder(mockUserId, 'idem-daily-limit-1'),
+      ).rejects.toThrow(ServiceUnavailableException);
     });
   });
 });

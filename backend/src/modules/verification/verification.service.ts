@@ -4,6 +4,7 @@ import {
   NotFoundException,
   ConflictException,
   BadRequestException,
+  ServiceUnavailableException,
   Logger,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
@@ -29,6 +30,11 @@ import { ConfirmPaymentDto } from './dto/create-payment-order.dto';
 export class VerificationService {
   private readonly logger = new Logger(VerificationService.name);
 
+  private static readonly DEFAULT_DAILY_PAYMENT_USER_LIMIT = 500;
+  private static readonly DAILY_PAYMENT_WINDOW_MS = 24 * 60 * 60 * 1000;
+  private static readonly SERVER_BUSY_MESSAGE =
+    'Server is currently busy due to high daily payment volume (500 users/day limit reached). Please try again after 24 hours.';
+
   constructor(
     @InjectModel(MemberVerification.name)
     private readonly verificationModel: Model<MemberVerificationDocument>,
@@ -40,6 +46,45 @@ export class VerificationService {
     private readonly paymentGateway: PaymentGatewayPort,
     private readonly citizensService: CitizensService,
   ) {}
+
+  private getDailyPaymentUserLimit(): number {
+    const raw = Number(process.env.DAILY_PAYMENT_USER_LIMIT || '');
+    return Number.isFinite(raw) && raw > 0
+      ? Math.floor(raw)
+      : VerificationService.DEFAULT_DAILY_PAYMENT_USER_LIMIT;
+  }
+
+  private async getDailyPaymentCapacity(currentPaymentStatus?: string): Promise<{
+    dailyPaymentLimit: number;
+    dailyPaidUsersCount: number;
+    paymentLimitReached: boolean;
+    paymentBlockedMessage: string | null;
+  }> {
+    const dailyPaymentLimit = this.getDailyPaymentUserLimit();
+    const windowStart = new Date(
+      Date.now() - VerificationService.DAILY_PAYMENT_WINDOW_MS,
+    );
+    const dailyPaidUsersCount =
+      typeof this.verificationModel.countDocuments === 'function'
+        ? await this.verificationModel.countDocuments({
+            paymentStatus: 'payment_successful',
+            paidAt: { $gte: windowStart },
+          })
+        : 0;
+
+    const paymentLimitReached =
+      currentPaymentStatus !== 'payment_successful' &&
+      dailyPaidUsersCount >= dailyPaymentLimit;
+
+    return {
+      dailyPaymentLimit,
+      dailyPaidUsersCount,
+      paymentLimitReached,
+      paymentBlockedMessage: paymentLimitReached
+        ? VerificationService.SERVER_BUSY_MESSAGE
+        : null,
+    };
+  }
 
   private async getMemberFeeBreakdown(userId: string): Promise<{
     familyMembersCount: number;
@@ -273,9 +318,13 @@ export class VerificationService {
       }
     }
 
-    const feeBreakdown = await this.getMemberFeeBreakdown(userId);
+    const [feeBreakdown, dailyCapacity] = await Promise.all([
+      this.getMemberFeeBreakdown(userId),
+      this.getDailyPaymentCapacity(verif.paymentStatus),
+    ]);
     return {
       ...this.computeVerificationSnapshot(verif, feeBreakdown),
+      ...dailyCapacity,
       ...(activeOrderPayload ? { activeOrder: activeOrderPayload } : {}),
     };
   }
@@ -307,6 +356,13 @@ export class VerificationService {
     if (verif.paymentStatus === 'payment_successful') {
       throw new ConflictException(
         'Member Profile Verification fee of ₹50 has already been paid for this citizen account.',
+      );
+    }
+
+    const dailyCapacity = await this.getDailyPaymentCapacity(verif.paymentStatus);
+    if (dailyCapacity.paymentLimitReached) {
+      throw new ServiceUnavailableException(
+        dailyCapacity.paymentBlockedMessage ?? VerificationService.SERVER_BUSY_MESSAGE,
       );
     }
 

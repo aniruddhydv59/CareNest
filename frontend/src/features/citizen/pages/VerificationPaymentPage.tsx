@@ -54,6 +54,10 @@ interface LiveVerificationState {
   verifiedMembersCount?: number;
   remainingMembersCount?: number;
   remainingFeeInr?: number;
+  dailyPaymentLimit?: number;
+  dailyPaidUsersCount?: number;
+  paymentLimitReached?: boolean;
+  paymentBlockedMessage?: string | null;
   activeOrder?: ActiveGatewayOrder | null;
 }
 
@@ -146,6 +150,10 @@ export function VerificationPaymentPage() {
           verifiedMembersCount: verifRes.data.verifiedMembersCount,
           remainingMembersCount: verifRes.data.remainingMembersCount,
           remainingFeeInr: verifRes.data.remainingFeeInr,
+          dailyPaymentLimit: verifRes.data.dailyPaymentLimit,
+          dailyPaidUsersCount: verifRes.data.dailyPaidUsersCount,
+          paymentLimitReached: Boolean(verifRes.data.paymentLimitReached),
+          paymentBlockedMessage: verifRes.data.paymentBlockedMessage ?? null,
           activeOrder: verifRes.data.activeOrder ?? null,
         });
         setIsLoadingInitial(false);
@@ -207,6 +215,10 @@ export function VerificationPaymentPage() {
         verifiedMembersCount: verifRes.data.verifiedMembersCount,
         remainingMembersCount: verifRes.data.remainingMembersCount,
         remainingFeeInr: verifRes.data.remainingFeeInr,
+        dailyPaymentLimit: verifRes.data.dailyPaymentLimit,
+        dailyPaidUsersCount: verifRes.data.dailyPaidUsersCount,
+        paymentLimitReached: Boolean(verifRes.data.paymentLimitReached),
+        paymentBlockedMessage: verifRes.data.paymentBlockedMessage ?? null,
         activeOrder: verifRes.data.activeOrder ?? null,
       });
 
@@ -274,7 +286,11 @@ export function VerificationPaymentPage() {
     paidAmountInr > 0 && remainingFeeInr > 0 ? remainingFeeInr : totalFeeInr;
 
   function handleOpenPaymentLink(): void {
-    if (isBusy || verification.paymentStatus === 'payment_successful') {
+    if (
+      isBusy ||
+      verification.paymentStatus === 'payment_successful' ||
+      verification.paymentLimitReached
+    ) {
       return;
     }
     setActionError(null);
@@ -523,12 +539,28 @@ export function VerificationPaymentPage() {
             </div>
 
             <div className="space-y-2.5">
+              {verification.paymentLimitReached && (
+                <Alert
+                  variant="danger"
+                  title={
+                    language === 'hi'
+                      ? 'सर्वर अभी व्यस्त है — कृपया 24 घंटे बाद प्रयास करें'
+                      : 'Server Busy — Please Try Again After 24 Hours'
+                  }
+                >
+                  {language === 'hi'
+                    ? 'आज के लिए 500 उपयोगकर्ताओं की दैनिक भुगतान सीमा पूरी हो चुकी है। कृपया 24 घंटे बाद पुनः प्रयास करें।'
+                    : verification.paymentBlockedMessage ||
+                      'Server is currently busy due to high daily payment volume (500 users/day limit reached). Please try again after 24 hours.'}
+                </Alert>
+              )}
+
               <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
                 <Button
                   type="button"
                   variant="primary"
                   size="lg"
-                  disabled={isBusy}
+                  disabled={isBusy || Boolean(verification.paymentLimitReached)}
                   leftIcon={<CreditCard className="h-4 w-4" />}
                   onClick={handleOpenPaymentLink}
                   className="w-full justify-center sm:w-auto"

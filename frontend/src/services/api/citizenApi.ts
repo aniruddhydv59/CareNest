@@ -141,6 +141,10 @@ export const citizenApi = {
       verifiedMembersCount?: number;
       remainingMembersCount?: number;
       remainingFeeInr?: number;
+      dailyPaymentLimit?: number;
+      dailyPaidUsersCount?: number;
+      paymentLimitReached?: boolean;
+      paymentBlockedMessage?: string | null;
       activeOrder?: {
         orderId: string;
         gatewayOrderId: string;

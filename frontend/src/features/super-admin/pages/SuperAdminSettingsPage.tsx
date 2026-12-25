@@ -4,6 +4,7 @@ import { Alert, Badge, Button, Input, Modal, Section, Select } from '@/component
 import { useLanguage } from '@/context';
 import { useDocumentTitle } from '@/hooks';
 import { superAdminApi } from '@/services/api';
+import { PaymentLimitControlSection } from '@/features/admin/components/PaymentLimitControlSection';
 import { useSuperAdminDemoStore } from '../context/superAdminDemoStoreContext';
 import { SUPER_ADMIN_GOVERNANCE_COPY } from '../data/superAdminGovernanceCopy';
 import type {
@@ -329,6 +330,8 @@ export function SuperAdminSettingsPage() {
           </div>
         </div>
       </Section>
+
+      <PaymentLimitControlSection />
 
       <Modal
         isOpen={confirmSaveOpen}

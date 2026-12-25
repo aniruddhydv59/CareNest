@@ -14,7 +14,12 @@ import {
   VerificationController,
   PaymentWebhookController,
   SuperAdminUtrPaymentsController,
+  AdminPaymentSettingsController,
 } from './verification.controller';
+import {
+  PlatformSettings,
+  PlatformSettingsSchema,
+} from '../super-admin/schemas/platform-settings.schema';
 import { CitizensModule } from '../citizens/citizens.module';
 import { PAYMENT_GATEWAY_PORT } from '../../infrastructure/integrations/ports/payment-gateway.port';
 import { RazorpayPaymentGatewayAdapter } from '../../infrastructure/integrations/payment/dev-payment-gateway.adapter';
@@ -25,6 +30,7 @@ import { RazorpayPaymentGatewayAdapter } from '../../infrastructure/integrations
       { name: MemberVerification.name, schema: MemberVerificationSchema },
       { name: PaymentOrder.name, schema: PaymentOrderSchema },
       { name: User.name, schema: UserSchema },
+      { name: PlatformSettings.name, schema: PlatformSettingsSchema },
     ]),
     CitizensModule,
   ],
@@ -32,6 +38,7 @@ import { RazorpayPaymentGatewayAdapter } from '../../infrastructure/integrations
     VerificationController,
     PaymentWebhookController,
     SuperAdminUtrPaymentsController,
+    AdminPaymentSettingsController,
   ],
   providers: [
     VerificationService,

@@ -26,6 +26,7 @@ import {
   ConfirmPaymentDto,
   CreatePaymentOrderDto,
   SubmitUtrDto,
+  UpdatePaymentLimitSettingsDto,
   VerifyManualUtrDto,
 } from './dto/create-payment-order.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
@@ -210,6 +211,33 @@ export class SuperAdminUtrPaymentsController {
       dto.decision,
       dto.reason,
     );
+    return { success: true, data };
+  }
+}
+
+@ApiTags('Admin Payment Limit Settings')
+@ApiBearerAuth()
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles('admin', 'super_admin')
+@Controller('admin/payment-settings')
+export class AdminPaymentSettingsController {
+  constructor(private readonly verificationService: VerificationService) {}
+
+  @Get()
+  @ApiOperation({
+    summary: 'Get daily payment user limit and portal payment status',
+  })
+  async getPaymentSettings() {
+    const data = await this.verificationService.getPaymentLimitSettings();
+    return { success: true, data };
+  }
+
+  @Patch()
+  @ApiOperation({
+    summary: 'Update daily payment user limit or pause/resume payments',
+  })
+  async updatePaymentSettings(@Body() dto: UpdatePaymentLimitSettingsDto) {
+    const data = await this.verificationService.updatePaymentLimitSettings(dto);
     return { success: true, data };
   }
 }

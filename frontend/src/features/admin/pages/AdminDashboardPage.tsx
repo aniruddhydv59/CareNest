@@ -28,6 +28,7 @@ import type { SupportedLanguage } from '@/context';
 import { useDocumentTitle } from '@/hooks';
 import { ADMIN_DASHBOARD_COPY } from '../data/adminDashboardCopy';
 import { adminApi } from '@/services/api';
+import { PaymentLimitControlSection } from '../components/PaymentLimitControlSection';
 import {
   buildEffectiveLiveScope,
   mapApiApplicationToDemo,
@@ -343,6 +344,8 @@ export function AdminDashboardPage({
               </Card>
             </div>
           </Section>
+
+          <PaymentLimitControlSection />
 
           {/* Section B: Application Status Summary (Chart + Accessible Text Breakdown) */}
           <Section

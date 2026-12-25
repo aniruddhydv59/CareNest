@@ -1,5 +1,17 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsIn, IsNotEmpty, IsOptional, IsString, Length, Matches, MaxLength } from 'class-validator';
+import {
+  IsBoolean,
+  IsIn,
+  IsInt,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  Length,
+  Matches,
+  Max,
+  MaxLength,
+  Min,
+} from 'class-validator';
 
 export class CreatePaymentOrderDto {
   @ApiPropertyOptional({
@@ -48,4 +60,18 @@ export class VerifyManualUtrDto {
   @IsString()
   @MaxLength(300)
   reason?: string;
+}
+
+export class UpdatePaymentLimitSettingsDto {
+  @ApiPropertyOptional({ example: 500, minimum: 0, maximum: 1000000 })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(1000000)
+  dailyPaymentUserLimit?: number;
+
+  @ApiPropertyOptional({ example: true })
+  @IsOptional()
+  @IsBoolean()
+  paymentsEnabled?: boolean;
 }

@@ -177,4 +177,26 @@ export const adminApi = {
       };
     }
   },
+
+  async getPaymentSettings() {
+    return apiFetch<{
+      dailyPaymentUserLimit: number;
+      paymentsEnabled: boolean;
+      dailyPaidUsersCount: number;
+    }>("/admin/payment-settings");
+  },
+
+  async updatePaymentSettings(payload: {
+    dailyPaymentUserLimit?: number;
+    paymentsEnabled?: boolean;
+  }) {
+    return apiFetch<{
+      dailyPaymentUserLimit: number;
+      paymentsEnabled: boolean;
+      dailyPaidUsersCount: number;
+    }>("/admin/payment-settings", {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    });
+  },
 };

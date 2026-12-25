@@ -435,5 +435,15 @@ describe('VerificationService', () => {
         service.createPaymentOrder(mockUserId, 'idem-daily-limit-1'),
       ).rejects.toThrow(ServiceUnavailableException);
     });
+
+    it('returns default 500 limit and paymentsEnabled=true in getPaymentLimitSettings', async () => {
+      mockVerificationModel.countDocuments.mockResolvedValueOnce(12);
+      const settings = await service.getPaymentLimitSettings();
+      expect(settings).toEqual({
+        dailyPaymentUserLimit: 500,
+        paymentsEnabled: true,
+        dailyPaidUsersCount: 12,
+      });
+    });
   });
 });

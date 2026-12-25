@@ -1,5 +1,6 @@
 import {
   IsArray,
+  IsBoolean,
   IsEmail,
   IsEnum,
   IsInt,
@@ -52,4 +53,16 @@ export class UpdatePlatformSettingsDto {
   @IsString()
   @Length(8, 25)
   supportContactPhone?: string;
+
+  @ApiPropertyOptional({ example: 500, minimum: 0, maximum: 1000000 })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(1000000)
+  dailyPaymentUserLimit?: number;
+
+  @ApiPropertyOptional({ example: true })
+  @IsOptional()
+  @IsBoolean()
+  paymentsEnabled?: boolean;
 }

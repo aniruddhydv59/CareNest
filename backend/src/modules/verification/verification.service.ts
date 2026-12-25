@@ -5,6 +5,7 @@ import {
   ConflictException,
   BadRequestException,
   ServiceUnavailableException,
+  Optional,
   Logger,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
@@ -24,6 +25,10 @@ import {
 } from '../../infrastructure/integrations/ports/payment-gateway.port';
 import { CitizensService } from '../citizens/citizens.service';
 import { User, UserDocument } from '../auth/schemas/user.schema';
+import {
+  PlatformSettings,
+  PlatformSettingsDocument,
+} from '../super-admin/schemas/platform-settings.schema';
 import { ConfirmPaymentDto } from './dto/create-payment-order.dto';
 
 @Injectable()
@@ -45,6 +50,9 @@ export class VerificationService {
     @Inject(PAYMENT_GATEWAY_PORT)
     private readonly paymentGateway: PaymentGatewayPort,
     private readonly citizensService: CitizensService,
+    @Optional()
+    @InjectModel(PlatformSettings.name)
+    private readonly platformSettingsModel?: Model<PlatformSettingsDocument>,
   ) {}
 
   private getDailyPaymentUserLimit(): number {
@@ -54,36 +62,116 @@ export class VerificationService {
       : VerificationService.DEFAULT_DAILY_PAYMENT_USER_LIMIT;
   }
 
+  private async getPlatformPaymentConfig(): Promise<{
+    dailyPaymentUserLimit: number;
+    paymentsEnabled: boolean;
+  }> {
+    const fallbackLimit = this.getDailyPaymentUserLimit();
+    if (!this.platformSettingsModel) {
+      return { dailyPaymentUserLimit: fallbackLimit, paymentsEnabled: true };
+    }
+
+    const doc = await this.platformSettingsModel
+      .findOne({ key: 'default' })
+      .select('dailyPaymentUserLimit paymentsEnabled')
+      .lean()
+      .exec();
+
+    const dailyPaymentUserLimit =
+      typeof doc?.dailyPaymentUserLimit === 'number' &&
+      Number.isFinite(doc.dailyPaymentUserLimit) &&
+      doc.dailyPaymentUserLimit >= 0
+        ? Math.floor(doc.dailyPaymentUserLimit)
+        : fallbackLimit;
+
+    const paymentsEnabled =
+      typeof doc?.paymentsEnabled === 'boolean' ? doc.paymentsEnabled : true;
+
+    return { dailyPaymentUserLimit, paymentsEnabled };
+  }
+
   private async getDailyPaymentCapacity(currentPaymentStatus?: string): Promise<{
     dailyPaymentLimit: number;
     dailyPaidUsersCount: number;
+    paymentsEnabled: boolean;
     paymentLimitReached: boolean;
     paymentBlockedMessage: string | null;
   }> {
-    const dailyPaymentLimit = this.getDailyPaymentUserLimit();
-    const windowStart = new Date(
-      Date.now() - VerificationService.DAILY_PAYMENT_WINDOW_MS,
-    );
-    const dailyPaidUsersCount =
-      typeof this.verificationModel.countDocuments === 'function'
-        ? await this.verificationModel.countDocuments({
-            paymentStatus: 'payment_successful',
-            paidAt: { $gte: windowStart },
-          })
-        : 0;
+    const [{ dailyPaymentUserLimit, paymentsEnabled }, dailyPaidUsersCount] =
+      await Promise.all([
+        this.getPlatformPaymentConfig(),
+        typeof this.verificationModel.countDocuments === 'function'
+          ? this.verificationModel.countDocuments({
+              paymentStatus: 'payment_successful',
+              paidAt: {
+                $gte: new Date(
+                  Date.now() - VerificationService.DAILY_PAYMENT_WINDOW_MS,
+                ),
+              },
+            })
+          : Promise.resolve(0),
+      ]);
 
-    const paymentLimitReached =
-      currentPaymentStatus !== 'payment_successful' &&
-      dailyPaidUsersCount >= dailyPaymentLimit;
+    const isAlreadyPaid = currentPaymentStatus === 'payment_successful';
+    const pausedBlocked = !isAlreadyPaid && !paymentsEnabled;
+    const limitBlocked =
+      !isAlreadyPaid &&
+      dailyPaymentUserLimit > 0 &&
+      dailyPaidUsersCount >= dailyPaymentUserLimit;
+    const paymentLimitReached = pausedBlocked || limitBlocked;
+
+    let paymentBlockedMessage: string | null = null;
+    if (pausedBlocked) {
+      paymentBlockedMessage =
+        'Server is currently busy. Payments are temporarily paused. Please try again after 24 hours.';
+    } else if (limitBlocked) {
+      paymentBlockedMessage = `Server is currently busy due to high daily payment volume (${dailyPaymentUserLimit} users/day limit reached). Please try again after 24 hours.`;
+    }
 
     return {
-      dailyPaymentLimit,
+      dailyPaymentLimit: dailyPaymentUserLimit,
       dailyPaidUsersCount,
+      paymentsEnabled,
       paymentLimitReached,
-      paymentBlockedMessage: paymentLimitReached
-        ? VerificationService.SERVER_BUSY_MESSAGE
-        : null,
+      paymentBlockedMessage,
     };
+  }
+
+  async getPaymentLimitSettings() {
+    const capacity = await this.getDailyPaymentCapacity();
+    return {
+      dailyPaymentUserLimit: capacity.dailyPaymentLimit,
+      paymentsEnabled: capacity.paymentsEnabled,
+      dailyPaidUsersCount: capacity.dailyPaidUsersCount,
+    };
+  }
+
+  async updatePaymentLimitSettings(dto: {
+    dailyPaymentUserLimit?: number;
+    paymentsEnabled?: boolean;
+  }) {
+    if (!this.platformSettingsModel) {
+      throw new ServiceUnavailableException('Platform settings store unavailable.');
+    }
+
+    const update: Record<string, unknown> = {};
+    if (typeof dto.dailyPaymentUserLimit === 'number') {
+      update.dailyPaymentUserLimit = Math.max(
+        0,
+        Math.min(1_000_000, Math.floor(dto.dailyPaymentUserLimit)),
+      );
+    }
+    if (typeof dto.paymentsEnabled === 'boolean') {
+      update.paymentsEnabled = dto.paymentsEnabled;
+    }
+
+    await this.platformSettingsModel.findOneAndUpdate(
+      { key: 'default' },
+      { $set: update, $setOnInsert: { key: 'default' } },
+      { upsert: true, new: true },
+    );
+
+    return this.getPaymentLimitSettings();
   }
 
   private async getMemberFeeBreakdown(userId: string): Promise<{

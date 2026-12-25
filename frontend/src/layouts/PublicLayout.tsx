@@ -172,8 +172,8 @@ export function PublicLayout() {
             <NewStarburstBadge />
             <span>
               {language === 'hi'
-                ? 'पहले 1,00,000 उपयोगकर्ताओं के पास ₹5 लाख तक का निःशुल्क बीमा कवरेज प्राप्त करने का अवसर है। मात्र ₹50 के पंजीकरण शुल्क के साथ शीघ्र पंजीकरण करें; पंजीकरण के बाद, पहले 1,00,000 उपयोगकर्ताओं को यह ₹5 लाख का बीमा कवरेज जीवन भर के लिए प्राप्त होगा।'
-                : 'The first 100,000 users have the opportunity to secure free insurance coverage worth ₹5 lakh. Register as soon as possible for a registration fee of just ₹50; once registered, these first 100,000 users will receive this ₹5 lakh insurance coverage for life.'}
+                ? 'पहले 25,000 उपयोगकर्ताओं के पास ₹5 लाख तक का निःशुल्क बीमा कवरेज प्राप्त करने का अवसर है। मात्र ₹50 के पंजीकरण शुल्क के साथ शीघ्र पंजीकरण करें; पंजीकरण के बाद, पहले 25,000 उपयोगकर्ताओं को यह ₹5 लाख का बीमा कवरेज जीवन भर के लिए प्राप्त होगा।'
+                : 'The first 25,000 users have the opportunity to secure free insurance coverage worth ₹5 lakh. Register as soon as possible for a registration fee of just ₹50; once registered, these first 25,000 users will receive this ₹5 lakh insurance coverage for life.'}
             </span>
             <NewStarburstBadge />
           </p>

@@ -45,6 +45,19 @@ async function bootstrap() {
       res.setHeader('Cache-Control', 'private, no-store');
       res.setHeader('Pragma', 'no-cache');
     }
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow, noai, noimageai');
+    const ua = String(req.headers['user-agent'] || '');
+    if (
+      /\b(GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|Claude-Web|anthropic-ai|Google-Extended|CCBot|PerplexityBot|Bytespider|Applebot-Extended|Meta-ExternalAgent|Amazonbot|cohere-ai|Diffbot|YouBot|ia_archiver)\b/i.test(
+        ua,
+      )
+    ) {
+      res.status(403).json({
+        success: false,
+        message: 'Automated AI scraping is not permitted.',
+      });
+      return;
+    }
     runWithRequestContext({ request_id: requestId }, () => next());
   });
 

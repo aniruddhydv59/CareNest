@@ -26,6 +26,7 @@ declare global {
     __msg91_widget_loaded__?: boolean;
     __msg91_init_error__?: unknown;
     __msg91_last_verified_token__?: string;
+    __loadMsg91Widget__?: () => void;
   }
 }
 
@@ -229,6 +230,10 @@ async function bootstrapWidgetFromBackend(): Promise<boolean> {
  */
 async function waitForMsg91WidgetReady(timeoutMs = WIDGET_READY_TIMEOUT_MS): Promise<boolean> {
   if (typeof window === 'undefined') return false;
+
+  if (typeof window.__loadMsg91Widget__ === 'function') {
+    window.__loadMsg91Widget__();
+  }
 
   if (
     typeof window.sendOtp !== 'function' &&

@@ -69,9 +69,14 @@
         }
       };
 
-      if (!resolvedWidgetId || !resolvedTokenAuth) {
-        window.__msg91_init_error__ = 'MSG91 widget credentials are not configured.';
-      } else {
+      var msg91LoadStarted = false;
+      window.__loadMsg91Widget__ = function() {
+        if (msg91LoadStarted || window.__msg91_widget_loaded__) return;
+        msg91LoadStarted = true;
+        if (!resolvedWidgetId || !resolvedTokenAuth) {
+          window.__msg91_init_error__ = 'MSG91 widget credentials are not configured.';
+          return;
+        }
         (function loadOtpScript(urls) {
           var i = 0;
           function attempt() {
@@ -99,6 +104,10 @@
           'https://verify.msg91.com/otp-provider.js',
           'https://verify.phone91.com/otp-provider.js'
         ]);
+      };
+
+      if (window.location.pathname.indexOf('/auth') === 0) {
+        window.__loadMsg91Widget__();
       }
     </script>
 

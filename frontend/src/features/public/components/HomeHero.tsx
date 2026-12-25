@@ -241,7 +241,7 @@ export function HomeHero({ language }: HomeHeroProps) {
                   <source
                     type="image/webp"
                     srcSet="/images/hero-family-consultation-640.webp 640w, /images/hero-family-consultation.webp 1200w"
-                    sizes="(max-width: 767px) 100vw, (max-width: 1023px) 80vw, 580px"
+                    sizes="(max-width: 1023px) 360px, 580px"
                   />
                   <img
                     src="/images/hero-family-consultation.jpg"

@@ -3,7 +3,6 @@ import { Link, useParams } from 'react-router';
 import { ArrowLeft, CheckCircle2, Scale, ShieldAlert } from 'lucide-react';
 import { ROUTES } from '@/app/config/routes';
 import {
-  Alert,
   Badge,
   Breadcrumb,
   Card,
@@ -16,7 +15,7 @@ import {
   Tabs,
 } from '@/components';
 import { useLanguage } from '@/context';
-import { PUBLIC_SITE_COPY, getPlanById, localizePlan } from '@/data';
+import { getPlanById, localizePlan } from '@/data';
 import { useDocumentTitle } from '@/hooks';
 import { formatInrCurrency } from '@/utils';
 import { PUBLIC_PAGES_COPY } from '../data/publicPagesCopy';
@@ -31,7 +30,6 @@ export function PlanDetailsPage() {
   const { language } = useLanguage();
   const copy = PUBLIC_PAGES_COPY[language].plans;
   const common = PUBLIC_PAGES_COPY[language].common;
-  const disclosures = PUBLIC_SITE_COPY[language].disclosures;
 
   const rawPlan = getPlanById(planId);
   const [livePlan, setLivePlan] = useState<PlanItem | null>(null);
@@ -271,10 +269,6 @@ export function PlanDetailsPage() {
           </Card>
         </TabPanel>
       </Tabs>
-
-      <Alert variant="warning" title={copy.feeReminderTitle}>
-        {disclosures.separateVerificationFee} {disclosures.conditionalCardIssuance}
-      </Alert>
     </div>
   );
 }

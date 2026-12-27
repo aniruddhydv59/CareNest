@@ -387,15 +387,6 @@ export function HospitalFinderPage({
           </Alert>
         )}
 
-        <Alert variant="warning" title={sc.trustNoticeTitle}>
-          <ul className="mt-1 list-disc space-y-1 pl-5 text-xs leading-relaxed sm:text-sm">
-            <li>{copy.disclosures.independentPlatform}</li>
-            <li>{copy.disclosures.noInsurerNetworkImplication}</li>
-            <li>{copy.disclosures.noCashlessImplication}</li>
-            <li>{copy.disclosures.dataNotice}</li>
-          </ul>
-        </Alert>
-
         <Card padding="lg" className="space-y-5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>

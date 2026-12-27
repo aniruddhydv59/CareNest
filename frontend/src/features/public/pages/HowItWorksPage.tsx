@@ -10,7 +10,6 @@ import {
 } from 'lucide-react';
 import { ROUTES } from '@/app/config/routes';
 import {
-  Alert,
   Badge,
   Breadcrumb,
   Card,
@@ -136,10 +135,6 @@ export function HowItWorksPage() {
           </Card>
         </Grid>
       </Section>
-
-      <Alert variant="warning" title={copy.commsAlertTitle}>
-        {disclosures.noStandaloneNotifications}
-      </Alert>
 
       <Card variant="subtle" padding="md">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">

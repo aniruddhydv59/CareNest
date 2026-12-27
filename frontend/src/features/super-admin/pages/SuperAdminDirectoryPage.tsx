@@ -17,6 +17,7 @@ import {
   Card,
   EmptyState,
   Input,
+  LoadingState,
   Pagination,
   Section,
   Select,
@@ -129,7 +130,10 @@ export function SuperAdminDirectoryPage({
           setLiveAdmins(mapAdminItems(res.data.items));
         }
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        if (active) setIsLoadingLive(false);
+      });
     return () => {
       active = false;
     };
@@ -358,13 +362,9 @@ export function SuperAdminDirectoryPage({
         </Card>
       )}
 
-      {liveAdmins === null && (
-        <Alert variant="warning" title={copy.directoryDemoNoticeTitle}>
-          {copy.directoryDemoNoticeBody}
-        </Alert>
-      )}
-
-      {result.totalAdminsCount === 0 ? (
+      {isLoadingLive && result.totalAdminsCount === 0 ? (
+        <LoadingState />
+      ) : result.totalAdminsCount === 0 ? (
         <EmptyState
           title={copy.emptyDirectoryTitle}
           description={copy.emptyDirectoryDescription}

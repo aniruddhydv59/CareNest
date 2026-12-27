@@ -18,6 +18,7 @@ import {
   EmptyState,
   ErrorState,
   Input,
+  LoadingState,
   Pagination,
   Section,
   Select,
@@ -102,14 +103,14 @@ export function AdminApplicationsPage({
   );
 
   const [query, setQuery] = useState<AdminApplicationsQuery>(DEFAULT_ADMIN_APPLICATIONS_QUERY);
+  const [isLoadingLive, setIsLoadingLive] = useState(true);
   const [liveApplications, setLiveApplications] = useState<readonly AdminDemoApplication[] | null>(null);
   const [liveProfileScope, setLiveProfileScope] = useState<AdminAssignmentScope | null>(null);
 
   useEffect(() => {
     let active = true;
-    adminApi
-      .getProfile()
-      .then((res) => {
+    Promise.allSettled([
+      adminApi.getProfile().then((res) => {
         if (active && res.success && res.data && res.data.id) {
           const d = res.data;
           const districts = d.assignedDistricts?.length ? d.assignedDistricts.join(', ') : '';
@@ -122,19 +123,15 @@ export function AdminApplicationsPage({
             assignedSchemeLabels: {},
           });
         }
-      })
-      .catch(() => {});
-
-    adminApi
-      .getApplications({ pageSize: 100 })
-      .then((res) => {
+      }),
+      adminApi.getApplications({ pageSize: 100 }).then((res) => {
         if (active && res.success && res.data && Array.isArray(res.data.items)) {
           setLiveApplications(res.data.items.map(mapApiApplicationToDemo));
         }
-      })
-      .catch(() => {
-        // Fallback gracefully
-      });
+      }),
+    ]).finally(() => {
+      if (active) setIsLoadingLive(false);
+    });
     return () => {
       active = false;
     };
@@ -279,7 +276,9 @@ export function AdminApplicationsPage({
         )}
       </Section>
 
-      {!result.isScopeValid ? (
+      {isLoadingLive && applications.length === 0 ? (
+        <LoadingState />
+      ) : !result.isScopeValid ? (
         <ErrorState title={copy.invalidScopeTitle} description={copy.invalidScopeDescription} />
       ) : result.totalScopedCount === 0 ? (
         <EmptyState

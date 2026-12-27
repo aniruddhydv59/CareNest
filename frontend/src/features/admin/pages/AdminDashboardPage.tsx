@@ -21,7 +21,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { Badge, Card, EmptyState, ErrorState, Section } from '@/components';
+import { Badge, Card, EmptyState, ErrorState, LoadingState, Section } from '@/components';
 import type { BadgeVariant } from '@/components';
 import { useLanguage } from '@/context';
 import type { SupportedLanguage } from '@/context';
@@ -122,31 +122,35 @@ export function AdminDashboardPage({
 
   useDocumentTitle(copy.pageTitle);
 
+  const [isLoadingLive, setIsLoadingLive] = useState(true);
   const [liveApplications, setLiveApplications] = useState<AdminDemoApplication[] | null>(null);
   const [liveProfileScope, setLiveProfileScope] = useState<AdminAssignmentScope | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    adminApi.getProfile().then((res) => {
-      if (!cancelled && res.success && res.data && res.data.id) {
-        const d = res.data;
-        const districts = d.assignedDistricts?.length ? d.assignedDistricts.join(', ') : '';
-        const schemes = d.assignedSchemes?.length ? d.assignedSchemes : ['*'];
-        setLiveProfileScope({
-          adminId: d.adminCode || d.id,
-          assignedState: 'India',
-          assignedDistrict: districts || 'All Districts',
-          assignedSchemeIds: schemes,
-          assignedSchemeLabels: {},
-        });
-      }
-    }).catch(() => {});
-
-    adminApi.getApplications({ pageSize: 100 }).then((res) => {
-      if (!cancelled && res.success && res.data?.items) {
-        setLiveApplications(res.data.items.map(mapApiApplicationToDemo));
-      }
-    }).catch(() => {});
+    Promise.allSettled([
+      adminApi.getProfile().then((res) => {
+        if (!cancelled && res.success && res.data && res.data.id) {
+          const d = res.data;
+          const districts = d.assignedDistricts?.length ? d.assignedDistricts.join(', ') : '';
+          const schemes = d.assignedSchemes?.length ? d.assignedSchemes : ['*'];
+          setLiveProfileScope({
+            adminId: d.adminCode || d.id,
+            assignedState: 'India',
+            assignedDistrict: districts || 'All Districts',
+            assignedSchemeIds: schemes,
+            assignedSchemeLabels: {},
+          });
+        }
+      }),
+      adminApi.getApplications({ pageSize: 100 }).then((res) => {
+        if (!cancelled && res.success && res.data?.items) {
+          setLiveApplications(res.data.items.map(mapApiApplicationToDemo));
+        }
+      }),
+    ]).finally(() => {
+      if (!cancelled) setIsLoadingLive(false);
+    });
 
     return () => {
       cancelled = true;
@@ -238,8 +242,13 @@ export function AdminDashboardPage({
         )}
       </Section>
 
+      {/* Daily Payment Limit Control (always accessible when scope is valid) */}
+      {computed.isScopeValid && <PaymentLimitControlSection />}
+
       {/* Invalid Scope or Empty Scoped Dataset States */}
-      {!computed.isScopeValid ? (
+      {isLoadingLive && applications.length === 0 ? (
+        <LoadingState />
+      ) : !computed.isScopeValid ? (
         <ErrorState title={copy.invalidScopeTitle} description={copy.invalidScopeDescription} />
       ) : computed.scopedApplications.length === 0 ? (
         <EmptyState title={copy.emptyDatasetTitle} description={copy.emptyDatasetDescription} />
@@ -341,8 +350,6 @@ export function AdminDashboardPage({
               </Card>
             </div>
           </Section>
-
-          <PaymentLimitControlSection />
 
           {/* Section B: Application Status Summary (Chart + Accessible Text Breakdown) */}
           <Section

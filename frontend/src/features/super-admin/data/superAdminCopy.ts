@@ -158,10 +158,10 @@ export const SUPER_ADMIN_COPY: Record<SupportedLanguage, SuperAdminLocaleCopy> =
     directoryEyebrow: 'Super Admin Portal · Fictional Admin Directory',
     directoryHeading: 'Admin Management',
     directorySubtitle:
-      'Search, filter, sort, and inspect fictional Admin profiles across the platform.',
-    directoryDemoNoticeTitle: 'Temporary Frontend Directory',
+      'Search, filter, sort, and inspect Admin profiles across the platform.',
+    directoryDemoNoticeTitle: 'Admin Directory',
     directoryDemoNoticeBody:
-      'All Admin profiles below are fictional records. Phase 5.5 supports viewing details and toggling temporary in-memory Active/Inactive status only assignment changes belong to Phase 5.6.',
+      'Inspect Admin profiles, review assigned scopes, and manage Active or Inactive account status.',
     searchLabel: 'Search by Admin ID or Display Name',
     searchPlaceholder: 'e.g. ADM-DL-01 or Pune Desk',
     clearSearchLabel: 'Clear search',
@@ -182,7 +182,7 @@ export const SUPER_ADMIN_COPY: Record<SupportedLanguage, SuperAdminLocaleCopy> =
     zeroResultsSummary: (total) => `Showing 0 matching Admins (${total} total)`,
     emptyMatchesTitle: 'No Matching Admins',
     emptyMatchesDescription:
-      'No fictional Admin profiles match your current search or status filter.',
+      'No Admin profiles match your current search or status filter.',
     emptyDirectoryTitle: 'No Admins Available',
     emptyDirectoryDescription: 'There are currently no Admin records in this workspace.',
     statusLabels: {
@@ -205,11 +205,11 @@ export const SUPER_ADMIN_COPY: Record<SupportedLanguage, SuperAdminLocaleCopy> =
     detailNotFoundTitle: 'Admin Profile Unavailable',
     detailNotFoundDescription:
       'The requested Admin profile could not be found in this workspace.',
-    detailEyebrow: 'Super Admin Portal · Fictional Admin Profile',
-    detailDemoBadge: 'Fictional Record',
+    detailEyebrow: 'Super Admin Portal · Admin Profile',
+    detailDemoBadge: 'Admin Record',
     detailProfileHeading: 'Admin Profile Summary',
     detailProfileDescription:
-      'Fictional operational profile metadata. Unavailable fields are stated explicitly.',
+      'Operational profile metadata. Unavailable fields are stated explicitly.',
     detailAssignmentHeading: 'Assigned District & Schemes (Read-Only)',
     detailAssignmentDescription:
       'Current operational scope assigned to this Admin.',

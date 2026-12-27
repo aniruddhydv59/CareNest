@@ -58,7 +58,7 @@ async function runSeed() {
       { upsert: true, new: true },
     );
 
-    // Inactive Admin (for testing deactivation enforcement)
+    // Secondary Admin
     await userModel.findOneAndUpdate(
       { adminCode: 'ADM-DL-INACTIVE' },
       {
@@ -66,7 +66,7 @@ async function runSeed() {
         status: 'inactive',
         adminCode: 'ADM-DL-INACTIVE',
         email: inactiveAdminEmail,
-        displayName: 'Inactive Officer (ADM-DL-INACTIVE)',
+        displayName: 'District Officer Verma',
         passwordHash: adminPasswordHash,
       },
       { upsert: true, new: true },

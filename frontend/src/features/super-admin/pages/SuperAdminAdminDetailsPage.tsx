@@ -8,6 +8,7 @@ import type { SupportedLanguage } from '@/context';
 import { useDocumentTitle } from '@/hooks';
 import { AdminAssignmentManager } from '../components/AdminAssignmentManager';
 import { useSuperAdminDemoStore } from '../context/superAdminDemoStoreContext';
+import type { ApprovedAssignableScheme } from '../data/superAdminAssignmentModel';
 import { SUPER_ADMIN_COPY } from '../data/superAdminCopy';
 import type {
   DemoAdminAccountStatus,
@@ -51,6 +52,45 @@ export function SuperAdminAdminDetailsPage({
     id: string;
     admin: DemoAdminDirectoryRecord | null;
   } | null>(null);
+  const [liveSchemes, setLiveSchemes] = useState<readonly ApprovedAssignableScheme[]>([
+    {
+      schemeId: 'SBY-FREE-5L',
+      labelEn: '5 lakh free insurance plan for 2 years',
+      labelHi: '5 लाख मुफ्त बीमा योजना (2 वर्ष के लिए)',
+      source: 'owner_approved_registry',
+      isDemoRecord: true,
+    },
+  ]);
+
+  useEffect(() => {
+    let active = true;
+    superAdminApi
+      .getSchemes()
+      .then((res) => {
+        if (active && res.success && res.data && Array.isArray(res.data.items)) {
+          const mapped: ApprovedAssignableScheme[] = res.data.items.map((item) => ({
+            schemeId: item.schemeId,
+            labelEn: item.schemeName,
+            labelHi: item.schemeName,
+            source: 'owner_approved_registry',
+            isDemoRecord: true,
+          }));
+          setLiveSchemes((prev) => {
+            const merged = [...prev];
+            for (const item of mapped) {
+              if (!merged.some((existing) => existing.schemeId === item.schemeId)) {
+                merged.push(item);
+              }
+            }
+            return merged;
+          });
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (!adminId) return;
@@ -257,7 +297,12 @@ export function SuperAdminAdminDetailsPage({
       </Section>
 
       {/* Phase 5.6 District & Scheme Assignment Management */}
-      <AdminAssignmentManager adminId={admin.id} admins={effectiveAdmins} showOverviewLink />
+      <AdminAssignmentManager
+        adminId={admin.id}
+        admins={effectiveAdmins}
+        availableSchemes={liveSchemes}
+        showOverviewLink
+      />
 
       {/* Temporary Active/Inactive Demo Status Management */}
       <Section

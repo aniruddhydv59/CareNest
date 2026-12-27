@@ -216,4 +216,39 @@ export const superAdminApi = {
       body: JSON.stringify({ decision, ...(reason ? { reason } : {}) }),
     });
   },
+
+  async getSchemes() {
+    return apiFetch<{
+      items: Array<{
+        schemeId: string;
+        slug: string;
+        schemeName: string;
+        category: string;
+        categoryLabel: string;
+        indicativeBenefitCapInr: number;
+        summary: string;
+      }>;
+    }>('/super-admin/schemes');
+  },
+
+  async createScheme(payload: {
+    code: string;
+    name: string;
+    category: 'preventive_care' | 'maternal_child' | 'senior_support' | 'chronic_care' | 'rural_access';
+    summary?: string;
+    indicativeBenefitCapInr?: number;
+  }) {
+    return apiFetch<{
+      schemeId: string;
+      slug: string;
+      schemeName: string;
+      category: string;
+      categoryLabel: string;
+      indicativeBenefitCapInr: number;
+      summary: string;
+    }>('/super-admin/schemes', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
 };

@@ -30,6 +30,7 @@ import { AssignAdminDto } from './dto/assign-admin.dto';
 import { QueryAuditLogsDto } from './dto/query-audit-logs.dto';
 import { UpdatePlatformSettingsDto } from './dto/update-platform-settings.dto';
 import { UpdateSuperAdminProfileDto } from './dto/update-super-admin-profile.dto';
+import { CreateSuperAdminSchemeDto } from './dto/create-scheme.dto';
 
 @ApiTags('Super Admin Governance & Audit')
 @ApiBearerAuth()
@@ -184,6 +185,30 @@ export class SuperAdminController {
     @CurrentUser() superAdmin: AuthenticatedUser,
   ) {
     const data = await this.superAdminService.updateProfile(superAdmin.userId, dto, superAdmin);
+    return { success: true, data };
+  }
+
+  @Get('schemes')
+  @ApiOperation({
+    summary: 'List owner-approved schemes for admin assignments',
+  })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Schemes retrieved' })
+  async getSchemes() {
+    const items = await this.superAdminService.listSchemes();
+    return { success: true, items };
+  }
+
+  @Post('schemes')
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({
+    summary: 'Create a new owner-approved scheme for admin assignments',
+  })
+  @ApiResponse({ status: HttpStatus.CREATED, description: 'Scheme created' })
+  async createScheme(
+    @Body() dto: CreateSuperAdminSchemeDto,
+    @CurrentUser() superAdmin: AuthenticatedUser,
+  ) {
+    const data = await this.superAdminService.createScheme(dto, superAdmin);
     return { success: true, data };
   }
 }

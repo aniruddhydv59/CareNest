@@ -13,9 +13,11 @@ import { Alert, Badge, Button, Card, Modal, Section, Select } from '@/components
 import type { SelectOption } from '@/components';
 import { useLanguage } from '@/context';
 import { useSuperAdminDemoStore } from '../context/superAdminDemoStoreContext';
-import { MOCK_SUPER_ADMIN_DIRECTORY } from '../data/mockSuperAdminDirectory';
 import { SUPER_ADMIN_ASSIGNMENT_COPY } from '../data/superAdminAssignmentCopy';
-import type { AssignmentConflictDetail } from '../data/superAdminAssignmentModel';
+import type {
+  ApprovedAssignableScheme,
+  AssignmentConflictDetail,
+} from '../data/superAdminAssignmentModel';
 import {
   computePlatformAssignmentOverview,
   getApprovedAssignableSchemes,
@@ -28,6 +30,7 @@ import type { DemoAdminDirectoryRecord } from '../data/superAdminModel';
 export interface AdminAssignmentManagerProps {
   readonly adminId: string;
   readonly admins?: readonly DemoAdminDirectoryRecord[];
+  readonly availableSchemes?: readonly ApprovedAssignableScheme[];
   readonly showOverviewLink?: boolean;
 }
 
@@ -57,7 +60,8 @@ type PendingConflictAction =
  */
 export function AdminAssignmentManager({
   adminId,
-  admins = MOCK_SUPER_ADMIN_DIRECTORY,
+  admins = [],
+  availableSchemes,
   showOverviewLink = false,
 }: AdminAssignmentManagerProps) {
   const { language } = useLanguage();
@@ -73,7 +77,10 @@ export function AdminAssignmentManager({
   } = useSuperAdminDemoStore();
 
   const statesHierarchy = useMemo(() => getApprovedStatesAndDistricts(), []);
-  const approvedSchemes = useMemo(() => getApprovedAssignableSchemes(admins), [admins]);
+  const approvedSchemes = useMemo(
+    () => availableSchemes ?? getApprovedAssignableSchemes(admins),
+    [availableSchemes, admins],
+  );
 
   const assignment = useMemo(
     () => resolveSingleAdminAssignment(admins, statusOverrides, assignmentOverrides, adminId),

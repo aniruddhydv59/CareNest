@@ -13,6 +13,10 @@ import {
   Application,
   ApplicationSchema,
 } from '@/modules/applications/schemas/application.schema';
+import {
+  HealthScheme,
+  HealthSchemeSchema,
+} from '@/modules/catalog/schemas/health-scheme.schema';
 import { SuperAdminService } from './super-admin.service';
 import { SuperAdminController } from './super-admin.controller';
 import { AuditModule } from '@/modules/audit/audit.module';
@@ -24,6 +28,7 @@ import { AuditModule } from '@/modules/audit/audit.module';
       { name: AdminAssignment.name, schema: AdminAssignmentSchema },
       { name: PlatformSettings.name, schema: PlatformSettingsSchema },
       { name: Application.name, schema: ApplicationSchema },
+      { name: HealthScheme.name, schema: HealthSchemeSchema },
     ]),
     AuditModule,
   ],

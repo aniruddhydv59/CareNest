@@ -7,6 +7,7 @@ import { User } from '@/modules/auth/schemas/user.schema';
 import { AdminAssignment } from './schemas/admin-assignment.schema';
 import { PlatformSettings } from './schemas/platform-settings.schema';
 import { Application } from '@/modules/applications/schemas/application.schema';
+import { HealthScheme } from '@/modules/catalog/schemas/health-scheme.schema';
 import { AuditService } from '@/modules/audit/audit.service';
 
 describe('SuperAdminService', () => {
@@ -55,6 +56,12 @@ describe('SuperAdminService', () => {
     countDocuments: jest.fn(),
   };
 
+  const mockSchemeModel = {
+    find: jest.fn(),
+    findOne: jest.fn(),
+    create: jest.fn(),
+  };
+
   const mockAuditService = {
     record: jest.fn().mockResolvedValue({}),
     queryLogs: jest.fn().mockResolvedValue({ items: [], pagination: { totalCount: 0 } }),
@@ -81,6 +88,10 @@ describe('SuperAdminService', () => {
         {
           provide: getModelToken(Application.name),
           useValue: mockApplicationModel,
+        },
+        {
+          provide: getModelToken(HealthScheme.name),
+          useValue: mockSchemeModel,
         },
         {
           provide: AuditService,
@@ -364,6 +375,84 @@ describe('SuperAdminService', () => {
           mockSuperAdmin,
         ),
       ).rejects.toThrow(ConflictException);
+    });
+  });
+
+  describe('listSchemes & createScheme', () => {
+    it('should list schemes sorted by createdAt', async () => {
+      mockSchemeModel.find.mockReturnValue({
+        sort: () => ({
+          select: () => ({
+            lean: () => ({
+              exec: jest.fn().mockResolvedValue([
+                {
+                  slug: 'sby-free-5l',
+                  code: 'SBY-FREE-5L',
+                  name: '5 lakh free insurance plan for 2 years',
+                  category: 'preventive_care',
+                  categoryLabel: 'Preventive Care',
+                  indicativeBenefitCapInr: 500000,
+                  summary: 'Free 5 lakh insurance plan.',
+                },
+              ]),
+            }),
+          }),
+        }),
+      });
+
+      const items = await service.listSchemes();
+      expect(items).toHaveLength(1);
+      expect(items[0].schemeId).toBe('SBY-FREE-5L');
+      expect(items[0].schemeName).toBe('5 lakh free insurance plan for 2 years');
+    });
+
+    it('should create a new scheme and emit audit log', async () => {
+      mockSchemeModel.findOne.mockReturnValue({
+        select: () => ({
+          lean: () => ({ exec: jest.fn().mockResolvedValue(null) }),
+        }),
+      });
+      mockSchemeModel.create.mockResolvedValue({
+        _id: new Types.ObjectId(),
+        slug: 'sby-mat-02',
+        code: 'SBY-MAT-02',
+        name: 'Maternal Care Plus',
+        category: 'maternal_child',
+        categoryLabel: 'Maternal & Child Care',
+        indicativeBenefitCapInr: 200000,
+        summary: 'Maternal care coverage.',
+      });
+
+      const created = await service.createScheme(
+        {
+          code: 'sby-mat-02',
+          name: 'Maternal Care Plus',
+          category: 'maternal_child',
+          indicativeBenefitCapInr: 200000,
+          summary: 'Maternal care coverage.',
+        },
+        mockSuperAdmin,
+      );
+
+      expect(created.schemeId).toBe('SBY-MAT-02');
+      expect(created.schemeName).toBe('Maternal Care Plus');
+      expect(mockSchemeModel.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          slug: 'sby-mat-02',
+          code: 'SBY-MAT-02',
+          name: 'Maternal Care Plus',
+          category: 'maternal_child',
+          categoryLabel: 'Maternal & Child Care',
+          approvalStatus: 'owner_approved',
+          isDemoData: false,
+        }),
+      );
+      expect(mockAuditService.record).toHaveBeenCalledWith(
+        expect.objectContaining({
+          category: 'settings',
+          status: 'completed',
+        }),
+      );
     });
   });
 });

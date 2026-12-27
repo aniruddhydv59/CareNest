@@ -7,6 +7,7 @@ import {
   FilterX,
   Layers,
   MapPin,
+  Plus,
   Search,
   Settings2,
   UserCheck,
@@ -15,6 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import {
+  Alert,
   Badge,
   Button,
   Card,
@@ -29,7 +31,10 @@ import { useDocumentTitle } from '@/hooks';
 import { AdminAssignmentManager } from '../components/AdminAssignmentManager';
 import { useSuperAdminDemoStore } from '../context/superAdminDemoStoreContext';
 import { SUPER_ADMIN_ASSIGNMENT_COPY } from '../data/superAdminAssignmentCopy';
-import type { AssignmentOverviewFilterQuery } from '../data/superAdminAssignmentModel';
+import type {
+  ApprovedAssignableScheme,
+  AssignmentOverviewFilterQuery,
+} from '../data/superAdminAssignmentModel';
 import {
   computePlatformAssignmentOverview,
   DEFAULT_ASSIGNMENT_OVERVIEW_FILTER,
@@ -41,6 +46,23 @@ import type { DemoAdminDirectoryRecord } from '../data/superAdminModel';
 export interface SuperAdminAssignmentsPageProps {
   readonly admins?: readonly DemoAdminDirectoryRecord[];
 }
+
+const DEFAULT_LIVE_SCHEMES: readonly ApprovedAssignableScheme[] = [
+  {
+    schemeId: 'SBY-FREE-5L',
+    labelEn: '5 lakh free insurance plan for 2 years',
+    labelHi: '5 लाख मुफ्त बीमा योजना (2 वर्ष के लिए)',
+    source: 'owner_approved_registry',
+    isDemoRecord: true,
+  },
+];
+
+type SchemeCategory =
+  | 'preventive_care'
+  | 'maternal_child'
+  | 'senior_support'
+  | 'chronic_care'
+  | 'rural_access';
 
 /**
  * Phase 5.6 Platform-Wide Assignment Overview & Management Page (`/super-admin/assignments`).
@@ -58,6 +80,112 @@ export function SuperAdminAssignmentsPage({
   useDocumentTitle(copy.pageTitle);
 
   const [liveAdmins, setLiveAdmins] = useState<readonly DemoAdminDirectoryRecord[] | null>(null);
+  const [liveSchemes, setLiveSchemes] =
+    useState<readonly ApprovedAssignableScheme[]>(DEFAULT_LIVE_SCHEMES);
+  const [showAddScheme, setShowAddScheme] = useState(false);
+  const [schemeCode, setSchemeCode] = useState('');
+  const [schemeName, setSchemeName] = useState('');
+  const [schemeCategory, setSchemeCategory] = useState<SchemeCategory>('preventive_care');
+  const [schemeCap, setSchemeCap] = useState('500000');
+  const [schemeSummary, setSchemeSummary] = useState('');
+  const [schemeSubmitting, setSchemeSubmitting] = useState(false);
+  const [schemeFeedback, setSchemeFeedback] = useState<{
+    variant: 'success' | 'danger';
+    message: string;
+  } | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    superAdminApi
+      .getSchemes()
+      .then((res) => {
+        if (active && res.success && res.data && Array.isArray(res.data.items)) {
+          const mapped: ApprovedAssignableScheme[] = res.data.items.map((item) => ({
+            schemeId: item.schemeId,
+            labelEn: item.schemeName,
+            labelHi: item.schemeName,
+            source: 'owner_approved_registry',
+            isDemoRecord: true,
+          }));
+          const merged = [...DEFAULT_LIVE_SCHEMES];
+          for (const item of mapped) {
+            if (!merged.some((existing) => existing.schemeId === item.schemeId)) {
+              merged.push(item);
+            }
+          }
+          setLiveSchemes(merged);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  async function handleCreateScheme(event: React.FormEvent): Promise<void> {
+    event.preventDefault();
+    const trimmedCode = schemeCode.trim().toUpperCase();
+    const trimmedName = schemeName.trim();
+    if (!trimmedCode || !trimmedName) {
+      setSchemeFeedback({
+        variant: 'danger',
+        message:
+          language === 'hi'
+            ? 'कृपया स्कीम कोड और स्कीम का नाम दोनों दर्ज करें।'
+            : 'Please enter both a Scheme Code and a Scheme Name.',
+      });
+      return;
+    }
+
+    setSchemeSubmitting(true);
+    setSchemeFeedback(null);
+    const numericCap = Number(schemeCap);
+    const res = await superAdminApi.createScheme({
+      code: trimmedCode,
+      name: trimmedName,
+      category: schemeCategory,
+      ...(schemeSummary.trim() ? { summary: schemeSummary.trim() } : {}),
+      ...(Number.isFinite(numericCap) && numericCap >= 0
+        ? { indicativeBenefitCapInr: numericCap }
+        : {}),
+    });
+    setSchemeSubmitting(false);
+
+    if (!res.success || !res.data) {
+      setSchemeFeedback({
+        variant: 'danger',
+        message:
+          res.error ||
+          (language === 'hi'
+            ? 'स्कीम सहेजने में त्रुटि हुई।'
+            : 'Failed to create scheme.'),
+      });
+      return;
+    }
+
+    const created: ApprovedAssignableScheme = {
+      schemeId: res.data.schemeId,
+      labelEn: res.data.schemeName,
+      labelHi: res.data.schemeName,
+      source: 'owner_approved_registry',
+      isDemoRecord: true,
+    };
+    setLiveSchemes((prev) =>
+      prev.some((s) => s.schemeId === created.schemeId) ? prev : [...prev, created],
+    );
+    setSchemeCode('');
+    setSchemeName('');
+    setSchemeSummary('');
+    setSchemeCap('500000');
+    setShowAddScheme(false);
+    setSchemeFeedback({
+      variant: 'success',
+      message:
+        language === 'hi'
+          ? `नई स्कीम "${created.labelHi}" (${created.schemeId}) जोड़ दी गई है।`
+          : `Added scheme "${created.labelEn}" (${created.schemeId}) to Approved Schemes.`,
+    });
+  }
 
   useEffect(() => {
     let active = true;
@@ -710,8 +838,107 @@ export function SuperAdminAssignmentsPage({
             headingLevel="h2"
             surface="card"
             spacing="md"
+            actions={
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                leftIcon={<Plus className="h-4 w-4" />}
+                onClick={() => setShowAddScheme((prev) => !prev)}
+              >
+                {language === 'hi' ? 'नई स्कीम / प्लान जोड़ें' : 'Add Scheme / Plan'}
+              </Button>
+            }
           >
             <div className="space-y-4">
+              {schemeFeedback && (
+                <Alert
+                  variant={schemeFeedback.variant}
+                  onDismiss={() => setSchemeFeedback(null)}
+                >
+                  {schemeFeedback.message}
+                </Alert>
+              )}
+
+              {showAddScheme && (
+                <form
+                  onSubmit={handleCreateScheme}
+                  className="space-y-3 rounded-xl border border-border-strong bg-surface-subtle p-4"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-sm font-semibold text-ink-primary">
+                      {language === 'hi'
+                        ? 'नई स्वीकृत स्कीम / बीमा प्लान जोड़ें'
+                        : 'Add New Approved Scheme / Plan'}
+                    </h3>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setShowAddScheme(false)}
+                    >
+                      {language === 'hi' ? 'बंद करें' : 'Close'}
+                    </Button>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                    <Input
+                      id="new-scheme-code"
+                      label={language === 'hi' ? 'स्कीम कोड' : 'Scheme Code'}
+                      placeholder="e.g. SBY-MAT-02"
+                      value={schemeCode}
+                      onChange={(e) => setSchemeCode(e.target.value)}
+                      required
+                    />
+                    <Input
+                      id="new-scheme-name"
+                      label={language === 'hi' ? 'स्कीम / प्लान नाम' : 'Scheme / Plan Name'}
+                      placeholder="e.g. Maternal Care Plus"
+                      value={schemeName}
+                      onChange={(e) => setSchemeName(e.target.value)}
+                      required
+                    />
+                    <Select
+                      id="new-scheme-category"
+                      label={language === 'hi' ? 'श्रेणी' : 'Category'}
+                      value={schemeCategory}
+                      onChange={(e) => setSchemeCategory(e.target.value as SchemeCategory)}
+                      options={[
+                        { value: 'preventive_care', label: 'Preventive Care' },
+                        { value: 'maternal_child', label: 'Maternal & Child Care' },
+                        { value: 'senior_support', label: 'Senior Citizen Support' },
+                        { value: 'chronic_care', label: 'Chronic Care' },
+                        { value: 'rural_access', label: 'Rural Access' },
+                      ]}
+                    />
+                    <Input
+                      id="new-scheme-cap"
+                      type="number"
+                      min={0}
+                      label={language === 'hi' ? 'कवरेज राशि (₹)' : 'Benefit Cap (₹)'}
+                      value={schemeCap}
+                      onChange={(e) => setSchemeCap(e.target.value)}
+                    />
+                  </div>
+                  <Input
+                    id="new-scheme-summary"
+                    label={language === 'hi' ? 'संक्षिप्त विवरण (वैकल्पिक)' : 'Summary (Optional)'}
+                    placeholder="Short description of scheme benefits..."
+                    value={schemeSummary}
+                    onChange={(e) => setSchemeSummary(e.target.value)}
+                  />
+                  <div className="flex justify-end gap-2">
+                    <Button
+                      type="submit"
+                      variant="primary"
+                      size="sm"
+                      isLoading={schemeSubmitting}
+                    >
+                      {language === 'hi' ? 'स्कीम सहेजें' : 'Save Scheme'}
+                    </Button>
+                  </div>
+                </form>
+              )}
+
               <div className="max-w-md">
                 <Select
                   id="quick-manage-admin-select"
@@ -723,7 +950,11 @@ export function SuperAdminAssignmentsPage({
               </div>
 
               {selectedQuickAdminId && (
-                <AdminAssignmentManager adminId={selectedQuickAdminId} admins={effectiveAdmins} />
+                <AdminAssignmentManager
+                  adminId={selectedQuickAdminId}
+                  admins={effectiveAdmins}
+                  availableSchemes={liveSchemes}
+                />
               )}
             </div>
           </Section>

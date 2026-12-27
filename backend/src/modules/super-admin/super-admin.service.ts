@@ -3,6 +3,7 @@ import {
   NotFoundException,
   BadRequestException,
   ConflictException,
+  Optional,
   Logger,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
@@ -20,6 +21,11 @@ import {
   Application,
   ApplicationDocument,
 } from '@/modules/applications/schemas/application.schema';
+import {
+  HealthScheme,
+  HealthSchemeDocument,
+  type HealthSchemeCategory,
+} from '@/modules/catalog/schemas/health-scheme.schema';
 import { AuditService } from '@/modules/audit/audit.service';
 import { AuthenticatedUser } from '@/common/decorators/current-user.decorator';
 import * as argon2 from 'argon2';
@@ -29,6 +35,7 @@ import { AssignAdminDto } from './dto/assign-admin.dto';
 import { UpdatePlatformSettingsDto } from './dto/update-platform-settings.dto';
 import { UpdateSuperAdminProfileDto } from './dto/update-super-admin-profile.dto';
 import { QueryAuditLogsDto } from './dto/query-audit-logs.dto';
+import { CreateSuperAdminSchemeDto } from './dto/create-scheme.dto';
 import { escapeRegex } from '@/common/utils/regex.util';
 
 export interface PaginatedAdminsResult {
@@ -55,6 +62,9 @@ export class SuperAdminService {
     @InjectModel(Application.name)
     private readonly applicationModel: Model<ApplicationDocument>,
     private readonly auditService: AuditService,
+    @Optional()
+    @InjectModel(HealthScheme.name)
+    private readonly schemeModel?: Model<HealthSchemeDocument>,
   ) {}
 
   /**
@@ -555,6 +565,107 @@ export class SuperAdminService {
       contactDisplay: user.contactDisplay || undefined,
       email: user.email,
       role: user.role,
+    };
+  }
+
+  /**
+   * Lists owner-approved schemes available for admin assignment.
+   */
+  async listSchemes() {
+    if (!this.schemeModel) {
+      return [];
+    }
+
+    const items = await this.schemeModel
+      .find({ approvalStatus: 'owner_approved' })
+      .sort({ createdAt: -1 })
+      .select('slug code name category categoryLabel indicativeBenefitCapInr summary')
+      .lean()
+      .exec();
+
+    return items.map((item) => ({
+      schemeId: item.code,
+      slug: item.slug,
+      schemeName: item.name,
+      category: item.category,
+      categoryLabel: item.categoryLabel,
+      indicativeBenefitCapInr: item.indicativeBenefitCapInr,
+      summary: item.summary,
+    }));
+  }
+
+  /**
+   * Creates a new owner-approved scheme so Super Admin can assign it to District Admins.
+   */
+  async createScheme(
+    dto: CreateSuperAdminSchemeDto,
+    superAdmin: AuthenticatedUser,
+  ) {
+    if (!this.schemeModel) {
+      throw new BadRequestException('Scheme catalog model unavailable.');
+    }
+
+    const code = dto.code.trim().toUpperCase();
+    const name = dto.name.trim();
+    const slug = code.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || `scheme-${Date.now()}`;
+
+    const existing = await this.schemeModel
+      .findOne({ $or: [{ code }, { slug }] })
+      .select('_id')
+      .lean()
+      .exec();
+
+    if (existing) {
+      throw new ConflictException(`Scheme with code "${code}" already exists.`);
+    }
+
+    const categoryLabels: Record<HealthSchemeCategory, string> = {
+      preventive_care: 'Preventive Care',
+      maternal_child: 'Maternal & Child Care',
+      senior_support: 'Senior Support',
+      chronic_care: 'Chronic Care',
+      rural_access: 'Rural & Household Access',
+    };
+
+    const created = await this.schemeModel.create({
+      slug,
+      code,
+      name,
+      category: dto.category,
+      categoryLabel: categoryLabels[dto.category],
+      approvalStatus: 'owner_approved',
+      ownerApprovedAt: new Date(),
+      coverageScope: 'Household healthcare assistance coverage',
+      targetBeneficiaries: 'Verified Indian citizen households',
+      regionScope: 'Pan-India (District Admin Scoped)',
+      indicativeBenefitCapInr: dto.indicativeBenefitCapInr ?? 500000,
+      assistanceType: 'Health Assistance Scheme',
+      summary: dto.summary?.trim() || `${name} — owner-approved health assistance scheme.`,
+      isDemoData: false,
+    });
+
+    await this.auditService.record({
+      category: 'settings',
+      eventTypeEn: 'Health Scheme Added',
+      eventTypeHi: 'नई स्वास्थ्य योजना जोड़ी गई',
+      actorUserId: superAdmin.userId,
+      actorRole: superAdmin.role,
+      actorLabel: superAdmin.email || 'Super Admin',
+      affectedEntity: 'HealthScheme',
+      affectedEntityId: created._id.toString(),
+      status: 'completed',
+      descriptionEn: `Super Admin created owner-approved scheme "${created.code} — ${created.name}".`,
+      descriptionHi: `सुपर एडमिन ने नई अनुमोदित योजना "${created.code} — ${created.name}" जोड़ी।`,
+    });
+
+    return {
+      schemeId: created.code,
+      slug: created.slug,
+      schemeName: created.name,
+      category: created.category,
+      categoryLabel: created.categoryLabel,
+      indicativeBenefitCapInr: created.indicativeBenefitCapInr,
+      summary: created.summary,
     };
   }
 }

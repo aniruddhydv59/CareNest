@@ -22,6 +22,7 @@ import {
   Card,
   EmptyState,
   Input,
+  LoadingState,
   Section,
   Select,
 } from '@/components';
@@ -79,6 +80,7 @@ export function SuperAdminAssignmentsPage({
 
   useDocumentTitle(copy.pageTitle);
 
+  const [isLoadingLive, setIsLoadingLive] = useState(true);
   const [liveAdmins, setLiveAdmins] = useState<readonly DemoAdminDirectoryRecord[] | null>(null);
   const [liveSchemes, setLiveSchemes] =
     useState<readonly ApprovedAssignableScheme[]>(DEFAULT_LIVE_SCHEMES);
@@ -116,7 +118,10 @@ export function SuperAdminAssignmentsPage({
           setLiveSchemes(merged);
         }
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        if (active) setIsLoadingLive(false);
+      });
     return () => {
       active = false;
     };
@@ -225,7 +230,10 @@ export function SuperAdminAssignmentsPage({
           setLiveAdmins(mapped);
         }
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        if (active) setIsLoadingLive(false);
+      });
     return () => {
       active = false;
     };
@@ -325,7 +333,9 @@ export function SuperAdminAssignmentsPage({
         </div>
       </Section>
 
-      {overview.totalAdmins === 0 ? (
+      {isLoadingLive && overview.totalAdmins === 0 ? (
+        <LoadingState />
+      ) : overview.totalAdmins === 0 ? (
         <EmptyState
           title={copy.emptyOverviewTitle}
           description={copy.emptyOverviewDescription}

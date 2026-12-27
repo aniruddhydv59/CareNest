@@ -155,7 +155,7 @@ export const SUPER_ADMIN_COPY: Record<SupportedLanguage, SuperAdminLocaleCopy> =
     emptyDashboardDescription:
       'There are currently no Admins or applications loaded in this workspace.',
     directoryPageTitle: 'Admin Management',
-    directoryEyebrow: 'Super Admin Portal · Fictional Admin Directory',
+    directoryEyebrow: 'Super Admin Portal · Admin Directory',
     directoryHeading: 'Admin Management',
     directorySubtitle:
       'Search, filter, sort, and inspect Admin profiles across the platform.',
@@ -288,7 +288,7 @@ export const SUPER_ADMIN_COPY: Record<SupportedLanguage, SuperAdminLocaleCopy> =
     emptyDashboardDescription:
       'वर्तमान में इस कार्यक्षेत्र में कोई प्रदर्शन एडमिन या आवेदन लोड नहीं है।',
     directoryPageTitle: 'एडमिन प्रबंधन',
-    directoryEyebrow: 'सुपर एडमिन पोर्टल · काल्पनिक एडमिन निर्देशिका',
+    directoryEyebrow: 'सुपर एडमिन पोर्टल · एडमिन निर्देशिका',
     directoryHeading: 'एडमिन प्रबंधन',
     directorySubtitle:
       'प्लेटफ़ॉर्म पर काल्पनिक प्रदर्शन एडमिन प्रोफ़ाइल खोजें, फ़िल्टर करें, क्रमबद्ध करें और देखें।',

@@ -45,9 +45,6 @@ import type {
 } from '../data/adminDashboardModel';
 import {
   ADMIN_ASSIGNMENT_SCOPE,
-  MOCK_ADMIN_ACTIVITY_EVENTS,
-  MOCK_ADMIN_APPLICATIONS,
-  MOCK_ADMIN_INTERNAL_NOTES,
 } from '../data/mockAdminApplications';
 import {
   buildEffectiveLiveScope,
@@ -101,9 +98,9 @@ function formatDateTime(isoTimestamp: string, language: SupportedLanguage): stri
  */
 export function AdminApplicationDetailsPage({
   scope = ADMIN_ASSIGNMENT_SCOPE,
-  applications = MOCK_ADMIN_APPLICATIONS,
-  activityEvents = MOCK_ADMIN_ACTIVITY_EVENTS,
-  initialNotes = MOCK_ADMIN_INTERNAL_NOTES,
+  applications = [],
+  activityEvents = [],
+  initialNotes = [],
 }: AdminApplicationDetailsPageProps) {
   const { applicationId } = useParams<{ applicationId: string }>();
   const location = useLocation();

@@ -28,7 +28,6 @@ import { useLanguage } from '@/context';
 import { useDocumentTitle } from '@/hooks';
 import { AdminAssignmentManager } from '../components/AdminAssignmentManager';
 import { useSuperAdminDemoStore } from '../context/superAdminDemoStoreContext';
-import { MOCK_SUPER_ADMIN_DIRECTORY } from '../data/mockSuperAdminDirectory';
 import { SUPER_ADMIN_ASSIGNMENT_COPY } from '../data/superAdminAssignmentCopy';
 import type { AssignmentOverviewFilterQuery } from '../data/superAdminAssignmentModel';
 import {
@@ -49,7 +48,7 @@ export interface SuperAdminAssignmentsPageProps {
  * dynamically from the in-memory Super Admin store without browser storage persistence.
  */
 export function SuperAdminAssignmentsPage({
-  admins = MOCK_SUPER_ADMIN_DIRECTORY,
+  admins = [],
 }: SuperAdminAssignmentsPageProps) {
   const { language } = useLanguage();
   const copy = SUPER_ADMIN_ASSIGNMENT_COPY[language];

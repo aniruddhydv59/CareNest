@@ -26,7 +26,6 @@ import { useLanguage } from '@/context';
 import type { SupportedLanguage } from '@/context';
 import { useDocumentTitle } from '@/hooks';
 import { useSuperAdminDemoStore } from '../context/superAdminDemoStoreContext';
-import { MOCK_SUPER_ADMIN_DIRECTORY } from '../data/mockSuperAdminDirectory';
 import { resolveAllEffectiveAdminAssignments } from '../data/superAdminAssignmentUtils';
 import { SUPER_ADMIN_COPY } from '../data/superAdminCopy';
 import type { DemoAdminDirectoryRecord } from '../data/superAdminModel';
@@ -61,7 +60,7 @@ function formatDate(isoTimestamp: string, language: SupportedLanguage): string {
  * stable sorting, responsive mobile cards / desktop table, and pagination.
  */
 export function SuperAdminDirectoryPage({
-  admins = MOCK_SUPER_ADMIN_DIRECTORY,
+  admins = [],
 }: SuperAdminDirectoryPageProps) {
   const { language } = useLanguage();
   const copy = SUPER_ADMIN_COPY[language];
@@ -111,7 +110,7 @@ export function SuperAdminDirectoryPage({
   const loadLiveAdmins = useCallback(async () => {
     try {
       const res = await superAdminApi.getAdmins({ pageSize: 100 });
-      if (res.success && res.data && Array.isArray(res.data.items) && res.data.items.length > 0) {
+      if (res.success && res.data && Array.isArray(res.data.items)) {
         setLiveAdmins(mapAdminItems(res.data.items));
       }
     } catch {
@@ -126,7 +125,7 @@ export function SuperAdminDirectoryPage({
     superAdminApi
       .getAdmins({ pageSize: 100 })
       .then((res) => {
-        if (active && res.success && res.data && Array.isArray(res.data.items) && res.data.items.length > 0) {
+        if (active && res.success && res.data && Array.isArray(res.data.items)) {
           setLiveAdmins(mapAdminItems(res.data.items));
         }
       })

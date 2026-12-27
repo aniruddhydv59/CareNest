@@ -42,7 +42,6 @@ import type {
 } from '../data/adminDashboardModel';
 import {
   ADMIN_ASSIGNMENT_SCOPE,
-  MOCK_ADMIN_APPLICATIONS,
 } from '../data/mockAdminApplications';
 import {
   buildEffectiveLiveScope,
@@ -84,7 +83,7 @@ function formatDate(isoTimestamp: string, language: SupportedLanguage): string {
  */
 export function AdminApplicationsPage({
   scope = ADMIN_ASSIGNMENT_SCOPE,
-  applications = MOCK_ADMIN_APPLICATIONS,
+  applications = [],
 }: AdminApplicationsPageProps) {
   const { language } = useLanguage();
   const location = useLocation();

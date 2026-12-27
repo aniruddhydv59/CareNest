@@ -8,7 +8,6 @@ import type { SupportedLanguage } from '@/context';
 import { useDocumentTitle } from '@/hooks';
 import { AdminAssignmentManager } from '../components/AdminAssignmentManager';
 import { useSuperAdminDemoStore } from '../context/superAdminDemoStoreContext';
-import { MOCK_SUPER_ADMIN_DIRECTORY } from '../data/mockSuperAdminDirectory';
 import { SUPER_ADMIN_COPY } from '../data/superAdminCopy';
 import type {
   DemoAdminAccountStatus,
@@ -42,7 +41,7 @@ function formatDateTime(isoTimestamp: string, language: SupportedLanguage): stri
  * and confirmed Active/Inactive in-memory status toggling without deletion or permission changes.
  */
 export function SuperAdminAdminDetailsPage({
-  admins = MOCK_SUPER_ADMIN_DIRECTORY,
+  admins = [],
 }: SuperAdminAdminDetailsPageProps) {
   const { adminId } = useParams<{ adminId: string }>();
   const { language } = useLanguage();

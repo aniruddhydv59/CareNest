@@ -32,8 +32,6 @@ import { useLanguage } from '@/context';
 import type { SupportedLanguage } from '@/context';
 import {
   ADMIN_DASHBOARD_COPY,
-  MOCK_ADMIN_ACTIVITY_EVENTS,
-  MOCK_ADMIN_APPLICATIONS,
   type AdminActivityEventType,
   type AdminDemoActivityEvent,
   type AdminDemoApplication,
@@ -41,7 +39,6 @@ import {
 import { useDocumentTitle } from '@/hooks';
 import type { SuperAdminAuditLogItem } from '@/services/api';
 import { useSuperAdminDemoStore } from '../context/superAdminDemoStoreContext';
-import { MOCK_SUPER_ADMIN_DIRECTORY } from '../data/mockSuperAdminDirectory';
 import { SUPER_ADMIN_COPY } from '../data/superAdminCopy';
 import type { DemoAdminDirectoryRecord } from '../data/superAdminModel';
 import {
@@ -98,9 +95,9 @@ function formatDateTime(isoTimestamp: string, language: SupportedLanguage): stri
  * Recharts status distribution chart + accessible breakdown, and recent platform activity.
  */
 export function SuperAdminDashboardPage({
-  admins = MOCK_SUPER_ADMIN_DIRECTORY,
-  applications = MOCK_ADMIN_APPLICATIONS,
-  activityEvents = MOCK_ADMIN_ACTIVITY_EVENTS,
+  admins = [],
+  applications = [],
+  activityEvents = [],
 }: SuperAdminDashboardPageProps) {
   const { language } = useLanguage();
   const copy = SUPER_ADMIN_COPY[language];

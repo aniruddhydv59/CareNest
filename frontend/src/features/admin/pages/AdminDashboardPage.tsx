@@ -45,8 +45,6 @@ import type {
 } from '../data/adminDashboardModel';
 import {
   ADMIN_ASSIGNMENT_SCOPE,
-  MOCK_ADMIN_ACTIVITY_EVENTS,
-  MOCK_ADMIN_APPLICATIONS,
 } from '../data/mockAdminApplications';
 
 export interface AdminDashboardPageProps {
@@ -116,8 +114,8 @@ function formatLocalizedDate(isoTimestamp: string, language: SupportedLanguage):
  */
 export function AdminDashboardPage({
   scope = ADMIN_ASSIGNMENT_SCOPE,
-  applications = MOCK_ADMIN_APPLICATIONS,
-  activityEvents = MOCK_ADMIN_ACTIVITY_EVENTS,
+  applications = [],
+  activityEvents = [],
 }: AdminDashboardPageProps) {
   const { language } = useLanguage();
   const copy = ADMIN_DASHBOARD_COPY[language];

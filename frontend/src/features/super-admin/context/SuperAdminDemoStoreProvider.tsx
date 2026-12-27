@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { superAdminApi } from '@/services/api';
-import { MOCK_SUPER_ADMIN_DIRECTORY } from '../data/mockSuperAdminDirectory';
 import type {
   AdminAssignmentOverride,
   AssignmentMutationResult,
@@ -31,7 +30,6 @@ import {
   createSessionAuditEvent,
   DEFAULT_DEMO_PLATFORM_SETTINGS,
   DEFAULT_DEMO_SUPER_ADMIN_PROFILE,
-  SEEDED_DEMO_AUDIT_EVENTS,
   validatePlatformSettings,
   validateSafeProfileEdit,
   type CreateSessionAuditEventParams,
@@ -72,9 +70,7 @@ export function SuperAdminDemoStoreProvider({ children }: SuperAdminDemoStorePro
   const [assignmentOverrides, setAssignmentOverrides] = useState<
     Readonly<Record<string, AdminAssignmentOverride>>
   >({});
-  const [auditEvents, setAuditEvents] = useState<readonly DemoAuditLogEvent[]>(
-    SEEDED_DEMO_AUDIT_EVENTS,
-  );
+  const [auditEvents, setAuditEvents] = useState<readonly DemoAuditLogEvent[]>([]);
   const [platformSettings, setPlatformSettings] = useState<DemoPlatformSettings>(
     DEFAULT_DEMO_PLATFORM_SETTINGS,
   );
@@ -239,8 +235,7 @@ export function SuperAdminDemoStoreProvider({ children }: SuperAdminDemoStorePro
   }, []);
 
   const allAdmins = useMemo<readonly DemoAdminDirectoryRecord[]>(() => {
-    const liveIds = new Set(liveAdmins.map((a) => a.id));
-    return [...liveAdmins, ...MOCK_SUPER_ADMIN_DIRECTORY.filter((m) => !liveIds.has(m.id))];
+    return liveAdmins;
   }, [liveAdmins]);
 
   const appendSessionAuditEvent = useCallback(

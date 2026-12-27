@@ -113,15 +113,14 @@ export function AdminApplicationsPage({
         if (active && res.success && res.data && res.data.id) {
           const d = res.data;
           const districts = d.assignedDistricts?.length ? d.assignedDistricts.join(', ') : '';
-          if (districts || d.assignedSchemes?.length) {
-            setLiveProfileScope({
-              adminId: d.adminCode || d.id,
-              assignedState: 'India',
-              assignedDistrict: districts || '*',
-              assignedSchemeIds: d.assignedSchemes || ['*'],
-              assignedSchemeLabels: {},
-            });
-          }
+          const schemes = d.assignedSchemes?.length ? d.assignedSchemes : ['*'];
+          setLiveProfileScope({
+            adminId: d.adminCode || d.id,
+            assignedState: 'India',
+            assignedDistrict: districts || 'All Districts',
+            assignedSchemeIds: schemes,
+            assignedSchemeLabels: {},
+          });
         }
       })
       .catch(() => {});

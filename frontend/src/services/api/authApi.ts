@@ -122,6 +122,13 @@ export const authApi = {
     }>('/auth/me');
   },
 
+  async changePassword(currentPassword: string, newPassword: string) {
+    return apiFetch<{ success: boolean; message: string }>('/auth/change-password', {
+      method: 'PATCH',
+      body: JSON.stringify({ currentPassword, newPassword }),
+    });
+  },
+
   getCurrentUser() {
     return getStoredUser();
   },

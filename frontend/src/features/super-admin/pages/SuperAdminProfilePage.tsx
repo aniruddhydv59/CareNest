@@ -6,6 +6,7 @@ import type { SupportedLanguage } from '@/context';
 import { useDocumentTitle } from '@/hooks';
 import { superAdminApi, type SuperAdminProfile } from '@/services/api';
 import { formatIstDateTime } from '@/utils';
+import { ChangePasswordSection } from '@/features/admin/components/ChangePasswordSection';
 import { useSuperAdminDemoStore } from '../context/superAdminDemoStoreContext';
 import { SUPER_ADMIN_GOVERNANCE_COPY } from '../data/superAdminGovernanceCopy';
 import type { SafeProfileValidationError } from '../data/superAdminGovernanceModel';
@@ -255,6 +256,8 @@ export function SuperAdminProfilePage() {
           </div>
         </div>
       </Section>
+
+      <ChangePasswordSection minLength={10} />
     </div>
   );
 }

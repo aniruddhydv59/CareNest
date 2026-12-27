@@ -41,3 +41,16 @@ export class RefreshTokenDto {
   @IsString()
   refreshToken?: string;
 }
+
+export class ChangePasswordDto {
+  @ApiProperty({ description: 'Current staff password' })
+  @IsString()
+  @IsNotEmpty({ message: 'Current password is required' })
+  currentPassword: string;
+
+  @ApiProperty({ description: 'New staff password (min 8 chars for Admin, 10 chars for Super Admin)' })
+  @IsString()
+  @IsNotEmpty({ message: 'New password is required' })
+  @MinLength(8, { message: 'New password must be at least 8 characters long' })
+  newPassword: string;
+}

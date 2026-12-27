@@ -2,6 +2,7 @@ import {
   Controller,
   Post,
   Get,
+  Patch,
   Body,
   Req,
   Res,
@@ -20,8 +21,11 @@ import {
   AdminLoginDto,
   SuperAdminLoginDto,
   RefreshTokenDto,
+  ChangePasswordDto,
 } from './dto/admin-auth.dto';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
+import { RolesGuard } from '@/common/guards/roles.guard';
+import { Roles } from '@/common/decorators/roles.decorator';
 import { CurrentUser, AuthenticatedUser } from '@/common/decorators/current-user.decorator';
 import {
   clearAuthCookies,
@@ -233,5 +237,32 @@ export class SessionAuthController {
   @ApiResponse({ status: HttpStatus.OK, description: 'Current profile retrieved' })
   getMe(@CurrentUser() user: AuthenticatedUser) {
     return { success: true, data: user };
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('admin', 'super_admin')
+  @ApiBearerAuth('JWT-auth')
+  @Patch('change-password')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Change Admin or Super Admin password',
+    description: 'Verifies current password with Argon2id and updates passwordHash.',
+  })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Password updated successfully' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Current password is incorrect' })
+  async changePassword(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() dto: ChangePasswordDto,
+    @Req() req: Request,
+  ) {
+    return this.authService.changeStaffPassword(
+      user.userId,
+      dto.currentPassword,
+      dto.newPassword,
+      {
+        ipAddress: req.ip,
+        userAgent: req.headers['user-agent'],
+      },
+    );
   }
 }

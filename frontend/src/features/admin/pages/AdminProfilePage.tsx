@@ -6,6 +6,7 @@ import type { SupportedLanguage } from '@/context';
 import { useDocumentTitle } from '@/hooks';
 import { adminApi } from '@/services/api';
 import { formatIstDateTime } from '@/utils';
+import { ChangePasswordSection } from '../components/ChangePasswordSection';
 import { useAdminDemoProfile } from '../context/adminDemoProfileContext';
 import { ADMIN_PROFILE_COPY } from '../data/adminProfileCopy';
 import {
@@ -298,6 +299,8 @@ export function AdminProfilePage() {
           </div>
         </div>
       </Section>
+
+      <ChangePasswordSection minLength={8} />
     </div>
   );
 }

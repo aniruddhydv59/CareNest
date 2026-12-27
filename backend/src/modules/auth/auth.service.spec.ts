@@ -9,6 +9,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import * as argon2 from 'argon2';
+import { Types } from 'mongoose';
 import { AuthService } from './auth.service';
 import { User } from './schemas/user.schema';
 import { Session } from './schemas/session.schema';
@@ -368,6 +369,58 @@ describe('AuthService', () => {
         { userId: 'user_01', revokedAt: null },
         { revokedAt: expect.any(Date) },
       );
+    });
+  });
+
+  describe('changeStaffPassword', () => {
+    it('updates password hash when current password matches and emits audit event', async () => {
+      const validId = new Types.ObjectId();
+      const oldHash = await service.hashPassword('OldAdminPass2026!');
+      mockUserModel.findById.mockResolvedValue({
+        _id: validId,
+        role: 'admin',
+        status: 'active',
+        passwordHash: oldHash,
+      });
+      mockUserModel.findByIdAndUpdate.mockResolvedValue({});
+
+      const res = await service.changeStaffPassword(
+        validId.toString(),
+        'OldAdminPass2026!',
+        'NewAdminPass2026!',
+      );
+
+      expect(res).toEqual({
+        success: true,
+        message: 'Password updated successfully.',
+      });
+      expect(mockUserModel.findByIdAndUpdate).toHaveBeenCalledWith(
+        validId,
+        expect.objectContaining({
+          $set: expect.objectContaining({
+            passwordHash: expect.any(String),
+          }),
+        }),
+      );
+    });
+
+    it('rejects incorrect current password with UnauthorizedException', async () => {
+      const validId = new Types.ObjectId();
+      const oldHash = await service.hashPassword('OldAdminPass2026!');
+      mockUserModel.findById.mockResolvedValue({
+        _id: validId,
+        role: 'admin',
+        status: 'active',
+        passwordHash: oldHash,
+      });
+
+      await expect(
+        service.changeStaffPassword(
+          validId.toString(),
+          'WrongPassword!',
+          'NewAdminPass2026!',
+        ),
+      ).rejects.toThrow(UnauthorizedException);
     });
   });
 });

@@ -535,4 +535,53 @@ export class AuthService implements OnModuleInit {
     }
     return { success: true, message: 'Logged out successfully' };
   }
+
+  /**
+   * Changes password for an authenticated Admin or Super Admin after verifying current password.
+   */
+  async changeStaffPassword(
+    userId: string,
+    currentPassword: string,
+    newPassword: string,
+    meta?: { ipAddress?: string; userAgent?: string },
+  ) {
+    if (!Types.ObjectId.isValid(userId)) {
+      throw new UnauthorizedException('Invalid user session.');
+    }
+
+    const user = await this.userModel.findById(userId);
+    if (!user || user.status !== 'active' || (user.role !== 'admin' && user.role !== 'super_admin')) {
+      throw new UnauthorizedException('Staff account is not active.');
+    }
+
+    if (!user.passwordHash) {
+      throw new UnauthorizedException('Password credentials are not configured for this account.');
+    }
+
+    const matchesCurrent = await argon2.verify(user.passwordHash, currentPassword);
+    if (!matchesCurrent) {
+      throw new UnauthorizedException('Current password is incorrect.');
+    }
+
+    const minLength = user.role === 'super_admin' ? 10 : 8;
+    if (newPassword.length < minLength) {
+      throw new BadRequestException(
+        `New password must be at least ${minLength} characters long.`,
+      );
+    }
+
+    if (newPassword === currentPassword) {
+      throw new BadRequestException('New password must be different from your current password.');
+    }
+
+    const nextHash = await this.hashPassword(newPassword);
+    await this.userModel.findByIdAndUpdate(user._id, {
+      $set: { passwordHash: nextHash },
+    });
+
+    return {
+      success: true,
+      message: 'Password updated successfully.',
+    };
+  }
 }

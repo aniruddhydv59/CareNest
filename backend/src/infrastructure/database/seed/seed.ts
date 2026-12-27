@@ -86,44 +86,28 @@ async function runSeed() {
       { upsert: true, new: true },
     );
 
-    // Demo Citizen
-    const citizen = await userModel.findOneAndUpdate(
-      { mobileNumber: '9876543210' },
-      {
-        role: 'citizen',
-        status: 'active',
-        mobileNumber: '9876543210',
-        displayName: 'Rajesh Kumar (Citizen Demo)',
-      },
-      { upsert: true, new: true },
-    );
-    logger.info('Upserted system users (Citizen, Active Admin, Inactive Admin, Super Admin).');
+    // Remove legacy demo citizen, demo profile, and demo applications
+    const demoCitizen = await userModel
+      .findOne({ mobileNumber: '9876543210', role: 'citizen' })
+      .select('_id')
+      .lean()
+      .exec();
+    if (demoCitizen?._id) {
+      await profileModel.deleteMany({ userId: demoCitizen._id });
+      await userModel.deleteOne({ _id: demoCitizen._id });
+    }
+    await applicationModel.deleteMany({
+      referenceId: { $in: ['CN-APP-2026-0001', 'CN-APP-2026-0002'] },
+    });
+    logger.info('Upserted system users (Active Admin, Inactive Admin, Super Admin) and removed demo citizen/applications.');
 
-    // 1. Seed Citizen Profile (7/7 Complete)
-    await profileModel.findOneAndUpdate(
-      { userId: citizen._id },
-      {
-        userId: citizen._id,
-        fullName: 'Rajesh Kumar',
-        dateOfBirth: '1988-06-15',
-        gender: 'male',
-        stateCode: 'delhi',
-        stateLabel: 'Delhi',
-        districtCode: 'south_delhi',
-        districtLabel: 'South Delhi',
-        fullAddress: 'Flat 402, Shivalik Enclave, Saket, South Delhi 110017',
-      },
-      { upsert: true, new: true },
-    );
-    logger.info('Upserted 7/7 complete Citizen Profile for Rajesh Kumar.');
-
-    // 2. Seed Admin Assignment for ADM-DL-01
+    // 1. Seed Admin Assignment for ADM-DL-01 (without legacy schemeIds)
     await assignmentModel.findOneAndUpdate(
       { adminUserId: activeAdmin._id },
       {
         adminUserId: activeAdmin._id,
         districtCodes: ['south_delhi', 'new_delhi', 'pune'],
-        schemeIds: ['pm-jay-ayushman-bharat', 'mjpjay-maharashtra', 'delhi-arogya-kosh'],
+        schemeIds: [],
         updatedBySuperAdminId: superAdmin._id,
       },
       { upsert: true, new: true },
@@ -183,87 +167,6 @@ async function runSeed() {
     logger.info(
       `Bulk-upserted ${catalogSummary.plansResult.totalOperations} plans (${catalogSummary.plansResult.batches} batch), ` +
         `${catalogSummary.hospitalsResult.totalOperations} hospitals (${catalogSummary.hospitalsResult.batches} batch).`,
-    );
-
-    // 7. Seed Sample Applications in Admin Scope
-    const sampleApps = [
-      {
-        referenceId: 'CN-APP-2026-0001',
-        citizenUserId: citizen._id,
-        citizenName: 'Rajesh Kumar',
-        citizenMobile: '9876543210',
-        state: 'delhi',
-        district: 'south_delhi',
-        schemeId: 'pm-jay-ayushman-bharat',
-        schemeName: 'Ayushman Bharat PM-JAY',
-        status: 'under_review' as const,
-        documentReviews: [
-          {
-            documentId: 'doc_aadhaar_001',
-            documentName: 'Aadhaar Card (Front & Back)',
-            category: 'identity_proof',
-            status: 'pending_review' as const,
-          },
-          {
-            documentId: 'doc_income_001',
-            documentName: 'Income Certificate (FY 2025-26)',
-            category: 'income_proof',
-            status: 'pending_review' as const,
-          },
-        ],
-        additionalDocRequests: [],
-        statusHistory: [
-          {
-            fromStatus: 'submitted',
-            toStatus: 'under_review',
-            reason: 'Initial assignment to District Officer Sharma',
-            actorUserId: activeAdmin._id,
-            actorRole: 'admin',
-            timestamp: new Date(Date.now() - 3600000),
-          },
-        ],
-        submittedAt: new Date(Date.now() - 86400000),
-      },
-      {
-        referenceId: 'CN-APP-2026-0002',
-        citizenUserId: citizen._id,
-        citizenName: 'Sunita Devi',
-        citizenMobile: '9812345678',
-        state: 'delhi',
-        district: 'south_delhi',
-        schemeId: 'pm-jay-ayushman-bharat',
-        schemeName: 'Ayushman Bharat PM-JAY',
-        status: 'submitted' as const,
-        documentReviews: [
-          {
-            documentId: 'doc_aadhaar_002',
-            documentName: 'Aadhaar Card',
-            category: 'identity_proof',
-            status: 'pending_review' as const,
-          },
-        ],
-        additionalDocRequests: [],
-        statusHistory: [],
-        submittedAt: new Date(Date.now() - 3600000 * 4),
-      },
-    ];
-
-    const appBatchSummary = await runInOptionalTransaction(connection, (session) =>
-      bulkUpsertInChunks(
-        applicationModel,
-        sampleApps,
-        (appItem) => ({
-          updateOne: {
-            filter: { referenceId: appItem.referenceId },
-            update: { $set: appItem },
-            upsert: true,
-          },
-        }),
-        { session },
-      ),
-    );
-    logger.info(
-      `Bulk-upserted ${appBatchSummary.totalOperations} sample applications for South Delhi (${appBatchSummary.batches} batch).`,
     );
 
     logger.info('Swasth Bharat Yojna Database seeding completed successfully!');

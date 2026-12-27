@@ -337,11 +337,11 @@ export const SUPER_ADMIN_COPY: Record<SupportedLanguage, SuperAdminLocaleCopy> =
     detailBackToList: 'एडमिन प्रबंधन पर वापस जाएँ',
     detailNotFoundTitle: 'एडमिन प्रोफ़ाइल उपलब्ध नहीं',
     detailNotFoundDescription: 'अनुरोधित प्रदर्शन एडमिन प्रोफ़ाइल इस कार्यक्षेत्र में नहीं मिली।',
-    detailEyebrow: 'सुपर एडमिन पोर्टल · काल्पनिक एडमिन प्रोफ़ाइल',
-    detailDemoBadge: 'काल्पनिक रिकॉर्ड',
+    detailEyebrow: 'सुपर एडमिन पोर्टल · एडमिन प्रोफ़ाइल',
+    detailDemoBadge: 'एडमिन रिकॉर्ड',
     detailProfileHeading: 'एडमिन प्रोफ़ाइल सारांश',
     detailProfileDescription:
-      'काल्पनिक संचालन प्रोफ़ाइल विवरण। अनुपलब्ध फ़ील्ड स्पष्ट रूप से दर्शाए गए हैं।',
+      'संचालन प्रोफ़ाइल विवरण। अनुपलब्ध फ़ील्ड स्पष्ट रूप से दर्शाए गए हैं।',
     detailAssignmentHeading: 'निर्धारित जिला और योजनाएँ (केवल-पढ़ने योग्य)',
     detailAssignmentDescription: 'इस एडमिन को सौंपा गया वर्तमान प्रदर्शन संचालन दायरा।',
     detailAssignmentReadOnlyNote:

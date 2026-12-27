@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { superAdminApi } from '@/services/api';
 import {
   ArrowDownWideNarrow,
   ArrowUpNarrowWide,
@@ -14,6 +15,7 @@ import {
   Card,
   EmptyState,
   Input,
+  LoadingState,
   Modal,
   Pagination,
   Section,
@@ -68,10 +70,86 @@ export function SuperAdminAuditLogsPage() {
 
   useDocumentTitle(copy.pageTitle);
 
+  const [isLoadingLive, setIsLoadingLive] = useState(true);
+  const [liveEvents, setLiveEvents] = useState<readonly DemoAuditLogEvent[]>([]);
   const [query, setQuery] = useState<AuditLogQuery>(DEFAULT_AUDIT_LOG_QUERY);
   const [selectedEvent, setSelectedEvent] = useState<DemoAuditLogEvent | null>(null);
 
-  const result = useMemo(() => queryDemoAuditLogs(auditEvents, query), [auditEvents, query]);
+  useEffect(() => {
+    let active = true;
+    superAdminApi
+      .getAuditLogs({ pageSize: 100 })
+      .then((res) => {
+        if (!active || !res.success || !res.data || !Array.isArray(res.data.items)) {
+          return;
+        }
+        const validCategories = new Set<DemoAuditEventCategory>([
+          'admin_status',
+          'assignment',
+          'application_workflow',
+          'document_review',
+          'settings',
+          'profile',
+        ]);
+        const validRoles = new Set<DemoAuditActorRole>(['super_admin', 'admin', 'system_demo']);
+        const validStatuses = new Set<DemoAuditEventStatus>([
+          'completed',
+          'conflict_confirmed',
+          'correction_requested',
+          'info',
+        ]);
+        const mapped: DemoAuditLogEvent[] = res.data.items.map((item, idx) => {
+          const cat = validCategories.has(item.category as DemoAuditEventCategory)
+            ? (item.category as DemoAuditEventCategory)
+            : 'settings';
+          const role = validRoles.has(item.actorRole as DemoAuditActorRole)
+            ? (item.actorRole as DemoAuditActorRole)
+            : 'system_demo';
+          const status = validStatuses.has(item.status as DemoAuditEventStatus)
+            ? (item.status as DemoAuditEventStatus)
+            : 'completed';
+          return {
+            id: item._id || `live-audit-${idx}`,
+            eventTypeEn: item.eventTypeEn || item.action || 'Platform Event',
+            eventTypeHi: item.eventTypeHi || item.eventTypeEn || item.action || 'प्लेटफ़ॉर्म घटना',
+            category: cat,
+            actorLabel: item.actorLabel || item.actorUserId || 'System',
+            actorRole: role,
+            affectedEntity: item.affectedEntity || 'Platform',
+            affectedEntityId: item.affectedEntityId || item.targetId || '—',
+            timestamp: item.timestamp || item.createdAt || new Date().toISOString(),
+            status,
+            descriptionEn: item.descriptionEn || item.detailsEn || 'Audit event recorded.',
+            descriptionHi:
+              item.descriptionHi || item.descriptionEn || item.detailsHi || 'ऑडिट घटना दर्ज की गई।',
+            detailsEn: item.detailsEn || item.descriptionEn || 'Live backend audit record.',
+            detailsHi: item.detailsHi || item.descriptionHi || 'लाइव बैकएंड ऑडिट रिकॉर्ड।',
+            origin: 'seeded_demo',
+            isDemoRecord: true,
+          };
+        });
+        setLiveEvents(mapped);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setIsLoadingLive(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const combinedEvents = useMemo(() => {
+    const merged = [...auditEvents];
+    for (const ev of liveEvents) {
+      if (!merged.some((existing) => existing.id === ev.id)) {
+        merged.push(ev);
+      }
+    }
+    return merged;
+  }, [auditEvents, liveEvents]);
+
+  const result = useMemo(() => queryDemoAuditLogs(combinedEvents, query), [combinedEvents, query]);
 
   const roleOptions: readonly SelectOption[] = useMemo(
     () => [
@@ -274,7 +352,9 @@ export function SuperAdminAuditLogsPage() {
           : copy.zeroResultsSummary(result.totalEventsCount)}
       </p>
 
-      {result.items.length === 0 ? (
+      {isLoadingLive && result.items.length === 0 ? (
+        <LoadingState />
+      ) : result.items.length === 0 ? (
         <EmptyState
           title={copy.emptyTitle}
           description={copy.emptyDescription}

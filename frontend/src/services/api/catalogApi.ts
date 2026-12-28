@@ -113,6 +113,20 @@ async function cachedCatalogGet<T>(endpoint: string): Promise<ApiResponse<T>> {
   return promise;
 }
 
+export interface PublicVerifyIdResult {
+  valid: boolean;
+  type?: 'insurance_card' | 'scheme_receipt';
+  id: string;
+  referenceId?: string;
+  maskedHolderName?: string;
+  schemeName?: string;
+  schemeId?: string;
+  coverageAmountInr?: number;
+  status?: string;
+  issuedAt?: string | null;
+  validUntil?: string | null;
+}
+
 export interface CatalogSchemeItem {
   schemeId: string;
   slug: string;
@@ -124,6 +138,12 @@ export interface CatalogSchemeItem {
 }
 
 export const catalogApi = {
+  async verifyPublicId(id: string) {
+    return apiFetch<PublicVerifyIdResult>(
+      `/catalog/verify-id?id=${encodeURIComponent(id)}`,
+    );
+  },
+
   async getSchemes() {
     return cachedCatalogGet<CatalogSchemeItem[]>('/catalog/schemes');
   },

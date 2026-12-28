@@ -752,10 +752,24 @@ export function DataProtectionRoute() {
   );
 }
 
+const LazyPublicVerifyIdPage = lazyWithRetry(() =>
+  import('@/features/public/pages/PublicVerifyIdPage').then((module) => ({
+    default: module.PublicVerifyIdPage,
+  })),
+);
+
 export function SecurityInformationRoute() {
   return (
     <RouteBoundary title="Loading Security Information…">
       <LazySecurityInformationPage />
+    </RouteBoundary>
+  );
+}
+
+export function PublicVerifyIdRoute() {
+  return (
+    <RouteBoundary title="Loading Verification…">
+      <LazyPublicVerifyIdPage />
     </RouteBoundary>
   );
 }

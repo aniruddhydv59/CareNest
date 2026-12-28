@@ -19,6 +19,15 @@ import {
   HealthScheme,
   HealthSchemeDocument,
 } from './schemas/health-scheme.schema';
+import {
+  MemberVerification,
+  MemberVerificationDocument,
+} from '@/modules/verification/schemas/member-verification.schema';
+import {
+  Application,
+  ApplicationDocument,
+} from '@/modules/applications/schemas/application.schema';
+import { User, UserDocument } from '@/modules/auth/schemas/user.schema';
 import { QueryPlansDto } from './dto/query-plans.dto';
 import { CreateContactInquiryDto } from './dto/create-contact-inquiry.dto';
 import { escapeRegex } from '@/common/utils/regex.util';
@@ -50,6 +59,15 @@ export class CatalogService implements OnModuleInit {
     @Optional()
     @InjectModel(HealthScheme.name)
     private readonly schemeModel?: Model<HealthSchemeDocument>,
+    @Optional()
+    @InjectModel(MemberVerification.name)
+    private readonly verificationModel?: Model<MemberVerificationDocument>,
+    @Optional()
+    @InjectModel(Application.name)
+    private readonly applicationModel?: Model<ApplicationDocument>,
+    @Optional()
+    @InjectModel(User.name)
+    private readonly userModel?: Model<UserDocument>,
   ) {
     this.cache = fragmentCache ?? new PublicFragmentCacheService();
   }
@@ -258,5 +276,83 @@ export class CatalogService implements OnModuleInit {
       indicativeBenefitCapInr: item.indicativeBenefitCapInr,
       summary: item.summary,
     }));
+  }
+
+  private maskHolderName(rawName: string | undefined | null): string {
+    const clean = (rawName || '').trim();
+    if (!clean) return 'Verified Citizen';
+    return clean
+      .split(/\s+/)
+      .map((part) => (part.length <= 1 ? `${part}*` : `${part[0]}${'*'.repeat(Math.min(3, part.length - 1))}`))
+      .join(' ');
+  }
+
+  /**
+   * Public non-PII verification of an Insurance Card ID (SBY-5L-...) or Scheme Receipt ID (REC-CN-APP-... / CN-APP-...).
+   */
+  async verifyPublicId(rawId: string) {
+    const normalized = (rawId || '').trim().toUpperCase();
+    if (!normalized) {
+      return { valid: false, id: '' };
+    }
+
+    if (normalized.startsWith('SBY-5L-') && this.verificationModel) {
+      const verif = await this.verificationModel
+        .findOne({ insuranceCardId: normalized })
+        .select('citizenUserId insuranceCardId insuranceIssuedAt insuranceValidUntil paymentStatus status')
+        .lean()
+        .exec();
+
+      if (!verif || verif.paymentStatus !== 'payment_successful') {
+        return { valid: false, id: normalized };
+      }
+
+      const user = this.userModel
+        ? await this.userModel
+            .findById(verif.citizenUserId)
+            .select('displayName')
+            .lean()
+            .exec()
+        : null;
+
+      return {
+        valid: true,
+        type: 'insurance_card' as const,
+        id: verif.insuranceCardId,
+        maskedHolderName: this.maskHolderName(user?.displayName),
+        schemeName: '5 Lakh Free Insurance Plan (2 Years)',
+        coverageAmountInr: 500000,
+        status: 'active',
+        issuedAt: verif.insuranceIssuedAt || null,
+        validUntil: verif.insuranceValidUntil || null,
+      };
+    }
+
+    const appRef = normalized.startsWith('REC-') ? normalized.slice(4) : normalized;
+    if (appRef.startsWith('CN-APP-') && this.applicationModel) {
+      const app = await this.applicationModel
+        .findOne({ referenceId: appRef })
+        .select('referenceId schemeId schemeName citizenName status submittedAt updatedAt')
+        .lean()
+        .exec();
+
+      if (!app || app.status !== 'approved') {
+        return { valid: false, id: normalized };
+      }
+
+      return {
+        valid: true,
+        type: 'scheme_receipt' as const,
+        id: `REC-${app.referenceId}`,
+        referenceId: app.referenceId,
+        maskedHolderName: this.maskHolderName(app.citizenName),
+        schemeName: app.schemeName,
+        schemeId: app.schemeId,
+        status: app.status,
+        issuedAt: app.updatedAt || app.submittedAt || null,
+      };
+    }
+
+    return { valid: false, id: normalized };
   }
 }

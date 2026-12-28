@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router';
 import {
   ArrowDownWideNarrow,
   ArrowUpNarrowWide,
+  Download,
   Eye,
   FilterX,
   Lock,
@@ -214,6 +215,42 @@ export function AdminApplicationsPage({
       sortBy: prev.sortBy,
       sortDir: prev.sortDir,
     }));
+  }
+
+  function handleExportCsv(): void {
+    const headers = [
+      'Reference ID',
+      'Applicant',
+      'Scheme ID',
+      'Scheme Name',
+      'District',
+      'State',
+      'Status',
+      'Submitted At',
+    ];
+    const escapeCsv = (val: unknown) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+    const rows = result.items.map((item) =>
+      [
+        item.referenceId,
+        item.applicantAlias,
+        item.schemeId,
+        language === 'hi' ? item.schemeNameHi : item.schemeNameEn,
+        item.district,
+        item.state,
+        item.status,
+        item.submittedAt,
+      ]
+        .map(escapeCsv)
+        .join(','),
+    );
+    const csv = `\uFEFF${[headers.map(escapeCsv).join(','), ...rows].join('\n')}`;
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `SwasthBharat-Applications-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
   }
 
   return (
@@ -454,6 +491,17 @@ export function AdminApplicationsPage({
                       )
                     : copy.zeroResultsSummary(result.totalScopedCount)}
                 </p>
+                {result.items.length > 0 && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    leftIcon={<Download className="h-4 w-4" />}
+                    onClick={handleExportCsv}
+                  >
+                    {language === 'hi' ? 'CSV निर्यात करें' : 'Export CSV'}
+                  </Button>
+                )}
               </div>
 
               {result.items.length === 0 ? (

@@ -57,6 +57,7 @@ interface CitizenApplicationItem {
     | 'submitted';
   readonly officerRemark: string;
   readonly officerRemarkHi: string;
+  readonly additionalDocInstruction?: string;
 }
 
 interface SchemeOptionItem {
@@ -96,6 +97,8 @@ export function CitizenApplicationsPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitSuccessRef, setSubmitSuccessRef] = useState<string | null>(null);
+  const [resubmitDocMap, setResubmitDocMap] = useState<Record<string, string>>({});
+  const [resubmittingId, setResubmittingId] = useState<string | null>(null);
 
   const loadApplications = useCallback(() => {
     return citizenApi
@@ -131,6 +134,10 @@ export function CitizenApplicationsPage() {
                   : app.status === 'rejected'
                     ? 'जिला अधिकारी द्वारा आवेदन अस्वीकृत किया गया। कृपया पात्रता नियम जांचें।'
                     : 'जिला स्वास्थ्य प्रशासन द्वारा आवेदन की समीक्षा जारी है।',
+            additionalDocInstruction: (() => {
+              const lastReq = app.additionalDocRequests?.[app.additionalDocRequests.length - 1];
+              return lastReq ? `${lastReq.documentName}: ${lastReq.instruction}` : undefined;
+            })(),
           }));
           setLiveApplications(mapped);
         }
@@ -263,6 +270,26 @@ export function CitizenApplicationsPage() {
         );
     }
   };
+
+  async function handleResubmitDocument(app: CitizenApplicationItem): Promise<void> {
+    const selectedDocId = resubmitDocMap[app.referenceId];
+    if (!selectedDocId) return;
+    const docObj = documents.find((d) => d.id === selectedDocId);
+    if (!docObj) return;
+    setResubmittingId(app.referenceId);
+    try {
+      const res = await citizenApi.resubmitApplication(app.referenceId, {
+        documentId: docObj.id,
+        documentName: docObj.fileName,
+        category: docObj.category,
+      });
+      if (res.success) {
+        await loadApplications();
+      }
+    } finally {
+      setResubmittingId(null);
+    }
+  }
 
   return (
     <div className="space-y-6">
@@ -466,14 +493,110 @@ export function CitizenApplicationsPage() {
               </div>
             </CardHeader>
 
-            <div className="px-6 pb-4">
+            <div className="px-6 pb-4 space-y-3">
+              {/* Step-by-step Application Timeline */}
+              <div className="flex flex-wrap items-center gap-2 text-[11px] font-medium">
+                {[
+                  { key: 'submitted', labelEn: 'Submitted', labelHi: 'जमा' },
+                  { key: 'under_review', labelEn: 'Under Review', labelHi: 'समीक्षा' },
+                  {
+                    key: 'approved',
+                    labelEn: app.status === 'rejected' ? 'Rejected' : 'Approved & Complete',
+                    labelHi: app.status === 'rejected' ? 'अस्वीकृत' : 'स्वीकृत',
+                  },
+                ].map((step, idx) => {
+                  const stageRank =
+                    app.status === 'approved' || app.status === 'rejected'
+                      ? 2
+                      : app.status === 'under_review' ||
+                          app.status === 'additional_documents_required' ||
+                          app.status === 'documents_resubmitted'
+                        ? 1
+                        : 0;
+                  const done = idx <= stageRank;
+                  const isRejectedStep = idx === 2 && app.status === 'rejected';
+                  return (
+                    <div key={step.key} className="flex items-center gap-1.5">
+                      <span
+                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 ${
+                          isRejectedStep
+                            ? 'bg-red-100 text-red-800'
+                            : done
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : 'bg-slate-100 text-slate-500'
+                        }`}
+                      >
+                        {idx + 1}. {isHi ? step.labelHi : step.labelEn}
+                      </span>
+                      {idx < 2 && <span className="text-slate-300">→</span>}
+                    </div>
+                  );
+                })}
+              </div>
+
               <div className="rounded-lg bg-surface-subtle p-3 text-xs leading-relaxed text-ink-secondary border border-border-subtle">
                 <div className="flex items-center gap-1.5 font-semibold text-ink-primary mb-1">
                   <ShieldCheck className="h-4 w-4 text-emerald-600" />
                   {isHi ? 'अधिकारी समीक्षा टिप्पणी (Latest Remarks)' : 'Review Status & Remarks'}
                 </div>
                 {isHi ? app.officerRemarkHi : app.officerRemark}
+                {app.additionalDocInstruction && (
+                  <p className="mt-1.5 font-medium text-amber-800">
+                    {isHi ? 'माँगा गया दस्तावेज़:' : 'Requested Document:'}{' '}
+                    {app.additionalDocInstruction}
+                  </p>
+                )}
               </div>
+
+              {app.status === 'additional_documents_required' && (
+                <div className="rounded-lg border border-amber-300 bg-amber-50/70 p-3 text-xs space-y-2">
+                  <p className="font-semibold text-amber-900">
+                    {isHi
+                      ? 'अतिरिक्त दस्तावेज़ चुनें और पुनः जमा करें:'
+                      : 'Select & Resubmit Requested Document:'}
+                  </p>
+                  {documents.length === 0 ? (
+                    <Link
+                      to="/dashboard/documents/upload"
+                      className="inline-flex items-center gap-1 font-semibold text-brand-700 underline"
+                    >
+                      {isHi ? 'पहले नया दस्तावेज़ अपलोड करें →' : 'Upload a document first →'}
+                    </Link>
+                  ) : (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <select
+                        value={resubmitDocMap[app.referenceId] || ''}
+                        onChange={(e) =>
+                          setResubmitDocMap((prev) => ({
+                            ...prev,
+                            [app.referenceId]: e.target.value,
+                          }))
+                        }
+                        className="rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900"
+                      >
+                        <option value="">
+                          {isHi ? '-- दस्तावेज़ चुनें --' : '-- Select Document --'}
+                        </option>
+                        {documents.map((doc) => (
+                          <option key={doc.id} value={doc.id}>
+                            {doc.fileName}
+                          </option>
+                        ))}
+                      </select>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="primary"
+                        disabled={!resubmitDocMap[app.referenceId]}
+                        isLoading={resubmittingId === app.referenceId}
+                        onClick={() => void handleResubmitDocument(app)}
+                      >
+                        {isHi ? 'पुनः जमा करें' : 'Resubmit Document'}
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
 
             <CardFooter className="flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle pt-3 text-xs text-ink-secondary">

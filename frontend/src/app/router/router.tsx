@@ -50,6 +50,7 @@ import {
   OtpVerificationRoute,
   PreferredHospitalsRoute,
   PrivacyPolicyRoute,
+  PublicVerifyIdRoute,
   RefundCancellationPolicyRoute,
   RegistrationWelcomeRoute,
   RouteErrorFallback,
@@ -124,6 +125,10 @@ export const appRouter = createBrowserRouter([
       {
         path: 'faqs',
         element: <FaqsPage />,
+      },
+      {
+        path: 'verify-id',
+        element: <PublicVerifyIdRoute />,
       },
       {
         path: 'privacy',

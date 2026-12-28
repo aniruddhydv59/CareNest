@@ -323,9 +323,20 @@ export const citizenApi = {
         submittedAt?: string;
         createdAt?: string;
         documentReviews?: { documentId: string; documentName: string; status: string; reason?: string }[];
-        additionalDocRequests?: { requestId: string; documentName: string; instruction: string }[];
+        additionalDocRequests?: { requestId: string; documentName: string; instruction: string; status?: string }[];
+        statusHistory?: { fromStatus?: string | null; toStatus: string; reason?: string | null; timestamp?: string }[];
       }[]
     >('/citizen/applications');
+  },
+
+  async resubmitApplication(
+    referenceOrId: string,
+    data: { documentId: string; documentName: string; category?: string; note?: string },
+  ) {
+    return apiFetch(`/citizen/applications/${encodeURIComponent(referenceOrId)}/resubmit`, {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
   },
 
   async getApplicationReceipt(referenceId: string) {

@@ -39,6 +39,7 @@ import {
 } from '@/infrastructure/integrations/ports/document-storage.port';
 import { resolveStorageDownloadPayload } from '@/infrastructure/storage/document-stream.util';
 import { AuditService } from '@/modules/audit/audit.service';
+import { ContactMailService } from '@/infrastructure/mail/contact-mail.service';
 import { AdminScope } from './guards/admin-scope.guard';
 import { QueryApplicationsDto } from './dto/query-applications.dto';
 import { ReviewDocumentDto } from './dto/review-document.dto';
@@ -82,6 +83,8 @@ export class ApplicationsService {
     @Optional()
     @InjectModel(MemberVerification.name)
     private readonly verificationModel?: Model<MemberVerificationDocument>,
+    @Optional()
+    private readonly mailService?: ContactMailService,
   ) {}
 
   /**
@@ -396,6 +399,8 @@ export class ApplicationsService {
       detailsEn: dto.instruction,
     });
 
+    this.notifyCitizenByEmail(app, 'additional_documents_required', `${dto.documentName}: ${dto.instruction}`);
+
     return app;
   }
 
@@ -448,6 +453,134 @@ export class ApplicationsService {
       descriptionEn: `Application status transitioned from ${fromStatus} to ${dto.toStatus}.`,
       descriptionHi: `आवेदन की स्थिति ${fromStatus} से ${dto.toStatus} में बदल दी गई।`,
       detailsEn: dto.reason || '',
+    });
+
+    if (dto.toStatus === 'approved' || dto.toStatus === 'rejected' || dto.toStatus === 'additional_documents_required') {
+      this.notifyCitizenByEmail(app, dto.toStatus, dto.reason);
+    }
+
+    return app;
+  }
+
+  private notifyCitizenByEmail(
+    app: ApplicationDocument,
+    status: string,
+    reason?: string,
+  ): void {
+    if (!this.mailService || !this.userModel || typeof this.userModel.findById !== 'function') {
+      return;
+    }
+    this.userModel
+      .findById(app.citizenUserId)
+      .select('email displayName')
+      .lean()
+      .exec()
+      .then((citizen) => {
+        if (citizen?.email) {
+          return this.mailService?.sendApplicationStatusEmail({
+            toEmail: citizen.email,
+            citizenName: citizen.displayName || app.citizenName,
+            referenceId: app.referenceId,
+            schemeName: app.schemeName,
+            status,
+            reason,
+          });
+        }
+        return undefined;
+      })
+      .catch(() => {});
+  }
+
+  /**
+   * Allows citizen to attach/re-upload a document and resubmit when status is additional_documents_required.
+   */
+  async resubmitCitizenApplication(
+    citizenUserId: string,
+    referenceOrId: string,
+    dto: { documentId: string; documentName: string; category?: string; note?: string },
+    user: AuthenticatedUser,
+  ) {
+    if (!Types.ObjectId.isValid(citizenUserId)) {
+      throw new NotFoundException('Application not found.');
+    }
+
+    const isObjectId = Types.ObjectId.isValid(referenceOrId);
+    const app = await this.applicationModel.findOne({
+      citizenUserId: new Types.ObjectId(citizenUserId),
+      ...(isObjectId
+        ? { $or: [{ _id: new Types.ObjectId(referenceOrId) }, { referenceId: referenceOrId }] }
+        : { referenceId: referenceOrId }),
+    });
+
+    if (!app) {
+      throw new NotFoundException(`Application "${referenceOrId}" was not found for your account.`);
+    }
+
+    if (app.status !== 'additional_documents_required') {
+      throw new ConflictException(
+        'Documents can only be resubmitted when additional documents are requested.',
+      );
+    }
+
+    if (this.citizenDocumentModel) {
+      if (!Types.ObjectId.isValid(dto.documentId)) {
+        throw new BadRequestException('Invalid document identifier.');
+      }
+      const owned = await this.citizenDocumentModel.countDocuments({
+        _id: new Types.ObjectId(dto.documentId),
+        citizenUserId: new Types.ObjectId(citizenUserId),
+        deletedAt: null,
+      });
+      if (owned < 1) {
+        throw new ForbiddenException('Access denied: Document does not belong to your account.');
+      }
+    }
+
+    const existingDoc = app.documentReviews.find((d) => d.documentId === dto.documentId);
+    if (existingDoc) {
+      existingDoc.status = 'pending_review';
+      existingDoc.reason = null;
+    } else {
+      app.documentReviews.push({
+        documentId: dto.documentId,
+        documentName: dto.documentName,
+        category: dto.category || 'general',
+        status: 'pending_review',
+        reason: null,
+      });
+    }
+
+    for (const reqItem of app.additionalDocRequests) {
+      if (reqItem.status === 'requested') {
+        reqItem.status = 'fulfilled';
+      }
+    }
+
+    const fromStatus = app.status;
+    app.status = 'documents_resubmitted';
+    app.statusHistory.push({
+      fromStatus,
+      toStatus: 'documents_resubmitted',
+      reason: dto.note?.trim() || `Citizen resubmitted document: ${dto.documentName}`,
+      actorUserId: new Types.ObjectId(citizenUserId),
+      actorRole: user.role,
+      timestamp: new Date(),
+    });
+
+    await app.save();
+
+    await this.auditService.record({
+      category: 'application_workflow',
+      eventTypeEn: `Documents Resubmitted: ${app.referenceId}`,
+      eventTypeHi: `दस्तावेज़ पुनः जमा किए गए: ${app.referenceId}`,
+      actorUserId: citizenUserId,
+      actorRole: 'citizen',
+      actorLabel: user.mobileNumber || user.email || citizenUserId,
+      affectedEntity: 'applications',
+      affectedEntityId: app.referenceId,
+      status: 'completed',
+      descriptionEn: `Citizen resubmitted document "${dto.documentName}" for ${app.referenceId}.`,
+      descriptionHi: `नागरिक ने ${app.referenceId} के लिए दस्तावेज़ "${dto.documentName}" पुनः जमा किया।`,
     });
 
     return app;

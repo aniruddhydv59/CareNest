@@ -55,6 +55,17 @@ export class CatalogController {
     return res.status(HttpStatus.OK).send(fragment.value);
   }
 
+  @Get('verify-id')
+  @Header('Cache-Control', 'no-store')
+  @ApiOperation({
+    summary: 'Verify an Insurance Card ID or Scheme Application Receipt ID publicly (non-PII)',
+  })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Verification status returned' })
+  async verifyPublicId(@Query('id') id = '') {
+    const result = await this.catalogService.verifyPublicId(id);
+    return { success: true, data: result };
+  }
+
   @Get('schemes')
   @Header('Cache-Control', 'public, max-age=60, stale-while-revalidate=300')
   @ApiOperation({

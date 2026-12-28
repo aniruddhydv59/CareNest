@@ -19,6 +19,7 @@ import {
   MemberVerificationSchema,
 } from '@/modules/verification/schemas/member-verification.schema';
 import { CitizensModule } from '@/modules/citizens/citizens.module';
+import { ContactMailService } from '@/infrastructure/mail/contact-mail.service';
 import { ApplicationsService } from './applications.service';
 import { ApplicationsController } from './applications.controller';
 import { CitizenApplicationsController } from './citizen-applications.controller';
@@ -37,7 +38,7 @@ import { AdminScopeGuard } from './guards/admin-scope.guard';
     ]),
   ],
   controllers: [ApplicationsController, CitizenApplicationsController],
-  providers: [ApplicationsService, AdminScopeGuard],
+  providers: [ApplicationsService, AdminScopeGuard, ContactMailService],
   exports: [ApplicationsService, AdminScopeGuard],
 })
 export class ApplicationsModule {}

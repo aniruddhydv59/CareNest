@@ -457,4 +457,89 @@ export class ContactMailService {
       reason: adminResult.reason,
     };
   }
+
+  async sendApplicationStatusEmail(payload: {
+    toEmail: string;
+    citizenName: string;
+    referenceId: string;
+    schemeName: string;
+    status: string;
+    reason?: string;
+  }): Promise<{ sent: boolean; reason?: string }> {
+    const transporter = this.getTransporter();
+    if (!transporter || !payload.toEmail) {
+      return { sent: false, reason: 'mail_not_configured' };
+    }
+
+    const from =
+      this.configService?.get<string>('SMTP_FROM') ||
+      this.configService?.get<string>('SMTP_USER') ||
+      DEFAULT_NOTIFY_EMAIL;
+    const safeName = escapeHtml(payload.citizenName || 'Citizen');
+    const safeRef = escapeHtml(payload.referenceId);
+    const safeScheme = escapeHtml(payload.schemeName);
+    const safeStatus = escapeHtml(payload.status.replace(/_/g, ' ').toUpperCase());
+    const safeReason = payload.reason ? escapeHtml(payload.reason) : '';
+
+    const subject =
+      payload.status === 'approved'
+        ? `Application Approved (${payload.referenceId}) — Swasth Bharat Yojna`
+        : payload.status === 'additional_documents_required'
+          ? `Action Required: Additional Document Needed (${payload.referenceId})`
+          : `Application Status Update (${payload.referenceId}) — Swasth Bharat Yojna`;
+
+    const actionLink =
+      payload.status === 'approved'
+        ? `https://www.swasthbharatyojna.com/dashboard/applications/${encodeURIComponent(payload.referenceId)}/receipt`
+        : 'https://www.swasthbharatyojna.com/dashboard/applications';
+
+    const html = `<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8" /></head>
+<body style="margin:0;padding:0;background-color:#f8fafc;font-family:Arial,Helvetica,sans-serif;color:#0f172a;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="padding:24px 12px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:580px;background-color:#ffffff;border-radius:8px;border:1px solid #cbd5e1;border-top:4px solid #0B1F3A;">
+          <tr>
+            <td style="padding:20px 24px;border-bottom:1px solid #e2e8f0;">
+              <p style="margin:0;font-size:12px;font-weight:700;color:#0B1F3A;">Swasth Bharat Yojna</p>
+              <h1 style="margin:6px 0 0;font-size:18px;font-weight:700;color:#0f172a;">Scheme Application Update (${safeRef})</h1>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:20px 24px;font-size:14px;line-height:1.6;">
+              <p style="margin:0 0 12px;">Dear ${safeName},</p>
+              <p style="margin:0 0 12px;">Your application for <strong>${safeScheme}</strong> (Reference: <strong>${safeRef}</strong>) has been updated to: <strong>${safeStatus}</strong>.</p>
+              ${safeReason ? `<p style="margin:0 0 12px;padding:10px 12px;background:#f8fafc;border-left:3px solid #1e3a8a;"><strong>Officer Note:</strong> ${safeReason}</p>` : ''}
+              <p style="margin:16px 0 0;">
+                <a href="${actionLink}" style="display:inline-block;padding:10px 18px;background-color:#0B1F3A;color:#ffffff;text-decoration:none;border-radius:6px;font-weight:700;font-size:13px;">
+                  ${payload.status === 'approved' ? 'View &amp; Print Scheme Receipt' : 'View Application Status'}
+                </a>
+              </p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+
+    try {
+      await transporter.sendMail({
+        from,
+        to: payload.toEmail,
+        subject,
+        text: `Dear ${payload.citizenName || 'Citizen'}, your application ${payload.referenceId} for ${payload.schemeName} is now ${payload.status.replace(/_/g, ' ')}. ${payload.reason ? `Note: ${payload.reason}` : ''} Visit: ${actionLink}`,
+        html,
+      });
+      return { sent: true };
+    } catch (err) {
+      this.logger.warn(
+        `Failed to send application status email for ${payload.referenceId}: ${(err as Error).message}`,
+      );
+      return { sent: false, reason: 'smtp_error' };
+    }
+  }
 }

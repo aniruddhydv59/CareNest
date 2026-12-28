@@ -10,6 +10,7 @@ import {
   CheckCircle2,
   ClipboardList,
   Clock,
+  Download,
   FileWarning,
   UserCheck,
   UserMinus,
@@ -220,6 +221,28 @@ export function SuperAdminDashboardPage({
 
   const isCompletelyEmpty = computed.totalAdmins === 0 && computed.totalApplications === 0;
 
+  function handleExportSummaryCsv(): void {
+    const rows = [
+      ['Metric', 'Value'],
+      ['Total Admins', String(computed.totalAdmins)],
+      ['Active Admins', String(computed.activeAdmins)],
+      ['Inactive Admins', String(computed.inactiveAdmins)],
+      ['Total Applications', String(computed.totalApplications)],
+      ['Awaiting Review', String(computed.awaitingReviewApplications)],
+      ['Additional Docs Required', String(computed.additionalDocumentsApplications)],
+      ['Approved Applications', String(computed.approvedDemoApplications)],
+      ['Rejected Applications', String(computed.rejectedDemoApplications)],
+    ];
+    const csv = `\uFEFF${rows.map((r) => r.map((c) => `"${c}"`).join(',')).join('\n')}`;
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `SwasthBharat-Platform-Summary-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
   return (
     <div className="space-y-6">
       <Section
@@ -318,6 +341,17 @@ export function SuperAdminDashboardPage({
             headingLevel="h2"
             surface="card"
             spacing="md"
+            actions={
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                leftIcon={<Download className="h-4 w-4" />}
+                onClick={handleExportSummaryCsv}
+              >
+                {language === 'hi' ? 'रिपोर्ट निर्यात (CSV)' : 'Export Report (CSV)'}
+              </Button>
+            }
           >
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
               <Card padding="md" className="border-border-strong border-t-4 border-t-brand-700">

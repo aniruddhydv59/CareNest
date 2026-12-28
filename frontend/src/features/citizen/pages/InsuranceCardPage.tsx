@@ -2,9 +2,12 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import {
   ArrowLeft,
+  Building2,
   CalendarCheck2,
   CheckCircle2,
   CreditCard,
+  Download,
+  MapPin,
   Printer,
   ShieldCheck,
   Users,
@@ -14,14 +17,18 @@ import {
   Badge,
   Breadcrumb,
   Button,
+  Card,
   EmptyState,
   LoadingState,
   Section,
 } from '@/components';
+import { QrCodeImage } from '@/components/ui/QrCodeImage';
 import { useLanguage } from '@/context';
 import type { SupportedLanguage } from '@/context';
 import { useDocumentTitle } from '@/hooks';
+import { catalogApi, type HospitalItem } from '@/services/api/catalogApi';
 import { citizenApi, type CitizenInsuranceCardData } from '@/services/api/citizenApi';
+import { downloadInsuranceCardPdf } from '@/utils/pdfExport';
 
 function formatDate(iso: string | Date | null | undefined, language: SupportedLanguage): string {
   if (!iso) return '—';
@@ -51,6 +58,8 @@ export function InsuranceCardPage() {
   const [cardData, setCardData] = useState<CitizenInsuranceCardData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
+  const [nearbyHospitals, setNearbyHospitals] = useState<HospitalItem[]>([]);
 
   useEffect(() => {
     let cancelled = false;
@@ -81,6 +90,26 @@ export function InsuranceCardPage() {
       cancelled = true;
     };
   }, [isHi]);
+
+  useEffect(() => {
+    if (!cardData) return;
+    let cancelled = false;
+    catalogApi
+      .getHospitals({
+        state: cardData.holder.state || undefined,
+        district: cardData.holder.district || undefined,
+        limit: 3,
+      })
+      .then((res) => {
+        if (!cancelled && res.success && res.data?.records) {
+          setNearbyHospitals(res.data.records.slice(0, 3));
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [cardData]);
 
   if (isLoading) {
     return (
@@ -151,14 +180,22 @@ export function InsuranceCardPage() {
             : 'Your official ₹5,00,000 Free Health Insurance Certificate & ID Card. Print or save as PDF for your records.'
         }
         actions={
-          <Button
-            variant="primary"
-            leftIcon={<Printer className="h-4 w-4" />}
-            onClick={() => window.print()}
-            className="print:hidden"
-          >
-            {isHi ? 'बीमा कार्ड / प्रमाण प्रिंट करें' : 'Print Insurance Card / Proof'}
-          </Button>
+          <div className="flex flex-wrap items-center gap-2 print:hidden">
+            <Button
+              variant="outline"
+              leftIcon={<Download className="h-4 w-4" />}
+              onClick={() => downloadInsuranceCardPdf(cardData, qrDataUrl)}
+            >
+              {isHi ? 'PDF डाउनलोड करें' : 'Download PDF'}
+            </Button>
+            <Button
+              variant="primary"
+              leftIcon={<Printer className="h-4 w-4" />}
+              onClick={() => window.print()}
+            >
+              {isHi ? 'बीमा कार्ड / प्रमाण प्रिंट करें' : 'Print Insurance Card / Proof'}
+            </Button>
+          </div>
         }
         surface="card"
         spacing="lg"
@@ -330,8 +367,8 @@ export function InsuranceCardPage() {
               )}
             </div>
 
-            {/* Footer Proof & Receipt Reference */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4 text-xs text-slate-600">
+            {/* Footer Proof, QR Verification & Receipt Reference */}
+            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-200 pt-4 text-xs text-slate-600">
               <div>
                 <p>
                   <span className="font-semibold text-slate-800">
@@ -344,19 +381,71 @@ export function InsuranceCardPage() {
                     ? 'स्वस्थ भारत योजना (swasthbharatyojna.com) द्वारा जारी डिजिटल बीमा प्रमाण।'
                     : 'Digitally generated insurance proof by Swasth Bharat Yojna (swasthbharatyojna.com).'}
                 </p>
+                <p className="mt-1 font-mono text-[11px] font-semibold text-brand-800">
+                  {isHi ? 'सत्यापन आईडी:' : 'VERIFIED ID:'} {cardData.insuranceCardId}
+                </p>
               </div>
-              <div className="rounded-lg border border-brand-200 bg-brand-50 px-3 py-1.5 text-right">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-brand-800">
-                  {isHi ? 'सत्यापित आईडी' : 'VERIFIED ID'}
-                </p>
-                <p className="font-mono text-xs font-bold text-brand-900">
-                  {cardData.insuranceCardId}
-                </p>
+              <div className="flex items-center gap-3">
+                <div className="text-right text-[10px] text-slate-500">
+                  <p className="font-semibold uppercase text-slate-700">
+                    {isHi ? 'स्कैन करके सत्यापित करें' : 'Scan to Verify'}
+                  </p>
+                  <p>swasthbharatyojna.com/verify-id</p>
+                </div>
+                <QrCodeImage
+                  value={`https://www.swasthbharatyojna.com/verify-id?id=${encodeURIComponent(cardData.insuranceCardId)}`}
+                  size={76}
+                  alt={`QR Code for ${cardData.insuranceCardId}`}
+                  onReady={setQrDataUrl}
+                />
               </div>
             </div>
           </div>
         </div>
       </Section>
+
+      {/* Nearby Verified Hospitals Shortcut */}
+      {nearbyHospitals.length > 0 && (
+        <Section
+          title={isHi ? 'आपके जिले के नज़दीकी सत्यापित अस्पताल' : 'Nearby Verified Hospitals in Your District'}
+          description={
+            isHi
+              ? 'अपने क्षेत्र के सत्यापित नेटवर्क अस्पतालों की त्वरित सूची।'
+              : 'Quick view of verified network hospitals near your registered district.'
+          }
+          headingLevel="h2"
+          surface="card"
+          spacing="md"
+          className="print:hidden"
+        >
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            {nearbyHospitals.map((hospital) => (
+              <Card key={hospital.id || hospital._id} padding="md" className="border border-border-default">
+                <div className="flex items-start gap-2">
+                  <Building2 className="mt-0.5 h-4 w-4 shrink-0 text-brand-700" aria-hidden="true" />
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-bold text-ink-primary">{hospital.name}</p>
+                    <p className="mt-0.5 flex items-center gap-1 text-xs text-ink-secondary">
+                      <MapPin className="h-3 w-3 shrink-0" aria-hidden="true" />
+                      <span className="truncate">
+                        {hospital.district}, {hospital.state}
+                      </span>
+                    </p>
+                  </div>
+                </div>
+              </Card>
+            ))}
+          </div>
+          <div className="mt-3">
+            <Link
+              to="/hospitals"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-brand-700 hover:underline"
+            >
+              {isHi ? 'सभी 35,700+ अस्पताल देखें →' : 'Search All 35,700+ Hospitals →'}
+            </Link>
+          </div>
+        </Section>
+      )}
 
       <div className="flex flex-wrap items-center gap-3 print:hidden">
         <Link

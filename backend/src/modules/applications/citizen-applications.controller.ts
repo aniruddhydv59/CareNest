@@ -53,6 +53,26 @@ export class CitizenApplicationsController {
     return { success: true, data };
   }
 
+  @Post(':id/resubmit')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Resubmit a document for an application requesting additional documents',
+  })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Document resubmitted successfully' })
+  async resubmitApplication(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id') id: string,
+    @Body() dto: { documentId: string; documentName: string; category?: string; note?: string },
+  ) {
+    const data = await this.applicationsService.resubmitCitizenApplication(
+      user.userId,
+      id,
+      dto,
+      user,
+    );
+    return { success: true, data };
+  }
+
   @Post()
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({

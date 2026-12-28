@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router';
-import { CheckCircle2, Search, ShieldCheck, XCircle } from 'lucide-react';
+import { CheckCircle2, Printer, Search, ShieldCheck, XCircle } from 'lucide-react';
 import { Badge, Button, Card, Input, LoadingState, Section } from '@/components';
 import { useLanguage } from '@/context';
 import { useDocumentTitle } from '@/hooks';
@@ -123,9 +123,21 @@ export function PublicVerifyIdPage() {
                       <p className="font-mono text-xs font-semibold text-emerald-700">{result.id}</p>
                     </div>
                   </div>
-                  <Badge variant="success" icon={<ShieldCheck className="h-3.5 w-3.5" />}>
-                    {result.status?.toUpperCase()}
-                  </Badge>
+                  <div className="flex items-center gap-2">
+                    <Badge variant="success" icon={<ShieldCheck className="h-3.5 w-3.5" />}>
+                      {result.status?.toUpperCase()}
+                    </Badge>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      leftIcon={<Printer className="h-3.5 w-3.5" />}
+                      onClick={() => window.print()}
+                      className="print:hidden"
+                    >
+                      {isHi ? 'प्रिंट करें' : 'Print'}
+                    </Button>
+                  </div>
                 </div>
 
                 <dl className="mt-4 grid grid-cols-1 gap-3 border-t border-emerald-200 pt-4 text-xs sm:grid-cols-2">

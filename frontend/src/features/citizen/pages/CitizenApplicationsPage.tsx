@@ -79,7 +79,9 @@ export function CitizenApplicationsPage() {
       ? (location.state as { schemeId?: string; schemeName?: string })
       : {};
 
-  const [activeFilter, setActiveFilter] = useState<'all' | 'submitted' | 'under_review' | 'approved'>('all');
+  const [activeFilter, setActiveFilter] = useState<
+    'all' | 'submitted' | 'under_review' | 'additional_documents_required' | 'approved' | 'rejected'
+  >('all');
   const [isLoadingApps, setIsLoadingApps] = useState(true);
   const [liveApplications, setLiveApplications] = useState<CitizenApplicationItem[]>([]);
   const [schemeOptions, setSchemeOptions] = useState<SchemeOptionItem[]>(() =>
@@ -432,6 +434,30 @@ export function CitizenApplicationsPage() {
         >
           {isHi ? 'स्वीकृत' : 'Approved'} (
           {effectiveApplications.filter((a) => a.status === 'approved').length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveFilter('additional_documents_required')}
+          className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+            activeFilter === 'additional_documents_required'
+              ? 'bg-brand-700 text-ink-inverse'
+              : 'bg-surface-subtle text-ink-secondary hover:text-ink-primary'
+          }`}
+        >
+          {isHi ? 'अतिरिक्त दस्तावेज़' : 'Docs Needed'} (
+          {effectiveApplications.filter((a) => a.status === 'additional_documents_required').length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveFilter('rejected')}
+          className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+            activeFilter === 'rejected'
+              ? 'bg-brand-700 text-ink-inverse'
+              : 'bg-surface-subtle text-ink-secondary hover:text-ink-primary'
+          }`}
+        >
+          {isHi ? 'अस्वीकृत' : 'Rejected'} (
+          {effectiveApplications.filter((a) => a.status === 'rejected').length})
         </button>
       </div>
 

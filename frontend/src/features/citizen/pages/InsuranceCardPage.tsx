@@ -4,7 +4,9 @@ import {
   ArrowLeft,
   Building2,
   CalendarCheck2,
+  Check,
   CheckCircle2,
+  Copy,
   CreditCard,
   Download,
   MapPin,
@@ -60,6 +62,15 @@ export function InsuranceCardPage() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
   const [nearbyHospitals, setNearbyHospitals] = useState<HospitalItem[]>([]);
+  const [copiedId, setCopiedId] = useState(false);
+
+  function handleCopyInsuranceId(): void {
+    if (!cardData?.insuranceCardId || !navigator.clipboard) return;
+    void navigator.clipboard.writeText(cardData.insuranceCardId).then(() => {
+      setCopiedId(true);
+      setTimeout(() => setCopiedId(false), 2000);
+    });
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -231,9 +242,29 @@ export function InsuranceCardPage() {
               <p className="text-[10px] font-semibold uppercase tracking-wider text-emerald-300">
                 {isHi ? 'बीमा आईडी (INSURANCE ID)' : 'INSURANCE ID'}
               </p>
-              <p className="font-mono text-base font-bold tracking-wider text-white sm:text-lg">
-                {cardData.insuranceCardId}
-              </p>
+              <div className="mt-0.5 flex items-center justify-end gap-2">
+                <p className="font-mono text-base font-bold tracking-wider text-white sm:text-lg">
+                  {cardData.insuranceCardId}
+                </p>
+                <button
+                  type="button"
+                  onClick={handleCopyInsuranceId}
+                  title={isHi ? 'आईडी कॉपी करें' : 'Copy Insurance ID'}
+                  className="inline-flex items-center gap-1 rounded-md border border-white/20 bg-white/10 px-2 py-0.5 text-[10px] font-semibold text-white hover:bg-white/20 print:hidden"
+                >
+                  {copiedId ? (
+                    <>
+                      <Check className="h-3 w-3 text-emerald-300" aria-hidden="true" />
+                      <span>{isHi ? 'कॉपी' : 'Copied'}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3 w-3" aria-hidden="true" />
+                      <span>{isHi ? 'कॉपी' : 'Copy'}</span>
+                    </>
+                  )}
+                </button>
+              </div>
             </div>
           </div>
 

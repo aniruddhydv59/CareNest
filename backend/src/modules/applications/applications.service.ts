@@ -30,6 +30,10 @@ import {
   HealthSchemeDocument,
 } from '@/modules/catalog/schemas/health-scheme.schema';
 import {
+  MemberVerification,
+  MemberVerificationDocument,
+} from '@/modules/verification/schemas/member-verification.schema';
+import {
   DOCUMENT_STORAGE_PORT,
   DocumentStoragePort,
 } from '@/infrastructure/integrations/ports/document-storage.port';
@@ -75,6 +79,9 @@ export class ApplicationsService {
     @Optional()
     @InjectModel(HealthScheme.name)
     private readonly schemeModel?: Model<HealthSchemeDocument>,
+    @Optional()
+    @InjectModel(MemberVerification.name)
+    private readonly verificationModel?: Model<MemberVerificationDocument>,
   ) {}
 
   /**
@@ -511,6 +518,16 @@ export class ApplicationsService {
       throw new NotFoundException(`Application "${referenceOrId}" was not found for your account.`);
     }
 
+    if (app.status !== 'approved') {
+      throw new ForbiddenException(
+        'Scheme registration receipt is available only after Admin approval.',
+      );
+    }
+
+    const approvedHistoryEntry = Array.isArray(app.statusHistory)
+      ? [...app.statusHistory].reverse().find((h) => h.toStatus === 'approved')
+      : null;
+
     const scheme = this.schemeModel
       ? await this.schemeModel
           .findOne({
@@ -540,6 +557,7 @@ export class ApplicationsService {
       district: app.district,
       status: app.status,
       submittedAt: app.submittedAt || app.createdAt || new Date(),
+      approvedAt: approvedHistoryEntry?.timestamp || app.updatedAt || new Date(),
       attachedDocuments: (app.documentReviews || []).map((doc) => ({
         documentId: doc.documentId,
         documentName: doc.documentName,
@@ -564,6 +582,20 @@ export class ApplicationsService {
     },
     user: AuthenticatedUser,
   ) {
+    if (this.verificationModel) {
+      const verif = await this.verificationModel
+        .findOne({ citizenUserId: new Types.ObjectId(citizenUserId) })
+        .select('paymentStatus paidAmountInr')
+        .lean()
+        .exec();
+
+      if (!verif || verif.paymentStatus !== 'payment_successful') {
+        throw new ForbiddenException(
+          'Please complete the ₹50 member profile verification payment before applying for a scheme.',
+        );
+      }
+    }
+
     const randomSuffix = crypto.randomInt(100000, 1000000);
     const referenceId = `CN-APP-${new Date().getFullYear()}-${randomSuffix}`;
     const state = (dto.state || 'delhi').toLowerCase().replace(/\s+/g, '_');

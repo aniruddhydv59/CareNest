@@ -66,9 +66,10 @@ interface SchemeOptionItem {
 
 export function CitizenApplicationsPage() {
   const { language } = useLanguage();
-  const { profile, familyMembers, documents } = useCitizenDemoStore();
+  const { profile, familyMembers, documents, verification } = useCitizenDemoStore();
   const location = useLocation();
   const isHi = language === 'hi';
+  const isPaymentComplete = verification.paymentStatus === 'payment_successful';
 
   useDocumentTitle(isHi ? 'मेरे आवेदन — Swasth Bharat Yojna नागरिक पोर्टल' : 'My Applications — Swasth Bharat Yojna Citizen Portal');
 
@@ -85,7 +86,7 @@ export function CitizenApplicationsPage() {
   );
 
   // New Application Modal state
-  const [applyModalOpen, setApplyModalOpen] = useState(() => Boolean(navState.schemeId));
+  const [applyModalOpen, setApplyModalOpen] = useState(() => Boolean(navState.schemeId) && isPaymentComplete);
   const [selectedSchemeId, setSelectedSchemeId] = useState(() => navState.schemeId || '');
   const [draftBeneficiaryName, setDraftBeneficiaryName] = useState<string | null>(null);
   const beneficiaryName =
@@ -279,17 +280,27 @@ export function CitizenApplicationsPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <Button
-            type="button"
-            variant="primary"
-            leftIcon={<Plus className="h-4 w-4" />}
-            onClick={() => {
-              setSubmitError(null);
-              setApplyModalOpen(true);
-            }}
-          >
-            {isHi ? 'नई योजना के लिए आवेदन करें' : 'Apply for New Scheme'}
-          </Button>
+          {isPaymentComplete ? (
+            <Button
+              type="button"
+              variant="primary"
+              leftIcon={<Plus className="h-4 w-4" />}
+              onClick={() => {
+                setSubmitError(null);
+                setApplyModalOpen(true);
+              }}
+            >
+              {isHi ? 'नई योजना के लिए आवेदन करें' : 'Apply for New Scheme'}
+            </Button>
+          ) : (
+            <Link
+              to="/dashboard/verification"
+              className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-ink-inverse shadow-sm hover:bg-brand-800 transition-colors"
+            >
+              <ShieldCheck className="h-4 w-4" />
+              {isHi ? 'पहले ₹50 सत्यापन भुगतान करें' : 'Pay ₹50 Verification First'}
+            </Link>
+          )}
           <Link
             to="/hospitals"
             className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-border-default bg-surface-primary px-4 py-2 text-sm font-semibold text-ink-primary shadow-sm hover:bg-surface-subtle transition-colors"
@@ -300,26 +311,42 @@ export function CitizenApplicationsPage() {
         </div>
       </div>
 
+      {!isPaymentComplete && (
+        <Alert
+          variant="warning"
+          role="status"
+          title={
+            isHi
+              ? 'योजना आवेदन के लिए ₹50 सत्यापन भुगतान आवश्यक है'
+              : 'Complete ₹50 Verification Payment to Apply for Schemes'
+          }
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span>
+              {isHi
+                ? 'किसी भी स्वास्थ्य योजना या बीमा प्लान में आवेदन करने से पहले कृपया ₹50/सदस्य सत्यापन भुगतान पूरा करें। एडमिन स्वीकृति के बाद आपका पंजीकरण पूरा होगा और आप रसीद प्रिंट व डाउनलोड कर सकेंगे।'
+                : 'Please complete your ₹50/member profile verification payment before applying for any scheme. Once approved by the District Admin, your scheme registration completes and your printable receipt unlocks.'}
+            </span>
+            <Link
+              to="/dashboard/verification"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-brand-700 px-3 py-1.5 text-xs font-semibold text-ink-inverse hover:bg-brand-800"
+            >
+              <span>{isHi ? '₹50 भुगतान पर जाएँ' : 'Go to ₹50 Payment'}</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+        </Alert>
+      )}
+
       {submitSuccessRef && (
         <Alert
           variant="success"
           role="status"
           title={isHi ? 'आवेदन सफलतापूर्वक जमा हुआ' : 'Application Submitted Successfully'}
         >
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <span>
-              {isHi
-                ? `आपका आवेदन रेफरेंस ID ${submitSuccessRef} के साथ जिला समीक्षा के लिए दर्ज हो गया है।`
-                : `Your application (${submitSuccessRef}) has been submitted and recorded for District review.`}
-            </span>
-            <Link
-              to={`/dashboard/applications/${encodeURIComponent(submitSuccessRef)}/receipt`}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800"
-            >
-              <Printer className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{isHi ? 'रसीद प्रिंट करें' : 'Print Application Receipt'}</span>
-            </Link>
-          </div>
+          {isHi
+            ? `आपका आवेदन रेफरेंस ID ${submitSuccessRef} के साथ जिला एडमिन की समीक्षा के लिए दर्ज हो गया है। एडमिन द्वारा स्वीकृत होने के बाद आपका योजना पंजीकरण पूरा होगा और आप रसीद प्रिंट/डाउनलोड कर सकेंगे।`
+            : `Your application (${submitSuccessRef}) has been submitted for District Admin review. Once approved by the Admin, your scheme registration is complete and your receipt will be available to print or download.`}
         </Alert>
       )}
 
@@ -389,19 +416,33 @@ export function CitizenApplicationsPage() {
           icon={<FileText className="h-8 w-8 text-brand-700" />}
           title={isHi ? 'कोई आवेदन नहीं मिला' : 'No Applications Submitted Yet'}
           description={
-            isHi
-              ? 'आपने अभी तक किसी योजना के लिए आवेदन नहीं किया है। नई योजना या प्लान के लिए आवेदन करें और उसकी रसीद प्रिंट करें।'
-              : 'You have not submitted any scheme applications yet. Apply for any approved scheme or plan to receive a printable acknowledgement receipt.'
+            isPaymentComplete
+              ? isHi
+                ? 'आपने अभी तक किसी योजना के लिए आवेदन नहीं किया है। नई योजना या प्लान के लिए आवेदन करें और एडमिन स्वीकृति के बाद रसीद प्रिंट करें।'
+                : 'You have not submitted any scheme applications yet. Apply for any approved scheme or plan; once approved by Admin, you can print or download your receipt.'
+              : isHi
+                ? 'योजना में आवेदन करने के लिए पहले ₹50 सत्यापन भुगतान पूरा करें।'
+                : 'Complete ₹50 member profile verification payment first to apply for any scheme.'
           }
           action={
-            <Button
-              type="button"
-              variant="primary"
-              leftIcon={<Plus className="h-4 w-4" />}
-              onClick={() => setApplyModalOpen(true)}
-            >
-              {isHi ? 'योजना के लिए आवेदन करें' : 'Apply for Scheme'}
-            </Button>
+            isPaymentComplete ? (
+              <Button
+                type="button"
+                variant="primary"
+                leftIcon={<Plus className="h-4 w-4" />}
+                onClick={() => setApplyModalOpen(true)}
+              >
+                {isHi ? 'योजना के लिए आवेदन करें' : 'Apply for Scheme'}
+              </Button>
+            ) : (
+              <Link
+                to="/dashboard/verification"
+                className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-brand-700 px-4 text-sm font-semibold text-ink-inverse hover:bg-brand-800"
+              >
+                <ShieldCheck className="h-4 w-4" />
+                {isHi ? '₹50 सत्यापन भुगतान करें' : 'Complete ₹50 Payment'}
+              </Link>
+            )
           }
         />
       ) : (
@@ -448,13 +489,26 @@ export function CitizenApplicationsPage() {
               </div>
 
               <div className="flex flex-wrap items-center gap-3">
-                <Link
-                  to={`/dashboard/applications/${encodeURIComponent(app.referenceId)}/receipt`}
-                  className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1 font-semibold text-emerald-800 hover:bg-emerald-100"
-                >
-                  <Printer className="h-3.5 w-3.5" aria-hidden="true" />
-                  {isHi ? 'रसीद प्रिंट करें' : 'Print Receipt'}
-                </Link>
+                {app.status === 'approved' ? (
+                  <Link
+                    to={`/dashboard/applications/${encodeURIComponent(app.referenceId)}/receipt`}
+                    className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1 font-semibold text-emerald-800 hover:bg-emerald-100"
+                  >
+                    <Printer className="h-3.5 w-3.5" aria-hidden="true" />
+                    {isHi ? 'रसीद प्रिंट / डाउनलोड करें' : 'Print / Download Receipt'}
+                  </Link>
+                ) : (
+                  <span className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-medium text-slate-600">
+                    <Clock className="h-3 w-3" aria-hidden="true" />
+                    {app.status === 'rejected'
+                      ? isHi
+                        ? 'आवेदन अस्वीकृत'
+                        : 'Rejected — Receipt unavailable'
+                      : isHi
+                        ? 'एडमिन स्वीकृति के बाद रसीद खुलेगी'
+                        : 'Receipt unlocks after Admin approval'}
+                  </span>
+                )}
                 <Link
                   to="/dashboard/documents"
                   className="inline-flex items-center gap-1 font-semibold text-brand-700 hover:text-brand-800"

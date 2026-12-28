@@ -6,6 +6,7 @@ import { ApplicationsService } from './applications.service';
 import { Application } from './schemas/application.schema';
 import { AdminAssignment } from '@/modules/super-admin/schemas/admin-assignment.schema';
 import { User } from '@/modules/auth/schemas/user.schema';
+import { MemberVerification } from '@/modules/verification/schemas/member-verification.schema';
 import { AuditService } from '@/modules/audit/audit.service';
 import { AdminScope } from './guards/admin-scope.guard';
 
@@ -250,6 +251,83 @@ describe('ApplicationsService', () => {
           status: 'completed',
         }),
       );
+    });
+  });
+
+  describe('Citizen payment & admin approval gates', () => {
+    it('rejects scheme application if citizen has not paid ₹50 verification fee', async () => {
+      const citizenId = new Types.ObjectId().toString();
+      const moduleWithVerif = await Test.createTestingModule({
+        providers: [
+          ApplicationsService,
+          { provide: getModelToken(Application.name), useValue: mockApplicationModel },
+          { provide: getModelToken(AdminAssignment.name), useValue: {} },
+          { provide: getModelToken(User.name), useValue: {} },
+          {
+            provide: getModelToken(MemberVerification.name),
+            useValue: {
+              findOne: jest.fn().mockReturnValue({
+                select: () => ({
+                  lean: () => ({
+                    exec: jest.fn().mockResolvedValue({ paymentStatus: 'not_started' }),
+                  }),
+                }),
+              }),
+            },
+          },
+          { provide: AuditService, useValue: mockAuditService },
+        ],
+      }).compile();
+
+      const gatedService = moduleWithVerif.get<ApplicationsService>(ApplicationsService);
+      await expect(
+        gatedService.createCitizenApplication(
+          citizenId,
+          { schemeId: 'SBY-FREE-5L', schemeName: '5 lakh free insurance plan for 2 years' },
+          { userId: citizenId, role: 'citizen', sessionId: 's1' },
+        ),
+      ).rejects.toThrow(ForbiddenException);
+    });
+
+    it('rejects application receipt until Admin approves the application', async () => {
+      const citizenId = new Types.ObjectId();
+      mockApplicationModel.findOne.mockReturnValue({
+        lean: () => ({
+          exec: jest.fn().mockResolvedValue({
+            ...mockAppInScope,
+            citizenUserId: citizenId,
+            status: 'submitted',
+          }),
+        }),
+      });
+
+      await expect(
+        service.getCitizenApplicationReceipt(citizenId.toString(), 'CN-APP-2026-0001'),
+      ).rejects.toThrow(ForbiddenException);
+    });
+
+    it('returns application receipt once Admin approves the application', async () => {
+      const citizenId = new Types.ObjectId();
+      mockApplicationModel.findOne.mockReturnValue({
+        lean: () => ({
+          exec: jest.fn().mockResolvedValue({
+            ...mockAppInScope,
+            citizenUserId: citizenId,
+            status: 'approved',
+            statusHistory: [
+              { toStatus: 'approved', timestamp: new Date('2026-12-28T10:00:00.000Z') },
+            ],
+          }),
+        }),
+      });
+
+      const receipt = await service.getCitizenApplicationReceipt(
+        citizenId.toString(),
+        'CN-APP-2026-0001',
+      );
+      expect(receipt.receiptNumber).toBe('REC-CN-APP-2026-0001');
+      expect(receipt.status).toBe('approved');
+      expect(receipt.approvedAt).toBeDefined();
     });
   });
 

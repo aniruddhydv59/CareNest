@@ -15,6 +15,7 @@ export interface CitizenApplicationReceiptData {
   district: string;
   status: string;
   submittedAt: string;
+  approvedAt?: string;
   attachedDocuments: Array<{
     documentId: string;
     documentName: string;

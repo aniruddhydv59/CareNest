@@ -85,7 +85,6 @@ export function PublicLayout() {
     { label: layoutCopy.nav.howItWorks, to: ROUTES.public.howItWorks },
     { label: layoutCopy.nav.about, to: ROUTES.public.about },
     { label: layoutCopy.nav.faqs, to: ROUTES.public.faqs },
-    { label: language === 'hi' ? 'आईडी सत्यापन' : 'Verify ID', to: '/verify-id' },
     { label: layoutCopy.nav.contact, to: ROUTES.public.contact },
   ];
 

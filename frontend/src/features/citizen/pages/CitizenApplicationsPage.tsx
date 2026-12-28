@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link, useLocation } from 'react-router';
-import { citizenApi } from '@/services/api';
+import { citizenApi, catalogApi } from '@/services/api';
 import {
   AlertCircle,
   ArrowRight,
@@ -10,6 +10,7 @@ import {
   ExternalLink,
   FileText,
   Plus,
+  Printer,
   Send,
   ShieldCheck,
 } from 'lucide-react';
@@ -22,8 +23,10 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
+  EmptyState,
   Grid,
   Input,
+  LoadingState,
   Modal,
   Section,
   Select,
@@ -75,8 +78,9 @@ export function CitizenApplicationsPage() {
       : {};
 
   const [activeFilter, setActiveFilter] = useState<'all' | 'submitted' | 'under_review' | 'approved'>('all');
+  const [isLoadingApps, setIsLoadingApps] = useState(true);
   const [liveApplications, setLiveApplications] = useState<CitizenApplicationItem[]>([]);
-  const [schemeOptions] = useState<SchemeOptionItem[]>(() =>
+  const [schemeOptions, setSchemeOptions] = useState<SchemeOptionItem[]>(() =>
     getOwnerApprovedSchemes().map((s) => ({ slug: s.id, name: s.name })),
   );
 
@@ -130,56 +134,41 @@ export function CitizenApplicationsPage() {
           setLiveApplications(mapped);
         }
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        setIsLoadingApps(false);
+      });
   }, []);
 
   useEffect(() => {
     void loadApplications();
   }, [loadApplications]);
 
-  const defaultApplications: readonly CitizenApplicationItem[] = useMemo(() => {
-    const applicant = profile.isFallbackSession ? (isHi ? 'नागरिक' : 'Citizen') : profile.fullName;
-    return [
-      {
-        id: 'app_1',
-        referenceId: 'CN-2026-DL-8821',
-        schemeId: 'care-preventive-family',
-        schemeName: 'Community Preventive Screening Assistance (Illustrative)',
-        schemeNameHi: 'सामुदायिक निवारक जांच सहायता योजना',
-        beneficiaryName: applicant,
-        relationship: 'Self',
-        relationshipHi: 'स्वयं',
-        district: profile.districtLabel || 'Central Delhi',
-        state: profile.stateLabel || 'Delhi',
-        submittedAtIso: '2026-11-20T10:30:00Z',
-        status: 'under_review',
-        officerRemark:
-          'Sample preview: Application received and forwarded to District Officer for demographic and family unit verification.',
-        officerRemarkHi:
-          'उदाहरण: आवेदन प्राप्त हुआ और पात्रता सत्यापन हेतु जिला अधिकारी को अग्रेषित किया गया।',
-      },
-      {
-        id: 'app_2',
-        referenceId: 'CN-2026-DL-9410',
-        schemeId: 'maternal-wellness-support',
-        schemeName: 'Maternal & Early Childhood Wellness Aid (Illustrative)',
-        schemeNameHi: 'मातृ एवं प्रारंभिक बाल स्वास्थ्य सहायता',
-        beneficiaryName: `${applicant} (Family Unit)`,
-        relationship: 'Family Member',
-        relationshipHi: 'परिवार के सदस्य',
-        district: profile.districtLabel || 'Central Delhi',
-        state: profile.stateLabel || 'Delhi',
-        submittedAtIso: '2026-11-15T14:15:00Z',
-        status: 'approved',
-        officerRemark:
-          'Sample preview: Initial assistance checklist verified and approved by District Officer.',
-        officerRemarkHi:
-          'उदाहरण: प्रारंभिक सहायता सूची जिला अधिकारी द्वारा सत्यापित और स्वीकृत।',
-      },
-    ];
-  }, [profile, isHi]);
+  useEffect(() => {
+    let active = true;
+    catalogApi
+      .getSchemes()
+      .then((res) => {
+        if (active && res.success && Array.isArray(res.data)) {
+          setSchemeOptions((prev) => {
+            const merged = [...prev];
+            for (const item of res.data ?? []) {
+              const id = item.schemeId || item.slug;
+              if (id && !merged.some((existing) => existing.slug === id || existing.slug === item.slug)) {
+                merged.push({ slug: id, name: item.name });
+              }
+            }
+            return merged;
+          });
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
-  const effectiveApplications = liveApplications.length > 0 ? liveApplications : defaultApplications;
+  const effectiveApplications = liveApplications;
 
   const filtered = useMemo(() => {
     if (activeFilter === 'all') return effectiveApplications;
@@ -317,9 +306,20 @@ export function CitizenApplicationsPage() {
           role="status"
           title={isHi ? 'आवेदन सफलतापूर्वक जमा हुआ' : 'Application Submitted Successfully'}
         >
-          {isHi
-            ? `आपका आवेदन रेफरेंस ID ${submitSuccessRef} के साथ जिला समीक्षा के लिए दर्ज हो गया है।`
-            : `Your application (${submitSuccessRef}) has been submitted and recorded for District review.`}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span>
+              {isHi
+                ? `आपका आवेदन रेफरेंस ID ${submitSuccessRef} के साथ जिला समीक्षा के लिए दर्ज हो गया है।`
+                : `Your application (${submitSuccessRef}) has been submitted and recorded for District review.`}
+            </span>
+            <Link
+              to={`/dashboard/applications/${encodeURIComponent(submitSuccessRef)}/receipt`}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800"
+            >
+              <Printer className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{isHi ? 'रसीद प्रिंट करें' : 'Print Application Receipt'}</span>
+            </Link>
+          </div>
         </Alert>
       )}
 
@@ -382,8 +382,31 @@ export function CitizenApplicationsPage() {
       </div>
 
       {/* Applications Grid */}
-      <div className="space-y-4">
-        {filtered.map((app) => (
+      {isLoadingApps ? (
+        <LoadingState title={isHi ? 'आवेदन लोड हो रहे हैं…' : 'Loading applications…'} />
+      ) : filtered.length === 0 ? (
+        <EmptyState
+          icon={<FileText className="h-8 w-8 text-brand-700" />}
+          title={isHi ? 'कोई आवेदन नहीं मिला' : 'No Applications Submitted Yet'}
+          description={
+            isHi
+              ? 'आपने अभी तक किसी योजना के लिए आवेदन नहीं किया है। नई योजना या प्लान के लिए आवेदन करें और उसकी रसीद प्रिंट करें।'
+              : 'You have not submitted any scheme applications yet. Apply for any approved scheme or plan to receive a printable acknowledgement receipt.'
+          }
+          action={
+            <Button
+              type="button"
+              variant="primary"
+              leftIcon={<Plus className="h-4 w-4" />}
+              onClick={() => setApplyModalOpen(true)}
+            >
+              {isHi ? 'योजना के लिए आवेदन करें' : 'Apply for Scheme'}
+            </Button>
+          }
+        />
+      ) : (
+        <div className="space-y-4">
+          {filtered.map((app) => (
           <Card key={app.id} className="border border-border-subtle hover:border-brand-300 transition-colors">
             <CardHeader className="pb-3">
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -424,7 +447,14 @@ export function CitizenApplicationsPage() {
                 </strong>
               </div>
 
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-3">
+                <Link
+                  to={`/dashboard/applications/${encodeURIComponent(app.referenceId)}/receipt`}
+                  className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1 font-semibold text-emerald-800 hover:bg-emerald-100"
+                >
+                  <Printer className="h-3.5 w-3.5" aria-hidden="true" />
+                  {isHi ? 'रसीद प्रिंट करें' : 'Print Receipt'}
+                </Link>
                 <Link
                   to="/dashboard/documents"
                   className="inline-flex items-center gap-1 font-semibold text-brand-700 hover:text-brand-800"
@@ -442,8 +472,9 @@ export function CitizenApplicationsPage() {
               </div>
             </CardFooter>
           </Card>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
 
       {/* Helpful Shortcuts Section */}
       <Section className="rounded-xl border border-border-subtle bg-surface-subtle p-5">

@@ -55,6 +55,22 @@ export class CatalogController {
     return res.status(HttpStatus.OK).send(fragment.value);
   }
 
+  @Get('schemes')
+  @Header('Cache-Control', 'public, max-age=60, stale-while-revalidate=300')
+  @ApiOperation({
+    summary: 'Browse owner-approved health schemes & plans',
+    description: 'Returns dynamic owner-approved health schemes/plans added by Super Admin.',
+  })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Schemes list retrieved' })
+  async getSchemes() {
+    const schemes = await this.catalogService.findSchemes();
+    return {
+      success: true,
+      count: schemes.length,
+      data: schemes,
+    };
+  }
+
   @Get('plans')
   @Header('Cache-Control', 'public, max-age=300, stale-while-revalidate=600')
   @ApiOperation({

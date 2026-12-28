@@ -10,6 +10,10 @@ import {
   CitizenDocument,
   CitizenDocumentSchema,
 } from '@/modules/citizens/schemas/citizen-document.schema';
+import {
+  HealthScheme,
+  HealthSchemeSchema,
+} from '@/modules/catalog/schemas/health-scheme.schema';
 import { CitizensModule } from '@/modules/citizens/citizens.module';
 import { ApplicationsService } from './applications.service';
 import { ApplicationsController } from './applications.controller';
@@ -24,6 +28,7 @@ import { AdminScopeGuard } from './guards/admin-scope.guard';
       { name: AdminAssignment.name, schema: AdminAssignmentSchema },
       { name: User.name, schema: UserSchema },
       { name: CitizenDocument.name, schema: CitizenDocumentSchema },
+      { name: HealthScheme.name, schema: HealthSchemeSchema },
     ]),
   ],
   controllers: [ApplicationsController, CitizenApplicationsController],

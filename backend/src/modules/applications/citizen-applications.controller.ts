@@ -3,6 +3,7 @@ import {
   Get,
   Post,
   Body,
+  Param,
   UseGuards,
   HttpStatus,
   HttpCode,
@@ -35,6 +36,20 @@ export class CitizenApplicationsController {
   @ApiResponse({ status: HttpStatus.OK, description: 'Citizen applications retrieved' })
   async getMyApplications(@CurrentUser() user: AuthenticatedUser) {
     const data = await this.applicationsService.getCitizenApplications(user.userId);
+    return { success: true, data };
+  }
+
+  @Get(':id/receipt')
+  @ApiOperation({
+    summary: 'Get printable acknowledgement receipt for a submitted scheme application',
+  })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Application receipt retrieved' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Application receipt not found' })
+  async getApplicationReceipt(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id') id: string,
+  ) {
+    const data = await this.applicationsService.getCitizenApplicationReceipt(user.userId, id);
     return { success: true, data };
   }
 

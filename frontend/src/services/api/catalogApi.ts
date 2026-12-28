@@ -113,7 +113,21 @@ async function cachedCatalogGet<T>(endpoint: string): Promise<ApiResponse<T>> {
   return promise;
 }
 
+export interface CatalogSchemeItem {
+  schemeId: string;
+  slug: string;
+  name: string;
+  category: string;
+  categoryLabel: string;
+  indicativeBenefitCapInr: number;
+  summary: string;
+}
+
 export const catalogApi = {
+  async getSchemes() {
+    return cachedCatalogGet<CatalogSchemeItem[]>('/catalog/schemes');
+  },
+
   async getPlans(category?: string) {
     const query = category ? `?category=${encodeURIComponent(category)}` : '';
     return cachedCatalogGet<PlanItem[]>(`/catalog/plans${query}`);

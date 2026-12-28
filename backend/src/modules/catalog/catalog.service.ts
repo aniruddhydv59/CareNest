@@ -15,6 +15,10 @@ import {
   ContactInquiry,
   ContactInquiryDocument,
 } from './schemas/contact-inquiry.schema';
+import {
+  HealthScheme,
+  HealthSchemeDocument,
+} from './schemas/health-scheme.schema';
 import { QueryPlansDto } from './dto/query-plans.dto';
 import { CreateContactInquiryDto } from './dto/create-contact-inquiry.dto';
 import { escapeRegex } from '@/common/utils/regex.util';
@@ -43,6 +47,9 @@ export class CatalogService implements OnModuleInit {
     private readonly contactModel: Model<ContactInquiryDocument>,
     @Optional() fragmentCache?: PublicFragmentCacheService,
     @Optional() private readonly contactMailService?: ContactMailService,
+    @Optional()
+    @InjectModel(HealthScheme.name)
+    private readonly schemeModel?: Model<HealthSchemeDocument>,
   ) {
     this.cache = fragmentCache ?? new PublicFragmentCacheService();
   }
@@ -225,5 +232,31 @@ export class CatalogService implements OnModuleInit {
       emailNotificationSent: mailResult.sent,
       userConfirmationSent: mailResult.userConfirmationSent ?? false,
     };
+  }
+
+  /**
+   * Lists owner-approved schemes/plans dynamically for citizens and public catalog.
+   */
+  async findSchemes() {
+    if (!this.schemeModel) {
+      return [];
+    }
+
+    const items = await this.schemeModel
+      .find({ approvalStatus: 'owner_approved' })
+      .sort({ createdAt: -1 })
+      .select('slug code name category categoryLabel indicativeBenefitCapInr summary')
+      .lean()
+      .exec();
+
+    return items.map((item) => ({
+      schemeId: item.code,
+      slug: item.slug,
+      name: item.name,
+      category: item.category,
+      categoryLabel: item.categoryLabel,
+      indicativeBenefitCapInr: item.indicativeBenefitCapInr,
+      summary: item.summary,
+    }));
   }
 }

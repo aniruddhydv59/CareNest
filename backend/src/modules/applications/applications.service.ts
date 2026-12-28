@@ -26,6 +26,10 @@ import {
   CitizenDocumentDocument,
 } from '@/modules/citizens/schemas/citizen-document.schema';
 import {
+  HealthScheme,
+  HealthSchemeDocument,
+} from '@/modules/catalog/schemas/health-scheme.schema';
+import {
   DOCUMENT_STORAGE_PORT,
   DocumentStoragePort,
 } from '@/infrastructure/integrations/ports/document-storage.port';
@@ -68,6 +72,9 @@ export class ApplicationsService {
     @Optional()
     @Inject(DOCUMENT_STORAGE_PORT)
     private readonly storageAdapter?: DocumentStoragePort,
+    @Optional()
+    @InjectModel(HealthScheme.name)
+    private readonly schemeModel?: Model<HealthSchemeDocument>,
   ) {}
 
   /**
@@ -479,6 +486,67 @@ export class ApplicationsService {
       .lean()
       .exec();
     return apps;
+  }
+
+  /**
+   * Returns printable receipt / acknowledgement details for any scheme application owned by the citizen.
+   */
+  async getCitizenApplicationReceipt(citizenUserId: string, referenceOrId: string) {
+    if (!Types.ObjectId.isValid(citizenUserId)) {
+      throw new NotFoundException('Application receipt not found.');
+    }
+
+    const isObjectId = Types.ObjectId.isValid(referenceOrId);
+    const app = await this.applicationModel
+      .findOne({
+        citizenUserId: new Types.ObjectId(citizenUserId),
+        ...(isObjectId
+          ? { $or: [{ _id: new Types.ObjectId(referenceOrId) }, { referenceId: referenceOrId }] }
+          : { referenceId: referenceOrId }),
+      })
+      .lean()
+      .exec();
+
+    if (!app) {
+      throw new NotFoundException(`Application "${referenceOrId}" was not found for your account.`);
+    }
+
+    const scheme = this.schemeModel
+      ? await this.schemeModel
+          .findOne({
+            $or: [
+              { code: app.schemeId.toUpperCase() },
+              { slug: app.schemeId },
+              { slug: app.schemeId.toLowerCase() },
+            ],
+          })
+          .select('code slug name categoryLabel indicativeBenefitCapInr summary')
+          .lean()
+          .exec()
+      : null;
+
+    return {
+      receiptNumber: `REC-${app.referenceId}`,
+      referenceId: app.referenceId,
+      schemeId: scheme?.code || app.schemeId,
+      schemeSlug: scheme?.slug || app.schemeId,
+      schemeName: scheme?.name || app.schemeName,
+      categoryLabel: scheme?.categoryLabel || 'Health Assistance Scheme',
+      coverageCapInr: scheme?.indicativeBenefitCapInr ?? 500000,
+      summary: scheme?.summary || `${app.schemeName} — Citizen assistance application`,
+      beneficiaryName: app.citizenName,
+      citizenMobile: app.citizenMobile || '',
+      state: app.state,
+      district: app.district,
+      status: app.status,
+      submittedAt: app.submittedAt || app.createdAt || new Date(),
+      attachedDocuments: (app.documentReviews || []).map((doc) => ({
+        documentId: doc.documentId,
+        documentName: doc.documentName,
+        category: doc.category || 'general',
+        status: doc.status,
+      })),
+    };
   }
 
   /**

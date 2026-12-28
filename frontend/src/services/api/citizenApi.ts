@@ -1,5 +1,28 @@
 import { apiFetch } from './client';
 
+export interface CitizenApplicationReceiptData {
+  receiptNumber: string;
+  referenceId: string;
+  schemeId: string;
+  schemeSlug: string;
+  schemeName: string;
+  categoryLabel: string;
+  coverageCapInr: number;
+  summary: string;
+  beneficiaryName: string;
+  citizenMobile: string;
+  state: string;
+  district: string;
+  status: string;
+  submittedAt: string;
+  attachedDocuments: Array<{
+    documentId: string;
+    documentName: string;
+    category: string;
+    status: string;
+  }>;
+}
+
 export interface CitizenInsuranceCardData {
   insuranceCardId: string;
   planName: string;
@@ -302,6 +325,12 @@ export const citizenApi = {
         additionalDocRequests?: { requestId: string; documentName: string; instruction: string }[];
       }[]
     >('/citizen/applications');
+  },
+
+  async getApplicationReceipt(referenceId: string) {
+    return apiFetch<CitizenApplicationReceiptData>(
+      `/citizen/applications/${encodeURIComponent(referenceId)}/receipt`,
+    );
   },
 
   async submitApplication(data: {

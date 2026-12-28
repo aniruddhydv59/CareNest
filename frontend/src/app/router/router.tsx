@@ -25,6 +25,7 @@ import {
   AdminDashboardRoute,
   AdminLoginRoute,
   AdminProfileRoute,
+  ApplicationReceiptRoute,
   CitizenDashboardRoute,
   CitizenApplicationsRoute,
   CitizenLoginRoute,
@@ -292,6 +293,10 @@ export const appRouter = createBrowserRouter([
         element: <CitizenApplicationsRoute />,
       },
       {
+        path: 'applications/:referenceId/receipt',
+        element: <ApplicationReceiptRoute />,
+      },
+      {
         path: 'hospitals',
         element: <HospitalFinderRoute />,
       },
@@ -392,6 +397,10 @@ export const appRouter = createBrowserRouter([
       {
         path: 'applications',
         element: <CitizenApplicationsRoute />,
+      },
+      {
+        path: 'applications/:referenceId/receipt',
+        element: <ApplicationReceiptRoute />,
       },
       {
         path: 'hospitals',

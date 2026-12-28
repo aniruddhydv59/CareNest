@@ -3,6 +3,7 @@ import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react
 import {
   Building2,
   ClipboardList,
+  CreditCard,
   FileText,
   Globe,
   Home,
@@ -618,6 +619,12 @@ export function CitizenLayout() {
       to: '/dashboard/verification',
       label: copy.navItems.verification,
       icon: ShieldCheck,
+    },
+    {
+      id: 'insurance-card',
+      to: '/dashboard/insurance-card',
+      label: language === 'hi' ? '₹5 लाख बीमा कार्ड' : '₹5L Insurance Card',
+      icon: CreditCard,
     },
     {
       id: 'settings',

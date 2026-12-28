@@ -1,5 +1,34 @@
 import { apiFetch } from './client';
 
+export interface CitizenInsuranceCardData {
+  insuranceCardId: string;
+  planName: string;
+  coverageAmountInr: number;
+  validityYears: number;
+  renewalNote: string;
+  issuedAt: string;
+  validUntil: string;
+  receiptNumber: string | null;
+  verificationStatus: string;
+  coveredMembersCount: number;
+  totalMembersCount: number;
+  holder: {
+    fullName: string;
+    mobileNumber: string;
+    gender: string;
+    dateOfBirth: string | null;
+    state: string;
+    district: string;
+  };
+  familyMembers: Array<{
+    id: string;
+    fullName: string;
+    relationship: string;
+    gender: string;
+    dateOfBirth: string | null;
+  }>;
+}
+
 export interface CitizenProfileData {
   userId?: string;
   fullName: string;
@@ -210,6 +239,9 @@ export const citizenApi = {
   async getReceipt() {
     return apiFetch<{
       receiptNumber: string;
+      insuranceCardId?: string;
+      insuranceIssuedAt?: string;
+      insuranceValidUntil?: string;
       transactionDate: string;
       amountInr: number;
       perMemberFeeInr?: number;
@@ -221,6 +253,10 @@ export const citizenApi = {
       payerDetails: { fullName: string; mobileNumber?: string; state?: string; district?: string };
       disclosures: string[];
     }>('/citizen/verification/receipt');
+  },
+
+  async getInsuranceCard() {
+    return apiFetch<CitizenInsuranceCardData>('/citizen/verification/insurance-card');
   },
 
   async getPreferredHospitals() {

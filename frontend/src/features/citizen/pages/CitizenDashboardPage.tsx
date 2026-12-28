@@ -305,7 +305,7 @@ export function CitizenDashboardPage() {
               </CardDescription>
             </CardHeader>
           </div>
-          <div className="border-t border-border-subtle pt-3 text-xs leading-relaxed text-ink-muted">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle pt-3 text-xs leading-relaxed text-ink-muted">
             <Link
               to={
                 isPaymentSuccessful
@@ -321,6 +321,17 @@ export function CitizenDashboardPage() {
               </span>
               <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             </Link>
+            {isPaymentSuccessful && (
+              <Link
+                to="/dashboard/insurance-card"
+                className="inline-flex items-center gap-1 font-semibold text-emerald-700 underline-offset-4 hover:underline"
+              >
+                <span>
+                  {language === 'hi' ? '₹5 लाख बीमा कार्ड' : '₹5L Insurance Card'}
+                </span>
+                <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              </Link>
+            )}
           </div>
         </Card>
 

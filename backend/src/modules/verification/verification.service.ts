@@ -243,6 +243,9 @@ export class VerificationService {
       deadlineAt: verif.deadlineAt,
       remainingDays,
       receiptReference: verif.receiptReference,
+      insuranceCardId: verif.insuranceCardId ?? null,
+      insuranceIssuedAt: verif.insuranceIssuedAt ?? null,
+      insuranceValidUntil: verif.insuranceValidUntil ?? null,
       attemptCount: verif.attemptCount,
       manualUtrNumber: verif.manualUtrNumber ?? null,
       utrSubmittedAt: verif.utrSubmittedAt ?? null,
@@ -288,6 +291,14 @@ export class VerificationService {
       });
 
       const deadlineAt = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
+      const existingVerif = await this.verificationModel.findOne({
+        citizenUserId: order.citizenUserId,
+      });
+      const insuranceCardId =
+        existingVerif?.insuranceCardId || this.generateInsuranceCardId(now);
+      const insuranceIssuedAt = existingVerif?.insuranceIssuedAt || now;
+      const insuranceValidUntil =
+        existingVerif?.insuranceValidUntil || this.computeTwoYearValidity(insuranceIssuedAt);
 
       await this.verificationModel.findOneAndUpdate(
         { citizenUserId: order.citizenUserId },
@@ -297,6 +308,9 @@ export class VerificationService {
           receiptReference: receiptNumber,
           paidAt: now,
           deadlineAt,
+          insuranceCardId,
+          insuranceIssuedAt,
+          insuranceValidUntil,
         },
       );
 
@@ -591,6 +605,11 @@ export class VerificationService {
       verif.paidAt = now;
       verif.deadlineAt = deadlineAt;
       verif.rejectionReason = null;
+      if (!verif.insuranceCardId) {
+        verif.insuranceCardId = this.generateInsuranceCardId(now);
+        verif.insuranceIssuedAt = now;
+        verif.insuranceValidUntil = this.computeTwoYearValidity(now);
+      }
       await verif.save();
 
       this.logger.log(
@@ -863,6 +882,16 @@ export class VerificationService {
       const receiptReference =
         existing?.receiptReference ||
         `REC-RZP-${Date.now().toString().slice(-6)}-${randomBytes(3).toString('hex').toUpperCase()}`;
+      const insuranceCardId =
+        existing?.insuranceCardId ||
+        (isFullyPaid ? this.generateInsuranceCardId(now) : null);
+      const insuranceIssuedAt =
+        existing?.insuranceIssuedAt || (isFullyPaid ? now : null);
+      const insuranceValidUntil =
+        existing?.insuranceValidUntil ||
+        (isFullyPaid && insuranceIssuedAt
+          ? this.computeTwoYearValidity(insuranceIssuedAt)
+          : null);
 
       await this.verificationModel.findOneAndUpdate(
         { citizenUserId },
@@ -878,6 +907,9 @@ export class VerificationService {
             paidAmountInr: newPaidAmountInr,
             verifiedMembersCount: coveredMembers,
             rejectionReason: null,
+            ...(insuranceCardId
+              ? { insuranceCardId, insuranceIssuedAt, insuranceValidUntil }
+              : {}),
           },
           ...(refCandidates.length > 0
             ? { $addToSet: { processedPaymentRefs: { $each: refCandidates } } }
@@ -928,9 +960,13 @@ export class VerificationService {
 
     const user = await this.userModel.findById(userObjectId);
     const { profile } = await this.citizensService.getProfile(userId);
+    const cardMeta = await this.ensureInsuranceCardMetadata(verif);
 
     return {
       receiptNumber: verif.receiptReference,
+      insuranceCardId: cardMeta.insuranceCardId,
+      insuranceIssuedAt: cardMeta.insuranceIssuedAt,
+      insuranceValidUntil: cardMeta.insuranceValidUntil,
       transactionDate: verif.paidAt,
       amountInr: paidAmountInr,
       totalFeeInr: feeBreakdown.totalFeeInr,
@@ -956,6 +992,123 @@ export class VerificationService {
         'Payment of this fee does not guarantee insurance underwriting approval, policy issuance, or insurance card issuance.',
         'Swasth Bharat Yojna is an independent assistance platform and is not affiliated with any government or regulatory body.',
       ],
+    };
+  }
+
+  private generateInsuranceCardId(issuedAt: Date = new Date()): string {
+    const year = issuedAt.getUTCFullYear();
+    const token = randomBytes(3).toString('hex').toUpperCase();
+    return `SBY-5L-${year}-${token}`;
+  }
+
+  private computeTwoYearValidity(issuedAt: Date): Date {
+    const validUntil = new Date(issuedAt.getTime());
+    validUntil.setUTCFullYear(validUntil.getUTCFullYear() + 2);
+    return validUntil;
+  }
+
+  private async ensureInsuranceCardMetadata(verif: MemberVerificationDocument): Promise<{
+    insuranceCardId: string;
+    insuranceIssuedAt: Date;
+    insuranceValidUntil: Date;
+  }> {
+    if (verif.insuranceCardId && verif.insuranceIssuedAt && verif.insuranceValidUntil) {
+      return {
+        insuranceCardId: verif.insuranceCardId,
+        insuranceIssuedAt: verif.insuranceIssuedAt,
+        insuranceValidUntil: verif.insuranceValidUntil,
+      };
+    }
+
+    const issuedAt = verif.insuranceIssuedAt || verif.paidAt || new Date();
+    const insuranceCardId = verif.insuranceCardId || this.generateInsuranceCardId(issuedAt);
+    const insuranceValidUntil =
+      verif.insuranceValidUntil || this.computeTwoYearValidity(issuedAt);
+
+    verif.insuranceCardId = insuranceCardId;
+    verif.insuranceIssuedAt = issuedAt;
+    verif.insuranceValidUntil = insuranceValidUntil;
+    if (typeof verif.save === 'function') {
+      await verif.save();
+    }
+
+    return {
+      insuranceCardId,
+      insuranceIssuedAt: issuedAt,
+      insuranceValidUntil,
+    };
+  }
+
+  /**
+   * Retrieves the citizen's printable ₹5 Lakh Insurance Card & unique Insurance ID.
+   */
+  async getInsuranceCard(userId: string) {
+    const userObjectId = new Types.ObjectId(userId);
+    const verif = await this.verificationModel.findOne({ citizenUserId: userObjectId });
+
+    const feeBreakdown = await this.getMemberFeeBreakdown(userId);
+    const storedPaidInr = typeof verif?.paidAmountInr === 'number' ? verif.paidAmountInr : 0;
+    const paidAmountInr =
+      verif?.paymentStatus === 'payment_successful'
+        ? Math.max(storedPaidInr, feeBreakdown.totalFeeInr)
+        : storedPaidInr;
+
+    if (
+      !verif ||
+      (verif.paymentStatus !== 'payment_successful' && paidAmountInr < feeBreakdown.perMemberFeeInr) ||
+      !verif.paidAt
+    ) {
+      throw new NotFoundException(
+        'Insurance Card is available after completing the ₹50/member verification payment.',
+      );
+    }
+
+    const cardMeta = await this.ensureInsuranceCardMetadata(verif);
+    const user = await this.userModel.findById(userObjectId);
+    const [{ profile }, familyMembers] = await Promise.all([
+      this.citizensService.getProfile(userId),
+      this.citizensService.getFamilyMembers(userId),
+    ]);
+
+    const coveredMembersCount = Math.min(
+      feeBreakdown.totalMembersCount,
+      Math.max(1, Math.floor(paidAmountInr / feeBreakdown.perMemberFeeInr)),
+    );
+
+    return {
+      insuranceCardId: cardMeta.insuranceCardId,
+      planName: '5 Lakh Free Insurance Plan (2 Years)',
+      coverageAmountInr: 500000,
+      validityYears: 2,
+      renewalNote: 'Renewable without any charges after 2 years',
+      issuedAt: cardMeta.insuranceIssuedAt,
+      validUntil: cardMeta.insuranceValidUntil,
+      receiptNumber: verif.receiptReference || null,
+      verificationStatus: verif.status,
+      coveredMembersCount,
+      totalMembersCount: feeBreakdown.totalMembersCount,
+      holder: {
+        fullName: profile.fullName || user?.displayName || 'Verified Citizen',
+        mobileNumber: user?.mobileNumber || '',
+        gender: profile.gender || '',
+        dateOfBirth: profile.dateOfBirth || null,
+        state: profile.stateLabel || '',
+        district: profile.districtLabel || '',
+      },
+      familyMembers: (familyMembers || []).map((member: {
+        _id?: unknown;
+        id?: string;
+        fullName?: string;
+        relationship?: string;
+        gender?: string;
+        dateOfBirth?: Date | string;
+      }) => ({
+        id: member.id || (member._id ? String(member._id) : ''),
+        fullName: member.fullName || '',
+        relationship: member.relationship || '',
+        gender: member.gender || '',
+        dateOfBirth: member.dateOfBirth || null,
+      })),
     };
   }
 }

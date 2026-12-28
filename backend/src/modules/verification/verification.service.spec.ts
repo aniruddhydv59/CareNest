@@ -446,4 +446,63 @@ describe('VerificationService', () => {
       });
     });
   });
+
+  describe('getInsuranceCard', () => {
+    it('throws NotFoundException when citizen has not paid', async () => {
+      mockVerificationModel.findOne.mockResolvedValue(null);
+      mockCitizensService.getFamilyMembers = jest.fn().mockResolvedValue([]);
+
+      await expect(service.getInsuranceCard(mockUserId)).rejects.toThrow(NotFoundException);
+    });
+
+    it('generates and returns persistent SBY-5L Insurance ID with 2-year validity and family members', async () => {
+      const paidAt = new Date('2026-06-01T10:00:00.000Z');
+      const verifDoc = {
+        citizenUserId: mockUserObjectId,
+        status: 'under_review',
+        paymentStatus: 'payment_successful',
+        receiptReference: 'REC-2026-9999',
+        paidAt,
+        paidAmountInr: 100,
+        insuranceCardId: null as string | null,
+        insuranceIssuedAt: null as Date | null,
+        insuranceValidUntil: null as Date | null,
+        save: jest.fn().mockResolvedValue(true),
+      };
+      mockVerificationModel.findOne.mockResolvedValue(verifDoc);
+      mockUserModel.findById.mockResolvedValue({
+        _id: mockUserObjectId,
+        displayName: 'Test Citizen',
+        mobileNumber: '9876543210',
+      });
+      mockCitizensService.getProfile.mockResolvedValue({
+        profile: {
+          fullName: 'Test Citizen',
+          gender: 'male',
+          dateOfBirth: '1990-01-01',
+          stateLabel: 'Delhi',
+          districtLabel: 'New Delhi',
+        },
+      });
+      mockCitizensService.getFamilyMembers = jest.fn().mockResolvedValue([
+        {
+          _id: new Types.ObjectId(),
+          fullName: 'Spouse Citizen',
+          relationship: 'spouse',
+          gender: 'female',
+          dateOfBirth: '1992-05-10',
+        },
+      ]);
+
+      const card = await service.getInsuranceCard(mockUserId);
+
+      expect(card.insuranceCardId).toMatch(/^SBY-5L-2026-[A-F0-9]{6}$/);
+      expect(card.coverageAmountInr).toBe(500000);
+      expect(card.validityYears).toBe(2);
+      expect(card.holder.fullName).toBe('Test Citizen');
+      expect(card.familyMembers).toHaveLength(1);
+      expect(card.familyMembers[0].fullName).toBe('Spouse Citizen');
+      expect(verifDoc.save).toHaveBeenCalled();
+    });
+  });
 });

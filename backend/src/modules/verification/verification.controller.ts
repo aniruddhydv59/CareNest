@@ -127,6 +127,18 @@ export class VerificationController {
     const receipt = await this.verificationService.getReceipt(user.userId);
     return { success: true, data: receipt };
   }
+
+  @Get('insurance-card')
+  @ApiOperation({
+    summary: 'Get printable ₹5 Lakh Insurance Card & unique Insurance ID',
+    description: 'Returns persistent SBY-5L Insurance ID, 2-year validity, holder and family member details.',
+  })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Insurance card details retrieved' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Insurance card not unlocked yet' })
+  async getInsuranceCard(@CurrentUser() user: AuthenticatedUser) {
+    const card = await this.verificationService.getInsuranceCard(user.userId);
+    return { success: true, data: card };
+  }
 }
 
 @SkipThrottle()

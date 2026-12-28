@@ -239,6 +239,17 @@ export function VerificationReceiptPage() {
 
       <div className="flex flex-wrap items-center gap-3 print:hidden">
         <Link
+          to="/dashboard/insurance-card"
+          className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-emerald-700 px-4 text-sm font-semibold text-white hover:bg-emerald-800"
+        >
+          <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+          <span>
+            {language === 'hi'
+              ? '₹5 लाख बीमा कार्ड देखें व प्रिंट करें'
+              : 'View & Print ₹5 Lakh Insurance Card'}
+          </span>
+        </Link>
+        <Link
           to="/dashboard/verification"
           className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-brand-700 px-4 text-sm font-medium text-ink-inverse hover:bg-brand-800"
         >

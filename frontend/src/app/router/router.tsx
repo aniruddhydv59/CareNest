@@ -42,6 +42,7 @@ import {
   FamilyMembersRoute,
   HospitalDetailsRoute,
   HospitalFinderRoute,
+  InsuranceCardRoute,
   MemberVerificationRoute,
   MyDocumentsRoute,
   MyProfileRoute,
@@ -315,6 +316,10 @@ export const appRouter = createBrowserRouter([
         element: <VerificationReceiptRoute />,
       },
       {
+        path: 'insurance-card',
+        element: <InsuranceCardRoute />,
+      },
+      {
         path: 'settings',
         element: <AccountSettingsRoute />,
       },
@@ -411,6 +416,10 @@ export const appRouter = createBrowserRouter([
       {
         path: 'verification/payment/receipt',
         element: <VerificationReceiptRoute />,
+      },
+      {
+        path: 'insurance-card',
+        element: <InsuranceCardRoute />,
       },
       {
         path: 'settings',

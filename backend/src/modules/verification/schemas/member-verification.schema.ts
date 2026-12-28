@@ -83,6 +83,15 @@ export class MemberVerification {
   @Prop({ type: [String], default: [] })
   processedPaymentRefs?: string[];
 
+  @Prop({ type: String, sparse: true, index: true, default: null })
+  insuranceCardId?: string | null;
+
+  @Prop({ type: Date, default: null })
+  insuranceIssuedAt?: Date | null;
+
+  @Prop({ type: Date, default: null })
+  insuranceValidUntil?: Date | null;
+
   createdAt?: Date;
   updatedAt?: Date;
 }

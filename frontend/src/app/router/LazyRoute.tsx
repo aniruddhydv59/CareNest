@@ -200,6 +200,12 @@ const LazyVerificationReceiptPage = lazyWithRetry(() =>
   })),
 );
 
+const LazyInsuranceCardPage = lazyWithRetry(() =>
+  import('@/features/citizen/pages/InsuranceCardPage').then((module) => ({
+    default: module.InsuranceCardPage,
+  })),
+);
+
 const LazyAccountSettingsPage = lazyWithRetry(() =>
   import('@/features/citizen/pages/AccountSettingsPage').then((module) => ({
     default: module.AccountSettingsPage,
@@ -520,6 +526,14 @@ export function VerificationReceiptRoute() {
   return (
     <RouteBoundary title="Loading Receipt…">
       <LazyVerificationReceiptPage />
+    </RouteBoundary>
+  );
+}
+
+export function InsuranceCardRoute() {
+  return (
+    <RouteBoundary title="Loading ₹5 Lakh Insurance Card…">
+      <LazyInsuranceCardPage />
     </RouteBoundary>
   );
 }

@@ -1,0 +1,378 @@
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router';
+import {
+  ArrowLeft,
+  CalendarCheck2,
+  CheckCircle2,
+  CreditCard,
+  Printer,
+  ShieldCheck,
+  Users,
+} from 'lucide-react';
+import { ROUTES } from '@/app/config/routes';
+import {
+  Badge,
+  Breadcrumb,
+  Button,
+  EmptyState,
+  LoadingState,
+  Section,
+} from '@/components';
+import { useLanguage } from '@/context';
+import type { SupportedLanguage } from '@/context';
+import { useDocumentTitle } from '@/hooks';
+import { citizenApi, type CitizenInsuranceCardData } from '@/services/api/citizenApi';
+
+function formatDate(iso: string | Date | null | undefined, language: SupportedLanguage): string {
+  if (!iso) return '—';
+  const parsed = new Date(iso);
+  if (Number.isNaN(parsed.getTime())) return '—';
+  return new Intl.DateTimeFormat(language === 'hi' ? 'hi-IN' : 'en-IN', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'Asia/Kolkata',
+  }).format(parsed);
+}
+
+/**
+ * Printable ₹5 Lakh Free Health Insurance Card & Proof Page (`/dashboard/insurance-card`).
+ * Displays persistent SBY-5L Insurance ID, 2-year validity, policyholder details,
+ * and covered family members with print-ready A4/card formatting.
+ */
+export function InsuranceCardPage() {
+  const { language } = useLanguage();
+  const isHi = language === 'hi';
+
+  useDocumentTitle(
+    isHi ? '₹5 लाख बीमा कार्ड और प्रमाण' : '₹5 Lakh Insurance Card & Proof',
+  );
+
+  const [cardData, setCardData] = useState<CitizenInsuranceCardData | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    citizenApi
+      .getInsuranceCard()
+      .then((res) => {
+        if (!cancelled && res.success && res.data?.insuranceCardId) {
+          setCardData(res.data);
+          setLoadError(null);
+        } else if (!cancelled) {
+          setLoadError(res.error || null);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setLoadError(
+            isHi
+              ? 'बीमा कार्ड अभी उपलब्ध नहीं है।'
+              : 'Insurance Card is not available yet.',
+          );
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isHi]);
+
+  if (isLoading) {
+    return (
+      <LoadingState
+        title={isHi ? '₹5 लाख बीमा कार्ड लोड हो रहा है…' : 'Loading ₹5 Lakh Insurance Card…'}
+      />
+    );
+  }
+
+  if (!cardData) {
+    return (
+      <div className="space-y-6">
+        <Breadcrumb
+          items={[
+            { label: isHi ? 'डैशबोर्ड' : 'Dashboard', to: ROUTES.citizen.dashboard },
+            { label: isHi ? 'सदस्य सत्यापन' : 'Verification', to: '/dashboard/verification' },
+            { label: isHi ? '₹5 लाख बीमा कार्ड' : '₹5 Lakh Insurance Card' },
+          ]}
+        />
+        <h1 className="sr-only">
+          {isHi ? '₹5 लाख बीमा कार्ड उपलब्ध नहीं है' : 'Insurance Card Not Available Yet'}
+        </h1>
+        <EmptyState
+          icon={<CreditCard className="h-8 w-8 text-brand-700" />}
+          title={
+            isHi
+              ? '₹5 लाख बीमा कार्ड अभी अनलॉक नहीं हुआ है'
+              : '₹5 Lakh Insurance Card Not Unlocked Yet'
+          }
+          description={
+            loadError ||
+            (isHi
+              ? 'अपना ₹5,00,000 मुफ्त स्वास्थ्य बीमा कार्ड और यूनिक बीमा आईडी प्राप्त करने के लिए कृपया ₹50/सदस्य सत्यापन भुगतान पूरा करें।'
+              : 'Complete your ₹50/member profile verification payment to generate your unique Insurance ID and printable ₹5,00,000 Health Insurance Card.')
+          }
+          action={
+            <Link
+              to="/dashboard/verification"
+              className="inline-flex min-h-11 items-center rounded-lg bg-brand-700 px-5 text-sm font-semibold text-ink-inverse hover:bg-brand-800"
+            >
+              {isHi ? 'सत्यापन और भुगतान पर जाएँ' : 'Go to Verification & Payment'}
+            </Link>
+          }
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="print:hidden">
+        <Breadcrumb
+          items={[
+            { label: isHi ? 'डैशबोर्ड' : 'Dashboard', to: ROUTES.citizen.dashboard },
+            { label: isHi ? 'सदस्य सत्यापन' : 'Verification', to: '/dashboard/verification' },
+            { label: isHi ? '₹5 लाख बीमा कार्ड' : '₹5 Lakh Insurance Card' },
+          ]}
+        />
+      </div>
+
+      <Section
+        eyebrow={isHi ? 'नागरिक बीमा प्रमाण' : 'Citizen Insurance Proof'}
+        title={isHi ? '₹5 लाख स्वास्थ्य बीमा कार्ड' : '₹5 Lakh Health Insurance Card'}
+        headingLevel="h1"
+        description={
+          isHi
+            ? 'यह आपका आधिकारिक ₹5,00,000 मुफ्त स्वास्थ्य बीमा प्रमाण पत्र और आईडी कार्ड है। आप इसे प्रिंट या PDF के रूप में सेव कर सकते हैं।'
+            : 'Your official ₹5,00,000 Free Health Insurance Certificate & ID Card. Print or save as PDF for your records.'
+        }
+        actions={
+          <Button
+            variant="primary"
+            leftIcon={<Printer className="h-4 w-4" />}
+            onClick={() => window.print()}
+            className="print:hidden"
+          >
+            {isHi ? 'बीमा कार्ड / प्रमाण प्रिंट करें' : 'Print Insurance Card / Proof'}
+          </Button>
+        }
+        surface="card"
+        spacing="lg"
+      >
+        {/* Printable Official-Style Insurance Card Container */}
+        <div className="mx-auto max-w-3xl overflow-hidden rounded-2xl border-2 border-[#0B1F3A] bg-white shadow-md print:max-w-none print:shadow-none">
+          {/* Top Tricolor Accent Bar */}
+          <div className="flex h-2 w-full">
+            <div className="flex-1 bg-[#FF9933]" />
+            <div className="flex-1 bg-white" />
+            <div className="flex-1 bg-[#138808]" />
+          </div>
+
+          {/* Card Header */}
+          <div className="flex flex-wrap items-center justify-between gap-4 bg-[#0B1F3A] px-6 py-5 text-white">
+            <div className="flex items-center gap-3.5">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-amber-300/60 bg-white/10 text-amber-300">
+                <ShieldCheck className="h-7 w-7" aria-hidden="true" />
+              </div>
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-amber-300">
+                  {isHi ? 'स्वस्थ भारत योजना' : 'SWASTH BHARAT YOJNA'}
+                </p>
+                <h2 className="text-lg font-bold tracking-tight text-white sm:text-xl">
+                  {isHi
+                    ? '₹5,00,000 स्वास्थ्य बीमा कार्ड'
+                    : '₹5,00,000 Health Insurance Card'}
+                </h2>
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-emerald-400/50 bg-emerald-950/60 px-4 py-2 text-right">
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-emerald-300">
+                {isHi ? 'बीमा आईडी (INSURANCE ID)' : 'INSURANCE ID'}
+              </p>
+              <p className="font-mono text-base font-bold tracking-wider text-white sm:text-lg">
+                {cardData.insuranceCardId}
+              </p>
+            </div>
+          </div>
+
+          {/* Plan & Coverage Highlight Strip */}
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 px-6 py-3.5">
+            <div className="flex items-center gap-2">
+              <Badge variant="success" icon={<CheckCircle2 className="h-3.5 w-3.5" />}>
+                {isHi ? 'सक्रिय कवरेज · ₹5,00,000' : 'ACTIVE COVERAGE · ₹5,00,000'}
+              </Badge>
+              <span className="text-xs font-semibold text-slate-700">
+                {isHi
+                  ? '2 वर्ष के लिए मुफ्त बीमा प्लान'
+                  : '5 Lakh Free Insurance Plan (2 Years)'}
+              </span>
+            </div>
+            <p className="text-xs font-medium text-emerald-700">
+              {isHi
+                ? '2 वर्ष बाद बिना किसी शुल्क के नवीनीकरण योग्य'
+                : cardData.renewalNote}
+            </p>
+          </div>
+
+          {/* Card Body: Policyholder & Validity */}
+          <div className="space-y-6 p-6 text-slate-900">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3">
+                <p className="text-[11px] font-medium uppercase tracking-wide text-slate-500">
+                  {isHi ? 'कार्डधारक का नाम' : 'Primary Cardholder'}
+                </p>
+                <p className="mt-1 text-sm font-bold text-slate-900">
+                  {cardData.holder.fullName}
+                </p>
+              </div>
+
+              <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3">
+                <p className="text-[11px] font-medium uppercase tracking-wide text-slate-500">
+                  {isHi ? 'पंजीकृत मोबाइल' : 'Registered Mobile'}
+                </p>
+                <p className="mt-1 font-mono text-sm font-semibold text-slate-900">
+                  {cardData.holder.mobileNumber || '—'}
+                </p>
+              </div>
+
+              <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3">
+                <p className="text-[11px] font-medium uppercase tracking-wide text-slate-500">
+                  {isHi ? 'जिला और राज्य' : 'District & State'}
+                </p>
+                <p className="mt-1 text-sm font-semibold text-slate-900">
+                  {[cardData.holder.district, cardData.holder.state].filter(Boolean).join(', ') ||
+                    '—'}
+                </p>
+              </div>
+
+              <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3">
+                <p className="text-[11px] font-medium uppercase tracking-wide text-slate-500">
+                  {isHi ? 'जारी करने की तिथि' : 'Issue Date'}
+                </p>
+                <p className="mt-1 text-sm font-semibold text-slate-900">
+                  {formatDate(cardData.issuedAt, language)}
+                </p>
+              </div>
+
+              <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3">
+                <p className="text-[11px] font-medium uppercase tracking-wide text-slate-500">
+                  {isHi ? 'वैधता समाप्त (2 वर्ष)' : 'Valid Until (2 Years)'}
+                </p>
+                <p className="mt-1 flex items-center gap-1.5 text-sm font-bold text-emerald-700">
+                  <CalendarCheck2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>{formatDate(cardData.validUntil, language)}</span>
+                </p>
+              </div>
+
+              <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3">
+                <p className="text-[11px] font-medium uppercase tracking-wide text-slate-500">
+                  {isHi ? 'कवर किए गए सदस्य' : 'Covered Members'}
+                </p>
+                <p className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-slate-900">
+                  <Users className="h-4 w-4 shrink-0 text-brand-700" aria-hidden="true" />
+                  <span>
+                    {cardData.coveredMembersCount} / {cardData.totalMembersCount}{' '}
+                    {isHi ? 'सदस्य' : 'Members'}
+                  </span>
+                </p>
+              </div>
+            </div>
+
+            {/* Family Members Covered Table */}
+            <div className="space-y-2.5">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-600">
+                {isHi ? 'पंजीकृत परिवार के सदस्य' : 'Registered Family Members'}
+              </h3>
+              {cardData.familyMembers.length === 0 ? (
+                <p className="rounded-lg border border-dashed border-slate-300 bg-slate-50 px-4 py-3 text-xs text-slate-600">
+                  {isHi
+                    ? 'केवल प्राथमिक कार्डधारक पंजीकृत हैं। आप "परिवार के सदस्य" अनुभाग से और सदस्य जोड़ सकते हैं।'
+                    : 'Primary cardholder covered. You can add additional family members from the Family Members section.'}
+                </p>
+              ) : (
+                <div className="overflow-x-auto rounded-lg border border-slate-200">
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-slate-100 text-[11px] uppercase tracking-wide text-slate-600">
+                      <tr>
+                        <th className="px-3 py-2">#</th>
+                        <th className="px-3 py-2">{isHi ? 'नाम' : 'Member Name'}</th>
+                        <th className="px-3 py-2">{isHi ? 'संबंध' : 'Relationship'}</th>
+                        <th className="px-3 py-2">{isHi ? 'लिंग' : 'Gender'}</th>
+                        <th className="px-3 py-2">{isHi ? 'जन्म तिथि' : 'Date of Birth'}</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-200 bg-white">
+                      {cardData.familyMembers.map((member, index) => (
+                        <tr key={member.id || `${member.fullName}-${index}`}>
+                          <td className="px-3 py-2 font-mono text-slate-500">{index + 1}</td>
+                          <td className="px-3 py-2 font-semibold text-slate-900">
+                            {member.fullName}
+                          </td>
+                          <td className="px-3 py-2 capitalize text-slate-700">
+                            {member.relationship || '—'}
+                          </td>
+                          <td className="px-3 py-2 capitalize text-slate-700">
+                            {member.gender || '—'}
+                          </td>
+                          <td className="px-3 py-2 text-slate-700">
+                            {formatDate(member.dateOfBirth, language)}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+
+            {/* Footer Proof & Receipt Reference */}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4 text-xs text-slate-600">
+              <div>
+                <p>
+                  <span className="font-semibold text-slate-800">
+                    {isHi ? 'भुगतान रसीद संदर्भ:' : 'Verification Receipt Ref:'}
+                  </span>{' '}
+                  <span className="font-mono">{cardData.receiptNumber || '—'}</span>
+                </p>
+                <p className="mt-0.5 text-[11px] text-slate-500">
+                  {isHi
+                    ? 'स्वस्थ भारत योजना (swasthbharatyojna.com) द्वारा जारी डिजिटल बीमा प्रमाण।'
+                    : 'Digitally generated insurance proof by Swasth Bharat Yojna (swasthbharatyojna.com).'}
+                </p>
+              </div>
+              <div className="rounded-lg border border-brand-200 bg-brand-50 px-3 py-1.5 text-right">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-brand-800">
+                  {isHi ? 'सत्यापित आईडी' : 'VERIFIED ID'}
+                </p>
+                <p className="font-mono text-xs font-bold text-brand-900">
+                  {cardData.insuranceCardId}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </Section>
+
+      <div className="flex flex-wrap items-center gap-3 print:hidden">
+        <Link
+          to={ROUTES.citizen.dashboard}
+          className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-brand-700 px-4 text-sm font-medium text-ink-inverse hover:bg-brand-800"
+        >
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          <span>{isHi ? 'डैशबोर्ड पर वापस जाएँ' : 'Back to Dashboard'}</span>
+        </Link>
+        <Link
+          to="/dashboard/verification/receipt"
+          className="inline-flex min-h-11 items-center rounded-lg border border-border-strong bg-surface-card px-4 text-sm font-medium text-ink-primary hover:bg-surface-subtle"
+        >
+          {isHi ? '₹50 भुगतान रसीद देखें' : 'View ₹50 Payment Receipt'}
+        </Link>
+      </div>
+    </div>
+  );
+}
